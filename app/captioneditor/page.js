@@ -1,0 +1,256 @@
+'use client';
+
+import { useState, useCallback } from 'react';
+import { Player, PlayerRef } from '@remotion/player';
+import { MyComposition } from '../app/components/MyComposition';
+import parseSRT from '../utils/parseSRT';
+
+export default function CaptionEditor() {
+  const [font, setFont] = useState('Arial');
+  const [fontSize, setFontSize] = useState(24);
+  const [color, setColor] = useState('#FFFFFF');
+  const [video, setVideo] = useState(null);
+  const [subtitles, setSubtitles] = useState([]);
+  const [playerRef, setPlayerRef] = useState(null);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [position, setPosition] = useState('bottom');
+  const [music, setMusic] = useState(null);
+  const [musicVolume, setMusicVolume] = useState(20);
+
+  const handleVideoUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setVideo(URL.createObjectURL(file));
+    }
+  };
+
+  const handleSubtitleUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const srtContent = event.target.result;
+        const parsedSubtitles = parseSRT(srtContent);
+        setSubtitles(parsedSubtitles);
+      };
+      reader.readAsText(file);
+    }
+  };
+
+  const handleMusicUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setMusic(URL.createObjectURL(file));
+    }
+  };
+
+  const setPlayerRefCallback = useCallback((ref) => {
+    setPlayerRef(ref);
+  }, []);
+
+  const handleGenerateVideo = async () => {
+    setIsGenerating(true);
+    try {
+      const response = await fetch('/api/generate-animatedvideo', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          video,
+          subtitles,
+          font,
+          fontSize,
+          color,
+          position,
+          music,
+          musicVolume: musicVolume / 100,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate video');
+      }
+
+      const result = await response.json();
+      alert(`Video generated successfully! Download URL: ${result.downloadUrl}`);
+    } catch (error) {
+      console.error('Error generating video:', error);
+      alert('Failed to generate video. Please try again.');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const fonts = [
+    'Arial', 'Verdana', 'Helvetica', 'Times New Roman', 'Courier', 'Georgia', 
+    'Palatino', 'Garamond', 'Bookman', 'Comic Sans MS', 'Trebuchet MS', 'Arial Black'
+  ];
+
+  return (
+    <div className="container mx-auto p-6 bg-gray-100 min-h-screen">
+      <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Caption Editor</h1>
+      
+      <div className="flex flex-col md:flex-row gap-6">
+        <div className="w-full md:w-1/3 space-y-6">
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 text-gray-700">Upload Files</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Video File</label>
+                <input
+                  type="file"
+                  accept="video/*"
+                  onChange={handleVideoUpload}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Subtitle File (.srt)</label>
+                <input
+                  type="file"
+                  accept=".srt"
+                  onChange={handleSubtitleUpload}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 text-gray-700">Background Music</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Music File</label>
+                <input
+                  type="file"
+                  accept="audio/*"
+                  onChange={handleMusicUpload}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Music Volume</label>
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={musicVolume}
+                  onChange={(e) => setMusicVolume(Number(e.target.value))}
+                  className="w-full"
+                />
+                <span className="text-sm text-gray-600">{musicVolume}%</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 text-gray-700">Caption Styling</h2>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Font</label>
+                <select
+                  value={font}
+                  onChange={(e) => setFont(e.target.value)}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                >
+                  {fonts.map((f) => (
+                    <option key={f} value={f}>{f}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Font Size</label>
+                <input
+                  type="number"
+                  value={fontSize}
+                  onChange={(e) => setFontSize(Number(e.target.value))}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                  min="8"
+                  max="72"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Color</label>
+                <div className="flex items-center space-x-2">
+                  <input
+                    type="color"
+                    value={color}
+                    onChange={(e) => setColor(e.target.value)}
+                    className="p-1 border border-gray-300 rounded"
+                  />
+                  <span className="text-sm text-gray-600">{color}</span>
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Position</label>
+                <select
+                  value={position}
+                  onChange={(e) => setPosition(e.target.value)}
+                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                >
+                  <option value="bottom">Bottom</option>
+                  <option value="center">Center</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="w-full md:w-2/3">
+          <div className="bg-white p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 text-gray-700">Preview</h2>
+            <div className="flex justify-center">
+              <div className="w-full max-w-[calc(100vh*9/16)] aspect-[9/16]">
+                {video ? (
+                  <Player
+                    ref={setPlayerRefCallback}
+                    component={MyComposition}
+                    inputProps={{ font, fontSize, color, video, subtitles, position, music, musicVolume: musicVolume / 100 }}
+                    durationInFrames={300}
+                    compositionWidth={1080}
+                    compositionHeight={1920}
+                    fps={30}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                    }}
+                    controls
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
+                    Upload a video to preview
+                  </div>
+                )}
+              </div>
+            </div>
+            
+            {playerRef && (
+              <div className="mt-4 flex justify-center space-x-4">
+                <button onClick={() => playerRef.seekTo(0)} className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition duration-200">
+                  Restart
+                </button>
+                <button onClick={() => playerRef.play()} className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition duration-200">
+                  Play
+                </button>
+                <button onClick={() => playerRef.pause()} className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition duration-200">
+                  Pause
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-6 text-center">
+        <button 
+          onClick={handleGenerateVideo} 
+          className={`px-6 py-3 bg-purple-500 text-white rounded-md text-lg font-semibold hover:bg-purple-600 transition duration-200 ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
+          disabled={isGenerating}
+        >
+          {isGenerating ? 'Generating...' : 'Generate Video'}
+        </button>
+      </div>
+    </div>
+  );
+}
