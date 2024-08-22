@@ -78,9 +78,11 @@ const nextConfig = {
     largePageDataBytes: 128 * 1024 * 1024, // 128MB
   },
 
-  // Existing API configuration
+  // Updated API configuration
   api: {
-    bodyParser: false, // Disable the built-in bodyParser
+    bodyParser: {
+      sizeLimit: '100mb', // Increase the size limit for API routes
+    },
     responseLimit: false, // Remove the response size limit
     externalResolver: true,
   },
@@ -91,7 +93,7 @@ const nextConfig = {
 
   // Increase timeouts
   serverRuntimeConfig: {
-    serverTimeout: 600000, // 5 minutes
+    serverTimeout: 600000, // 10 minutes
   },
 
   // Disable powered by header
