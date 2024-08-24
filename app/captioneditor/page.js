@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { Player, PlayerRef } from '@remotion/player';
-import { MyComposition } from '../app/components/MyComposition';
+import { MyComposition } from '../../components/MyComposition';
 import parseSRT from '../utils/parseSRT';
 
 export default function CaptionEditor() {
