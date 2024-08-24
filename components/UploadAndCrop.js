@@ -12,8 +12,8 @@ const aspectRatios = {
 };
 
 const gamePresets = [
-  { name: 'Fortnite', aspectRatio: '16:9', url: '/presets/fortnite.mp4' },
-  { name: 'Minecraft', aspectRatio: '16:9', url: '/presets/minecraft.mp4' },
+  { name: 'Subway Surfers', aspectRatio: '16:9', url: '/presets/subway-720x640.mp4' },
+  { name: 'Minecraft', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/subway-720x640.mp4' },
   { name: 'Among Us', aspectRatio: '16:9', url: '/presets/among-us.mp4' },
   { name: 'PUBG Mobile', aspectRatio: '9:16', url: '/presets/pubg-mobile.mp4' },
 ];
