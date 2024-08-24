@@ -13,7 +13,7 @@ const steps = [
   { name: 'Upload & Crop', icon: FiUpload },
   { name: 'Transcribe', icon: FiMic },
   { name: 'Subtitle Styling', icon: FiEdit2 },
-  { name: 'Generate Video', icon: FiVideo },
+  { name: 'Generate', icon: FiVideo },
 ];
 
 export default function MegaEditor() {
