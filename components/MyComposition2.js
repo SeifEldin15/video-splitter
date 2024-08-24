@@ -1,11 +1,12 @@
 import { AbsoluteFill, Sequence, Video, Audio, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
 
-export const MyComposition2 = ({ font, fontSize, color, video, subtitles, position, music, musicVolume = 0.2 }) => {
+export const MyComposition2 = ({ font, fontSize, color, videos, videoType, joinType, aspectRatio, subtitles = [], position, music, musicVolume = 0.2, subtitleStyle = {} }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   
   const currentTime = frame / fps;
-  const currentSubtitle = subtitles.find(
+  const safeSubtitles = Array.isArray(subtitles) ? subtitles : [];
+  const currentSubtitle = safeSubtitles.find(
     (subtitle) => currentTime >= subtitle.start && currentTime <= subtitle.end
   );
 
@@ -22,7 +23,7 @@ export const MyComposition2 = ({ font, fontSize, color, video, subtitles, positi
     },
   });
 
-  const subtitleStyle = {
+  const subtitleStyleWithDefaults = {
     fontFamily: font,
     fontSize: `${fontSize}px`,
     color: color,
@@ -39,23 +40,47 @@ export const MyComposition2 = ({ font, fontSize, color, video, subtitles, positi
     position: 'absolute',
     ...(position === 'bottom' ? { bottom: 200 } : { top: '50%', transform: 'translateY(-50%)' }),
     opacity: opacity,
+    ...subtitleStyle,
+  };
+
+  const renderVideos = () => {
+    if (videoType === 'single' || videos.length === 1) {
+      return <Video src={videos[0]} />;
+    } else if (videoType === 'split' && videos.length === 2) {
+      if (joinType === 'vertical') {
+        return (
+          <>
+            <Video src={videos[0]} style={{ width: '50%', height: '100%', objectFit: 'cover' }} />
+            <Video src={videos[1]} style={{ width: '50%', height: '100%', objectFit: 'cover', marginLeft: '50%' }} />
+          </>
+        );
+      } else if (joinType === 'horizontal') {
+        return (
+          <>
+            <Video src={videos[0]} style={{ width: '100%', height: '50%', objectFit: 'cover' }} />
+            <Video src={videos[1]} style={{ width: '100%', height: '50%', objectFit: 'cover', marginTop: '50%' }} />
+          </>
+        );
+      }
+    }
+    return null;
   };
 
   return (
     <AbsoluteFill>
-      <Sequence from={0}>
-        <Video src={video} />
-      </Sequence>
+      {renderVideos()}
+      {currentSubtitle && (
+        <Sequence from={0}>
+          <div style={subtitleStyleWithDefaults}>
+            {currentSubtitle.text}
+          </div>
+        </Sequence>
+      )}
       {music && (
         <Sequence from={0}>
           <Audio src={music} volume={musicVolume} />
         </Sequence>
       )}
-      <Sequence from={0}>
-        <div style={subtitleStyle}>
-          {currentSubtitle ? currentSubtitle.text : ''}
-        </div>
-      </Sequence>
     </AbsoluteFill>
   );
 };

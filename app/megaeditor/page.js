@@ -2,7 +2,7 @@
 
 import React, { useState, useCallback } from 'react';
 import { Player, PlayerRef } from '@remotion/player';
-import { MyComposition } from '../../components/MyComposition2';
+import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';
 import Transcribe from '../../components/Transcribe';
 import SubtitleStyling from '../../components/SubtitleStyling';
@@ -83,7 +83,7 @@ export default function MegaEditor() {
                   <h2 className="text-xl font-semibold text-gray-900 mb-4">Preview</h2>
                   <Player
                     ref={setPlayerRefCallback}
-                    component={MyComposition}
+                    component={MyComposition2}
                     durationInFrames={300}
                     fps={30}
                     compositionWidth={1920}
@@ -94,8 +94,8 @@ export default function MegaEditor() {
                     }}
                     inputProps={{
                       video: videoData.url,
-                      subtitles,
-                      ...subtitleStyle,
+                      subtitles: subtitles,
+                      subtitleStyle: subtitleStyle,
                     }}
                     controls
                     loop
