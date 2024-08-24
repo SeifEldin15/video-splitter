@@ -49,7 +49,7 @@ export default function MegaEditor() {
     <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
         <div className="p-8">
-          <h1 className="text-4xl font-bold text-gray-900 mb-8">Mega Editor</h1>
+          <h1 className="text-4xl font-bold text-gray-900 mb-8">Mega Editor Hello</h1>
           
           <div className="mb-12">
             <ol className="flex items-center w-full">
