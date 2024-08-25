@@ -43,3 +43,22 @@
   .animate-slide-right { animation: slideRight 0.5s ease-out; }
   .animate-pop { animation: pop 0.5s ease-out; }
 
+
+  @keyframes random-rotation {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-5deg); }
+    75% { transform: rotate(5deg); }
+  }
+  
+  @keyframes zoom {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  
+  .animate-random-rotation {
+    animation: random-rotation 2s ease-in-out infinite;
+  }
+  
+  .animate-zoom {
+    animation: zoom 2s ease-in-out infinite;
+  }

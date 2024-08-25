@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SketchPicker } from 'react-color';
 import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight } from 'react-icons/fi';
 
@@ -22,6 +22,8 @@ const animations = [
   { name: 'Slide Right', value: 'slideRight' },
   { name: 'Pop', value: 'pop' },
   { name: 'Bounce', value: 'bounce' },
+  { name: 'Random Rotation', value: 'randomRotation' },
+  { name: 'Zoom', value: 'zoom' },
 ];
 
 const textCaseOptions = [
@@ -34,7 +36,33 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   const [style, setStyle] = useState({
     ...presets[0].style,
     textTransform: 'none',
+    randomRotation: false,
+    zoom: false,
   });
+
+  const [rotation, setRotation] = useState(0);
+  const [scale, setScale] = useState(1);
+
+  useEffect(() => {
+    let rotationInterval, zoomInterval;
+
+    if (style.randomRotation) {
+      rotationInterval = setInterval(() => {
+        setRotation(Math.random() * 10 - 5); // Random rotation between -5 and 5 degrees
+      }, 500);
+    }
+
+    if (style.zoom) {
+      zoomInterval = setInterval(() => {
+        setScale((prevScale) => (prevScale === 1 ? 1.1 : 1));
+      }, 1000);
+    }
+
+    return () => {
+      clearInterval(rotationInterval);
+      clearInterval(zoomInterval);
+    };
+  }, [style.randomRotation, style.zoom]);
 
   const handleStyleChange = (key, value) => {
     const newStyle = { ...style, [key]: value };
@@ -179,6 +207,30 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
         </div>
 
         <div>
+          <label className="flex items-center space-x-3 text-sm font-medium text-gray-700">
+            <input
+              type="checkbox"
+              checked={style.randomRotation}
+              onChange={(e) => handleStyleChange('randomRotation', e.target.checked)}
+              className="form-checkbox h-5 w-5 text-indigo-600"
+            />
+            <span>Random Rotation Effect</span>
+          </label>
+        </div>
+
+        <div>
+          <label className="flex items-center space-x-3 text-sm font-medium text-gray-700">
+            <input
+              type="checkbox"
+              checked={style.zoom}
+              onChange={(e) => handleStyleChange('zoom', e.target.checked)}
+              className="form-checkbox h-5 w-5 text-indigo-600"
+            />
+            <span>Zoom Animation Effect</span>
+          </label>
+        </div>
+
+        <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Text Case
           </label>
@@ -254,6 +306,8 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               textShadow: style.textShadow,
               maxWidth: '80%',
               textTransform: style.textTransform,
+              transform: `rotate(${rotation}deg) scale(${scale})`,
+              transition: 'transform 0.3s ease-in-out',
             }}
           >
             Sample subtitle text
@@ -280,6 +334,10 @@ function getAnimationClass(animation) {
       return 'animate-pop';
     case 'bounce':
       return 'animate-bounce';
+    case 'randomRotation':
+      return 'animate-random-rotation';
+    case 'zoom':
+      return 'animate-zoom';
     default:
       return '';
   }

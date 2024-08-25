@@ -1,6 +1,6 @@
 import { AbsoluteFill, Sequence, Video, Audio, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
 
-export const MyComposition2 = ({ font, fontSize, color, videos, videoType, joinType, aspectRatio, subtitles = [], position, music, musicVolume = 0.2, subtitleStyle = {} }) => {
+export const MyComposition2 = ({ videoData, subtitles = [], subtitleStyle = {}, audioSettings }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   
@@ -44,21 +44,23 @@ export const MyComposition2 = ({ font, fontSize, color, videos, videoType, joinT
   };
 
   const renderVideos = () => {
-    if (videoType === 'single' || videos.length === 1) {
-      return <Video src={videos[0]} />;
-    } else if (videoType === 'split' && videos.length === 2) {
-      if (joinType === 'vertical') {
+    if (!videoData || !videoData.videos) return null;
+
+    if (videoData.videoType === 'single' || videoData.videos.length === 1) {
+      return <Video src={videoData.videos[0].url} />;
+    } else if (videoData.videoType === 'split' && videoData.videos.length === 2) {
+      if (videoData.joinType === 'vertical') {
         return (
           <>
-            <Video src={videos[0]} style={{ width: '50%', height: '100%', objectFit: 'cover' }} />
-            <Video src={videos[1]} style={{ width: '50%', height: '100%', objectFit: 'cover', marginLeft: '50%' }} />
+            <Video src={videoData.videos[0].url} style={{ width: '50%', height: '100%', objectFit: 'cover' }} />
+            <Video src={videoData.videos[1].url} style={{ width: '50%', height: '100%', objectFit: 'cover', marginLeft: '50%' }} />
           </>
         );
-      } else if (joinType === 'horizontal') {
+      } else if (videoData.joinType === 'horizontal') {
         return (
           <>
-            <Video src={videos[0]} style={{ width: '100%', height: '50%', objectFit: 'cover' }} />
-            <Video src={videos[1]} style={{ width: '100%', height: '50%', objectFit: 'cover', marginTop: '50%' }} />
+            <Video src={videoData.videos[0].url} style={{ width: '100%', height: '50%', objectFit: 'cover' }} />
+            <Video src={videoData.videos[1].url} style={{ width: '100%', height: '50%', objectFit: 'cover', marginTop: '50%' }} />
           </>
         );
       }
@@ -76,9 +78,9 @@ export const MyComposition2 = ({ font, fontSize, color, videos, videoType, joinT
           </div>
         </Sequence>
       )}
-      {music && (
+      {audioSettings && (
         <Sequence from={0}>
-          <Audio src={music} volume={musicVolume} />
+          <Audio src={audioSettings.src} volume={0.5} />
         </Sequence>
       )}
     </AbsoluteFill>

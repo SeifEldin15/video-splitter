@@ -8,7 +8,7 @@ const audioPresets = [
   { id: 'funny', name: 'Funny', src: '/audio/funny.mp3' },
 ];
 
-export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
+export default function GenerateVideo({ videoData, subtitles, subtitleStyle, setAudioSettings }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
   const [videoFormat, setVideoFormat] = useState('mp4');
@@ -31,6 +31,7 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
   const handleAudioSelect = (audio) => {
     setSelectedAudio(audio);
     setCustomAudio(null);
+    setAudioSettings({ type: 'preset', src: audio.src });
     if (audioRef.current) {
       audioRef.current.src = audio.src;
       audioRef.current.play();
@@ -43,6 +44,7 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
     if (file) {
       setCustomAudio(file);
       setSelectedAudio(null);
+      setAudioSettings({ type: 'custom', src: URL.createObjectURL(file) });
       if (audioRef.current) {
         audioRef.current.src = URL.createObjectURL(file);
         audioRef.current.play();

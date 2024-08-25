@@ -22,6 +22,7 @@ export default function MegaEditor() {
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({});
   const [playerRef, setPlayerRef] = useState(null);
+  const [audioSettings, setAudioSettings] = useState(null);
 
   const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
@@ -35,7 +36,12 @@ export default function MegaEditor() {
       case 2:
         return <SubtitleStyling videoData={videoData} subtitles={subtitles} setSubtitleStyle={setSubtitleStyle} />;
       case 3:
-        return <GenerateVideo videoData={videoData} subtitles={subtitles} subtitleStyle={subtitleStyle} />;
+        return <GenerateVideo 
+          videoData={videoData} 
+          subtitles={subtitles} 
+          subtitleStyle={subtitleStyle} 
+          setAudioSettings={setAudioSettings}
+        />;
       default:
         return null;
     }
@@ -78,7 +84,7 @@ export default function MegaEditor() {
               </div>
             </div>
             <div className="w-full lg:w-1/2">
-              {videoData && videoData.url && (
+              {videoData && (
                 <div className="bg-gray-50 p-6 rounded-lg shadow-md">
                   <h2 className="text-xl font-semibold text-gray-900 mb-4">Preview</h2>
                   <Player
@@ -93,9 +99,10 @@ export default function MegaEditor() {
                       height: 'auto',
                     }}
                     inputProps={{
-                      video: videoData.url,
+                      videoData: videoData,
                       subtitles: subtitles,
                       subtitleStyle: subtitleStyle,
+                      audioSettings: audioSettings,
                     }}
                     controls
                     loop
