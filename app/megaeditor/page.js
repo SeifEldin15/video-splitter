@@ -20,7 +20,10 @@ export default function MegaEditor() {
   const [currentStep, setCurrentStep] = useState(0);
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
-  const [subtitleStyle, setSubtitleStyle] = useState({});
+  const [subtitleStyle, setSubtitleStyle] = useState({
+    fontSize: '64px', // Increased from the default (usually 24px)
+    verticalPosition: 50, // Add this line for the new slider
+  });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
 
@@ -132,7 +135,7 @@ export default function MegaEditor() {
                       inputProps={{
                         videoData: videoData,
                         subtitles: subtitles,
-                        subtitleStyle: subtitleStyle,
+                        subtitleStyle: subtitleStyle,  // Pass the entire subtitleStyle object
                         audioSettings: audioSettings,
                       }}
                       controls

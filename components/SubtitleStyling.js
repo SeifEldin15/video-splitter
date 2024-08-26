@@ -3,14 +3,14 @@ import { SketchPicker } from 'react-color';
 import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight } from 'react-icons/fi';
 
 const presets = [
-  { name: 'Classic', style: { fontSize: 24, fontFamily: 'Arial', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.5)', textAlign: 'center', position: 'bottom', textShadow: 'none', animation: 'none' } },
-  { name: 'Bold', style: { fontSize: 28, fontFamily: 'Arial Black', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.7)', textAlign: 'center', position: 'bottom', textShadow: '2px 2px 4px #000000', animation: 'none' } },
-  { name: 'Neon', style: { fontSize: 26, fontFamily: 'Verdana', color: '#00ff00', backgroundColor: 'rgba(0, 0, 0, 0.3)', textAlign: 'center', position: 'bottom', textShadow: '0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 15px #00ff00', animation: 'none' } },
-  { name: 'Retro', style: { fontSize: 22, fontFamily: 'Courier', color: '#ffff00', backgroundColor: 'rgba(0, 0, 0, 0.6)', textAlign: 'left', position: 'bottom', textShadow: '2px 2px 0px #ff00ff', animation: 'slideLeft' } },
-  { name: 'Minimalist', style: { fontSize: 20, fontFamily: 'Helvetica', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.2)', textAlign: 'center', position: 'bottom', textShadow: 'none', animation: 'fadeIn' } },
-  { name: 'Dramatic', style: { fontSize: 30, fontFamily: 'Georgia', color: '#ff0000', backgroundColor: 'rgba(0, 0, 0, 0.8)', textAlign: 'center', position: 'center', textShadow: '0 0 10px #ffffff', animation: 'pop' } },
-  { name: 'Playful', style: { fontSize: 26, fontFamily: 'Comic Sans MS', color: '#ff69b4', backgroundColor: 'rgba(255, 255, 255, 0.7)', textAlign: 'center', position: 'bottom', textShadow: '2px 2px 0px #4b0082', animation: 'bounce' } },
-  { name: 'Elegant', style: { fontSize: 24, fontFamily: 'Garamond', color: '#f0e68c', backgroundColor: 'rgba(0, 0, 0, 0.4)', textAlign: 'center', position: 'bottom', textShadow: '1px 1px 2px #000000', animation: 'slideUp' } },
+  { name: 'Classic', style: { fontSize: 24, fontFamily: 'Arial', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.5)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'none' } },
+  { name: 'Bold', style: { fontSize: 28, fontFamily: 'Arial Black', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.7)', textAlign: 'center', verticalPosition: 50, textShadow: '2px 2px 4px #000000', animation: 'none' } },
+  { name: 'Neon', style: { fontSize: 26, fontFamily: 'Verdana', color: '#00ff00', backgroundColor: 'rgba(0, 0, 0, 0.3)', textAlign: 'center', verticalPosition: 50, textShadow: '0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 15px #00ff00', animation: 'none' } },
+  { name: 'Retro', style: { fontSize: 22, fontFamily: 'Courier', color: '#ffff00', backgroundColor: 'rgba(0, 0, 0, 0.6)', textAlign: 'left', verticalPosition: 50, textShadow: '2px 2px 0px #ff00ff', animation: 'slideLeft' } },
+  { name: 'Minimalist', style: { fontSize: 20, fontFamily: 'Helvetica', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.2)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'fadeIn' } },
+  { name: 'Dramatic', style: { fontSize: 30, fontFamily: 'Georgia', color: '#ff0000', backgroundColor: 'rgba(0, 0, 0, 0.8)', textAlign: 'center', verticalPosition: 50, textShadow: '0 0 10px #ffffff', animation: 'pop' } },
+  { name: 'Playful', style: { fontSize: 26, fontFamily: 'Comic Sans MS', color: '#ff69b4', backgroundColor: 'rgba(255, 255, 255, 0.7)', textAlign: 'center', verticalPosition: 50, textShadow: '2px 2px 0px #4b0082', animation: 'bounce' } },
+  { name: 'Elegant', style: { fontSize: 24, fontFamily: 'Garamond', color: '#f0e68c', backgroundColor: 'rgba(0, 0, 0, 0.4)', textAlign: 'center', verticalPosition: 50, textShadow: '1px 1px 2px #000000', animation: 'slideUp' } },
 ];
 
 const animations = [
@@ -155,17 +155,17 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
-            Subtitle Position
+            Subtitle Vertical Position
           </label>
-          <select
-            value={style.position}
-            onChange={(e) => handleStyleChange('position', e.target.value)}
-            className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-          >
-            <option value="top">Top</option>
-            <option value="center">Center</option>
-            <option value="bottom">Bottom</option>
-          </select>
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={style.verticalPosition}
+            onChange={(e) => handleStyleChange('verticalPosition', parseInt(e.target.value))}
+            className="w-full"
+          />
+          <span className="text-sm text-gray-500">{style.verticalPosition}%</span>
         </div>
 
         <div>
@@ -258,7 +258,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               <div
                 className="h-24 bg-gray-800 flex items-center justify-center"
                 style={{
-                  alignItems: preset.style.position === 'bottom' ? 'flex-end' : preset.style.position === 'center' ? 'center' : 'flex-start',
+                  alignItems: preset.style.verticalPosition === 100 ? 'flex-end' : preset.style.verticalPosition === 50 ? 'center' : 'flex-start',
                 }}
               >
                 <p
@@ -291,7 +291,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
           className="relative w-full h-40 bg-gray-800 rounded-lg overflow-hidden"
           style={{
             display: 'flex',
-            alignItems: style.position === 'bottom' ? 'flex-end' : style.position === 'center' ? 'center' : 'flex-start',
+            alignItems: 'center', // Center vertically
             justifyContent: style.textAlign === 'left' ? 'flex-start' : style.textAlign === 'right' ? 'flex-end' : 'center',
           }}
         >
@@ -306,7 +306,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               textShadow: style.textShadow,
               maxWidth: '80%',
               textTransform: style.textTransform,
-              transform: `rotate(${rotation}deg) scale(${scale})`,
+              transform: `rotate(${rotation}deg) scale(${scale}) translateY(${50 - style.verticalPosition}%)`, // Add translateY
               transition: 'transform 0.3s ease-in-out',
             }}
           >

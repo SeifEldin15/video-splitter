@@ -2,7 +2,7 @@ import { AbsoluteFill, Sequence, Video, Audio, useCurrentFrame, useVideoConfig, 
 
 export const MyComposition = ({ font, fontSize, color, video, subtitles, position, music, musicVolume = 0.2 }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   
   const currentTime = frame / fps;
   const currentSubtitle = subtitles.find(
@@ -24,7 +24,7 @@ export const MyComposition = ({ font, fontSize, color, video, subtitles, positio
 
   const subtitleStyle = {
     fontFamily: font,
-    fontSize: `${fontSize}px`,
+    fontSize: `${fontSize}px`, // Use the scaled fontSize directly
     color: color,
     textShadow: `
       -1px -1px 0 #000,  

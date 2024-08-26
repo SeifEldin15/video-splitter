@@ -26,6 +26,8 @@ export default function UploadAndCrop({ setVideoData }) {
   const [selectedAspectRatio, setSelectedAspectRatio] = useState('16:9');
   const [selectedPreset, setSelectedPreset] = useState(null);
   const videoRef = useRef(null);
+  const [videoDimensions, setVideoDimensions] = useState({ width: 0, height: 0 });
+  const [aspectRatio, setAspectRatio] = useState(16 / 9);
 
   const handleVideoUpload = (event) => {
     const file = event.target.files[0];
@@ -48,7 +50,36 @@ export default function UploadAndCrop({ setVideoData }) {
 
   const handleCropChange = (newCrop, index) => {
     const updatedVideos = [...videos];
-    updatedVideos[index].crop = newCrop;
+    const video = updatedVideos[index];
+    
+    // Ensure the crop doesn't go smaller than the original video dimensions
+    const minWidth = (videoDimensions.width / video.naturalWidth) * 100;
+    const minHeight = (videoDimensions.height / video.naturalHeight) * 100;
+    
+    const adjustedCrop = {
+      ...newCrop,
+      width: Math.max(newCrop.width, minWidth),
+      height: Math.max(newCrop.height, minHeight),
+      x: Math.min(newCrop.x, 100 - minWidth),
+      y: Math.min(newCrop.y, 100 - minHeight),
+    };
+
+    video.crop = adjustedCrop;
+    setVideos(updatedVideos);
+  };
+
+  const handleVideoLoad = (event, index) => {
+    const video = event.target;
+    setVideoDimensions({ width: video.videoWidth, height: video.videoHeight });
+    
+    const updatedVideos = [...videos];
+    updatedVideos[index].naturalWidth = video.videoWidth;
+    updatedVideos[index].naturalHeight = video.videoHeight;
+    
+    // Calculate initial crop based on current aspect ratio
+    const initialCrop = calculateCrop(video.videoWidth, video.videoHeight, aspectRatio);
+    updatedVideos[index].crop = initialCrop;
+    
     setVideos(updatedVideos);
   };
 
@@ -69,7 +100,42 @@ export default function UploadAndCrop({ setVideoData }) {
 
   const handleAspectRatioChange = (ratio) => {
     setSelectedAspectRatio(ratio);
-    setCrop({ ...crop, aspect: aspectRatios[ratio] });
+    const newAspectRatio = aspectRatios[ratio];
+    setAspectRatio(newAspectRatio);
+
+    // Update crop for all videos
+    const updatedVideos = videos.map(video => {
+      const { naturalWidth, naturalHeight } = video;
+      const newCrop = calculateCrop(naturalWidth, naturalHeight, newAspectRatio);
+      return { ...video, crop: newCrop };
+    });
+
+    setVideos(updatedVideos);
+  };
+
+  const calculateCrop = (width, height, aspectRatio) => {
+    let newWidth, newHeight;
+
+    if (width / height > aspectRatio) {
+      // Video is wider than the aspect ratio
+      newHeight = height;
+      newWidth = height * aspectRatio;
+    } else {
+      // Video is taller than the aspect ratio
+      newWidth = width;
+      newHeight = width / aspectRatio;
+    }
+
+    const x = (width - newWidth) / 2;
+    const y = (height - newHeight) / 2;
+
+    return {
+      unit: '%',
+      width: (newWidth / width) * 100,
+      height: (newHeight / height) * 100,
+      x: (x / width) * 100,
+      y: (y / height) * 100,
+    };
   };
 
   const handlePresetSelect = (preset) => {
@@ -179,13 +245,16 @@ export default function UploadAndCrop({ setVideoData }) {
               <ReactCrop
                 crop={video.crop}
                 onChange={(newCrop) => handleCropChange(newCrop, index)}
-                aspect={aspectRatios[selectedAspectRatio]}
+                aspect={aspectRatio}
+                minWidth={100}
+                minHeight={100}
               >
                 <video
                   ref={videoRef}
                   src={video.url}
                   style={{ maxWidth: '100%' }}
                   controls
+                  onLoadedMetadata={(e) => handleVideoLoad(e, index)}
                 />
               </ReactCrop>
               <button

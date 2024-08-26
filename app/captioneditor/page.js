@@ -87,6 +87,8 @@ export default function CaptionEditor() {
     'Palatino', 'Garamond', 'Bookman', 'Comic Sans MS', 'Trebuchet MS', 'Arial Black'
   ];
 
+  const fontSizeScalingFactor = 3;
+
   return (
     <div className="container mx-auto p-6 bg-gray-100 min-h-screen">
       <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Caption Editor</h1>
@@ -134,7 +136,7 @@ export default function CaptionEditor() {
                 <input
                   type="range"
                   min="0"
-                  max="100"
+                  max="72"
                   value={musicVolume}
                   onChange={(e) => setMusicVolume(Number(e.target.value))}
                   className="w-full"
@@ -206,7 +208,16 @@ export default function CaptionEditor() {
                   <Player
                     ref={setPlayerRefCallback}
                     component={MyComposition}
-                    inputProps={{ font, fontSize, color, video, subtitles, position, music, musicVolume: musicVolume / 100 }}
+                    inputProps={{ 
+                      font, 
+                      fontSize: fontSize * fontSizeScalingFactor, // This will now be a much larger number
+                      color, 
+                      video, 
+                      subtitles, 
+                      position, 
+                      music, 
+                      musicVolume: musicVolume / 100 
+                    }}
                     durationInFrames={300}
                     compositionWidth={1080}
                     compositionHeight={1920}
