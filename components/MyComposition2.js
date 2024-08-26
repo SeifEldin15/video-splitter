@@ -1,6 +1,8 @@
-import { AbsoluteFill, Sequence, Video, Audio, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
+import { AbsoluteFill, Sequence, Video, Audio, useCurrentFrame, useVideoConfig } from 'remotion';
 
 export const MyComposition2 = ({ videoData, subtitles = [], subtitleStyle = {}, audioSettings }) => {
+  console.log("MyComposition2 props:", { videoData, subtitles, subtitleStyle, audioSettings });
+
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   
@@ -10,62 +12,60 @@ export const MyComposition2 = ({ videoData, subtitles = [], subtitleStyle = {}, 
     (subtitle) => currentTime >= subtitle.start && currentTime <= subtitle.end
   );
 
-  const fadeInDuration = 10; // Duration of fade-in animation in frames
-
-  const opacity = spring({
-    frame: frame % fadeInDuration,
-    from: 0,
-    to: 1,
-    fps,
-    config: {
-      damping: 100,
-      stiffness: 200,
-    },
-  });
-
-  const subtitleStyleWithDefaults = {
-    fontFamily: font,
-    fontSize: `${fontSize}px`,
-    color: color,
-    textShadow: `
-      -1px -1px 0 #000,  
-       1px -1px 0 #000,
-      -1px  1px 0 #000,
-       1px  1px 0 #000,
-       0 0 10px #FFF
-    `,
-    textAlign: 'center',
-    width: '100%',
-    padding: '20px',
-    position: 'absolute',
-    ...(position === 'bottom' ? { bottom: 200 } : { top: '50%', transform: 'translateY(-50%)' }),
-    opacity: opacity,
-    ...subtitleStyle,
-  };
-
   const renderVideos = () => {
-    if (!videoData || !videoData.videos) return null;
-
-    if (videoData.videoType === 'single' || videoData.videos.length === 1) {
-      return <Video src={videoData.videos[0].url} />;
-    } else if (videoData.videoType === 'split' && videoData.videos.length === 2) {
-      if (videoData.joinType === 'vertical') {
-        return (
-          <>
-            <Video src={videoData.videos[0].url} style={{ width: '50%', height: '100%', objectFit: 'cover' }} />
-            <Video src={videoData.videos[1].url} style={{ width: '50%', height: '100%', objectFit: 'cover', marginLeft: '50%' }} />
-          </>
-        );
-      } else if (videoData.joinType === 'horizontal') {
-        return (
-          <>
-            <Video src={videoData.videos[0].url} style={{ width: '100%', height: '50%', objectFit: 'cover' }} />
-            <Video src={videoData.videos[1].url} style={{ width: '100%', height: '50%', objectFit: 'cover', marginTop: '50%' }} />
-          </>
-        );
-      }
+    if (!videoData || !videoData.videos || videoData.videos.length === 0) {
+      console.warn("No valid video data provided");
+      return <div style={{ color: 'white', padding: '20px' }}>No video data available</div>;
     }
-    return null;
+
+    const renderVideo = (video, index) => {
+      const crop = video.crop || { unit: '%', width: 100, height: 100, x: 0, y: 0 };
+      const cropPercentage = {
+        x: crop.unit === 'px' ? (crop.x / video.width) * 100 : crop.x,
+        y: crop.unit === 'px' ? (crop.y / video.height) * 100 : crop.y,
+        width: crop.unit === 'px' ? (crop.width / video.width) * 100 : crop.width,
+        height: crop.unit === 'px' ? (crop.height / video.height) * 100 : crop.height,
+      };
+
+      const videoStyle = {
+        position: 'absolute',
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
+      };
+
+      const containerStyle = {
+        position: 'absolute',
+        overflow: 'hidden',
+        width: '100%',
+        height: '100%',
+      };
+
+      if (videoData.videoType === 'split') {
+        if (videoData.joinType === 'vertical') {
+          containerStyle.width = '50%';
+          containerStyle.left = index === 0 ? '0%' : '50%';
+        } else if (videoData.joinType === 'horizontal') {
+          containerStyle.height = '50%';
+          containerStyle.top = index === 0 ? '0%' : '50%';
+        }
+      }
+
+      return (
+        <div key={index} style={containerStyle}>
+          <Video
+            src={video.url}
+            style={{
+              ...videoStyle,
+              transform: `scale(${100 / cropPercentage.width}, ${100 / cropPercentage.height})`,
+              transformOrigin: `${cropPercentage.x}% ${cropPercentage.y}%`,
+            }}
+          />
+        </div>
+      );
+    };
+
+    return videoData.videos.map(renderVideo);
   };
 
   return (
@@ -73,7 +73,17 @@ export const MyComposition2 = ({ videoData, subtitles = [], subtitleStyle = {}, 
       {renderVideos()}
       {currentSubtitle && (
         <Sequence from={0}>
-          <div style={subtitleStyleWithDefaults}>
+          <div style={{
+            position: 'absolute',
+            bottom: 50,
+            left: 0,
+            right: 0,
+            textAlign: 'center',
+            fontSize: '24px',
+            color: 'white',
+            textShadow: '0 0 5px black',
+            ...subtitleStyle,
+          }}>
             {currentSubtitle.text}
           </div>
         </Sequence>

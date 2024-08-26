@@ -51,6 +51,33 @@ export default function MegaEditor() {
     setPlayerRef(ref);
   }, []);
 
+  const getCompositionDimensions = () => {
+    if (!videoData || !videoData.aspectRatio) return { width: 1920, height: 1080 };
+
+    const [widthRatio, heightRatio] = videoData.aspectRatio.split(':').map(Number);
+    const baseWidth = 1920;
+    const height = Math.round((baseWidth / widthRatio) * heightRatio);
+    return { width: baseWidth, height };
+  };
+
+  const getCropStyle = () => {
+    if (!videoData || !videoData.videos || videoData.videos.length === 0) return {};
+
+    const video = videoData.videos[0];
+    const crop = video.crop || { unit: '%', width: 100, height: 100, x: 0, y: 0 };
+
+    const cropPercentage = {
+      x: crop.unit === 'px' ? (crop.x / video.width) * 100 : crop.x,
+      y: crop.unit === 'px' ? (crop.y / video.height) * 100 : crop.y,
+      width: crop.unit === 'px' ? (crop.width / video.width) * 100 : crop.width,
+      height: crop.unit === 'px' ? (crop.height / video.height) * 100 : crop.height,
+    };
+
+    return {
+      clipPath: `inset(${cropPercentage.y}% ${100 - cropPercentage.x - cropPercentage.width}% ${100 - cropPercentage.y - cropPercentage.height}% ${cropPercentage.x}%)`,
+    };
+  };
+
   return (
     <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
@@ -84,49 +111,43 @@ export default function MegaEditor() {
               </div>
             </div>
             <div className="w-full lg:w-1/2">
-              {videoData && (
-                <div className="bg-gray-50 p-6 rounded-lg shadow-md">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-4">Preview</h2>
-                  <Player
-                    ref={setPlayerRefCallback}
-                    component={MyComposition2}
-                    durationInFrames={300}
-                    fps={30}
-                    compositionWidth={1920}
-                    compositionHeight={1080}
-                    style={{
-                      width: '100%',
-                      height: 'auto',
-                    }}
-                    inputProps={{
-                      videoData: videoData,
-                      subtitles: subtitles,
-                      subtitleStyle: subtitleStyle,
-                      audioSettings: audioSettings,
-                    }}
-                    controls
-                    loop
-                    autoPlay
-                    allowFullscreen
-                    clickToPlay
-                    doubleClickToFullscreen
-                  />
-                  <div className="mt-4 flex justify-center space-x-4">
-                    <button
-                      onClick={() => playerRef?.seekTo(0)}
-                      className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Restart
-                    </button>
-                    <button
-                      onClick={() => playerRef?.toggle()}
-                      className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                      Play/Pause
-                    </button>
+              <div className="bg-gray-50 p-6 rounded-lg shadow-md">
+                <h2 className="text-xl font-semibold text-gray-900 mb-4">Preview</h2>
+                {videoData ? (
+                  <div style={{ position: 'relative', width: '100%', paddingTop: `${(getCompositionDimensions().height / getCompositionDimensions().width) * 100}%` }}>
+                    <Player
+                      ref={setPlayerRefCallback}
+                      component={MyComposition2}
+                      durationInFrames={300}
+                      fps={30}
+                      compositionWidth={getCompositionDimensions().width}
+                      compositionHeight={getCompositionDimensions().height}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                      }}
+                      inputProps={{
+                        videoData: videoData,
+                        subtitles: subtitles,
+                        subtitleStyle: subtitleStyle,
+                        audioSettings: audioSettings,
+                      }}
+                      controls
+                      loop
+                      autoPlay
+                      allowFullscreen
+                      clickToPlay
+                      doubleClickToFullscreen
+                    />
                   </div>
-                </div>
-              )}
+                ) : (
+                  <p className="text-gray-500">Upload a video to see the preview</p>
+                )}
+                {/* ... Restart and Play/Pause buttons ... */}
+              </div>
             </div>
           </div>
 
