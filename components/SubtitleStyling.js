@@ -32,8 +32,8 @@ const textCaseOptions = [
   { name: 'Lowercase', value: 'lowercase' },
 ];
 
-export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle }) {
-  const [style, setStyle] = useState({
+export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle, state, setState }) {
+  const [style, setStyle] = useState(state?.style || {
     ...presets[0].style,
     textTransform: 'none',
     randomRotation: false,
@@ -64,10 +64,15 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     };
   }, [style.randomRotation, style.zoom]);
 
+  useEffect(() => {
+    setState({ style });
+  }, [style]);
+
   const handleStyleChange = (key, value) => {
     const newStyle = { ...style, [key]: value };
     setStyle(newStyle);
     setSubtitleStyle(newStyle);
+    setState({ style: newStyle });
   };
 
   const fontFamilies = ['Arial', 'Helvetica', 'Times New Roman', 'Courier', 'Verdana', 'Georgia', 'Palatino', 'Garamond', 'Bookman', 'Comic Sans MS', 'Trebuchet MS', 'Arial Black', 'Impact'];

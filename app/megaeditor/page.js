@@ -27,24 +27,55 @@ export default function MegaEditor() {
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
 
+  const [uploadAndCropState, setUploadAndCropState] = useState(null);
+  const [transcribeState, setTranscribeState] = useState(null);
+  const [subtitleStylingState, setSubtitleStylingState] = useState(null);
+  const [generateVideoState, setGenerateVideoState] = useState(null);
+
   const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
 
   const renderStep = () => {
     switch (currentStep) {
       case 0:
-        return <UploadAndCrop setVideoData={setVideoData} />;
+        return (
+          <UploadAndCrop
+            setVideoData={setVideoData}
+            state={uploadAndCropState}
+            setState={setUploadAndCropState}
+          />
+        );
       case 1:
-        return <Transcribe videoData={videoData} setSubtitles={setSubtitles} prevStep={prevStep} />;
+        return (
+          <Transcribe
+            videoData={videoData}
+            setSubtitles={setSubtitles}
+            prevStep={prevStep}
+            state={transcribeState}
+            setState={setTranscribeState}
+          />
+        );
       case 2:
-        return <SubtitleStyling videoData={videoData} subtitles={subtitles} setSubtitleStyle={setSubtitleStyle} />;
+        return (
+          <SubtitleStyling
+            videoData={videoData}
+            subtitles={subtitles}
+            setSubtitleStyle={setSubtitleStyle}
+            state={subtitleStylingState}
+            setState={setSubtitleStylingState}
+          />
+        );
       case 3:
-        return <GenerateVideo 
-          videoData={videoData} 
-          subtitles={subtitles} 
-          subtitleStyle={subtitleStyle} 
-          setAudioSettings={setAudioSettings}
-        />;
+        return (
+          <GenerateVideo 
+            videoData={videoData} 
+            subtitles={subtitles} 
+            subtitleStyle={subtitleStyle} 
+            setAudioSettings={setAudioSettings}
+            state={generateVideoState}
+            setState={setGenerateVideoState}
+          />
+        );
       default:
         return null;
     }

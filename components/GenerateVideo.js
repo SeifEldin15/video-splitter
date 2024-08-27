@@ -17,7 +17,9 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, set
   const [selectedAudio, setSelectedAudio] = useState(null);
   const [customAudio, setCustomAudio] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [audioVolume, setAudioVolume] = useState(1); // New state for audio volume
   const audioRef = useRef(null);
+  
 
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
@@ -62,6 +64,15 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, set
       }
       setIsPlaying(!isPlaying);
     }
+  };
+
+  const handleVolumeChange = (e) => {
+    const newVolume = parseFloat(e.target.value);
+    setAudioVolume(newVolume);
+    if (audioRef.current) {
+      audioRef.current.volume = newVolume;
+    }
+    setAudioSettings(prevSettings => ({ ...prevSettings, volume: newVolume }));
   };
 
   return (
@@ -157,6 +168,23 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, set
               )}
             </div>
             {customAudio && <p className="mt-2 text-sm text-gray-500">{customAudio.name}</p>}
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Background Audio Volume
+            </label>
+            <div className="flex items-center space-x-4">
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={audioVolume}
+                onChange={handleVolumeChange}
+                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+              />
+              <span className="text-sm text-gray-600">{Math.round(audioVolume * 100)}%</span>
+            </div>
           </div>
         </div>
       </div>

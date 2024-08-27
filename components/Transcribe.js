@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo } from 'react-icons/fi';
 
-export default function Transcribe({ videoData, setSubtitles, prevStep }) {
-  const [transcriptionMethod, setTranscriptionMethod] = useState('upload');
-  const [srtFile, setSrtFile] = useState(null);
-  const [srtContent, setSrtContent] = useState('');
-  const [isTranscribing, setIsTranscribing] = useState(false);
-  const [selectedVideo, setSelectedVideo] = useState('top');
-  const [parsedSubtitles, setParsedSubtitles] = useState([]);
+export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
+  const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'upload');
+  const [srtFile, setSrtFile] = useState(state?.srtFile || null);
+  const [srtContent, setSrtContent] = useState(state?.srtContent || '');
+  const [isTranscribing, setIsTranscribing] = useState(state?.isTranscribing || false);
+  const [selectedVideo, setSelectedVideo] = useState(state?.selectedVideo || 'top');
+  const [parsedSubtitles, setParsedSubtitles] = useState(state?.parsedSubtitles || []);
 
   useEffect(() => {
     if (srtContent) {
@@ -16,6 +16,17 @@ export default function Transcribe({ videoData, setSubtitles, prevStep }) {
       setSubtitles(parsed);
     }
   }, [srtContent, setSubtitles]);
+
+  useEffect(() => {
+    setState({
+      transcriptionMethod,
+      srtFile,
+      srtContent,
+      isTranscribing,
+      selectedVideo,
+      parsedSubtitles,
+    });
+  }, [transcriptionMethod, srtFile, srtContent, isTranscribing, selectedVideo, parsedSubtitles]);
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
@@ -136,7 +147,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep }) {
                 <div className="flex text-sm text-gray-600">
                   <label
                     htmlFor="srt"
-                    className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500"
+                    className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-500"
                   >
                     <span>Upload a file</span>
                     <input id="srt" name="srt" type="file" className="sr-only" accept=".srt" onChange={handleFileUpload} />

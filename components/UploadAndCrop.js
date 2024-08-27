@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Player } from '@remotion/player';
 import ReactCrop from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
@@ -18,16 +18,26 @@ const gamePresets = [
   { name: 'PUBG Mobile', aspectRatio: '9:16', url: '/presets/pubg-mobile.mp4' },
 ];
 
-export default function UploadAndCrop({ setVideoData }) {
-  const [videos, setVideos] = useState([]);
-  const [videoType, setVideoType] = useState(null);
-  const [joinType, setJoinType] = useState(null);
+export default function UploadAndCrop({ setVideoData, state, setState }) {
+  const [videos, setVideos] = useState(state?.videos || []);
+  const [videoType, setVideoType] = useState(state?.videoType || null);
+  const [joinType, setJoinType] = useState(state?.joinType || null);
   const [crop, setCrop] = useState({ unit: '%', width: 100, height: 100 });
   const [selectedAspectRatio, setSelectedAspectRatio] = useState('16:9');
-  const [selectedPreset, setSelectedPreset] = useState(null);
+  const [selectedPreset, setSelectedPreset] = useState(state?.selectedPreset || null);
   const videoRef = useRef(null);
   const [videoDimensions, setVideoDimensions] = useState({ width: 0, height: 0 });
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
+
+  useEffect(() => {
+    setState({
+      videos,
+      videoType,
+      joinType,
+      selectedPreset,
+      aspectRatio,
+    });
+  }, [videos, videoType, joinType, selectedPreset, aspectRatio]);
 
   const handleVideoUpload = (event) => {
     const file = event.target.files[0];
