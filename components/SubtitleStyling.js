@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { SketchPicker } from 'react-color';
-import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight } from 'react-icons/fi';
+import { ChromePicker } from 'react-color';
+import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid } from 'react-icons/fi';
 
 const presets = [
   { name: 'Classic', style: { fontSize: 24, fontFamily: 'Arial', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.5)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'none' } },
@@ -42,6 +42,9 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 
   const [rotation, setRotation] = useState(0);
   const [scale, setScale] = useState(1);
+  const [showTextColorPicker, setShowTextColorPicker] = useState(false);
+  const [showBgColorPicker, setShowBgColorPicker] = useState(false);
+  const [activeTab, setActiveTab] = useState('custom');
 
   useEffect(() => {
     let rotationInterval, zoomInterval;
@@ -78,245 +81,357 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   const fontFamilies = ['Arial', 'Helvetica', 'Times New Roman', 'Courier', 'Verdana', 'Georgia', 'Palatino', 'Garamond', 'Bookman', 'Comic Sans MS', 'Trebuchet MS', 'Arial Black', 'Impact'];
 
   return (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-bold text-gray-900">Subtitle Styling</h2>
-      
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Font Size
-          </label>
-          <input
-            type="range"
-            min="12"
-            max="72"
-            value={style.fontSize}
-            onChange={(e) => handleStyleChange('fontSize', parseInt(e.target.value))}
-            className="w-full"
-          />
-          <span className="text-sm text-gray-500">{style.fontSize}px</span>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Font Family
-          </label>
-          <select
-            value={style.fontFamily}
-            onChange={(e) => handleStyleChange('fontFamily', e.target.value)}
-            className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-          >
-            {fontFamilies.map((font) => (
-              <option key={font} value={font}>{font}</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Text Color
-          </label>
-          <SketchPicker
-            color={style.color}
-            onChangeComplete={(color) => handleStyleChange('color', color.hex)}
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Background Color
-          </label>
-          <SketchPicker
-            color={style.backgroundColor}
-            onChangeComplete={(color) => handleStyleChange('backgroundColor', `rgba(${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}, ${color.rgb.a})`)}
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Text Alignment
-          </label>
-          <div className="flex space-x-4">
-            <button
-              onClick={() => handleStyleChange('textAlign', 'left')}
-              className={`p-2 rounded ${style.textAlign === 'left' ? 'bg-indigo-600 text-white' : 'bg-gray-200'}`}
-            >
-              <FiAlignLeft />
-            </button>
-            <button
-              onClick={() => handleStyleChange('textAlign', 'center')}
-              className={`p-2 rounded ${style.textAlign === 'center' ? 'bg-indigo-600 text-white' : 'bg-gray-200'}`}
-            >
-              <FiAlignCenter />
-            </button>
-            <button
-              onClick={() => handleStyleChange('textAlign', 'right')}
-              className={`p-2 rounded ${style.textAlign === 'right' ? 'bg-indigo-600 text-white' : 'bg-gray-200'}`}
-            >
-              <FiAlignRight />
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Subtitle Vertical Position
-          </label>
-          <input
-            type="range"
-            min="0"
-            max="100"
-            value={style.verticalPosition}
-            onChange={(e) => handleStyleChange('verticalPosition', parseInt(e.target.value))}
-            className="w-full"
-          />
-          <span className="text-sm text-gray-500">{style.verticalPosition}%</span>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Text Shadow
-          </label>
-          <div className="flex space-x-4">
-            <input
-              type="text"
-              value={style.textShadow || 'none'}
-              onChange={(e) => handleStyleChange('textShadow', e.target.value)}
-              className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-              placeholder="e.g. 2px 2px 4px #000000"
-            />
-            <SketchPicker
-              color={style.textShadow ? style.textShadow.split(' ').pop() : '#000000'}
-              onChangeComplete={(color) => {
-                const shadowParts = (style.textShadow || '2px 2px 4px #000000').split(' ');
-                shadowParts[shadowParts.length - 1] = color.hex;
-                handleStyleChange('textShadow', shadowParts.join(' '));
-              }}
-            />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Animation
-          </label>
-          <select
-            value={style.animation}
-            onChange={(e) => handleStyleChange('animation', e.target.value)}
-            className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-          >
-            {animations.map((anim) => (
-              <option key={anim.value} value={anim.value}>{anim.name}</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label className="flex items-center space-x-3 text-sm font-medium text-gray-700">
-            <input
-              type="checkbox"
-              checked={style.randomRotation}
-              onChange={(e) => handleStyleChange('randomRotation', e.target.checked)}
-              className="form-checkbox h-5 w-5 text-indigo-600"
-            />
-            <span>Random Rotation Effect</span>
-          </label>
-        </div>
-
-        <div>
-          <label className="flex items-center space-x-3 text-sm font-medium text-gray-700">
-            <input
-              type="checkbox"
-              checked={style.zoom}
-              onChange={(e) => handleStyleChange('zoom', e.target.checked)}
-              className="form-checkbox h-5 w-5 text-indigo-600"
-            />
-            <span>Zoom Animation Effect</span>
-          </label>
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-2">
-            Text Case
-          </label>
-          <select
-            value={style.textTransform}
-            onChange={(e) => handleStyleChange('textTransform', e.target.value)}
-            className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-          >
-            {textCaseOptions.map((option) => (
-              <option key={option.value} value={option.value}>{option.name}</option>
-            ))}
-          </select>
-        </div>
+    <div className="bg-white shadow-xl rounded-lg overflow-hidden">
+      <div className="px-4 py-5 sm:px-6">
+        <h3 className="text-lg leading-6 font-medium text-gray-900">Subtitle Styling</h3>
       </div>
-
-      <div className="mt-8">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Preset Styles</h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {presets.map((preset) => (
-            <div
-              key={preset.name}
-              className="cursor-pointer border rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300"
-              onClick={() => setStyle({ ...preset.style, textTransform: style.textTransform })}
-            >
-              <div
-                className="h-24 bg-gray-800 flex items-center justify-center"
-                style={{
-                  alignItems: preset.style.verticalPosition === 100 ? 'flex-end' : preset.style.verticalPosition === 50 ? 'center' : 'flex-start',
-                }}
+      <div className="border-t border-gray-200">
+        <div className="px-4 py-5 sm:p-6">
+          <div className="mb-6">
+            <div className="sm:hidden">
+              <select
+                className="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                value={activeTab}
+                onChange={(e) => setActiveTab(e.target.value)}
               >
-                <p
-                  className={`p-2 ${getAnimationClass(preset.style.animation)}`}
-                  style={{
-                    fontFamily: preset.style.fontFamily,
-                    fontSize: `${preset.style.fontSize / 2}px`,
-                    color: preset.style.color,
-                    backgroundColor: preset.style.backgroundColor,
-                    textAlign: preset.style.textAlign,
-                    textShadow: preset.style.textShadow,
-                    maxWidth: '90%',
-                    textTransform: style.textTransform,
-                  }}
-                >
-                  Sample text
-                </p>
-              </div>
-              <div className="p-2 bg-white">
-                <p className="text-sm font-medium text-gray-900">{preset.name}</p>
+                <option value="custom">Custom</option>
+                <option value="presets">Presets</option>
+              </select>
+            </div>
+            <div className="hidden sm:block">
+              <div className="border-b border-gray-200">
+                <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+                  <button
+                    className={`${
+                      activeTab === 'custom'
+                        ? 'border-indigo-500 text-indigo-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+                    onClick={() => setActiveTab('custom')}
+                  >
+                    <FiSliders className="mr-2 h-5 w-5 inline-block" />
+                    Custom
+                  </button>
+                  <button
+                    className={`${
+                      activeTab === 'presets'
+                        ? 'border-indigo-500 text-indigo-600'
+                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                    } whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm`}
+                    onClick={() => setActiveTab('presets')}
+                  >
+                    <FiGrid className="mr-2 h-5 w-5 inline-block" />
+                    Presets
+                  </button>
+                </nav>
               </div>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
 
-      <div className="mt-8">
-        <h3 className="text-lg font-medium text-gray-900 mb-4">Preview</h3>
-        <div
-          className="relative w-full h-40 bg-gray-800 rounded-lg overflow-hidden"
-          style={{
-            display: 'flex',
-            alignItems: 'center', // Center vertically
-            justifyContent: style.textAlign === 'left' ? 'flex-start' : style.textAlign === 'right' ? 'flex-end' : 'center',
-          }}
-        >
-          <p
-            className={`p-4 ${getAnimationClass(style.animation)}`}
-            style={{
-              fontFamily: style.fontFamily,
-              fontSize: `${style.fontSize}px`,
-              color: style.color,
-              backgroundColor: style.backgroundColor,
-              textAlign: style.textAlign,
-              textShadow: style.textShadow,
-              maxWidth: '80%',
-              textTransform: style.textTransform,
-              transform: `rotate(${rotation}deg) scale(${scale}) translateY(${50 - style.verticalPosition}%)`, // Add translateY
-              transition: 'transform 0.3s ease-in-out',
-            }}
-          >
-            Sample subtitle text
-          </p>
+          {activeTab === 'custom' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                <div className="sm:col-span-3">
+                  <label htmlFor="font-size" className="block text-sm font-medium text-gray-700">
+                    Font Size
+                  </label>
+                  <div className="mt-1 flex rounded-md shadow-sm">
+                    <input
+                      type="range"
+                      id="font-size"
+                      min="12"
+                      max="72"
+                      value={style.fontSize}
+                      onChange={(e) => handleStyleChange('fontSize', parseInt(e.target.value))}
+                      className="flex-grow focus:ring-indigo-500 focus:border-indigo-500 block w-full rounded-md sm:text-sm border-gray-300"
+                    />
+                    <span className="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                      {style.fontSize}px
+                    </span>
+                  </div>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label htmlFor="font-family" className="block text-sm font-medium text-gray-700">
+                    Font Family
+                  </label>
+                  <select
+                    id="font-family"
+                    value={style.fontFamily}
+                    onChange={(e) => handleStyleChange('fontFamily', e.target.value)}
+                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  >
+                    {fontFamilies.map((font) => (
+                      <option key={font} value={font}>{font}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label htmlFor="text-color" className="block text-sm font-medium text-gray-700">
+                    Text Color
+                  </label>
+                  <div className="mt-1 relative">
+                    <button
+                      type="button"
+                      className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                      onClick={() => setShowTextColorPicker(!showTextColorPicker)}
+                    >
+                      <span className="flex items-center">
+                        <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.color }}></span>
+                        <span className="block truncate">{style.color}</span>
+                      </span>
+                    </button>
+                    {showTextColorPicker && (
+                      <div className="absolute z-10 mt-1">
+                        <ChromePicker
+                          color={style.color}
+                          onChange={(color) => handleStyleChange('color', color.hex)}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label htmlFor="bg-color" className="block text-sm font-medium text-gray-700">
+                    Background Color
+                  </label>
+                  <div className="mt-1 relative">
+                    <button
+                      type="button"
+                      className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                      onClick={() => setShowBgColorPicker(!showBgColorPicker)}
+                    >
+                      <span className="flex items-center">
+                        <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.backgroundColor }}></span>
+                        <span className="block truncate">{style.backgroundColor}</span>
+                      </span>
+                    </button>
+                    {showBgColorPicker && (
+                      <div className="absolute z-10 mt-1">
+                        <ChromePicker
+                          color={style.backgroundColor}
+                          onChange={(color) => handleStyleChange('backgroundColor', `rgba(${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}, ${color.rgb.a})`)}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label className="block text-sm font-medium text-gray-700">Text Alignment</label>
+                  <div className="mt-1">
+                    <div className="flex rounded-md shadow-sm">
+                      <button
+                        type="button"
+                        onClick={() => handleStyleChange('textAlign', 'left')}
+                        className={`${
+                          style.textAlign === 'left'
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-white text-gray-700'
+                        } relative inline-flex items-center px-4 py-2 rounded-l-md border border-gray-300 text-sm font-medium hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500`}
+                      >
+                        <FiAlignLeft className="h-5 w-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStyleChange('textAlign', 'center')}
+                        className={`${
+                          style.textAlign === 'center'
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-white text-gray-700'
+                        } relative inline-flex items-center px-4 py-2 border-t border-b border-gray-300 text-sm font-medium hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500`}
+                      >
+                        <FiAlignCenter className="h-5 w-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStyleChange('textAlign', 'right')}
+                        className={`${
+                          style.textAlign === 'right'
+                            ? 'bg-indigo-600 text-white'
+                            : 'bg-white text-gray-700'
+                        } relative inline-flex items-center px-4 py-2 rounded-r-md border border-gray-300 text-sm font-medium hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500`}
+                      >
+                        <FiAlignRight className="h-5 w-5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label htmlFor="vertical-position" className="block text-sm font-medium text-gray-700">
+                    Vertical Position
+                  </label>
+                  <div className="mt-1 flex rounded-md shadow-sm">
+                    <input
+                      type="range"
+                      id="vertical-position"
+                      min="0"
+                      max="100"
+                      value={style.verticalPosition}
+                      onChange={(e) => handleStyleChange('verticalPosition', parseInt(e.target.value))}
+                      className="flex-grow focus:ring-indigo-500 focus:border-indigo-500 block w-full rounded-md sm:text-sm border-gray-300"
+                    />
+                    <span className="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                      {style.verticalPosition}%
+                    </span>
+                  </div>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label htmlFor="text-shadow" className="block text-sm font-medium text-gray-700">
+                    Text Shadow
+                  </label>
+                  <div className="mt-1">
+                    <input
+                      type="text"
+                      id="text-shadow"
+                      value={style.textShadow || 'none'}
+                      onChange={(e) => handleStyleChange('textShadow', e.target.value)}
+                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                      placeholder="e.g. 2px 2px 4px #000000"
+                    />
+                  </div>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label htmlFor="animation" className="block text-sm font-medium text-gray-700">
+                    Animation
+                  </label>
+                  <select
+                    id="animation"
+                    value={style.animation}
+                    onChange={(e) => handleStyleChange('animation', e.target.value)}
+                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  >
+                    {animations.map((anim) => (
+                      <option key={anim.value} value={anim.value}>{anim.name}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <div className="flex items-start">
+                    <div className="flex items-center h-5">
+                      <input
+                        id="random-rotation"
+                        type="checkbox"
+                        checked={style.randomRotation}
+                        onChange={(e) => handleStyleChange('randomRotation', e.target.checked)}
+                        className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                      />
+                    </div>
+                    <div className="ml-3 text-sm">
+                      <label htmlFor="random-rotation" className="font-medium text-gray-700">Random Rotation Effect</label>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <div className="flex items-start">
+                    <div className="flex items-center h-5">
+                      <input
+                        id="zoom"
+                        type="checkbox"
+                        checked={style.zoom}
+                        onChange={(e) => handleStyleChange('zoom', e.target.checked)}
+                        className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                      />
+                    </div>
+                    <div className="ml-3 text-sm">
+                      <label htmlFor="zoom" className="font-medium text-gray-700">Zoom Animation Effect</label>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="sm:col-span-3">
+                  <label htmlFor="text-case" className="block text-sm font-medium text-gray-700">
+                    Text Case
+                  </label>
+                  <select
+                    id="text-case"
+                    value={style.textTransform}
+                    onChange={(e) => handleStyleChange('textTransform', e.target.value)}
+                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                  >
+                    {textCaseOptions.map((option) => (
+                      <option key={option.value} value={option.value}>{option.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'presets' && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+              {presets.map((preset) => (
+                <div
+                  key={preset.name}
+                  className="cursor-pointer border rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300"
+                  onClick={() => setStyle({ ...preset.style, textTransform: style.textTransform })}
+                >
+                  <div
+                    className="h-20 bg-gray-800 flex items-center justify-center"
+                    style={{
+                      alignItems: preset.style.verticalPosition === 100 ? 'flex-end' : preset.style.verticalPosition === 50 ? 'center' : 'flex-start',
+                    }}
+                  >
+                    <p
+                      className={`p-2 ${getAnimationClass(preset.style.animation)}`}
+                      style={{
+                        fontFamily: preset.style.fontFamily,
+                        fontSize: `${preset.style.fontSize / 2}px`,
+                        color: preset.style.color,
+                        backgroundColor: preset.style.backgroundColor,
+                        textAlign: preset.style.textAlign,
+                        textShadow: preset.style.textShadow,
+                        maxWidth: '90%',
+                        textTransform: style.textTransform,
+                      }}
+                    >
+                      Sample
+                    </p>
+                  </div>
+                  <div className="p-2 bg-white">
+                    <p className="text-sm font-medium text-gray-900">{preset.name}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-8">
+            <h3 className="text-lg font-medium text-gray-900 mb-4">Preview</h3>
+            <div
+              className="relative w-full h-40 bg-gray-800 rounded-lg overflow-hidden"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: style.textAlign === 'left' ? 'flex-start' : style.textAlign === 'right' ? 'flex-end' : 'center',
+              }}
+            >
+              <p
+                className={`p-4 ${getAnimationClass(style.animation)}`}
+                style={{
+                  fontFamily: style.fontFamily,
+                  fontSize: `${style.fontSize}px`,
+                  color: style.color,
+                  backgroundColor: style.backgroundColor,
+                  textAlign: style.textAlign,
+                  textShadow: style.textShadow,
+                  maxWidth: '80%',
+                  textTransform: style.textTransform,
+                  transform: `rotate(${rotation}deg) scale(${scale}) translateY(${50 - style.verticalPosition}%)`,
+                  transition: 'transform 0.3s ease-in-out',
+                }}
+              >
+                Sample subtitle text
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
