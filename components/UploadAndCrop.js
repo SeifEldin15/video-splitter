@@ -100,15 +100,20 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
     const newVideo = {
       file: null,
       url: preset.url,
+      position: joinType === 'vertical' ? 'right' : 'bottom',
       crop: { unit: '%', width: 100, height: 100 },
     };
-    setVideos([...videos, newVideo]);
+    setVideos(prevVideos => {
+      const updatedVideos = prevVideos.filter(v => v.position !== newVideo.position);
+      return [...updatedVideos, newVideo];
+    });
   };
 
   const handleNext = () => {
     const processedVideos = videos.map(video => ({
       file: video.file,
       url: video.url,
+      position: video.position,
       crop: croppedAreaPixels,
     }));
     setVideoData({
@@ -116,6 +121,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
       videoType,
       joinType,
       aspectRatio: selectedAspectRatio,
+      selectedPreset,
     });
   };
 
@@ -124,7 +130,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
 
   const renderStepIndicator = () => (
     <div className="flex justify-between items-center mb-8">
-      {[1, 2, 3, 4].map((s) => (
+      {[1, 2, 3, 4, 5].map((s) => (
         <div key={s} className="flex flex-col items-center">
           <div className={`w-8 h-8 rounded-full flex items-center justify-center ${s <= step ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-600'}`}>
             {s}
@@ -142,9 +148,11 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
       case 2:
         return videoType === 'split' ? renderSplitTypeSelection() : renderAspectRatioSelection();
       case 3:
-        return videoType === 'split' ? renderAspectRatioSelection() : renderUploadSection();
+        return renderAspectRatioSelection();
       case 4:
-        return renderUploadSection();
+        return videoType === 'split' ? renderSplitUploadAndPreset() : renderUploadSection();
+      case 5:
+        return renderCropSection();
       default:
         return null;
     }
@@ -210,6 +218,34 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
             <span className="text-sm mt-1">{ratio}</span>
           </button>
         ))}
+      </div>
+    </div>
+  );
+
+  const renderSplitUploadAndPreset = () => (
+    <div className="space-y-8">
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold">Upload First Video</h3>
+        <div className="grid grid-cols-1 gap-4">
+          {renderUploadButton(joinType === 'vertical' ? 'left' : 'top')}
+        </div>
+      </div>
+      <div className="space-y-4">
+        <h3 className="text-lg font-semibold">Select Preset for Second Video</h3>
+        <div className="grid grid-cols-2 gap-4">
+          {gamePresets.map((preset) => (
+            <button
+              key={preset.name}
+              onClick={() => handlePresetSelect(preset)}
+              className={`flex flex-col items-center justify-center p-4 border-2 rounded-lg transition-colors duration-200 ${
+                selectedPreset?.name === preset.name ? 'border-indigo-600' : 'hover:border-indigo-600'
+              }`}
+            >
+              <img src={preset.thumbnail || preset.url} alt={preset.name} className="w-full h-32 object-cover rounded mb-2" />
+              <span className="text-sm font-medium">{preset.name}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -317,15 +353,19 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
             Back
           </button>
         )}
-        {step < 4 && (
+        {step < 5 && (
           <button
             onClick={nextStep}
-            className="ml-auto px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200"
+            disabled={
+              (step === 4 && videoType === 'split' && (!videos.find(v => v.position === (joinType === 'vertical' ? 'left' : 'top')) || !selectedPreset)) ||
+              (step === 4 && videoType === 'single' && videos.length === 0)
+            }
+            className="ml-auto px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Next <FiChevronRight className="inline ml-2" />
           </button>
         )}
-        {step === 4 && (
+        {step === 5 && (
           <button
             onClick={handleNext}
             disabled={videos.length === 0 || (videoType === 'split' && videos.length < 2)}
@@ -345,5 +385,6 @@ const stepLabels = {
   1: 'Video Type',
   2: 'Split Type',
   3: 'Aspect Ratio',
-  4: 'Upload & Crop',
+  4: 'Upload & Preset',
+  5: 'Crop',
 };
