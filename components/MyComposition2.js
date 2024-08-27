@@ -20,17 +20,13 @@ export const MyComposition2 = ({ videoData, subtitles = [], subtitleStyle = {}, 
 
     const renderVideo = (video, index) => {
       const crop = video.crop || { unit: '%', width: 100, height: 100, x: 0, y: 0 };
-      const cropPercentage = {
-        x: crop.unit === 'px' ? (crop.x / video.width) * 100 : crop.x,
-        y: crop.unit === 'px' ? (crop.y / video.height) * 100 : crop.y,
-        width: crop.unit === 'px' ? (crop.width / video.width) * 100 : crop.width,
-        height: crop.unit === 'px' ? (crop.height / video.height) * 100 : crop.height,
-      };
-
+      
       const videoStyle = {
         position: 'absolute',
-        width: '100%',
-        height: '100%',
+        width: `${(100 * width) / crop.width}%`,
+        height: `${(100 * height) / crop.height}%`,
+        left: `${-crop.x}%`,
+        top: `${-crop.y}%`,
         objectFit: 'cover',
       };
 
@@ -55,11 +51,7 @@ export const MyComposition2 = ({ videoData, subtitles = [], subtitleStyle = {}, 
         <div key={index} style={containerStyle}>
           <Video
             src={video.url}
-            style={{
-              ...videoStyle,
-              transform: `scale(${100 / cropPercentage.width}, ${100 / cropPercentage.height})`,
-              transformOrigin: `${cropPercentage.x}% ${cropPercentage.y}%`,
-            }}
+            style={videoStyle}
           />
         </div>
       );

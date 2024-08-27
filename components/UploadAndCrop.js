@@ -1,15 +1,24 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Player } from '@remotion/player';
-import ReactCrop from 'react-image-crop';
-import 'react-image-crop/dist/ReactCrop.css';
-import { FiUpload, FiTrash2, FiChevronDown, FiCheck } from 'react-icons/fi';
+import Cropper from 'react-easy-crop';
+import { FiUpload, FiTrash2, FiCheck, FiMonitor, FiSmartphone, FiSquare, FiFilm, FiColumns, FiAlignCenter, FiChevronRight } from 'react-icons/fi';
 import { MyComposition2 } from './MyComposition2';
 
 const aspectRatios = {
-  '16:9': 16 / 9,
-  '9:16': 9 / 16,
-  '1:1': 1,
+  '16:9': { value: 16 / 9, icon: FiMonitor, label: 'Landscape' },
+  '9:16': { value: 9 / 16, icon: FiSmartphone, label: 'Portrait' },
+  '1:1': { value: 1, icon: FiSquare, label: 'Square' },
 };
+
+const videoTypes = [
+  { type: 'single', icon: FiFilm, label: 'Single Video' },
+  { type: 'split', icon: FiColumns, label: 'Split Video' },
+];
+
+const splitTypes = [
+  { type: 'vertical', icon: FiColumns, label: 'Side by Side' },
+  { type: 'horizontal', icon: FiAlignCenter, label: 'Top and Bottom' },
+];
 
 const gamePresets = [
   { name: 'Subway Surfers', aspectRatio: '16:9', url: '/presets/subway-720x640.mp4' },
@@ -22,12 +31,13 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
   const [joinType, setJoinType] = useState(state?.joinType || null);
-  const [crop, setCrop] = useState({ unit: '%', width: 100, height: 100 });
   const [selectedAspectRatio, setSelectedAspectRatio] = useState('16:9');
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   const [selectedPreset, setSelectedPreset] = useState(state?.selectedPreset || null);
-  const videoRef = useRef(null);
-  const [videoDimensions, setVideoDimensions] = useState({ width: 0, height: 0 });
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
+  const [step, setStep] = useState(1);
 
   useEffect(() => {
     setState({
@@ -37,115 +47,52 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
       selectedPreset,
       aspectRatio,
     });
-  }, [videos, videoType, joinType, selectedPreset, aspectRatio]);
+  }, [videos, videoType, joinType, selectedPreset, aspectRatio, setState]);
 
-  const handleVideoUpload = (event) => {
-    const file = event.target.files[0];
-    if (file) {
-      const newVideo = {
-        file,
-        url: URL.createObjectURL(file),
-        crop: { unit: '%', width: 100, height: 100 },
-      };
-      setVideos([...videos, newVideo]);
-    }
-  };
-
-  const handleRemoveVideo = (index) => {
-    const newVideos = [...videos];
-    URL.revokeObjectURL(newVideos[index].url);
-    newVideos.splice(index, 1);
-    setVideos(newVideos);
-  };
-
-  const handleCropChange = (newCrop, index) => {
-    const updatedVideos = [...videos];
-    const video = updatedVideos[index];
-    
-    // Ensure the crop doesn't go smaller than the original video dimensions
-    const minWidth = (videoDimensions.width / video.naturalWidth) * 100;
-    const minHeight = (videoDimensions.height / video.naturalHeight) * 100;
-    
-    const adjustedCrop = {
-      ...newCrop,
-      width: Math.max(newCrop.width, minWidth),
-      height: Math.max(newCrop.height, minHeight),
-      x: Math.min(newCrop.x, 100 - minWidth),
-      y: Math.min(newCrop.y, 100 - minHeight),
-    };
-
-    video.crop = adjustedCrop;
-    setVideos(updatedVideos);
-  };
-
-  const handleVideoLoad = (event, index) => {
-    const video = event.target;
-    setVideoDimensions({ width: video.videoWidth, height: video.videoHeight });
-    
-    const updatedVideos = [...videos];
-    updatedVideos[index].naturalWidth = video.videoWidth;
-    updatedVideos[index].naturalHeight = video.videoHeight;
-    
-    // Calculate initial crop based on current aspect ratio
-    const initialCrop = calculateCrop(video.videoWidth, video.videoHeight, aspectRatio);
-    updatedVideos[index].crop = initialCrop;
-    
-    setVideos(updatedVideos);
-  };
+  const onCropComplete = useCallback((croppedArea, croppedAreaPixels) => {
+    setCroppedAreaPixels(croppedAreaPixels);
+  }, []);
 
   const handleVideoTypeSelect = (type) => {
     setVideoType(type);
-    if (type === 'split') {
+    if (type === 'single') {
       setJoinType(null);
-    } else {
-      setJoinType(null);
-      setSelectedPreset(null);
     }
   };
 
   const handleJoinTypeSelect = (type) => {
     setJoinType(type);
-    setSelectedPreset(null);
   };
 
   const handleAspectRatioChange = (ratio) => {
     setSelectedAspectRatio(ratio);
-    const newAspectRatio = aspectRatios[ratio];
+    const newAspectRatio = aspectRatios[ratio].value;
     setAspectRatio(newAspectRatio);
-
-    // Update crop for all videos
-    const updatedVideos = videos.map(video => {
-      const { naturalWidth, naturalHeight } = video;
-      const newCrop = calculateCrop(naturalWidth, naturalHeight, newAspectRatio);
-      return { ...video, crop: newCrop };
-    });
-
-    setVideos(updatedVideos);
   };
 
-  const calculateCrop = (width, height, aspectRatio) => {
-    let newWidth, newHeight;
-
-    if (width / height > aspectRatio) {
-      // Video is wider than the aspect ratio
-      newHeight = height;
-      newWidth = height * aspectRatio;
-    } else {
-      // Video is taller than the aspect ratio
-      newWidth = width;
-      newHeight = width / aspectRatio;
+  const handleVideoUpload = (event, position) => {
+    const file = event.target.files[0];
+    if (file) {
+      const newVideo = {
+        file,
+        url: URL.createObjectURL(file),
+        position,
+      };
+      setVideos(prevVideos => {
+        const updatedVideos = [...prevVideos];
+        const existingIndex = updatedVideos.findIndex(v => v.position === position);
+        if (existingIndex !== -1) {
+          updatedVideos[existingIndex] = newVideo;
+        } else {
+          updatedVideos.push(newVideo);
+        }
+        return updatedVideos;
+      });
     }
+  };
 
-    const x = (width - newWidth) / 2;
-    const y = (height - newHeight) / 2;
-
-    return {
-      unit: '%',
-      width: (newWidth / width) * 100,
-      height: (newHeight / height) * 100,
-      x: (x / width) * 100,
-      y: (y / height) * 100,
-    };
+  const handleRemoveVideo = (position) => {
+    setVideos(prevVideos => prevVideos.filter(v => v.position !== position));
   };
 
   const handlePresetSelect = (preset) => {
@@ -162,7 +109,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
     const processedVideos = videos.map(video => ({
       file: video.file,
       url: video.url,
-      crop: video.crop,
+      crop: croppedAreaPixels,
     }));
     setVideoData({
       videos: processedVideos,
@@ -172,179 +119,231 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
     });
   };
 
-  return (
-    <div className="space-y-6">
-      <h2 className="text-2xl font-bold">Upload & Crop</h2>
-      
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold">1. Select Video Type</h3>
-        <div className="flex space-x-4">
-          <button
-            onClick={() => handleVideoTypeSelect('single')}
-            className={`px-4 py-2 rounded ${videoType === 'single' ? 'bg-indigo-600 text-white' : 'bg-gray-200'}`}
-          >
-            Single Video
-          </button>
-          <button
-            onClick={() => handleVideoTypeSelect('split')}
-            className={`px-4 py-2 rounded ${videoType === 'split' ? 'bg-indigo-600 text-white' : 'bg-gray-200'}`}
-          >
-            Split Video
-          </button>
-        </div>
-      </div>
+  const nextStep = () => setStep(step + 1);
+  const prevStep = () => setStep(step - 1);
 
-      {videoType === 'split' && (
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">2. Select Split Type</h3>
-          <div className="flex space-x-4">
-            <button
-              onClick={() => handleJoinTypeSelect('vertical')}
-              className={`px-4 py-2 rounded ${joinType === 'vertical' ? 'bg-indigo-600 text-white' : 'bg-gray-200'}`}
-            >
-              Vertical Split
-            </button>
-            <button
-              onClick={() => handleJoinTypeSelect('horizontal')}
-              className={`px-4 py-2 rounded ${joinType === 'horizontal' ? 'bg-indigo-600 text-white' : 'bg-gray-200'}`}
-            >
-              Horizontal Split
-            </button>
+  const renderStepIndicator = () => (
+    <div className="flex justify-between items-center mb-8">
+      {[1, 2, 3, 4].map((s) => (
+        <div key={s} className="flex flex-col items-center">
+          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${s <= step ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-600'}`}>
+            {s}
           </div>
+          <span className="text-xs mt-1">{stepLabels[s]}</span>
         </div>
-      )}
+      ))}
+    </div>
+  );
 
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold">3. Select Aspect Ratio</h3>
-        <div className="flex space-x-4">
-          {Object.keys(aspectRatios).map((ratio) => (
-            <button
-              key={ratio}
-              onClick={() => handleAspectRatioChange(ratio)}
-              className={`px-4 py-2 rounded ${selectedAspectRatio === ratio ? 'bg-indigo-600 text-white' : 'bg-gray-200'}`}
-            >
-              {ratio}
-            </button>
-          ))}
-        </div>
+  const renderStep = () => {
+    switch (step) {
+      case 1:
+        return renderVideoTypeSelection();
+      case 2:
+        return videoType === 'split' ? renderSplitTypeSelection() : renderAspectRatioSelection();
+      case 3:
+        return videoType === 'split' ? renderAspectRatioSelection() : renderUploadSection();
+      case 4:
+        return renderUploadSection();
+      default:
+        return null;
+    }
+  };
+
+  const renderVideoTypeSelection = () => (
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold">Select Video Type</h3>
+      <div className="grid grid-cols-2 gap-4">
+        {videoTypes.map(({ type, icon: Icon, label }) => (
+          <button
+            key={type}
+            onClick={() => {
+              handleVideoTypeSelect(type);
+              nextStep();
+            }}
+            className="flex flex-col items-center justify-center p-6 border-2 rounded-lg hover:border-indigo-600 transition-colors duration-200"
+          >
+            <Icon className="w-12 h-12 mb-2 text-indigo-600" />
+            <span className="text-lg font-medium">{label}</span>
+          </button>
+        ))}
       </div>
+    </div>
+  );
 
-      <div className="space-y-4">
-        <h3 className="text-lg font-semibold">4. Upload Video</h3>
+  const renderSplitTypeSelection = () => (
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold">Select Split Type</h3>
+      <div className="grid grid-cols-2 gap-4">
+        {splitTypes.map(({ type, icon: Icon, label }) => (
+          <button
+            key={type}
+            onClick={() => {
+              handleJoinTypeSelect(type);
+              nextStep();
+            }}
+            className="flex flex-col items-center justify-center p-6 border-2 rounded-lg hover:border-indigo-600 transition-colors duration-200"
+          >
+            <Icon className="w-12 h-12 mb-2 text-indigo-600" />
+            <span className="text-lg font-medium">{label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderAspectRatioSelection = () => (
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold">Select Aspect Ratio</h3>
+      <div className="grid grid-cols-3 gap-4">
+        {Object.entries(aspectRatios).map(([ratio, { icon: Icon, label }]) => (
+          <button
+            key={ratio}
+            onClick={() => {
+              handleAspectRatioChange(ratio);
+              nextStep();
+            }}
+            className="flex flex-col items-center justify-center p-6 border-2 rounded-lg hover:border-indigo-600 transition-colors duration-200"
+          >
+            <Icon className="w-12 h-12 mb-2 text-indigo-600" />
+            <span className="text-lg font-medium">{label}</span>
+            <span className="text-sm mt-1">{ratio}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderUploadSection = () => (
+    <div className="space-y-4">
+      <h3 className="text-lg font-semibold">Upload Video{videoType === 'split' ? 's' : ''}</h3>
+      <div className={`grid ${videoType === 'split' ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
+        {videoType === 'single' && renderUploadButton('single')}
+        {videoType === 'split' && (
+          <>
+            {renderUploadButton(joinType === 'vertical' ? 'left' : 'top')}
+            {renderUploadButton(joinType === 'vertical' ? 'right' : 'bottom')}
+          </>
+        )}
+      </div>
+      {videos.length > 0 && renderCropSection()}
+    </div>
+  );
+
+  const renderUploadButton = (position) => {
+    const labels = {
+      single: 'Upload Video',
+      left: 'Upload Left Video',
+      right: 'Upload Right Video',
+      top: 'Upload Top Video',
+      bottom: 'Upload Bottom Video',
+    };
+
+    return (
+      <div className="flex-1">
         <div className="flex justify-center items-center border-2 border-dashed border-gray-300 rounded-lg p-6">
           <label className="cursor-pointer">
             <input
               type="file"
               accept="video/*"
-              onChange={handleVideoUpload}
+              onChange={(e) => handleVideoUpload(e, position)}
               className="hidden"
             />
             <div className="flex flex-col items-center">
               <FiUpload className="text-4xl text-gray-400 mb-2" />
-              <span className="text-sm text-gray-500">Upload video or drag and drop</span>
+              <span className="text-sm text-gray-500">{labels[position]}</span>
             </div>
           </label>
         </div>
+        {videos.find(v => v.position === position) && (
+          <button
+            onClick={() => handleRemoveVideo(position)}
+            className="mt-2 px-4 py-2 bg-red-500 text-white rounded w-full"
+          >
+            <FiTrash2 className="inline mr-2" />
+            Remove
+          </button>
+        )}
       </div>
+    );
+  };
 
-      {videos.length > 0 && (
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">Uploaded Video</h3>
-          {videos.map((video, index) => (
-            <div key={index} className="border rounded p-4">
-              <ReactCrop
-                crop={video.crop}
-                onChange={(newCrop) => handleCropChange(newCrop, index)}
-                aspect={aspectRatio}
-                minWidth={100}
-                minHeight={100}
-              >
-                <video
-                  ref={videoRef}
-                  src={video.url}
-                  style={{ maxWidth: '100%' }}
-                  controls
-                  onLoadedMetadata={(e) => handleVideoLoad(e, index)}
-                />
-              </ReactCrop>
-              <button
-                onClick={() => handleRemoveVideo(index)}
-                className="mt-2 px-4 py-2 bg-red-500 text-white rounded"
-              >
-                <FiTrash2 className="inline mr-2" />
-                Remove
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {videoType === 'split' && joinType && videos.length === 1 && (
-        <div className="space-y-4">
-          <h3 className="text-lg font-semibold">5. Select Game Preset for Second Video</h3>
-          <div className="grid grid-cols-2 gap-4">
-            {gamePresets.map((preset) => (
-              <div key={preset.name} className="border rounded p-4">
-                <video src={preset.url} style={{ width: '100%' }} controls />
-                <p className="mt-2 text-sm text-gray-600">{preset.name}</p>
-                <button
-                  onClick={() => handlePresetSelect(preset)}
-                  className="mt-2 px-4 py-2 bg-indigo-600 text-white rounded w-full"
-                >
-                  Select
-                </button>
-              </div>
-            ))}
+  const renderCropSection = () => (
+    <div className="mt-8 space-y-4">
+      <h3 className="text-lg font-semibold">Crop Video</h3>
+      {videos.map((video, index) => (
+        <div key={index} className="border rounded-lg p-4">
+          <div style={{ position: 'relative', height: '300px' }}>
+            <Cropper
+              video={video.url}
+              crop={crop}
+              zoom={zoom}
+              aspect={aspectRatios[selectedAspectRatio].value}
+              onCropChange={setCrop}
+              onZoomChange={setZoom}
+              onCropComplete={onCropComplete}
+            />
+          </div>
+          <div className="mt-4">
+            <label className="block text-sm font-medium text-gray-700">Zoom</label>
+            <input
+              type="range"
+              value={zoom}
+              min={1}
+              max={3}
+              step={0.1}
+              onChange={(e) => setZoom(e.target.value)}
+              className="w-full"
+            />
           </div>
         </div>
-      )}
+      ))}
+    </div>
+  );
 
-      {videos.length > 0 && (
-        <div className="mt-4">
-          <h3 className="text-lg font-semibold mb-2">Preview</h3>
-          <Player
-            component={MyComposition2}
-            durationInFrames={300}
-            fps={30}
-            compositionWidth={1920}
-            compositionHeight={1080}
-            style={{
-              width: '100%',
-              height: 'auto',
-            }}
-            inputProps={{
-              videos: videos.map(v => v.url),
-              videoType,
-              joinType,
-              aspectRatio: selectedAspectRatio,
-              subtitles: [],
-              subtitleStyle: {},
-            }}
-          />
-        </div>
-      )}
-
-      <div className="flex justify-between">
-        <button
-          onClick={() => {
-            setVideos([]);
-            setVideoType(null);
-            setJoinType(null);
-            setSelectedPreset(null);
-          }}
-          className="px-4 py-2 bg-gray-200 rounded"
-        >
-          Reset
-        </button>
-        <button
-          onClick={handleNext}
-          disabled={videos.length === 0 || (videoType === 'split' && videos.length < 2)}
-          className="px-4 py-2 bg-indigo-600 text-white rounded disabled:opacity-50"
-        >
-          <FiCheck className="inline mr-2" />
-          Next
-        </button>
+  return (
+    <div className="max-w-4xl mx-auto">
+      <h2 className="text-3xl font-bold mb-8">Create Your Video</h2>
+      {renderStepIndicator()}
+      <div className="bg-white shadow-md rounded-lg p-8">
+        {renderStep()}
       </div>
+      <div className="mt-8 flex justify-between">
+        {step > 1 && (
+          <button
+            onClick={prevStep}
+            className="px-6 py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-200"
+          >
+            Back
+          </button>
+        )}
+        {step < 4 && (
+          <button
+            onClick={nextStep}
+            className="ml-auto px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200"
+          >
+            Next <FiChevronRight className="inline ml-2" />
+          </button>
+        )}
+        {step === 4 && (
+          <button
+            onClick={handleNext}
+            disabled={videos.length === 0 || (videoType === 'split' && videos.length < 2)}
+            className="ml-auto px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <FiCheck className="inline mr-2" />
+            Preview Video
+          </button>
+        )}
+      </div>
+      
     </div>
   );
 }
+
+const stepLabels = {
+  1: 'Video Type',
+  2: 'Split Type',
+  3: 'Aspect Ratio',
+  4: 'Upload & Crop',
+};
