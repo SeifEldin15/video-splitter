@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Player } from '@remotion/player';
-import Cropper from 'react-easy-crop';
+import ReactCrop from 'react-image-crop';
+import 'react-image-crop/dist/ReactCrop.css';
 import { FiUpload, FiTrash2, FiCheck, FiMonitor, FiSmartphone, FiSquare, FiFilm, FiColumns, FiAlignCenter, FiChevronRight } from 'react-icons/fi';
 import { MyComposition2 } from './MyComposition2';
 
@@ -38,6 +39,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
   const [selectedPreset, setSelectedPreset] = useState(state?.selectedPreset || null);
   const [aspectRatio, setAspectRatio] = useState(16 / 9);
   const [step, setStep] = useState(1);
+  const [crops, setCrops] = useState({});
 
   useEffect(() => {
     setState({
@@ -73,21 +75,27 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
   const handleVideoUpload = (event, position) => {
     const file = event.target.files[0];
     if (file) {
-      const newVideo = {
-        file,
-        url: URL.createObjectURL(file),
-        position,
+      const url = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      video.src = url;
+      video.onloadedmetadata = () => {
+        const newVideo = {
+          file,
+          url,
+          position,
+          duration: video.duration
+        };
+        setVideos(prevVideos => {
+          const updatedVideos = [...prevVideos];
+          const existingIndex = updatedVideos.findIndex(v => v.position === position);
+          if (existingIndex !== -1) {
+            updatedVideos[existingIndex] = newVideo;
+          } else {
+            updatedVideos.push(newVideo);
+          }
+          return updatedVideos;
+        });
       };
-      setVideos(prevVideos => {
-        const updatedVideos = [...prevVideos];
-        const existingIndex = updatedVideos.findIndex(v => v.position === position);
-        if (existingIndex !== -1) {
-          updatedVideos[existingIndex] = newVideo;
-        } else {
-          updatedVideos.push(newVideo);
-        }
-        return updatedVideos;
-      });
     }
   };
 
@@ -109,12 +117,19 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
     });
   };
 
+  const handleCropChange = (crop, videoPosition) => {
+    setCrops(prevCrops => ({
+      ...prevCrops,
+      [videoPosition]: crop
+    }));
+  };
+
   const handleNext = () => {
     const processedVideos = videos.map(video => ({
       file: video.file,
       url: video.url,
       position: video.position,
-      crop: croppedAreaPixels,
+      crop: crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 },
     }));
     setVideoData({
       videos: processedVideos,
@@ -304,38 +319,78 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
     );
   };
 
-  const renderCropSection = () => (
-    <div className="mt-8 space-y-4">
-      <h3 className="text-lg font-semibold">Crop Video</h3>
-      {videos.map((video, index) => (
-        <div key={index} className="border rounded-lg p-4">
-          <div style={{ position: 'relative', height: '300px' }}>
-            <Cropper
-              video={video.url}
-              crop={crop}
-              zoom={zoom}
-              aspect={aspectRatios[selectedAspectRatio].value}
-              onCropChange={setCrop}
-              onZoomChange={setZoom}
-              onCropComplete={onCropComplete}
-            />
+  const renderCropSection = () => {
+    const getInitialCrop = (video, videoType, aspectRatio) => {
+      const isPortrait = aspectRatio === '9:16';
+      const isLandscape = aspectRatio === '16:9';
+      const isSquare = aspectRatio === '1:1';
+      const isSplit = videoType === 'split';
+
+      const videoElement = document.createElement('video');
+      videoElement.src = video.url;
+
+      return new Promise((resolve) => {
+        videoElement.onloadedmetadata = () => {
+          const videoWidth = videoElement.videoWidth;
+          const videoHeight = videoElement.videoHeight;
+          const videoAspect = videoWidth / videoHeight;
+          const targetAspect = aspectRatios[aspectRatio].value;
+
+          let crop;
+          if (isSplit) {
+            if (isPortrait) {
+              crop = { unit: '%', width: 100, height: 50, x: 0, y: 25 };
+            } else if (isLandscape) {
+              crop = { unit: '%', width: 50, height: 100, x: 25, y: 0 };
+            } else if (isSquare) {
+              crop = { unit: '%', width: 50, height: 50, x: 25, y: 25 };
+            }
+          } else {
+            if (videoAspect > targetAspect) {
+              // Video is wider than target aspect ratio
+              const cropWidth = (targetAspect / videoAspect) * 100;
+              crop = { unit: '%', width: cropWidth, height: 100, x: (100 - cropWidth) / 2, y: 0 };
+            } else {
+              // Video is taller than target aspect ratio
+              const cropHeight = (videoAspect / targetAspect) * 100;
+              crop = { unit: '%', width: 100, height: cropHeight, x: 0, y: (100 - cropHeight) / 2 };
+            }
+          }
+          resolve(crop);
+        };
+      });
+    };
+
+    return (
+      <div className="mt-8 space-y-4">
+        <h3 className="text-lg font-semibold">Crop Video</h3>
+        {videos.map((video, index) => (
+          <div key={index} className="border rounded-lg p-4 bg-gray-100">
+            <div className="relative aspect-video">
+              <ReactCrop
+                crop={crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 }}
+                onChange={(_, percentCrop) => handleCropChange(percentCrop, video.position)}
+                aspect={aspectRatios[selectedAspectRatio].value}
+                locked={true}
+              >
+                <video
+                  src={video.url}
+                  className="w-full h-full object-contain"
+                  controls
+                  onLoadedMetadata={(e) => {
+                    getInitialCrop(video, videoType, selectedAspectRatio).then((initialCrop) => {
+                      handleCropChange(initialCrop, video.position);
+                    });
+                  }}
+                />
+              </ReactCrop>
+            </div>
+            
           </div>
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-700">Zoom</label>
-            <input
-              type="range"
-              value={zoom}
-              min={1}
-              max={3}
-              step={0.1}
-              onChange={(e) => setZoom(e.target.value)}
-              className="w-full"
-            />
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+        ))}
+      </div>
+    );
+  };
 
   return (
     <div className="max-w-4xl mx-auto">
