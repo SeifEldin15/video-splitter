@@ -166,7 +166,7 @@ export default function MegaEditor() {
                       inputProps={{
                         videoData: videoData,
                         subtitles: subtitles,
-                        subtitleStyle: subtitleStyle,  // Pass the entire subtitleStyle object
+                        subtitleStyle: subtitleStyle,
                         audioSettings: audioSettings,
                       }}
                       controls

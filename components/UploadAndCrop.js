@@ -83,7 +83,9 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
           file,
           url,
           position,
-          duration: video.duration
+          duration: video.duration,
+          width: video.videoWidth,
+          height: video.videoHeight
         };
         setVideos(prevVideos => {
           const updatedVideos = [...prevVideos];
@@ -129,6 +131,8 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
       file: video.file,
       url: video.url,
       position: video.position,
+      width: video.width,
+      height: video.height,
       crop: crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 },
     }));
 
@@ -138,6 +142,8 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
         file: null,
         url: selectedPreset.url,
         position: joinType === 'vertical' ? 'right' : 'bottom',
+        width: 1920, // Assuming preset videos are 1920x1080
+        height: 1080,
         crop: { unit: '%', width: 100, height: 100, x: 0, y: 0 },
       });
     }

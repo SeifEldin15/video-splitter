@@ -7,13 +7,29 @@ export const MyComposition2 = ({ videoData, subtitles, subtitleStyle }) => {
   const timeInSeconds = frame / 30; // Assuming 30 fps
 
   const renderVideo = (video, index) => {
-    const { crop } = video;
-    if (!crop) return null;
+    if (!video || !video.crop) return null;
 
-    const scale = Math.max(
-      width / crop.width,
-      height / crop.height
-    );
+    const { crop, width: videoWidth, height: videoHeight } = video;
+    const videoAspectRatio = videoWidth / videoHeight;
+    const compositionAspectRatio = width / height;
+
+    let scale, xOffset, yOffset;
+
+    if (videoAspectRatio > compositionAspectRatio) {
+      // Video is wider than the composition
+      scale = height / (videoHeight * (crop.height / 100));
+    } else {
+      // Video is taller than the composition
+      scale = width / (videoWidth * (crop.width / 100));
+    }
+
+    const cropWidth = videoWidth * (crop.width / 100);
+    const cropHeight = videoHeight * (crop.height / 100);
+    const cropX = videoWidth * (crop.x / 100);
+    const cropY = videoHeight * (crop.y / 100);
+
+    xOffset = -cropX * scale;
+    yOffset = -cropY * scale;
 
     return (
       <AbsoluteFill key={index}>
@@ -21,10 +37,11 @@ export const MyComposition2 = ({ videoData, subtitles, subtitleStyle }) => {
           src={video.url}
           style={{
             position: 'absolute',
-            width: `${(100 * width) / crop.width}%`,
-            height: `${(100 * height) / crop.height}%`,
-            left: `${-crop.x * 100 / crop.width}%`,
-            top: `${-crop.y * 100 / crop.height}%`,
+            width: `${videoWidth * scale}px`,
+            height: `${videoHeight * scale}px`,
+            left: `${xOffset}px`,
+            top: `${yOffset}px`,
+            clipPath: `inset(${cropY}px ${videoWidth - cropWidth - cropX}px ${videoHeight - cropHeight - cropY}px ${cropX}px)`,
           }}
         />
       </AbsoluteFill>
