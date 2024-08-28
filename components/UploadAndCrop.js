@@ -380,14 +380,20 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
 
           let crop;
           if (isSplit) {
-            if (isPortrait) {
-              crop = { unit: '%', width: 100, height: 50, x: 0, y: 25 };
-            } else if (isLandscape) {
-              crop = { unit: '%', width: 50, height: 100, x: 25, y: 0 };
-            } else if (isSquare) {
-              crop = { unit: '%', width: 50, height: 50, x: 25, y: 25 };
+            // For split videos, we'll use half of the target aspect ratio
+            const splitTargetAspect = targetAspect / 2;
+
+            if (videoAspect > splitTargetAspect) {
+              // Video is wider than half of the target aspect ratio
+              const cropWidth = (splitTargetAspect / videoAspect) * 100;
+              crop = { unit: '%', width: cropWidth, height: 100, x: (100 - cropWidth) / 2, y: 0 };
+            } else {
+              // Video is taller than half of the target aspect ratio
+              const cropHeight = (videoAspect / splitTargetAspect) * 100;
+              crop = { unit: '%', width: 100, height: cropHeight, x: 0, y: (100 - cropHeight) / 2 };
             }
           } else {
+            // For single videos, keep the existing logic
             if (videoAspect > targetAspect) {
               // Video is wider than target aspect ratio
               const cropWidth = (targetAspect / videoAspect) * 100;
