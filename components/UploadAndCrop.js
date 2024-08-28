@@ -131,6 +131,17 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
       position: video.position,
       crop: crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 },
     }));
+
+    // Add the selected preset if it exists and there's no second video uploaded
+    if (selectedPreset && !videos.find(v => v.position === (joinType === 'vertical' ? 'right' : 'bottom'))) {
+      processedVideos.push({
+        file: null,
+        url: selectedPreset.url,
+        position: joinType === 'vertical' ? 'right' : 'bottom',
+        crop: { unit: '%', width: 100, height: 100, x: 0, y: 0 },
+      });
+    }
+
     setVideoData({
       videos: processedVideos,
       videoType,
@@ -246,20 +257,34 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
         </div>
       </div>
       <div className="space-y-4">
-        <h3 className="text-lg font-semibold">Select Preset for Second Video</h3>
-        <div className="grid grid-cols-2 gap-4">
-          {gamePresets.map((preset) => (
-            <button
-              key={preset.name}
-              onClick={() => handlePresetSelect(preset)}
-              className={`flex flex-col items-center justify-center p-4 border-2 rounded-lg transition-colors duration-200 ${
-                selectedPreset?.name === preset.name ? 'border-indigo-600' : 'hover:border-indigo-600'
-              }`}
-            >
-              <img src={preset.thumbnail || preset.url} alt={preset.name} className="w-full h-32 object-cover rounded mb-2" />
-              <span className="text-sm font-medium">{preset.name}</span>
-            </button>
-          ))}
+        <h3 className="text-lg font-semibold">Second Video Options</h3>
+        <div className="space-y-6">
+          <div>
+            <h4 className="text-md font-medium mb-2">Upload Second Video</h4>
+            {renderUploadButton(joinType === 'vertical' ? 'right' : 'bottom')}
+          </div>
+          <div className="flex items-center">
+            <div className="flex-grow border-t border-gray-300"></div>
+            <span className="flex-shrink mx-4 text-gray-600 font-medium">OR</span>
+            <div className="flex-grow border-t border-gray-300"></div>
+          </div>
+          <div>
+            <h4 className="text-md font-medium mb-2">Select a Preset</h4>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              {gamePresets.map((preset) => (
+                <button
+                  key={preset.name}
+                  onClick={() => handlePresetSelect(preset)}
+                  className={`flex flex-col items-center justify-center p-2 border-2 rounded-lg transition-colors duration-200 ${
+                    selectedPreset?.name === preset.name ? 'border-indigo-600 bg-indigo-50' : 'hover:border-indigo-600'
+                  }`}
+                >
+                  <img src={preset.thumbnail || preset.url} alt={preset.name} className="w-full h-20 object-cover rounded mb-2" />
+                  <span className="text-sm font-medium text-center">{preset.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -423,7 +448,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
         {step === 5 && (
           <button
             onClick={handleNext}
-            disabled={videos.length === 0 || (videoType === 'split' && videos.length < 2)}
+            disabled={videos.length === 0 || (videoType === 'split' && videos.length < 2 && !selectedPreset)}
             className="ml-auto px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <FiCheck className="inline mr-2" />
