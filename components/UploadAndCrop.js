@@ -154,6 +154,17 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
   const nextStep = () => setStep(step + 1);
   const prevStep = () => setStep(step - 1);
 
+  const isNextButtonEnabled = () => {
+    if (step === 4) {
+      if (videoType === 'single') {
+        return videos.length > 0;
+      } else if (videoType === 'split') {
+        return videos.length >= 2 || (videos.length === 1 && selectedPreset);
+      }
+    }
+    return true;
+  };
+
   const renderStepIndicator = () => (
     <div className="flex justify-between items-center mb-8">
       {[1, 2, 3, 4, 5].map((s) => (
@@ -436,10 +447,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
         {step < 5 && (
           <button
             onClick={nextStep}
-            disabled={
-              (step === 4 && videoType === 'split' && (!videos.find(v => v.position === (joinType === 'vertical' ? 'left' : 'top')) || !selectedPreset)) ||
-              (step === 4 && videoType === 'single' && videos.length === 0)
-            }
+            disabled={!isNextButtonEnabled()}
             className="ml-auto px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Next <FiChevronRight className="inline ml-2" />

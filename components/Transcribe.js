@@ -46,7 +46,29 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
 
     setIsTranscribing(true);
     const formData = new FormData();
-    formData.append('video', videoData.videos.find(v => v.position === selectedVideo).file);
+
+    // Handle single video case
+    if (videoType === 'single') {
+      if (videoData.videos && videoData.videos.length > 0) {
+        formData.append('video', videoData.videos[0].file);
+      } else {
+        console.error('No video file found in videoData');
+        alert('Error: No video file found. Please upload a video first.');
+        setIsTranscribing(false);
+        return;
+      }
+    } else {
+      // Handle split video case
+      const selectedVideoObj = videoData.videos.find(v => v.position === selectedVideo);
+      if (selectedVideoObj && selectedVideoObj.file) {
+        formData.append('video', selectedVideoObj.file);
+      } else {
+        console.error('Selected video not found or has no file');
+        alert('Error: Selected video not found. Please select a valid video.');
+        setIsTranscribing(false);
+        return;
+      }
+    }
 
     try {
       const response = await fetch('/api/transcribe', {
