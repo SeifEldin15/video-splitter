@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiPlus, FiTrash2, FiPenTool } from 'react-icons/fi';
+import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload } from 'react-icons/fi';
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
   const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'upload');
@@ -33,12 +33,20 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
-    setSrtFile(file);
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setSrtContent(e.target.result);
-    };
-    reader.readAsText(file);
+    if (file) {
+      setSrtFile(file);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const content = e.target.result;
+        if (typeof content === 'string') {
+          setSrtContent(content);
+        } else {
+          console.error('Invalid file content');
+          // Optionally, show an error message to the user
+        }
+      };
+      reader.readAsText(file);
+    }
   };
 
   const handleTranscribe = async () => {
@@ -104,56 +112,63 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     const updatedSubtitles = [...parsedSubtitles];
     const timeKey = isStart ? 'start' : 'end';
     const currentTime = updatedSubtitles[index][timeKey];
-    const { hours, minutes, seconds } = secondsToTime(currentTime);
+    const [hours, minutes, seconds, milliseconds] = parseTimecode(currentTime).split(':');
     
     let updatedTime;
     switch (field) {
       case 'hours':
-        updatedTime = `${value.padStart(2, '0')}:${minutes}:${seconds}`;
+        updatedTime = `${value.padStart(2, '0')}:${minutes}:${seconds},${milliseconds}`;
         break;
       case 'minutes':
-        updatedTime = `${hours}:${value.padStart(2, '0')}:${seconds}`;
+        updatedTime = `${hours}:${value.padStart(2, '0')}:${seconds},${milliseconds}`;
         break;
       case 'seconds':
-        updatedTime = `${hours}:${minutes}:${value.padStart(2, '0')}`;
+        updatedTime = `${hours}:${minutes}:${value.padStart(2, '0')},${milliseconds}`;
+        break;
+      case 'milliseconds':
+        updatedTime = `${hours}:${minutes}:${seconds},${value.padStart(3, '0')}`;
         break;
     }
     
-    updatedSubtitles[index][timeKey] = parseTimecode(updatedTime);
+    updatedSubtitles[index][timeKey] = parseFloat(parseTimecode(updatedTime));
     setParsedSubtitles(updatedSubtitles);
     setSubtitles(updatedSubtitles);
     setSrtContent(generateSRT(updatedSubtitles));
   };
 
-  const addNewSubtitle = () => {
-    const lastSubtitle = parsedSubtitles[parsedSubtitles.length - 1];
-    const newSubtitle = {
-      start: lastSubtitle ? lastSubtitle.end : 0,
-      end: lastSubtitle ? lastSubtitle.end + 2 : 2,
-      text: '',
-    };
-    const updatedSubtitles = [...parsedSubtitles, newSubtitle];
-    setParsedSubtitles(updatedSubtitles);
-    setSubtitles(updatedSubtitles);
-    setSrtContent(generateSRT(updatedSubtitles));
-  };
-
-  const deleteSubtitle = (index) => {
+  const handleDeleteSubtitle = (index) => {
     const updatedSubtitles = parsedSubtitles.filter((_, i) => i !== index);
     setParsedSubtitles(updatedSubtitles);
     setSubtitles(updatedSubtitles);
     setSrtContent(generateSRT(updatedSubtitles));
   };
 
-  const handleCreateTranscript = () => {
+  const handleAddSubtitle = (index) => {
     const newSubtitle = {
-      start: 0,
-      end: 2,
-      text: '',
+      start: parsedSubtitles[index].end,
+      end: parsedSubtitles[index].end + 2,
+      text: ''
     };
-    setParsedSubtitles([newSubtitle]);
-    setSubtitles([newSubtitle]);
-    setSrtContent(generateSRT([newSubtitle]));
+    const updatedSubtitles = [
+      ...parsedSubtitles.slice(0, index + 1),
+      newSubtitle,
+      ...parsedSubtitles.slice(index + 1)
+    ];
+    setParsedSubtitles(updatedSubtitles);
+    setSubtitles(updatedSubtitles);
+    setSrtContent(generateSRT(updatedSubtitles));
+  };
+
+  const handleCreateTranscriptionFile = () => {
+    const blob = new Blob([srtContent], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'transcription.srt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   const renderVideoSelection = () => {
@@ -211,42 +226,28 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       <div className="bg-white shadow-lg rounded-lg overflow-hidden">
         <div className="p-6">
           <h3 className="text-xl font-semibold text-gray-800 mb-4">Transcription Method</h3>
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 gap-4">
             <button
               onClick={() => setTranscriptionMethod('upload')}
-              className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+              className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                 transcriptionMethod === 'upload'
                   ? 'bg-indigo-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              <FiUpload className="text-2xl mb-2" />
+              <FiUpload className="text-2xl mr-2" />
               <span className="text-base font-medium">Upload SRT File</span>
             </button>
             <button
               onClick={() => setTranscriptionMethod('transcribe')}
-              className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+              className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                 transcriptionMethod === 'transcribe'
                   ? 'bg-indigo-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
-              <FiMic className="text-2xl mb-2" />
+              <FiMic className="text-2xl mr-2" />
               <span className="text-base font-medium">Transcribe Video</span>
-            </button>
-            <button
-              onClick={() => {
-                setTranscriptionMethod('create');
-                handleCreateTranscript();
-              }}
-              className={`flex flex-col items-center justify-center p-4 rounded-lg transition-all duration-200 ${
-                transcriptionMethod === 'create'
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-            >
-              <FiPenTool className="text-2xl mb-2" />
-              <span className="text-base font-medium">Create Transcript</span>
             </button>
           </div>
         </div>
@@ -313,7 +314,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         </div>
       )}
 
-      {(parsedSubtitles.length > 0 || transcriptionMethod === 'create') && (
+      {parsedSubtitles.length > 0 && (
         <div className="bg-white shadow-lg rounded-lg overflow-hidden">
           <div className="p-6">
             <h3 className="text-xl font-semibold text-gray-800 mb-4">Edit Subtitles</h3>
@@ -326,7 +327,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                       {['start', 'end'].map((timeType) => (
                         <div key={timeType} className="flex items-center space-x-1">
                           <span className="text-xs text-gray-400">{timeType === 'start' ? 'From' : 'To'}:</span>
-                          {['hours', 'minutes', 'seconds'].map((field) => (
+                          {['hours', 'minutes', 'seconds', 'milliseconds'].map((field) => (
                             <input
                               key={field}
                               type="text"
@@ -339,30 +340,38 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                       ))}
                     </div>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <textarea
-                      rows="2"
-                      className="flex-grow px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      value={subtitle.text}
-                      onChange={(e) => handleSubtitleChange(index, e.target.value)}
-                    ></textarea>
+                  <textarea
+                    rows="2"
+                    className="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    value={subtitle.text}
+                    onChange={(e) => handleSubtitleChange(index, e.target.value)}
+                  ></textarea>
+                  <div className="flex justify-end mt-2 space-x-2">
                     <button
-                      onClick={() => deleteSubtitle(index)}
-                      className="p-2 text-red-600 hover:bg-red-100 rounded-full transition-colors duration-200"
+                      onClick={() => handleDeleteSubtitle(index)}
+                      className="text-red-600 hover:text-red-800"
                     >
                       <FiTrash2 />
+                    </button>
+                    <button
+                      onClick={() => handleAddSubtitle(index)}
+                      className="text-green-600 hover:text-green-800"
+                    >
+                      <FiPlus />
                     </button>
                   </div>
                 </div>
               ))}
             </div>
-            <button
-              onClick={addNewSubtitle}
-              className="mt-4 flex items-center justify-center w-full px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors duration-200"
-            >
-              <FiPlus className="mr-2" />
-              Add New Subtitle
-            </button>
+            <div className="mt-4">
+              <button
+                onClick={handleCreateTranscriptionFile}
+                className="flex items-center justify-center w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              >
+                <FiDownload className="mr-2" />
+                Download Transcription File
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -371,50 +380,80 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
 }
 
 function parseSRT(srtContent) {
+  if (typeof srtContent !== 'string') {
+    console.error('Invalid SRT content:', srtContent);
+    return [];
+  }
+
   const subtitles = [];
   const blocks = srtContent.trim().split('\n\n');
 
   for (const block of blocks) {
     const lines = block.split('\n');
+    if (lines.length < 3) continue; // Skip invalid blocks
+    
     const [, timecodes, ...textLines] = lines;
-    const [start, end] = timecodes.split(' --> ').map(parseTimecode);
-    subtitles.push({
-      start,
-      end,
-      text: textLines.join('\n')
-    });
+    if (!timecodes) continue; // Skip if timecodes are missing
+
+    const [startTime, endTime] = timecodes.split(' --> ');
+    if (!startTime || !endTime) continue; // Skip if start or end time is missing
+
+    try {
+      const start = parseTimecode(startTime.trim());
+      const end = parseTimecode(endTime.trim());
+      
+      subtitles.push({
+        start,
+        end,
+        text: textLines.join('\n')
+      });
+    } catch (error) {
+      console.error('Error parsing timecode:', error);
+      // Continue to the next subtitle block
+    }
   }
 
   return subtitles;
 }
 
 function parseTimecode(timecode) {
-  const [hours, minutes, seconds] = timecode.split(':').map(Number);
-  return hours * 3600 + minutes * 60 + seconds;
-}
+  if (typeof timecode === 'number') {
+    return timecode;
+  }
+  
+  if (typeof timecode !== 'string') {
+    throw new Error('Invalid timecode format: ' + timecode);
+  }
 
-function secondsToTime(totalSeconds) {
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = Math.floor(totalSeconds % 60);
-  return {
-    hours: hours.toString().padStart(2, '0'),
-    minutes: minutes.toString().padStart(2, '0'),
-    seconds: seconds.toString().padStart(2, '0')
-  };
+  const [time, ms] = timecode.split(',');
+  if (!time || !ms) {
+    throw new Error('Invalid timecode format: ' + timecode);
+  }
+
+  const [hours, minutes, seconds] = time.split(':').map(Number);
+  if (isNaN(hours) || isNaN(minutes) || isNaN(seconds) || isNaN(Number(ms))) {
+    throw new Error('Invalid timecode format: ' + timecode);
+  }
+
+  return hours * 3600 + minutes * 60 + seconds + Number(ms) / 1000;
 }
 
 function formatTimecode(seconds) {
-  const { hours, minutes, seconds: secs } = secondsToTime(seconds);
-  return `${hours}:${minutes}:${secs}`;
+  const pad = (num) => num.toString().padStart(2, '0');
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+  const ms = Math.floor((seconds % 1) * 1000);
+  return `${pad(hours)}:${pad(minutes)}:${pad(secs)},${ms.toString().padStart(3, '0')}`;
 }
 
 function formatTimecodeField(seconds, field) {
-  const { hours, minutes, seconds: secs } = secondsToTime(seconds);
+  const [hours, minutes, secs, ms] = formatTimecode(seconds).split(/[:.,]/);
   switch (field) {
     case 'hours': return hours;
     case 'minutes': return minutes;
     case 'seconds': return secs;
+    case 'milliseconds': return ms;
   }
 }
 
