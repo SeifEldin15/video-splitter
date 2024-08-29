@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload } from 'react-icons/fi';
+import axios from 'axios'; // Make sure to install axios: npm install axios
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
   const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'upload');
@@ -53,12 +54,12 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     if (!videoData) return;
 
     setIsTranscribing(true);
-    const formData = new FormData();
+    let videoFile;
 
     // Handle single video case
     if (videoType === 'single') {
       if (videoData.videos && videoData.videos.length > 0) {
-        formData.append('video', videoData.videos[0].file);
+        videoFile = videoData.videos[0].file;
       } else {
         console.error('No video file found in videoData');
         alert('Error: No video file found. Please upload a video first.');
@@ -69,7 +70,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       // Handle split video case
       const selectedVideoObj = videoData.videos.find(v => v.position === selectedVideo);
       if (selectedVideoObj && selectedVideoObj.file) {
-        formData.append('video', selectedVideoObj.file);
+        videoFile = selectedVideoObj.file;
       } else {
         console.error('Selected video not found or has no file');
         alert('Error: Selected video not found. Please select a valid video.');
@@ -79,22 +80,65 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     }
 
     try {
-      const response = await fetch('/api/transcribe', {
-        method: 'POST',
-        body: formData,
+      // Step 1: Upload the video file
+      const uploadResponse = await axios.post('https://api.assemblyai.com/v2/upload', videoFile, {
+        headers: {
+          'Authorization': process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+          'Content-Type': 'application/octet-stream',
+        },
       });
 
-      const result = await response.json();
+      const uploadUrl = uploadResponse.data.upload_url;
 
-      if (response.ok) {
-        setSrtContent(result.srtContent);
-      } else {
-        console.error('Error transcribing video:', result.error, result.details);
-        alert(`Error transcribing video: ${result.error}\n\nDetails: ${result.details}`);
+      // Step 2: Start the transcription job
+      const transcribeResponse = await axios.post('https://api.assemblyai.com/v2/transcript', {
+        audio_url: uploadUrl,
+        language_code: 'en',
+        speaker_labels: true,
+        format_text: true,
+        punctuate: true,
+      }, {
+        headers: {
+          'Authorization': process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const transcriptId = transcribeResponse.data.id;
+
+      // Step 3: Poll for transcription completion
+      let transcript;
+      while (true) {
+        await new Promise(resolve => setTimeout(resolve, 3000));
+
+        const pollResponse = await axios.get(`https://api.assemblyai.com/v2/transcript/${transcriptId}`, {
+          headers: {
+            'Authorization': process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+          },
+        });
+
+        transcript = pollResponse.data;
+
+        if (transcript.status === 'completed') {
+          console.log('Transcription completed successfully');
+          break;
+        } else if (transcript.status === 'error') {
+          throw new Error(`Transcription failed: ${transcript.error}`);
+        }
+        console.log('Transcription status:', transcript.status);
       }
+
+      // Step 4: Fetch the SRT format
+      const srtResponse = await axios.get(`https://api.assemblyai.com/v2/transcript/${transcriptId}/srt`, {
+        headers: {
+          'Authorization': process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+        },
+      });
+
+      setSrtContent(srtResponse.data);
     } catch (error) {
-      console.error('Fetch error:', error);
-      alert('An unexpected error occurred. Please try again.');
+      console.error('Error transcribing video:', error);
+      alert(`Error transcribing video: ${error.message}`);
     } finally {
       setIsTranscribing(false);
     }
