@@ -86,12 +86,52 @@ export default function MegaEditor() {
   }, []);
 
   const getCompositionDimensions = () => {
-    if (!videoData || !videoData.aspectRatio) return { width: 1920, height: 1080 };
+    if (!videoData || !videoData.videos || videoData.videos.length === 0) {
+      return { width: 1920, height: 1080 }; // Default size
+    }
 
-    const [widthRatio, heightRatio] = videoData.aspectRatio.split(':').map(Number);
-    const baseWidth = 1920;
-    const height = Math.round((baseWidth / widthRatio) * heightRatio);
-    return { width: baseWidth, height };
+    const videos = videoData.videos;
+    let totalWidth = 0;
+    let totalHeight = 0;
+
+    videos.forEach(video => {
+      const crop = video.crop || { unit: '%', width: 100, height: 100, x: 0, y: 0 };
+      const cropWidth = video.width * (crop.width / 100);
+      const cropHeight = video.height * (crop.height / 100);
+
+      if (videoData.videoType === 'split') {
+        if (videoData.joinType === 'vertical') {
+          totalWidth += cropWidth;
+          totalHeight = Math.max(totalHeight, cropHeight);
+        } else { // horizontal
+          totalWidth = Math.max(totalWidth, cropWidth);
+          totalHeight += cropHeight;
+        }
+      } else { // single video
+        totalWidth = cropWidth;
+        totalHeight = cropHeight;
+      }
+    });
+
+    // Ensure minimum dimensions and maintain aspect ratio
+    const minWidth = 640;
+    const minHeight = 360;
+    const aspectRatio = totalWidth / totalHeight;
+
+    if (totalWidth < minWidth) {
+      totalWidth = minWidth;
+      totalHeight = totalWidth / aspectRatio;
+    }
+
+    if (totalHeight < minHeight) {
+      totalHeight = minHeight;
+      totalWidth = totalHeight * aspectRatio;
+    }
+
+    return { 
+      width: Math.round(totalWidth), 
+      height: Math.round(totalHeight) 
+    };
   };
 
   const getCropStyle = () => {

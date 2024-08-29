@@ -380,15 +380,14 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
 
           let crop;
           if (isSplit) {
-            // For split videos, we'll use half of the target aspect ratio
-            const splitTargetAspect = targetAspect / 2;
+            const splitTargetAspect = joinType === 'horizontal' ? targetAspect : targetAspect / 2;
 
             if (videoAspect > splitTargetAspect) {
-              // Video is wider than half of the target aspect ratio
+              // Video is wider than the target aspect ratio
               const cropWidth = (splitTargetAspect / videoAspect) * 100;
               crop = { unit: '%', width: cropWidth, height: 100, x: (100 - cropWidth) / 2, y: 0 };
             } else {
-              // Video is taller than half of the target aspect ratio
+              // Video is taller than the target aspect ratio
               const cropHeight = (videoAspect / splitTargetAspect) * 100;
               crop = { unit: '%', width: 100, height: cropHeight, x: 0, y: (100 - cropHeight) / 2 };
             }

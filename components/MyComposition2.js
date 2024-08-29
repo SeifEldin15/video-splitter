@@ -9,18 +9,27 @@ export const MyComposition2 = ({ videoData, subtitles, subtitleStyle }) => {
   const renderVideo = (video, index) => {
     if (!video || !video.crop) return null;
 
-    const { crop, width: videoWidth, height: videoHeight } = video;
-    const videoAspectRatio = videoWidth / videoHeight;
-    const compositionAspectRatio = width / height;
+    const { crop, width: videoWidth, height: videoHeight, position } = video;
+    
+    let compositionWidth, compositionHeight, left, top;
 
-    let scale, xOffset, yOffset;
-
-    if (videoAspectRatio > compositionAspectRatio) {
-      // Video is wider than the composition
-      scale = height / (videoHeight * (crop.height / 100));
+    if (videoData.videoType === 'split') {
+      if (videoData.joinType === 'vertical') {
+        compositionWidth = width / 2;
+        compositionHeight = height;
+        left = position === 'right' ? '50%' : 0;
+        top = 0;
+      } else { // horizontal
+        compositionWidth = width;
+        compositionHeight = height / 2;
+        left = 0;
+        top = position === 'bottom' ? '50%' : 0;
+      }
     } else {
-      // Video is taller than the composition
-      scale = width / (videoWidth * (crop.width / 100));
+      compositionWidth = width;
+      compositionHeight = height;
+      left = 0;
+      top = 0;
     }
 
     const cropWidth = videoWidth * (crop.width / 100);
@@ -28,22 +37,37 @@ export const MyComposition2 = ({ videoData, subtitles, subtitleStyle }) => {
     const cropX = videoWidth * (crop.x / 100);
     const cropY = videoHeight * (crop.y / 100);
 
-    xOffset = -cropX * scale;
-    yOffset = -cropY * scale;
+    // Calculate the scale to fit the cropped area to the composition
+    const scaleX = compositionWidth / cropWidth;
+    const scaleY = compositionHeight / cropHeight;
+    const scale = Math.max(scaleX, scaleY);
+
+    // Calculate dimensions after scaling
+    const scaledVideoWidth = videoWidth * scale;
+    const scaledVideoHeight = videoHeight * scale;
+
+    // Calculate offsets to center the cropped area
+    const xOffset = (compositionWidth - cropWidth * scale) / 2;
+    const yOffset = (compositionHeight - cropHeight * scale) / 2;
 
     return (
-      <AbsoluteFill key={index}>
-        <Video
-          src={video.url}
-          style={{
-            position: 'absolute',
-            width: `${videoWidth * scale}px`,
-            height: `${videoHeight * scale}px`,
-            left: `${xOffset}px`,
-            top: `${yOffset}px`,
-            clipPath: `inset(${cropY}px ${videoWidth - cropWidth - cropX}px ${videoHeight - cropHeight - cropY}px ${cropX}px)`,
-          }}
-        />
+      <AbsoluteFill key={index} style={{ left, top, width: compositionWidth, height: compositionHeight, overflow: 'hidden' }}>
+        <div style={{
+          position: 'absolute',
+          width: `${scaledVideoWidth}px`,
+          height: `${scaledVideoHeight}px`,
+          left: `${xOffset - cropX * scale}px`,
+          top: `${yOffset - cropY * scale}px`,
+        }}>
+          <Video
+            src={video.url}
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'cover',
+            }}
+          />
+        </div>
       </AbsoluteFill>
     );
   };
