@@ -25,9 +25,13 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
     try {
-      // Convert blob URL to base64
-      const videoBlob = await fetch(videoData.videos[0].url).then(r => r.blob());
-      const videoBase64 = await blobToBase64(videoBlob);
+      // Convert all video blob URLs to base64
+      const videoPromises = videoData.videos.map(async (video) => {
+        const videoBlob = await fetch(video.url).then(r => r.blob());
+        const videoBase64 = await blobToBase64(videoBlob);
+        return { ...video, base64: videoBase64 };
+      });
+      const videosWithBase64 = await Promise.all(videoPromises);
 
       const response = await fetch('/api/generate-video', {
         method: 'POST',
@@ -37,10 +41,10 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
         body: JSON.stringify({
           videoData: {
             ...videoData,
-            videos: [{ ...videoData.videos[0], base64: videoBase64 }],
+            videos: videosWithBase64,
           },
           subtitles,
-          subtitleStyle: subtitleStyle || {}, // Provide an empty object as fallback
+          subtitleStyle: subtitleStyle || {},
           audioSettings,
         }),
       });

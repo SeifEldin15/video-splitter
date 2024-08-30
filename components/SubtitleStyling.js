@@ -69,10 +69,11 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 
   useEffect(() => {
     setState({ style });
-  }, [style]);
+    setSubtitleStyle(style); // Add this line to update the parent component
+  }, [style, setState, setSubtitleStyle]);
 
   const handleStyleChange = (property, value) => {
-    setSubtitleStyle(prevStyle => ({
+    setStyle(prevStyle => ({
       ...prevStyle,
       [property]: value
     }));
