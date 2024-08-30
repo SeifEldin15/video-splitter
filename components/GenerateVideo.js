@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { FiDownload, FiShare2, FiSettings, FiMusic, FiUpload, FiPlay, FiPause } from 'react-icons/fi';
+import { blobToBase64 } from '../utils/blobUtils';
 
 const audioPresets = [
   { id: 'upbeat', name: 'Upbeat', src: '/audio/upbeat.mp3' },
@@ -8,7 +9,7 @@ const audioPresets = [
   { id: 'funny', name: 'Funny', src: '/audio/funny.mp3' },
 ];
 
-export default function GenerateVideo({ videoData, subtitles, subtitleStyle, setAudioSettings }) {
+export default function GenerateVideo({ videoData, subtitles, subtitleStyle, audioSettings }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
   const [videoFormat, setVideoFormat] = useState('mp4');
@@ -23,11 +24,39 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, set
 
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
-    // Simulating video generation process
-    setTimeout(() => {
-      setGeneratedVideoUrl('https://example.com/generated-video.mp4');
+    try {
+      // Convert blob URL to base64
+      const videoBlob = await fetch(videoData.videos[0].url).then(r => r.blob());
+      const videoBase64 = await blobToBase64(videoBlob);
+
+      const response = await fetch('/api/generate-video', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          videoData: {
+            ...videoData,
+            videos: [{ ...videoData.videos[0], base64: videoBase64 }],
+          },
+          subtitles,
+          subtitleStyle: subtitleStyle || {}, // Provide an empty object as fallback
+          audioSettings,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to generate video');
+      }
+
+      const data = await response.json();
+      setGeneratedVideoUrl(data.videoUrl);
+    } catch (error) {
+      console.error('Error generating video:', error);
+      // Handle error (e.g., show error message to user)
+    } finally {
       setIsGenerating(false);
-    }, 3000);
+    }
   };
 
   const handleAudioSelect = (audio) => {

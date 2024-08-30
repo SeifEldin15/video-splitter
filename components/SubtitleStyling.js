@@ -71,11 +71,11 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     setState({ style });
   }, [style]);
 
-  const handleStyleChange = (key, value) => {
-    const newStyle = { ...style, [key]: value };
-    setStyle(newStyle);
-    setSubtitleStyle(newStyle);
-    setState({ style: newStyle });
+  const handleStyleChange = (property, value) => {
+    setSubtitleStyle(prevStyle => ({
+      ...prevStyle,
+      [property]: value
+    }));
   };
 
   const fontFamilies = ['Arial', 'Helvetica', 'Times New Roman', 'Courier', 'Verdana', 'Georgia', 'Palatino', 'Garamond', 'Bookman', 'Comic Sans MS', 'Trebuchet MS', 'Arial Black', 'Impact'];

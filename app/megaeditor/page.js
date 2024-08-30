@@ -71,9 +71,7 @@ export default function MegaEditor() {
             videoData={videoData} 
             subtitles={subtitles} 
             subtitleStyle={subtitleStyle} 
-            setAudioSettings={setAudioSettings}
-            state={generateVideoState}
-            setState={setGenerateVideoState}
+            audioSettings={audioSettings}
           />
         );
       default:
