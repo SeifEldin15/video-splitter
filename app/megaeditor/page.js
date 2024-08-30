@@ -94,8 +94,8 @@ export default function MegaEditor() {
 
     videos.forEach(video => {
       const crop = video.crop || { unit: '%', width: 100, height: 100, x: 0, y: 0 };
-      const cropWidth = video.width * (crop.width / 100);
-      const cropHeight = video.height * (crop.height / 100);
+      const cropWidth = (video.width || 1920) * (crop.width / 100);
+      const cropHeight = (video.height || 1080) * (crop.height / 100);
 
       if (videoData.videoType === 'split') {
         if (videoData.joinType === 'vertical') {
@@ -116,19 +116,19 @@ export default function MegaEditor() {
     const minHeight = 360;
     const aspectRatio = totalWidth / totalHeight;
 
-    if (totalWidth < minWidth) {
+    if (totalWidth < minWidth || isNaN(totalWidth)) {
       totalWidth = minWidth;
       totalHeight = totalWidth / aspectRatio;
     }
 
-    if (totalHeight < minHeight) {
+    if (totalHeight < minHeight || isNaN(totalHeight)) {
       totalHeight = minHeight;
       totalWidth = totalHeight * aspectRatio;
     }
 
     return { 
-      width: Math.round(totalWidth), 
-      height: Math.round(totalHeight) 
+      width: Math.round(totalWidth) || 1920, 
+      height: Math.round(totalHeight) || 1080 
     };
   };
 
