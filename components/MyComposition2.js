@@ -121,6 +121,10 @@ export const MyComposition2 = ({ videoData, subtitles, subtitleStyle }) => {
               textShadow: subtitleStyle.textShadow || 'none',
               transform: subtitleStyle.randomRotation ? `rotate(${Math.sin(frame * 0.1) * 5}deg)` : 'none',
               transition: 'all 0.3s ease-in-out',
+              ...(subtitleStyle.textOutline === 'outline' ? {
+                WebkitTextStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+                textStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+              } : {}),
             }}
           >
             {currentSubtitle.text}

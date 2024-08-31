@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChromePicker } from 'react-color';
-import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid } from 'react-icons/fi';
+import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
 
 const presets = [
   { name: 'Classic', style: { fontSize: 24, fontFamily: 'Arial', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.5)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'none' } },
@@ -38,12 +38,16 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     textTransform: 'none',
     randomRotation: false,
     zoom: false,
+    textOutline: 'none',
+    textOutlineColor: '#000000',
+    textOutlineWidth: 1,
   });
 
   const [rotation, setRotation] = useState(0);
   const [scale, setScale] = useState(1);
   const [showTextColorPicker, setShowTextColorPicker] = useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
+  const [showOutlineColorPicker, setShowOutlineColorPicker] = useState(false);
   const [activeTab, setActiveTab] = useState('custom');
 
   useEffect(() => {
@@ -362,6 +366,76 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                     ))}
                   </select>
                 </div>
+
+                <div className="sm:col-span-3">
+                  <label htmlFor="text-outline" className="block text-sm font-medium text-gray-700">
+                    Text Outline
+                  </label>
+                  <div className="mt-1 flex rounded-md shadow-sm">
+                    <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                      <FiSquare className="h-5 w-5" />
+                    </span>
+                    <select
+                      id="text-outline"
+                      value={style.textOutline}
+                      onChange={(e) => handleStyleChange('textOutline', e.target.value)}
+                      className="flex-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full rounded-none rounded-r-md sm:text-sm border-gray-300"
+                    >
+                      <option value="none">None</option>
+                      <option value="outline">Outline</option>
+                    </select>
+                  </div>
+                </div>
+
+                {style.textOutline === 'outline' && (
+                  <>
+                    <div className="sm:col-span-3">
+                      <label htmlFor="outline-color" className="block text-sm font-medium text-gray-700">
+                        Outline Color
+                      </label>
+                      <div className="mt-1 relative">
+                        <button
+                          type="button"
+                          className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                          onClick={() => setShowOutlineColorPicker(!showOutlineColorPicker)}
+                        >
+                          <span className="flex items-center">
+                            <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.textOutlineColor }}></span>
+                            <span className="block truncate">{style.textOutlineColor}</span>
+                          </span>
+                        </button>
+                        {showOutlineColorPicker && (
+                          <div className="absolute z-10 mt-1">
+                            <ChromePicker
+                              color={style.textOutlineColor}
+                              onChange={(color) => handleStyleChange('textOutlineColor', color.hex)}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="sm:col-span-3">
+                      <label htmlFor="outline-width" className="block text-sm font-medium text-gray-700">
+                        Outline Width
+                      </label>
+                      <div className="mt-1 flex rounded-md shadow-sm">
+                        <input
+                          type="range"
+                          id="outline-width"
+                          min="1"
+                          max="10"
+                          value={style.textOutlineWidth}
+                          onChange={(e) => handleStyleChange('textOutlineWidth', parseInt(e.target.value))}
+                          className="flex-grow focus:ring-indigo-500 focus:border-indigo-500 block w-full rounded-md sm:text-sm border-gray-300"
+                        />
+                        <span className="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
+                          {style.textOutlineWidth}px
+                        </span>
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -425,8 +499,12 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                   textShadow: style.textShadow,
                   maxWidth: '80%',
                   textTransform: style.textTransform,
-                  transform: `rotate(${rotation}deg) scale(${scale}) translateY(${50 - style.verticalPosition}%)`,
-                  transition: 'transform 0.3s ease-in-out',
+                  transform: style.randomRotation ? `rotate(${Math.sin(Date.now() * 0.001) * 5}deg)` : 'none',
+                  transition: 'all 0.3s ease-in-out',
+                  ...(style.textOutline === 'outline' ? {
+                    WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                    textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                  } : {}),
                 }}
               >
                 Sample subtitle text
