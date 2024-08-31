@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft } from 'react-icons/fi';
+import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft, FiList } from 'react-icons/fi';
 import axios from 'axios'; // Make sure to install axios: npm install axios
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
   const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'upload');
   const [transcriptionType, setTranscriptionType] = useState(state?.transcriptionType || 'sentence');
+  const [chunkLength, setChunkLength] = useState(state?.chunkLength || 4);
   const [srtFile, setSrtFile] = useState(state?.srtFile || null);
   const [srtContent, setSrtContent] = useState(state?.srtContent || '');
   const [isTranscribing, setIsTranscribing] = useState(state?.isTranscribing || false);
@@ -26,13 +27,14 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     setState({
       transcriptionMethod,
       transcriptionType,
+      chunkLength,
       srtFile,
       srtContent,
       isTranscribing,
       selectedVideo,
       parsedSubtitles,
     });
-  }, [transcriptionMethod, transcriptionType, srtFile, srtContent, isTranscribing, selectedVideo, parsedSubtitles, setState]);
+  }, [transcriptionMethod, transcriptionType, chunkLength, srtFile, srtContent, isTranscribing, selectedVideo, parsedSubtitles, setState]);
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
@@ -141,6 +143,11 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         setParsedSubtitles(wordSubtitles);
         setSubtitles(wordSubtitles);
         setSrtContent(generateSRT(wordSubtitles));
+      } else if (transcriptionType === 'chunk') {
+        const chunkSubtitles = createChunkedSubtitles(transcript.words, chunkLength);
+        setParsedSubtitles(chunkSubtitles);
+        setSubtitles(chunkSubtitles);
+        setSrtContent(generateSRT(chunkSubtitles));
       } else {
         // Fetch the SRT format for sentence-based transcription
         const srtResponse = await axios.get(`https://api.assemblyai.com/v2/transcript/${transcriptId}/srt`, {
@@ -156,6 +163,19 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     } finally {
       setIsTranscribing(false);
     }
+  };
+
+  const createChunkedSubtitles = (words, chunkSize) => {
+    const chunks = [];
+    for (let i = 0; i < words.length; i += chunkSize) {
+      const chunk = words.slice(i, i + chunkSize);
+      chunks.push({
+        start: chunk[0].start / 1000,
+        end: chunk[chunk.length - 1].end / 1000,
+        text: chunk.map(word => word.text).join(' ')
+      });
+    }
+    return chunks;
   };
 
   const handleSubtitleChange = (index, newText) => {
@@ -376,7 +396,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         <div className="bg-white shadow-lg rounded-lg overflow-hidden">
           <div className="p-6">
             <h3 className="text-xl font-semibold text-gray-800 mb-4">Transcription Type</h3>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4 mb-4">
               <button
                 onClick={() => setTranscriptionType('sentence')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
@@ -399,7 +419,33 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                 <FiEdit3 className="text-2xl mr-2" />
                 <span className="text-base font-medium">Word-by-word</span>
               </button>
+              <button
+                onClick={() => setTranscriptionType('chunk')}
+                className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+                  transcriptionType === 'chunk'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                <FiList className="text-2xl mr-2" />
+                <span className="text-base font-medium">Chunked</span>
+              </button>
             </div>
+            {transcriptionType === 'chunk' && (
+              <div className="mt-4">
+                <label htmlFor="chunkLength" className="block text-sm font-medium text-gray-700">
+                  Words per chunk:
+                </label>
+                <input
+                  type="number"
+                  id="chunkLength"
+                  value={chunkLength}
+                  onChange={(e) => setChunkLength(Math.max(1, parseInt(e.target.value)))}
+                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  min="1"
+                />
+              </div>
+            )}
           </div>
         </div>
       )}
