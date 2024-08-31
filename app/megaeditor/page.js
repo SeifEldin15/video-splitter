@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { Player, PlayerRef } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';

@@ -32,24 +32,30 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
   const [joinType, setJoinType] = useState(state?.joinType || null);
-  const [selectedAspectRatio, setSelectedAspectRatio] = useState('16:9');
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
+  const [selectedAspectRatio, setSelectedAspectRatio] = useState(state?.selectedAspectRatio || '16:9');
+  const [crop, setCrop] = useState(state?.crop || { x: 0, y: 0 });
+  const [zoom, setZoom] = useState(state?.zoom || 1);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState(state?.croppedAreaPixels || null);
   const [selectedPreset, setSelectedPreset] = useState(state?.selectedPreset || null);
-  const [aspectRatio, setAspectRatio] = useState(16 / 9);
-  const [step, setStep] = useState(1);
-  const [crops, setCrops] = useState({});
+  const [aspectRatio, setAspectRatio] = useState(state?.aspectRatio || 16 / 9);
+  const [step, setStep] = useState(state?.step || 1);
+  const [crops, setCrops] = useState(state?.crops || {});
 
   useEffect(() => {
     setState({
       videos,
       videoType,
       joinType,
+      selectedAspectRatio,
+      crop,
+      zoom,
+      croppedAreaPixels,
       selectedPreset,
       aspectRatio,
+      step,
+      crops,
     });
-  }, [videos, videoType, joinType, selectedPreset, aspectRatio, setState]);
+  }, [videos, videoType, joinType, selectedAspectRatio, crop, zoom, croppedAreaPixels, selectedPreset, aspectRatio, step, crops, setState]);
 
   const onCropComplete = useCallback((croppedArea, croppedAreaPixels) => {
     setCroppedAreaPixels(croppedAreaPixels);
