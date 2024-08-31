@@ -134,319 +134,325 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
           </div>
 
           {activeTab === 'custom' && (
-            <div className="space-y-6">
-              <div className="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
-                <div className="sm:col-span-3">
-                  <label htmlFor="font-size" className="block text-sm font-medium text-gray-700">
-                    Font Size
-                  </label>
-                  <div className="mt-1 flex rounded-md shadow-sm">
-                    <input
-                      type="range"
-                      id="font-size"
-                      min="12"
-                      max="72"
-                      value={style.fontSize}
-                      onChange={(e) => handleStyleChange('fontSize', parseInt(e.target.value))}
-                      className="flex-grow focus:ring-indigo-500 focus:border-indigo-500 block w-full rounded-md sm:text-sm border-gray-300"
-                    />
-                    <span className="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
-                      {style.fontSize}px
-                    </span>
-                  </div>
-                </div>
+  <div className="space-y-10">
+    <div className="bg-gray-50 p-6 rounded-lg shadow-inner">
+      <h4 className="text-xl font-semibold text-gray-800 mb-6">Text Appearance</h4>
+      <div className="grid grid-cols-1 gap-y-8 gap-x-6 sm:grid-cols-2">
+        <div className="space-y-2">
+          <label htmlFor="font-size" className="block text-sm font-medium text-gray-700">
+            Font Size
+          </label>
+          <div className="flex items-center space-x-4">
+            <input
+              type="range"
+              id="font-size"
+              min="12"
+              max="72"
+              value={style.fontSize}
+              onChange={(e) => handleStyleChange('fontSize', parseInt(e.target.value))}
+              className="flex-grow range-slider"
+            />
+            <span className="w-16 text-center bg-white border border-gray-300 rounded-md py-2 text-sm">
+              {style.fontSize}px
+            </span>
+          </div>
+        </div>
 
-                <div className="sm:col-span-3">
-                  <label htmlFor="font-family" className="block text-sm font-medium text-gray-700">
-                    Font Family
-                  </label>
-                  <div className="mt-1 relative">
-                    <select
-                      id="font-family"
-                      value={style.fontFamily}
-                      onChange={(e) => handleStyleChange('fontFamily', e.target.value)}
-                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                    >
-                      {fontFamilies.map((font) => (
-                        <option key={font} value={font} style={{ fontFamily: font }}>
-                          {font}
-                        </option>
-                      ))}
-                    </select>
-                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
-                      <FiChevronDown className="h-4 w-4" />
-                    </div>
-                  </div>
-                </div>
+        <div className="space-y-2">
+          <label htmlFor="font-family" className="block text-sm font-medium text-gray-700">
+            Font Family
+          </label>
+          <div className="relative">
+            <select
+              id="font-family"
+              value={style.fontFamily}
+              onChange={(e) => handleStyleChange('fontFamily', e.target.value)}
+              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+            >
+              {fontFamilies.map((font) => (
+                <option key={font} value={font} style={{ fontFamily: font }}>
+                  {font}
+                </option>
+              ))}
+            </select>
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+              <FiChevronDown className="h-4 w-4" />
+            </div>
+          </div>
+        </div>
 
-                <div className="sm:col-span-3">
-                  <label htmlFor="text-color" className="block text-sm font-medium text-gray-700">
-                    Text Color
-                  </label>
-                  <div className="mt-1 relative">
-                    <button
-                      type="button"
-                      className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      onClick={() => setShowTextColorPicker(!showTextColorPicker)}
-                    >
-                      <span className="flex items-center">
-                        <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.color }}></span>
-                        <span className="block truncate">{style.color}</span>
-                      </span>
-                    </button>
-                    {showTextColorPicker && (
-                      <div className="absolute z-10 mt-1">
-                        <ChromePicker
-                          color={style.color}
-                          onChange={(color) => handleStyleChange('color', color.hex)}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
+        <div className="space-y-2">
+          <label htmlFor="text-color" className="block text-sm font-medium text-gray-700">
+            Text Color
+          </label>
+          <div className="relative">
+            <button
+              type="button"
+              className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              onClick={() => setShowTextColorPicker(!showTextColorPicker)}
+            >
+              <span className="flex items-center">
+                <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.color }}></span>
+                <span className="block truncate">{style.color}</span>
+              </span>
+            </button>
+            {showTextColorPicker && (
+              <div className="absolute z-10 mt-2">
+                <ChromePicker
+                  color={style.color}
+                  onChange={(color) => handleStyleChange('color', color.hex)}
+                />
+              </div>
+            )}
+          </div>
+        </div>
 
-                <div className="sm:col-span-3">
-                  <label htmlFor="bg-color" className="block text-sm font-medium text-gray-700">
-                    Background Color
-                  </label>
-                  <div className="mt-1 relative">
-                    <button
-                      type="button"
-                      className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                      onClick={() => setShowBgColorPicker(!showBgColorPicker)}
-                    >
-                      <span className="flex items-center">
-                        <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.backgroundColor }}></span>
-                        <span className="block truncate">{style.backgroundColor}</span>
-                      </span>
-                    </button>
-                    {showBgColorPicker && (
-                      <div className="absolute z-10 mt-1">
-                        <ChromePicker
-                          color={style.backgroundColor}
-                          onChange={(color) => handleStyleChange('backgroundColor', `rgba(${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}, ${color.rgb.a})`)}
-                        />
-                      </div>
-                    )}
-                  </div>
-                </div>
+        <div className="space-y-2">
+          <label htmlFor="text-case" className="block text-sm font-medium text-gray-700">
+            Text Case
+          </label>
+          <select
+            id="text-case"
+            value={style.textTransform}
+            onChange={(e) => handleStyleChange('textTransform', e.target.value)}
+            className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+          >
+            {textCaseOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.name}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
 
-                <div className="sm:col-span-3">
-                  <label className="block text-sm font-medium text-gray-700">Text Alignment</label>
-                  <div className="mt-1">
-                    <div className="flex rounded-md shadow-sm">
-                      <button
-                        type="button"
-                        onClick={() => handleStyleChange('textAlign', 'left')}
-                        className={`${
-                          style.textAlign === 'left'
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-white text-gray-700'
-                        } relative inline-flex items-center px-4 py-2 rounded-l-md border border-gray-300 text-sm font-medium hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500`}
-                      >
-                        <FiAlignLeft className="h-5 w-5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleStyleChange('textAlign', 'center')}
-                        className={`${
-                          style.textAlign === 'center'
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-white text-gray-700'
-                        } relative inline-flex items-center px-4 py-2 border-t border-b border-gray-300 text-sm font-medium hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500`}
-                      >
-                        <FiAlignCenter className="h-5 w-5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleStyleChange('textAlign', 'right')}
-                        className={`${
-                          style.textAlign === 'right'
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-white text-gray-700'
-                        } relative inline-flex items-center px-4 py-2 rounded-r-md border border-gray-300 text-sm font-medium hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500`}
-                      >
-                        <FiAlignRight className="h-5 w-5" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
+    <div className="bg-gray-50 p-6 rounded-lg shadow-inner">
+      <h4 className="text-xl font-semibold text-gray-800 mb-6">Text Effects</h4>
+      <div className="grid grid-cols-1 gap-y-8 gap-x-6 sm:grid-cols-2">
+        <div className="space-y-2">
+          <label htmlFor="text-shadow" className="block text-sm font-medium text-gray-700">
+            Text Shadow
+          </label>
+          <div className="mt-1">
+            <input
+              type="text"
+              id="text-shadow"
+              value={style.textShadow || 'none'}
+              onChange={(e) => handleStyleChange('textShadow', e.target.value)}
+              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              placeholder="e.g. 2px 2px 4px #000000"
+            />
+          </div>
+        </div>
 
-                <div className="sm:col-span-3">
-                  <label htmlFor="vertical-position" className="block text-sm font-medium text-gray-700">
-                    Vertical Position
-                  </label>
-                  <div className="mt-1 flex rounded-md shadow-sm">
-                    <input
-                      type="range"
-                      id="vertical-position"
-                      min="0"
-                      max="100"
-                      value={style.verticalPosition}
-                      onChange={(e) => handleStyleChange('verticalPosition', parseInt(e.target.value))}
-                      className="flex-grow focus:ring-indigo-500 focus:border-indigo-500 block w-full rounded-md sm:text-sm border-gray-300"
-                    />
-                    <span className="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
-                      {style.verticalPosition}%
-                    </span>
-                  </div>
-                </div>
+        <div className="space-y-2">
+          <label htmlFor="text-outline" className="block text-sm font-medium text-gray-700">
+            Text Outline
+          </label>
+          <div className="mt-1">
+            <select
+              id="text-outline"
+              value={style.textOutline}
+              onChange={(e) => handleStyleChange('textOutline', e.target.value)}
+              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+            >
+              <option value="none">None</option>
+              <option value="outline">Outline</option>
+            </select>
+          </div>
+        </div>
 
-                <div className="sm:col-span-3">
-                  <label htmlFor="text-shadow" className="block text-sm font-medium text-gray-700">
-                    Text Shadow
-                  </label>
-                  <div className="mt-1">
-                    <input
-                      type="text"
-                      id="text-shadow"
-                      value={style.textShadow || 'none'}
-                      onChange={(e) => handleStyleChange('textShadow', e.target.value)}
-                      className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                      placeholder="e.g. 2px 2px 4px #000000"
+        {style.textOutline === 'outline' && (
+          <>
+            <div className="space-y-2">
+              <label htmlFor="outline-color" className="block text-sm font-medium text-gray-700">
+                Outline Color
+              </label>
+              <div className="mt-1 relative">
+                <button
+                  type="button"
+                  className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  onClick={() => setShowOutlineColorPicker(!showOutlineColorPicker)}
+                >
+                  <span className="flex items-center">
+                    <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.textOutlineColor }}></span>
+                    <span className="block truncate">{style.textOutlineColor}</span>
+                  </span>
+                </button>
+                {showOutlineColorPicker && (
+                  <div className="absolute z-10 mt-2">
+                    <ChromePicker
+                      color={style.textOutlineColor}
+                      onChange={(color) => handleStyleChange('textOutlineColor', color.hex)}
                     />
                   </div>
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label htmlFor="animation" className="block text-sm font-medium text-gray-700">
-                    Animation
-                  </label>
-                  <select
-                    id="animation"
-                    value={style.animation}
-                    onChange={(e) => handleStyleChange('animation', e.target.value)}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  >
-                    {animations.map((anim) => (
-                      <option key={anim.value} value={anim.value}>{anim.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-3">
-                  <div className="flex items-start">
-                    <div className="flex items-center h-5">
-                      <input
-                        id="random-rotation"
-                        type="checkbox"
-                        checked={style.randomRotation}
-                        onChange={(e) => handleStyleChange('randomRotation', e.target.checked)}
-                        className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
-                      />
-                    </div>
-                    <div className="ml-3 text-sm">
-                      <label htmlFor="random-rotation" className="font-medium text-gray-700">Random Rotation Effect</label>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="sm:col-span-3">
-                  <div className="flex items-start">
-                    <div className="flex items-center h-5">
-                      <input
-                        id="zoom"
-                        type="checkbox"
-                        checked={style.zoom}
-                        onChange={(e) => handleStyleChange('zoom', e.target.checked)}
-                        className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
-                      />
-                    </div>
-                    <div className="ml-3 text-sm">
-                      <label htmlFor="zoom" className="font-medium text-gray-700">Zoom Animation Effect</label>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label htmlFor="text-case" className="block text-sm font-medium text-gray-700">
-                    Text Case
-                  </label>
-                  <select
-                    id="text-case"
-                    value={style.textTransform}
-                    onChange={(e) => handleStyleChange('textTransform', e.target.value)}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  >
-                    {textCaseOptions.map((option) => (
-                      <option key={option.value} value={option.value}>{option.name}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="sm:col-span-3">
-                  <label htmlFor="text-outline" className="block text-sm font-medium text-gray-700">
-                    Text Outline
-                  </label>
-                  <div className="mt-1 flex rounded-md shadow-sm">
-                    <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
-                      <FiSquare className="h-5 w-5" />
-                    </span>
-                    <select
-                      id="text-outline"
-                      value={style.textOutline}
-                      onChange={(e) => handleStyleChange('textOutline', e.target.value)}
-                      className="flex-1 focus:ring-indigo-500 focus:border-indigo-500 block w-full rounded-none rounded-r-md sm:text-sm border-gray-300"
-                    >
-                      <option value="none">None</option>
-                      <option value="outline">Outline</option>
-                    </select>
-                  </div>
-                </div>
-
-                {style.textOutline === 'outline' && (
-                  <>
-                    <div className="sm:col-span-3">
-                      <label htmlFor="outline-color" className="block text-sm font-medium text-gray-700">
-                        Outline Color
-                      </label>
-                      <div className="mt-1 relative">
-                        <button
-                          type="button"
-                          className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
-                          onClick={() => setShowOutlineColorPicker(!showOutlineColorPicker)}
-                        >
-                          <span className="flex items-center">
-                            <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.textOutlineColor }}></span>
-                            <span className="block truncate">{style.textOutlineColor}</span>
-                          </span>
-                        </button>
-                        {showOutlineColorPicker && (
-                          <div className="absolute z-10 mt-1">
-                            <ChromePicker
-                              color={style.textOutlineColor}
-                              onChange={(color) => handleStyleChange('textOutlineColor', color.hex)}
-                            />
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="sm:col-span-3">
-                      <label htmlFor="outline-width" className="block text-sm font-medium text-gray-700">
-                        Outline Width
-                      </label>
-                      <div className="mt-1 flex rounded-md shadow-sm">
-                        <input
-                          type="range"
-                          id="outline-width"
-                          min="1"
-                          max="10"
-                          value={style.textOutlineWidth}
-                          onChange={(e) => handleStyleChange('textOutlineWidth', parseInt(e.target.value))}
-                          className="flex-grow focus:ring-indigo-500 focus:border-indigo-500 block w-full rounded-md sm:text-sm border-gray-300"
-                        />
-                        <span className="inline-flex items-center px-3 rounded-r-md border border-l-0 border-gray-300 bg-gray-50 text-gray-500 sm:text-sm">
-                          {style.textOutlineWidth}px
-                        </span>
-                      </div>
-                    </div>
-                  </>
                 )}
               </div>
             </div>
-          )}
 
+            <div className="space-y-2">
+              <label htmlFor="outline-width" className="block text-sm font-medium text-gray-700">
+                Outline Width
+              </label>
+              <div className="mt-1 flex items-center space-x-4">
+                <input
+                  type="range"
+                  id="outline-width"
+                  min="1"
+                  max="10"
+                  value={style.textOutlineWidth}
+                  onChange={(e) => handleStyleChange('textOutlineWidth', parseInt(e.target.value))}
+                  className="flex-grow range-slider"
+                />
+                <span className="w-16 text-center bg-white border border-gray-300 rounded-md py-2 text-sm">
+                  {style.textOutlineWidth}px
+                </span>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+
+    <div className="bg-gray-50 p-6 rounded-lg shadow-inner">
+      <h4 className="text-xl font-semibold text-gray-800 mb-6">Layout & Background</h4>
+      <div className="grid grid-cols-1 gap-y-8 gap-x-6 sm:grid-cols-2">
+        <div className="space-y-2">
+          <label className="block text-sm font-medium text-gray-700">Text Alignment</label>
+          <div className="flex rounded-md shadow-sm">
+            <button
+              type="button"
+              onClick={() => handleStyleChange('textAlign', 'left')}
+              className={`${
+                style.textAlign === 'left'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white text-gray-700'
+              } relative flex-1 inline-flex items-center justify-center px-4 py-2 rounded-l-md border border-gray-300 text-sm font-medium hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500`}
+            >
+              <FiAlignLeft className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStyleChange('textAlign', 'center')}
+              className={`${
+                style.textAlign === 'center'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white text-gray-700'
+              } relative flex-1 inline-flex items-center justify-center px-4 py-2 border-t border-b border-gray-300 text-sm font-medium hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500`}
+            >
+              <FiAlignCenter className="h-5 w-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleStyleChange('textAlign', 'right')}
+              className={`${
+                style.textAlign === 'right'
+                  ? 'bg-indigo-600 text-white'
+                  : 'bg-white text-gray-700'
+              } relative flex-1 inline-flex items-center justify-center px-4 py-2 rounded-r-md border border-gray-300 text-sm font-medium hover:bg-gray-50 focus:z-10 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500`}
+            >
+              <FiAlignRight className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="vertical-position" className="block text-sm font-medium text-gray-700">
+            Vertical Position
+          </label>
+          <div className="flex items-center space-x-4">
+            <input
+              type="range"
+              id="vertical-position"
+              min="0"
+              max="100"
+              value={style.verticalPosition}
+              onChange={(e) => handleStyleChange('verticalPosition', parseInt(e.target.value))}
+              className="flex-grow range-slider"
+            />
+            <span className="w-16 text-center bg-white border border-gray-300 rounded-md py-2 text-sm">
+              {style.verticalPosition}%
+            </span>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label htmlFor="bg-color" className="block text-sm font-medium text-gray-700">
+            Background Color
+          </label>
+          <div className="relative">
+            <button
+              type="button"
+              className="bg-white relative w-full border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              onClick={() => setShowBgColorPicker(!showBgColorPicker)}
+            >
+              <span className="flex items-center">
+                <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.backgroundColor }}></span>
+                <span className="block truncate">{style.backgroundColor}</span>
+              </span>
+            </button>
+            {showBgColorPicker && (
+              <div className="absolute z-10 mt-2">
+                <ChromePicker
+                  color={style.backgroundColor}
+                  onChange={(color) => handleStyleChange('backgroundColor', `rgba(${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}, ${color.rgb.a})`)}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div className="bg-gray-50 p-6 rounded-lg shadow-inner">
+      <h4 className="text-xl font-semibold text-gray-800 mb-6">Animation & Effects</h4>
+      <div className="grid grid-cols-1 gap-y-8 gap-x-6 sm:grid-cols-2">
+        <div className="space-y-2">
+          <label htmlFor="animation" className="block text-sm font-medium text-gray-700">
+            Animation
+          </label>
+          <select
+            id="animation"
+            value={style.animation}
+            onChange={(e) => handleStyleChange('animation', e.target.value)}
+            className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+          >
+            {animations.map((anim) => (
+              <option key={anim.value} value={anim.value}>{anim.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-4">
+          <div className="flex items-center">
+            <input
+              id="random-rotation"
+              type="checkbox"
+              checked={style.randomRotation}
+              onChange={(e) => handleStyleChange('randomRotation', e.target.checked)}
+              className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+            />
+            <label htmlFor="random-rotation" className="ml-3 block text-sm text-gray-700">
+              Random Rotation Effect
+            </label>
+          </div>
+
+          <div className="flex items-center">
+            <input
+              id="zoom"
+              type="checkbox"
+              checked={style.zoom}
+              onChange={(e) => handleStyleChange('zoom', e.target.checked)}
+              className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+            />
+            <label htmlFor="zoom" className="ml-3 block text-sm text-gray-700">
+              Zoom Animation Effect
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+)}
           {activeTab === 'presets' && (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
               {presets.map((preset) => (
