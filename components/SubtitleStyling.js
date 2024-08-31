@@ -160,16 +160,23 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                   <label htmlFor="font-family" className="block text-sm font-medium text-gray-700">
                     Font Family
                   </label>
-                  <select
-                    id="font-family"
-                    value={style.fontFamily}
-                    onChange={(e) => handleStyleChange('fontFamily', e.target.value)}
-                    className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-                  >
-                    {fontFamilies.map((font) => (
-                      <option key={font} value={font}>{font}</option>
-                    ))}
-                  </select>
+                  <div className="mt-1 relative">
+                    <select
+                      id="font-family"
+                      value={style.fontFamily}
+                      onChange={(e) => handleStyleChange('fontFamily', e.target.value)}
+                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+                    >
+                      {fontFamilies.map((font) => (
+                        <option key={font} value={font} style={{ fontFamily: font }}>
+                          {font}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                      <FiChevronDown className="h-4 w-4" />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="sm:col-span-3">
