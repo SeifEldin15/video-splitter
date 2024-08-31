@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload } from 'react-icons/fi';
+import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft } from 'react-icons/fi';
 import axios from 'axios'; // Make sure to install axios: npm install axios
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
   const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'upload');
+  const [transcriptionType, setTranscriptionType] = useState(state?.transcriptionType || 'sentence');
   const [srtFile, setSrtFile] = useState(state?.srtFile || null);
   const [srtContent, setSrtContent] = useState(state?.srtContent || '');
   const [isTranscribing, setIsTranscribing] = useState(state?.isTranscribing || false);
@@ -24,13 +25,14 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
   useEffect(() => {
     setState({
       transcriptionMethod,
+      transcriptionType,
       srtFile,
       srtContent,
       isTranscribing,
       selectedVideo,
       parsedSubtitles,
     });
-  }, [transcriptionMethod, srtFile, srtContent, isTranscribing, selectedVideo, parsedSubtitles, setState]);
+  }, [transcriptionMethod, transcriptionType, srtFile, srtContent, isTranscribing, selectedVideo, parsedSubtitles, setState]);
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
@@ -128,14 +130,26 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         console.log('Transcription status:', transcript.status);
       }
 
-      // Step 4: Fetch the SRT format
-      const srtResponse = await axios.get(`https://api.assemblyai.com/v2/transcript/${transcriptId}/srt`, {
-        headers: {
-          'Authorization': process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
-        },
-      });
-
-      setSrtContent(srtResponse.data);
+      // Step 4: Process the transcript based on the selected type
+      if (transcriptionType === 'word') {
+        // Process word-by-word transcription
+        const wordSubtitles = transcript.words.map((word, index) => ({
+          start: word.start / 1000, // Convert milliseconds to seconds
+          end: word.end / 1000,
+          text: word.text
+        }));
+        setParsedSubtitles(wordSubtitles);
+        setSubtitles(wordSubtitles);
+        setSrtContent(generateSRT(wordSubtitles));
+      } else {
+        // Fetch the SRT format for sentence-based transcription
+        const srtResponse = await axios.get(`https://api.assemblyai.com/v2/transcript/${transcriptId}/srt`, {
+          headers: {
+            'Authorization': process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+          },
+        });
+        setSrtContent(srtResponse.data);
+      }
     } catch (error) {
       console.error('Error transcribing video:', error);
       alert(`Error transcribing video: ${error.message}`);
@@ -354,6 +368,38 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                 )}
               </button>
             )}
+          </div>
+        </div>
+      )}
+
+      {transcriptionMethod === 'transcribe' && (
+        <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+          <div className="p-6">
+            <h3 className="text-xl font-semibold text-gray-800 mb-4">Transcription Type</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <button
+                onClick={() => setTranscriptionType('sentence')}
+                className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+                  transcriptionType === 'sentence'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                <FiAlignLeft className="text-2xl mr-2" />
+                <span className="text-base font-medium">Sentence-based</span>
+              </button>
+              <button
+                onClick={() => setTranscriptionType('word')}
+                className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+                  transcriptionType === 'word'
+                    ? 'bg-indigo-600 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                <FiEdit3 className="text-2xl mr-2" />
+                <span className="text-base font-medium">Word-by-word</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
