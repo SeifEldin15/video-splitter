@@ -368,10 +368,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
   };
 
   const renderCropSection = () => {
-    const getInitialCrop = (video, videoType, aspectRatio) => {
-      const isPortrait = aspectRatio === '9:16';
-      const isLandscape = aspectRatio === '16:9';
-      const isSquare = aspectRatio === '1:1';
+    const getInitialCrop = (video, videoType, aspectRatio, joinType) => {
       const isSplit = videoType === 'split';
 
       const videoElement = document.createElement('video');
@@ -386,25 +383,28 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
 
           let crop;
           if (isSplit) {
-            const splitTargetAspect = joinType === 'horizontal' ? targetAspect : targetAspect / 2;
+            let splitTargetAspect;
+            if (joinType === 'vertical') {
+              splitTargetAspect = targetAspect / 2; // Half the width for vertical splits
+            } else { // horizontal
+              splitTargetAspect = targetAspect * 2; // Double the height for horizontal splits
+            }
 
             if (videoAspect > splitTargetAspect) {
-              // Video is wider than the target aspect ratio
+              // Video is wider than the split target aspect ratio
               const cropWidth = (splitTargetAspect / videoAspect) * 100;
               crop = { unit: '%', width: cropWidth, height: 100, x: (100 - cropWidth) / 2, y: 0 };
             } else {
-              // Video is taller than the target aspect ratio
+              // Video is taller than the split target aspect ratio
               const cropHeight = (videoAspect / splitTargetAspect) * 100;
               crop = { unit: '%', width: 100, height: cropHeight, x: 0, y: (100 - cropHeight) / 2 };
             }
           } else {
-            // For single videos, keep the existing logic
+            // For single videos (unchanged)
             if (videoAspect > targetAspect) {
-              // Video is wider than target aspect ratio
               const cropWidth = (targetAspect / videoAspect) * 100;
               crop = { unit: '%', width: cropWidth, height: 100, x: (100 - cropWidth) / 2, y: 0 };
             } else {
-              // Video is taller than target aspect ratio
               const cropHeight = (videoAspect / targetAspect) * 100;
               crop = { unit: '%', width: 100, height: cropHeight, x: 0, y: (100 - cropHeight) / 2 };
             }
@@ -431,7 +431,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
                   className="w-full h-full object-contain"
                   controls
                   onLoadedMetadata={(e) => {
-                    getInitialCrop(video, videoType, selectedAspectRatio).then((initialCrop) => {
+                    getInitialCrop(video, videoType, selectedAspectRatio, joinType).then((initialCrop) => {
                       handleCropChange(initialCrop, video.position);
                     });
                   }}
@@ -492,4 +492,4 @@ const stepLabels = {
   3: 'Aspect Ratio',
   4: 'Upload & Preset',
   5: 'Crop',
-};
+};  
