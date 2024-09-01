@@ -62,3 +62,55 @@
   .animate-zoom {
     animation: zoom 2s ease-in-out infinite;
   }
+
+
+
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  
+  @keyframes flip {
+    from { transform: rotateY(0); }
+    to { transform: rotateY(360deg); }
+  }
+  
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25%, 75% { transform: translateX(-10px); }
+    50% { transform: translateX(10px); }
+  }
+  
+  @keyframes swing {
+    20% { transform: rotate(15deg); }
+    40% { transform: rotate(-10deg); }
+    60% { transform: rotate(5deg); }
+    80% { transform: rotate(-5deg); }
+    100% { transform: rotate(0deg); }
+  }
+  
+  .animate-spin {
+    animation: spin 2s linear infinite;
+  }
+  
+  .animate-pulse {
+    animation: pulse 2s infinite;
+  }
+  
+  .animate-flip {
+    animation: flip 2s infinite;
+  }
+  
+  .animate-shake {
+    animation: shake 0.5s infinite;
+  }
+  
+  .animate-swing {
+    animation: swing 1s infinite;
+  }

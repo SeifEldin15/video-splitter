@@ -24,6 +24,11 @@ const animations = [
   { name: 'Bounce', value: 'bounce' },
   { name: 'Random Rotation', value: 'randomRotation' },
   { name: 'Zoom', value: 'zoom' },
+  { name: 'Spin', value: 'spin' },
+  { name: 'Pulse', value: 'pulse' },
+  { name: 'Flip', value: 'flip' },
+  { name: 'Shake', value: 'shake' },
+  { name: 'Swing', value: 'swing' },
 ];
 
 const textCaseOptions = [
@@ -550,6 +555,16 @@ function getAnimationClass(animation) {
       return 'animate-random-rotation';
     case 'zoom':
       return 'animate-zoom';
+    case 'spin':
+      return 'animate-spin';
+    case 'pulse':
+      return 'animate-pulse';
+    case 'flip':
+      return 'animate-flip';
+    case 'shake':
+      return 'animate-shake';
+    case 'swing':
+      return 'animate-swing';
     default:
       return '';
   }

@@ -88,6 +88,16 @@ export const MyComposition2 = ({ videoData, subtitles, subtitleStyle }) => {
         return { transform: `scale(${frame < 15 ? 0.5 + (frame * 0.5 / 15) : 1})` };
       case 'bounce':
         return { transform: `translateY(${Math.sin(frame * 0.2) * 10}px)` };
+      case 'spin':
+        return { transform: `rotate(${frame * 10}deg)` };
+      case 'pulse':
+        return { transform: `scale(${1 + 0.1 * Math.sin(frame * 0.1)})` };
+      case 'flip':
+        return { transform: `rotateY(${frame * 10}deg)` };
+      case 'shake':
+        return { transform: `translateX(${Math.sin(frame * 0.2) * 10}px)` };
+      case 'swing':
+        return { transform: `rotate(${Math.sin(frame * 0.1) * 15}deg)` };
       default:
         return {};
     }
