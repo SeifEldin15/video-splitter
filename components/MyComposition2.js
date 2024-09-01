@@ -1,7 +1,7 @@
 import React from 'react';
 import { AbsoluteFill, Video, useVideoConfig, useCurrentFrame } from 'remotion';
 
-export const MyComposition2 = ({ videoData, subtitles, subtitleStyle }) => {
+export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subtitleStyle }) => {
   const { width, height } = useVideoConfig();
   const frame = useCurrentFrame();
   const timeInSeconds = frame / 30; // Assuming 30 fps
