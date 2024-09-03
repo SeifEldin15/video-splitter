@@ -40,7 +40,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
     // Calculate the scale to fit the cropped area to the composition
     const scaleX = compositionWidth / cropWidth;
     const scaleY = compositionHeight / cropHeight;
-    const scale = Math.max(scaleX, scaleY);
+    const scale = Math.min(scaleX, scaleY);
 
     // Calculate dimensions after scaling
     const scaledVideoWidth = videoWidth * scale;
