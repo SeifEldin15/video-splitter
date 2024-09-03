@@ -129,13 +129,16 @@ export default function MegaEditor() {
     // Add extra height for split videos based on aspect ratio and join type
     if (videoData.videoType === 'split') {
       if (videoData.joinType === 'vertical') {
-        if (Math.abs(aspectRatio - (9 / 16)) < 0.01) {
-          totalHeight += 900; // Adjust this value as needed for 9:16
-        } else if (Math.abs(aspectRatio - (16 / 9)) < 0.01) {
-          totalHeight += 300; // Adjust this value as needed for 16:9
-        } else if (Math.abs(aspectRatio - 1) < 0.01) {
-          totalHeight += 600; // Adjust this value as needed for 1:1
-        }
+
+
+        totalHeight += -900;
+        // if (Math.abs(aspectRatio - (9 / 16)) < 0.01) {
+        //   totalHeight += 900; // Adjust this value as needed for 9:16
+        // } else if (Math.abs(aspectRatio - (16 / 9)) < 1) {
+        //   totalHeight += 1200; // Adjust this value as needed for 16:9
+        // } else if (Math.abs(aspectRatio - 1) < 0.01) {
+        //   totalHeight += 600; // Adjust this value as needed for 1:1
+        // }
       } else { // horizontal
         if (Math.abs(aspectRatio - (9 / 16)) < 0.5) {
           totalHeight += 600; // Adjust this value as needed for 9:16

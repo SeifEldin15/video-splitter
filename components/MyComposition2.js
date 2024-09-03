@@ -40,7 +40,10 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
     // Calculate the scale to fit the cropped area to the composition
     const scaleX = compositionWidth / cropWidth;
     const scaleY = compositionHeight / cropHeight;
-    const scale = Math.min(scaleX, scaleY);
+    
+    // Use Math.max for vertical videos (9:16 aspect ratio), Math.min for others
+    const isVertical = cropHeight > cropWidth;
+    const scale = isVertical ? Math.max(scaleX, scaleY) : Math.min(scaleX, scaleY);
 
     // Calculate dimensions after scaling
     const scaledVideoWidth = videoWidth * scale;
@@ -64,7 +67,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
             style={{
               width: '100%',
               height: '100%',
-              objectFit: 'cover',
+              objectFit: isVertical ? 'cover' : 'contain', // Use 'cover' for vertical videos
             }}
           />
         </div>
