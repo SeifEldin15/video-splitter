@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
-import { FiDownload, FiShare2, FiSettings, FiMusic, FiUpload, FiPlay, FiPause } from 'react-icons/fi';
+import { FiDownload, FiShare2, FiSettings, FiMusic, FiUpload, FiPlay, FiPause, FiCpu } from 'react-icons/fi';
 import { blobToBase64 } from '../utils/blobUtils';
+import FFmpegGenerator from './FFmpegGenerator';
 
 const API_BASE_URL = "https://clipping.clippergoat.com/api";
 
@@ -11,7 +12,7 @@ const audioPresets = [
   { id: 'funny', name: 'Funny', src: '/audio/funny.mp3' },
 ];
 
-export default function GenerateVideo({ videoData, subtitles, subtitleStyle, audioSettings }) {
+export default function GenerateVideo({ videoData, subtitles, initialSubtitleStyle, audioSettings }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
   const [videoFormat, setVideoFormat] = useState('mp4');
@@ -22,7 +23,12 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioVolume, setAudioVolume] = useState(1); // New state for audio volume
   const audioRef = useRef(null);
-  
+  const [showFFmpegGenerator, setShowFFmpegGenerator] = useState(false);
+  const [subtitleStyle, setSubtitleStyle] = useState(initialSubtitleStyle || {
+    fontSize: '30',
+    color: '#ffffff',
+    position: '2', // 2 is bottom-center
+  });
 
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
@@ -129,6 +135,10 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
     const videoBlob = await fetch(video.url).then(r => r.blob());
     const videoBase64 = await blobToBase64(videoBlob);
     return { ...video, base64: videoBase64 };
+  };
+
+  const handleGenerateWithFFmpeg = () => {
+    setShowFFmpegGenerator(true);
   };
 
   return (
@@ -247,8 +257,8 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
 
       <audio ref={audioRef} className="hidden" />
 
-      <div className="flex justify-center">
-        <button
+      <div className="flex justify-center space-x-4">
+        {/* <button
           onClick={handleGenerateVideo}
           disabled={isGenerating}
           className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
@@ -264,11 +274,29 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
           ) : (
             <span className="flex items-center">
               <FiSettings className="mr-2" />
-              Generate Video
+              Generate Video (Server-side)
             </span>
           )}
+        </button> */}
+        <button
+          onClick={handleGenerateWithFFmpeg}
+          className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-200"
+        >
+          <span className="flex items-center">
+            <FiCpu className="mr-2" />
+            Generate Video
+          </span>
         </button>
       </div>
+
+      {showFFmpegGenerator && (
+        <FFmpegGenerator
+          videoData={videoData}
+          subtitles={subtitles}
+          subtitleStyle={subtitleStyle}
+          audioSettings={audioSettings}
+        />
+      )}
 
       {generatedVideoUrl && (
         <div className="bg-white p-6 rounded-lg shadow-md">

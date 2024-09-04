@@ -1,0 +1,163 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { FiDownload } from 'react-icons/fi';
+
+export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, audioSettings }) {
+  const [ready, setReady] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [outputVideo, setOutputVideo] = useState(null);
+  const [error, setError] = useState(null);
+  const videoRef = useRef(null);
+  const ffmpegRef = useRef(null);
+
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = 'https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js';
+    script.async = true;
+    script.onload = () => {
+      if (typeof window.FFmpeg !== 'undefined') {
+        ffmpegRef.current = window.FFmpeg.createFFmpeg({ log: true });
+        load();
+      } else {
+        setError('Failed to load FFmpeg');
+      }
+    };
+    document.body.appendChild(script);
+
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
+
+  const load = async () => {
+    try {
+      await ffmpegRef.current.load();
+      setReady(true);
+    } catch (error) {
+      console.error('Failed to load FFmpeg:', error);
+      setError('Failed to load FFmpeg');
+    }
+  };
+
+  const generateSubtitleFile = (subtitles, style) => {
+    const header = `[Script Info]
+ScriptType: v4.00+
+PlayResX: 384
+PlayResY: 288
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,${style.position || 2},10,10,10,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+
+    const events = subtitles.map((sub, index) => {
+      return `Dialogue: 0,${sub.start},${sub.end},Default,,0,0,0,,${sub.text}`;
+    }).join('\n');
+
+    return header + events;
+  };
+
+  const generateVideo = async () => {
+    try {
+      setProgress(0);
+      setOutputVideo(null);
+      setError(null);
+
+      const { fetchFile } = window.FFmpeg;
+      const ffmpeg = ffmpegRef.current;
+
+      // Write input files
+      console.log('Writing input video file...');
+      ffmpeg.FS('writeFile', 'input.mp4', await fetchFile(videoData.videos[0].url));
+      
+      if (audioSettings && audioSettings.src) {
+        console.log('Writing audio file...');
+        ffmpeg.FS('writeFile', 'audio.mp3', await fetchFile(audioSettings.src));
+      }
+
+      // Generate subtitle file
+      console.log('Generating subtitle file...');
+      const subtitleContent = generateSubtitleFile(subtitles, subtitleStyle);
+      ffmpeg.FS('writeFile', 'subtitles.ass', subtitleContent);
+
+      // Debug: Read and log the subtitle file content
+      const writtenSubtitles = ffmpeg.FS('readFile', 'subtitles.ass');
+      console.log('Written subtitle content:', new TextDecoder().decode(writtenSubtitles));
+
+      // Prepare FFmpeg command
+      let command = [
+        '-i', 'input.mp4',
+        '-vf', `ass=subtitles.ass`,
+        '-c:v', 'libx264',
+        '-preset', 'fast',
+        '-c:a', 'copy',
+        'output.mp4'
+      ];
+
+      if (audioSettings && audioSettings.src) {
+        command = [
+          '-i', 'input.mp4',
+          '-i', 'audio.mp3',
+          '-filter_complex', `[1:a]volume=${audioSettings.volume}[a1];[0:a][a1]amix=inputs=2:duration=longest[a]`,
+          '-map', '0:v',
+          '-map', '[a]',
+          '-vf', `ass=subtitles.ass`,
+          '-c:v', 'libx264',
+          '-preset', 'fast',
+          'output.mp4'
+        ];
+      }
+
+      console.log('Running FFmpeg command:', command.join(' '));
+      await ffmpeg.run(...command);
+
+      console.log('Reading output file...');
+      const data = ffmpeg.FS('readFile', 'output.mp4');
+      const blob = new Blob([data.buffer], { type: 'video/mp4' });
+      setOutputVideo(URL.createObjectURL(blob));
+    } catch (error) {
+      console.error('Error generating video:', error);
+      setError(`Error generating video: ${error.message}`);
+    }
+  };
+
+  if (!ready) return <div>Loading FFmpeg...</div>;
+
+  return (
+    <div className="space-y-4">
+      <button
+        onClick={generateVideo}
+        className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+      >
+        Generate Video with FFmpeg
+      </button>
+
+      {progress > 0 && progress < 100 && (
+        <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+          <div className="bg-blue-600 h-2.5 rounded-full" style={{ width: `${progress}%` }}></div>
+        </div>
+      )}
+
+      {error && (
+        <div className="text-red-500">{error}</div>
+      )}
+
+      {outputVideo && (
+        <div className="space-y-4">
+          <video ref={videoRef} src={outputVideo} controls className="w-full" />
+          <a
+            href={outputVideo}
+            download="generated_video.mp4"
+            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
+          >
+            <FiDownload className="mr-2" />
+            Download Video
+          </a>
+        </div>
+      )}
+    </div>
+  );
+}
