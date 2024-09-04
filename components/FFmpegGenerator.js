@@ -116,7 +116,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
           '-map', '[v]',
           '-map', '[a]',
           '-c:v', 'libx264',
-          '-preset', 'fast',
+          '-preset', 'ultrafast',
           'output.mp4'
         ];
       }
