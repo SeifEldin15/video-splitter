@@ -54,10 +54,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 `;
 
     const events = subtitles.map((sub, index) => {
-      return `Dialogue: 0,${sub.start},${sub.end},Default,,0,0,0,,${sub.text}`;
+      const start = formatTime(sub.start);
+      const end = formatTime(sub.end);
+      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${sub.text}`;
     }).join('\n');
 
     return header + events;
+  };
+
+  const formatTime = (seconds) => {
+    const pad = (num) => num.toString().padStart(2, '0');
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    const ms = Math.floor((seconds % 1) * 100);
+    return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(ms)}`;
   };
 
   const generateVideo = async () => {
@@ -90,9 +101,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       // Prepare FFmpeg command
       let command = [
         '-i', 'input.mp4',
-        '-vf', `ass=subtitles.ass`,
+        '-vf', `ass=subtitles.ass:fontsdir=.`,
         '-c:v', 'libx264',
-        '-preset', 'fast',
+        '-preset', 'ultrafast',
         '-c:a', 'copy',
         'output.mp4'
       ];
@@ -101,10 +112,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         command = [
           '-i', 'input.mp4',
           '-i', 'audio.mp3',
-          '-filter_complex', `[1:a]volume=${audioSettings.volume}[a1];[0:a][a1]amix=inputs=2:duration=longest[a]`,
-          '-map', '0:v',
+          '-filter_complex', `[1:a]volume=${audioSettings.volume}[a1];[0:a][a1]amix=inputs=2:duration=longest[a];[0:v]ass=subtitles.ass:fontsdir=.[v]`,
+          '-map', '[v]',
           '-map', '[a]',
-          '-vf', `ass=subtitles.ass`,
           '-c:v', 'libx264',
           '-preset', 'fast',
           'output.mp4'
