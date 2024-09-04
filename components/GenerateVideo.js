@@ -2,6 +2,8 @@ import React, { useState, useRef } from 'react';
 import { FiDownload, FiShare2, FiSettings, FiMusic, FiUpload, FiPlay, FiPause } from 'react-icons/fi';
 import { blobToBase64 } from '../utils/blobUtils';
 
+const API_BASE_URL = "https://clipping.clippergoat.com/api";
+
 const audioPresets = [
   { id: 'upbeat', name: 'Upbeat', src: '/audio/upbeat.mp3' },
   { id: 'relaxing', name: 'Relaxing', src: '/audio/relaxing.mp3' },
@@ -28,7 +30,7 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
       // Prepare video data (only the first video)
       const videoWithBase64 = await prepareVideoData(videoData.videos[0]);
 
-      const response = await fetch('/api/generate-video', {
+      const response = await fetch(`${API_BASE_URL}/generate-video`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -43,6 +45,7 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
           videoFormat,
           videoQuality: videoQuality || 'medium',
           includeSubtitles,
+          credentials: "include",
         }),
       });
 
