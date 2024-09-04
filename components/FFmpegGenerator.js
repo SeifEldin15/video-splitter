@@ -15,7 +15,12 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
     script.async = true;
     script.onload = () => {
       if (typeof window.FFmpeg !== 'undefined') {
-        ffmpegRef.current = window.FFmpeg.createFFmpeg({ log: true });
+        ffmpegRef.current = window.FFmpeg.createFFmpeg({ 
+          log: true,
+          progress: ({ ratio }) => {
+            setProgress(Math.round(ratio * 100));
+          },
+        });
         load();
       } else {
         setError('Failed to load FFmpeg');
@@ -124,6 +129,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       console.log('Running FFmpeg command:', command.join(' '));
       await ffmpeg.run(...command);
 
+      setProgress(100);
+
       console.log('Reading output file...');
       const data = ffmpeg.FS('readFile', 'output.mp4');
       const blob = new Blob([data.buffer], { type: 'video/mp4' });
@@ -131,6 +138,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     } catch (error) {
       console.error('Error generating video:', error);
       setError(`Error generating video: ${error.message}`);
+      setProgress(0);
     }
   };
 
