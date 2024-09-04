@@ -124,7 +124,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   const [showTextColorPicker, setShowTextColorPicker] = useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
   const [showOutlineColorPicker, setShowOutlineColorPicker] = useState(false);
-  const [activeTab, setActiveTab] = useState('custom');
+  const [activeTab, setActiveTab] = useState('presets');
 
   useEffect(() => {
     let rotationInterval, zoomInterval;
