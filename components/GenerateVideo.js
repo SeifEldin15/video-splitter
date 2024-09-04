@@ -29,7 +29,7 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
     try {
       // Prepare video data (only the first video)
       const videoWithBase64 = await prepareVideoData(videoData.videos[0]);
-
+  
       const response = await fetch(`${API_BASE_URL}/generate-video`, {
         method: 'POST',
         headers: {
@@ -48,11 +48,12 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
           credentials: "include",
         }),
       });
-
+  
       if (!response.ok) {
-        throw new Error('Failed to generate video');
+        const errorText = await response.text();
+        throw new Error(`Failed to generate video: ${response.status} ${response.statusText}. ${errorText}`);
       }
-
+  
       const data = await response.json();
       setGeneratedVideoUrl(data.videoUrl);
     } catch (error) {
