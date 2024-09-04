@@ -16,20 +16,79 @@ const presets = [
 const animations = [
   { name: 'None', value: 'none' },
   { name: 'Fade In', value: 'fadeIn' },
-  { name: 'Slide Up', value: 'slideUp' },
-  { name: 'Slide Down', value: 'slideDown' },
-  { name: 'Slide Left', value: 'slideLeft' },
-  { name: 'Slide Right', value: 'slideRight' },
-  { name: 'Pop', value: 'pop' },
+  { name: 'Slide In', value: 'slideIn' },
   { name: 'Bounce', value: 'bounce' },
-  { name: 'Random Rotation', value: 'randomRotation' },
-  { name: 'Zoom', value: 'zoom' },
-  { name: 'Spin', value: 'spin' },
-  { name: 'Pulse', value: 'pulse' },
-  { name: 'Flip', value: 'flip' },
-  { name: 'Shake', value: 'shake' },
+  { name: 'Zoom In', value: 'zoomIn' },
+  { name: 'Rotate In', value: 'rotateIn' },
+  { name: 'Flip In', value: 'flipIn' },
+  { name: 'Shake X', value: 'shakeX' },
+  { name: 'Shake Y', value: 'shakeY' },
+  { name: 'Rubber Band', value: 'rubberBand' },
   { name: 'Swing', value: 'swing' },
+  { name: 'Tada', value: 'tada' },
+  { name: 'Wobble', value: 'wobble' },
+  { name: 'Jello', value: 'jello' },
+  { name: 'Glitch', value: 'glitch' },
+  { name: 'Typewriter', value: 'typewriter' },
+  { name: 'Neon Pulse', value: 'neonPulse' },
+  { name: 'Holographic', value: 'holographic' },
+  { name: 'Liquid Fill', value: 'liquidFill' },
+  { name: 'Matrix Rain', value: 'matrixRain' },
+  { name: 'Electric Shock', value: 'electricShock' },
+  { name: 'Origami', value: 'origami' },
+  { name: 'Smoke Reveal', value: 'smokeReveal' },
+  { name: 'Pixelate', value: 'pixelate' },
+  { name: 'Glitch Slice', value: 'glitchSlice' },
+  { name: 'Dimensional Shift', value: 'dimensionalShift' },
+  { name: 'Kaleidoscope', value: 'kaleidoscope' },
+  { name: 'Gravitational Pull', value: 'gravitationalPull' },
+  { name: 'Black Hole', value: 'blackHole' },
+  { name: 'Magic Spell', value: 'magicSpell' },
+  { name: 'Time Machine', value: 'timeMachine' },
+  { name: 'Quantum Fluctuation', value: 'quantumFluctuation' },
+  { name: 'Cosmic Expansion', value: 'cosmicExpansion' },
+  { name: 'Neural Network', value: 'neuralNetwork' },
+  { name: 'Blur In', value: 'blurIn' },
+  { name: 'Split Color', value: 'splitColor' },
+  { name: 'Text Shadow Pop', value: 'textShadowPop' },
+  { name: 'Float Up', value: 'floatUp' },
+  { name: 'Rotate Scale', value: 'rotateScale' },
+  { name: 'Letter Spacing', value: 'letterSpacing' },
+  { name: 'Text Stroke', value: 'textStroke' },
+  { name: 'Rainbow Text', value: 'rainbowText' },
+  { name: 'Glow Pulse', value: 'glowPulse' },
+  { name: 'Wavy Text', value: 'wavyText' },
+  { name: 'Perspective Flip', value: 'perspectiveFlip' },
+  { name: 'Bounce Letters', value: 'bounceLetters' },
+  { name: 'Rotate Letters', value: 'rotateLetters' },
+  { name: 'Flicker Text', value: 'flickerText' },
+  { name: 'Text Rise', value: 'textRise' },
+  { name: 'Split Lines', value: 'splitLines' },
+  { name: 'Gradient Wave', value: 'gradientWave' },
+  { name: 'Morph Text', value: 'morphText' },
+  { name: 'Glitch Text', value: 'glitchText' },
+  { name: 'Fractalize', value: 'fractalize' },
+  { name: 'Liquid Metal', value: 'liquidMetal' },
+  { name: 'Plasma Wave', value: 'plasmaWave' },
+  { name: 'Quantum Tunnel', value: 'quantumTunnel' },
+  { name: 'Chromatic Aberration', value: 'chromaticAberration' },
+  { name: 'Dimensional Rift', value: 'dimensionalRift' },
+  { name: 'Neural Pulse', value: 'neuralPulse' },
+  { name: 'Fractured Reality', value: 'fracturedReality' },
+  { name: 'Time Dilation', value: 'timeDilation' },
+  { name: 'Quantum Entanglement', value: 'quantumEntanglement' },
+  { name: 'Cosmic Nebula', value: 'cosmicNebula' },
+  { name: 'Reality Glitch', value: 'realityGlitch' },
+  { name: 'Energy Flux', value: 'energyFlux' },
+  { name: 'Gravitational Lens', value: 'gravitationalLens' },
+  { name: 'Particle Acceleration', value: 'particleAcceleration' },
+  { name: 'Wormhole Traversal', value: 'wormholeTraversal' },
+  { name: 'Quantum Superposition', value: 'quantumSuperposition' },
+  { name: 'Holographic Projection', value: 'holographicProjection' },
+  { name: 'Tesseract Unfolding', value: 'tesseractUnfolding' },
+  { name: 'Singularity Collapse', value: 'singularityCollapse' },
 ];
+
 
 const textCaseOptions = [
   { name: 'As-is', value: 'none' },
@@ -538,33 +597,149 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 function getAnimationClass(animation) {
   switch (animation) {
     case 'fadeIn':
-      return 'animate-fade-in';
-    case 'slideUp':
-      return 'animate-slide-up';
-    case 'slideDown':
-      return 'animate-slide-down';
-    case 'slideLeft':
-      return 'animate-slide-left';
-    case 'slideRight':
-      return 'animate-slide-right';
-    case 'pop':
-      return 'animate-pop';
+      return 'animate-fadeIn';
+    case 'slideIn':
+      return 'animate-slideIn';
     case 'bounce':
       return 'animate-bounce';
-    case 'randomRotation':
-      return 'animate-random-rotation';
-    case 'zoom':
-      return 'animate-zoom';
-    case 'spin':
-      return 'animate-spin';
-    case 'pulse':
-      return 'animate-pulse';
-    case 'flip':
-      return 'animate-flip';
-    case 'shake':
-      return 'animate-shake';
+    case 'zoomIn':
+      return 'animate-zoomIn';
+    case 'rotateIn':
+      return 'animate-rotateIn';
+    case 'flipIn':
+      return 'animate-flipIn';
+    case 'shakeX':
+      return 'animate-shakeX';
+    case 'shakeY':
+      return 'animate-shakeY';
+    case 'rubberBand':
+      return 'animate-rubberBand';
     case 'swing':
       return 'animate-swing';
+    case 'tada':
+      return 'animate-tada';
+    case 'wobble':
+      return 'animate-wobble';
+    case 'jello':
+      return 'animate-jello';
+    case 'glitch':
+      return 'animate-glitch';
+    case 'typewriter':
+      return 'animate-typewriter';
+    case 'neonPulse':
+      return 'animate-neonPulse';
+    case 'holographic':
+      return 'animate-holographic';
+    case 'liquidFill':
+      return 'animate-liquidFill';
+    case 'matrixRain':
+      return 'animate-matrixRain';
+    case 'electricShock':
+      return 'animate-electricShock';
+    case 'origami':
+      return 'animate-origami';
+    case 'smokeReveal':
+      return 'animate-smokeReveal';
+    case 'pixelate':
+      return 'animate-pixelate';
+    case 'glitchSlice':
+      return 'animate-glitchSlice';
+    case 'dimensionalShift':
+      return 'animate-dimensionalShift';
+    case 'kaleidoscope':
+      return 'animate-kaleidoscope';
+    case 'gravitationalPull':
+      return 'animate-gravitationalPull';
+    case 'blackHole':
+      return 'animate-blackHole';
+    case 'magicSpell':
+      return 'animate-magicSpell';
+    case 'timeMachine':
+      return 'animate-timeMachine';
+    case 'quantumFluctuation':
+      return 'animate-quantumFluctuation';
+    case 'cosmicExpansion':
+      return 'animate-cosmicExpansion';
+    case 'neuralNetwork':
+      return 'animate-neuralNetwork';
+    case 'blurIn':
+      return 'animate-blurIn';
+    case 'splitColor':
+      return 'animate-splitColor';
+    case 'textShadowPop':
+      return 'animate-textShadowPop';
+    case 'floatUp':
+      return 'animate-floatUp';
+    case 'rotateScale':
+      return 'animate-rotateScale';
+    case 'letterSpacing':
+      return 'animate-letterSpacing';
+    case 'textStroke':
+      return 'animate-textStroke';
+    case 'rainbowText':
+      return 'animate-rainbowText';
+    case 'glowPulse':
+      return 'animate-glowPulse';
+    case 'wavyText':
+      return 'animate-wavyText';
+    case 'perspectiveFlip':
+      return 'animate-perspectiveFlip';
+    case 'bounceLetters':
+      return 'animate-bounceLetters';
+    case 'rotateLetters':
+      return 'animate-rotateLetters';
+    case 'flickerText':
+      return 'animate-flickerText';
+    case 'textRise':
+      return 'animate-textRise';
+    case 'splitLines':
+      return 'animate-splitLines';
+    case 'gradientWave':
+      return 'animate-gradientWave';
+    case 'morphText':
+      return 'animate-morphText';
+    case 'glitchText':
+      return 'animate-glitchText';
+    case 'fractalize':
+      return 'animate-fractalize';
+    case 'liquidMetal':
+      return 'animate-liquidMetal';
+    case 'plasmaWave':
+      return 'animate-plasmaWave';
+    case 'quantumTunnel':
+      return 'animate-quantumTunnel';
+    case 'chromaticAberration':
+      return 'animate-chromaticAberration';
+    case 'dimensionalRift':
+      return 'animate-dimensionalRift';
+    case 'neuralPulse':
+      return 'animate-neuralPulse';
+    case 'fracturedReality':
+      return 'animate-fracturedReality';
+    case 'timeDilation':
+      return 'animate-timeDilation';
+    case 'quantumEntanglement':
+      return 'animate-quantumEntanglement';
+    case 'cosmicNebula':
+      return 'animate-cosmicNebula';
+    case 'realityGlitch':
+      return 'animate-realityGlitch';
+    case 'energyFlux':
+      return 'animate-energyFlux';
+    case 'gravitationalLens':
+      return 'animate-gravitationalLens';
+    case 'particleAcceleration':
+      return 'animate-particleAcceleration';
+    case 'wormholeTraversal':
+      return 'animate-wormholeTraversal';
+    case 'quantumSuperposition':
+      return 'animate-quantumSuperposition';
+    case 'holographicProjection':
+      return 'animate-holographicProjection';
+    case 'tesseractUnfolding':
+      return 'animate-tesseractUnfolding';
+    case 'singularityCollapse':
+      return 'animate-singularityCollapse';
     default:
       return '';
   }

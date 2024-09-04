@@ -25,13 +25,8 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
     try {
-      // Convert all video blob URLs to base64
-      const videoPromises = videoData.videos.map(async (video) => {
-        const videoBlob = await fetch(video.url).then(r => r.blob());
-        const videoBase64 = await blobToBase64(videoBlob);
-        return { ...video, base64: videoBase64 };
-      });
-      const videosWithBase64 = await Promise.all(videoPromises);
+      // Prepare video data (only the first video)
+      const videoWithBase64 = await prepareVideoData(videoData.videos[0]);
 
       const response = await fetch('/api/generate-video', {
         method: 'POST',
@@ -41,11 +36,13 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
         body: JSON.stringify({
           videoData: {
             ...videoData,
-            videos: videosWithBase64,
+            videos: [videoWithBase64],
           },
           subtitles,
-          subtitleStyle: subtitleStyle || {},
-          audioSettings,
+          subtitleStyle,
+          videoFormat,
+          videoQuality: videoQuality || 'medium',
+          includeSubtitles,
         }),
       });
 
@@ -106,6 +103,13 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
       audioRef.current.volume = newVolume;
     }
     setAudioSettings(prevSettings => ({ ...prevSettings, volume: newVolume }));
+  };
+
+  // Helper function to prepare video data
+  const prepareVideoData = async (video) => {
+    const videoBlob = await fetch(video.url).then(r => r.blob());
+    const videoBase64 = await blobToBase64(videoBlob);
+    return { ...video, base64: videoBase64 };
   };
 
   return (

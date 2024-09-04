@@ -83,24 +83,148 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
     switch (subtitleStyle.animation) {
       case 'fadeIn':
         return { opacity: frame < 15 ? frame / 15 : 1 };
-      case 'slideUp':
-        return { transform: `translateY(${frame < 15 ? 50 - (frame * 50 / 15) : 0}px)` };
-      case 'slideLeft':
+      case 'slideIn':
         return { transform: `translateX(${frame < 15 ? 100 - (frame * 100 / 15) : 0}px)` };
-      case 'pop':
-        return { transform: `scale(${frame < 15 ? 0.5 + (frame * 0.5 / 15) : 1})` };
       case 'bounce':
-        return { transform: `translateY(${Math.sin(frame * 0.2) * 10}px)` };
-      case 'spin':
-        return { transform: `rotate(${frame * 10}deg)` };
-      case 'pulse':
-        return { transform: `scale(${1 + 0.1 * Math.sin(frame * 0.1)})` };
-      case 'flip':
-        return { transform: `rotateY(${frame * 10}deg)` };
-      case 'shake':
-        return { transform: `translateX(${Math.sin(frame * 0.2) * 10}px)` };
+        return { transform: `translateY(${Math.abs(Math.sin(frame * 0.2)) * 20}px)` };
+      case 'zoomIn':
+        return { transform: `scale(${frame < 15 ? 0.5 + (frame * 0.5 / 15) : 1})` };
+      case 'rotateIn':
+        return { transform: `rotate(${frame < 15 ? 360 - (frame * 360 / 15) : 0}deg)` };
+      case 'flipIn':
+        return { transform: `perspective(400px) rotateY(${frame < 15 ? 90 - (frame * 90 / 15) : 0}deg)` };
+      case 'shakeX':
+        return { transform: `translateX(${Math.sin(frame * 0.5) * 10}px)` };
+      case 'shakeY':
+        return { transform: `translateY(${Math.sin(frame * 0.5) * 10}px)` };
+      case 'rubberBand':
+        return { transform: `scale(${1 + Math.sin(frame * 0.2) * 0.3})` };
       case 'swing':
-        return { transform: `rotate(${Math.sin(frame * 0.1) * 15}deg)` };
+        return { transform: `rotate(${Math.sin(frame * 0.2) * 15}deg)` };
+      case 'tada':
+        return { transform: `scale(${1 + Math.sin(frame * 0.2) * 0.1}) rotate(${Math.sin(frame * 0.2) * 3}deg)` };
+      case 'wobble':
+        return { transform: `translateX(${Math.sin(frame * 0.2) * 15}px) rotate(${Math.sin(frame * 0.1) * 3}deg)` };
+      case 'jello':
+        return { transform: `skew(${Math.sin(frame * 0.2) * 15}deg, ${Math.sin(frame * 0.2) * 15}deg)` };
+      case 'glitch':
+        return { transform: `translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 - 5}px)` };
+      case 'typewriter':
+        return { clipPath: `inset(0 ${100 - (frame * 5)}% 0 0)` };
+      case 'neonPulse':
+        return { textShadow: `0 0 ${5 + Math.sin(frame * 0.2) * 5}px #ff00de` };
+      case 'holographic':
+        return { transform: `perspective(1000px) rotateY(${frame * 2}deg)`, filter: `hue-rotate(${frame * 2}deg)` };
+      case 'liquidFill':
+        return { backgroundSize: `100% ${frame * 2}%` };
+      case 'matrixRain':
+        return { textShadow: `0 ${-10 + frame % 20}px 0 #00ff00` };
+      case 'electricShock':
+        return { transform: `scale(${1 + Math.random() * 0.1}) rotate(${Math.random() * 2 - 1}deg)` };
+      case 'origami':
+        return { transform: `rotateX(${frame * 2}deg) rotateY(${frame}deg)` };
+      case 'smokeReveal':
+        return { filter: `blur(${20 - frame}px)`, opacity: frame / 20 };
+      case 'pixelate':
+        return { filter: `url(#pixelate)` };
+      case 'glitchSlice':
+        return { clipPath: `inset(${Math.random() * 100}% 0 ${Math.random() * 100}% 0)` };
+      case 'dimensionalShift':
+        return { transform: `perspective(500px) rotateX(${Math.sin(frame * 0.05) * 45}deg) rotateY(${Math.cos(frame * 0.05) * 45}deg)` };
+      case 'kaleidoscope':
+        return { filter: `hue-rotate(${frame * 10}deg)` };
+      case 'gravitationalPull':
+        return { transform: `scale(${1 - frame * 0.01})` };
+      case 'blackHole':
+        return { transform: `scale(${1 - frame * 0.01}) rotate(${frame * 10}deg)` };
+      case 'magicSpell':
+        return { filter: `brightness(${1 + Math.sin(frame * 0.2) * 0.5})` };
+      case 'timeMachine':
+        return { opacity: 0.5 + Math.sin(frame * 0.1) * 0.5, transform: `scale(${1 + Math.sin(frame * 0.1) * 0.2})` };
+      case 'quantumFluctuation':
+        return { transform: `translate(${Math.sin(frame * 0.5) * 5}px, ${Math.cos(frame * 0.5) * 5}px)` };
+      case 'cosmicExpansion':
+        return { letterSpacing: `${frame * 0.5}px` };
+      case 'neuralNetwork':
+        return { backgroundPosition: `${frame * 2}% 50%` };
+      case 'blurIn':
+        return { filter: `blur(${20 - frame}px)` };
+      case 'splitColor':
+        return { textShadow: `-3px 0 0 rgba(255,0,0,${0.5 + Math.sin(frame * 0.1) * 0.5}), 3px 0 0 rgba(0,255,0,${0.5 + Math.cos(frame * 0.1) * 0.5})` };
+      case 'textShadowPop':
+        return { textShadow: `0 0 ${frame}px rgba(0,0,0,0.5)` };
+      case 'floatUp':
+        return { transform: `translateY(${-10 + Math.sin(frame * 0.1) * 10}px)` };
+      case 'rotateScale':
+        return { transform: `rotate(${frame * 5}deg) scale(${1 + Math.sin(frame * 0.1) * 0.2})` };
+      case 'letterSpacing':
+        return { letterSpacing: `${Math.sin(frame * 0.1) * 10}px` };
+      case 'textStroke':
+        return { WebkitTextStroke: `${1 + Math.sin(frame * 0.1)}px #000` };
+      case 'rainbowText':
+        return { filter: `hue-rotate(${frame * 10}deg)` };
+      case 'glowPulse':
+        return { textShadow: `0 0 ${5 + Math.sin(frame * 0.2) * 5}px #fff` };
+      case 'wavyText':
+        return { transform: `translateY(${Math.sin(frame * 0.2) * 5}px)` };
+      case 'perspectiveFlip':
+        return { transform: `perspective(400px) rotateY(${frame * 5}deg)` };
+      case 'bounceLetters':
+        return { transform: `translateY(${Math.abs(Math.sin(frame * 0.2)) * 10}px)` };
+      case 'rotateLetters':
+        return { transform: `rotateY(${frame * 5}deg)` };
+      case 'flickerText':
+        return { opacity: 0.5 + Math.random() * 0.5 };
+      case 'textRise':
+        return { transform: `translateY(${50 - frame}px)`, opacity: frame / 50 };
+      case 'splitLines':
+        return { transform: `translateY(${Math.sin(frame * 0.1) * 10}px)` };
+      case 'gradientWave':
+        return { backgroundPosition: `${frame * 2}% 50%` };
+      case 'morphText':
+        return { filter: `blur(${Math.sin(frame * 0.1) * 3}px)`, letterSpacing: `${Math.sin(frame * 0.1) * 10}px` };
+      case 'glitchText':
+        return { transform: `translate(${Math.random() * 4 - 2}px, ${Math.random() * 4 - 2}px)` };
+      case 'fractalize':
+        return { transform: `scale(${1 + Math.sin(frame * 0.05) * 0.2}) rotate(${frame * 2}deg)`, filter: `hue-rotate(${frame * 5}deg)` };
+      case 'liquidMetal':
+        return { filter: `url(#turbulence) brightness(${1 + Math.sin(frame * 0.1) * 0.2})` };
+      case 'plasmaWave':
+        return { textShadow: `0 0 ${5 + Math.sin(frame * 0.2) * 5}px #${Math.floor(Math.random()*16777215).toString(16)}` };
+      case 'quantumTunnel':
+        return { clipPath: `circle(${50 + Math.sin(frame * 0.1) * 40}% at 50% 50%)` };
+      case 'chromaticAberration':
+        return { textShadow: `-3px 0 0 rgba(255,0,0,${0.5 + Math.sin(frame * 0.1) * 0.5}), 3px 0 0 rgba(0,255,0,${0.5 + Math.cos(frame * 0.1) * 0.5})` };
+      case 'dimensionalRift':
+        return { transform: `perspective(500px) rotateY(${frame * 2}deg)`, filter: `blur(${Math.sin(frame * 0.1) * 5}px)` };
+      case 'neuralPulse':
+        return { backgroundSize: `${200 + Math.sin(frame * 0.1) * 50}% 100%` };
+      case 'fracturedReality':
+        return { clipPath: `polygon(${Math.random() * 100}% ${Math.random() * 100}%, ${Math.random() * 100}% ${Math.random() * 100}%, ${Math.random() * 100}% ${Math.random() * 100}%)` };
+      case 'timeDilation':
+        return { letterSpacing: `${Math.sin(frame * 0.05) * 10}px`, filter: `blur(${Math.sin(frame * 0.05) * 2}px)` };
+      case 'quantumEntanglement':
+        return { transform: `translateX(${Math.sin(frame * 0.1) * 20}px) scale(${1 + Math.sin(frame * 0.2) * 0.2})` };
+      case 'cosmicNebula':
+        return { backgroundPosition: `${frame * 2}% 50%` };
+      case 'realityGlitch':
+        return { transform: `translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 - 5}px)` };
+      case 'energyFlux':
+        return { textShadow: `0 0 ${5 + Math.sin(frame * 0.2) * 5}px #${Math.floor(Math.random()*16777215).toString(16)}` };
+      case 'gravitationalLens':
+        return { transform: `scale(${1 + Math.sin(frame * 0.1) * 0.2})`, filter: `blur(${Math.sin(frame * 0.1) * 5}px)` };
+      case 'particleAcceleration':
+        return { letterSpacing: `${Math.sin(frame * 0.1) * 20}px`, opacity: 0.5 + Math.sin(frame * 0.1) * 0.5 };
+      case 'wormholeTraversal':
+        return { transform: `perspective(500px) rotateY(${frame * 2}deg) scale(${1 + Math.sin(frame * 0.1) * 0.5})` };
+      case 'quantumSuperposition':
+        return { opacity: 0.5 + Math.sin(frame * 0.2) * 0.5, transform: `translateY(${Math.sin(frame * 0.1) * 10}px)` };
+      case 'holographicProjection':
+        return { filter: `brightness(${1 + Math.sin(frame * 0.1) * 0.2}) contrast(${1 + Math.sin(frame * 0.1) * 0.5}) saturate(${1 + Math.sin(frame * 0.1) * 0.5})`, transform: `scale(${1 + Math.sin(frame * 0.1) * 0.05})` };
+      case 'tesseractUnfolding':
+        return { transform: `rotateX(${frame * 2}deg) rotateY(${frame * 2}deg)` };
+      case 'singularityCollapse':
+        return { transform: `scale(${1 - frame * 0.01})`, filter: `brightness(${1 - frame * 0.01})` };
       default:
         return {};
     }
