@@ -27,39 +27,54 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
     try {
-      // Prepare video data (only the first video)
-      const videoWithBase64 = await prepareVideoData(videoData.videos[0]);
-  
-      const response = await fetch(`${API_BASE_URL}/generate-video`, {
+      // Create a FormData object
+      const formData = new FormData();
+
+      // Append video file
+      const videoFile = await fetch(videoData.videos[0].url).then(r => r.blob());
+      formData.append('video', videoFile, 'video.mp4');
+
+      // Append other data
+      formData.append('subtitles', JSON.stringify(subtitles));
+      formData.append('subtitleStyle', JSON.stringify(subtitleStyle));
+      formData.append('videoFormat', videoFormat);
+      formData.append('videoQuality', videoQuality);
+      formData.append('includeSubtitles', includeSubtitles);
+
+      // Send the request
+      const response = await fetch('/api/generate-video', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          videoData: {
-            ...videoData,
-            videos: [videoWithBase64],
-          },
-          subtitles,
-          subtitleStyle,
-          videoFormat,
-          videoQuality: videoQuality || 'medium',
-          includeSubtitles,
-          credentials: "include",
-        }),
+        body: formData,
       });
-  
+
       if (!response.ok) {
-        const errorText = await response.text();
-        throw new Error(`Failed to generate video: ${response.status} ${response.statusText}. ${errorText}`);
+        throw new Error('Failed to generate video');
       }
-  
-      const data = await response.json();
-      setGeneratedVideoUrl(data.videoUrl);
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const events = decoder.decode(value).split('\n\n');
+        for (const event of events) {
+          if (event.startsWith('data: ')) {
+            const data = JSON.parse(event.slice(6));
+            if (data.type === 'progress') {
+              setProgress(parseFloat(data.value));
+            } else if (data.type === 'complete') {
+              setGeneratedVideoUrl(data.videoUrl);
+              setIsGenerating(false);
+            } else if (data.type === 'error') {
+              throw new Error(data.message);
+            }
+          }
+        }
+      }
     } catch (error) {
       console.error('Error generating video:', error);
-      // Handle error (e.g., show error message to user)
-    } finally {
       setIsGenerating(false);
     }
   };
