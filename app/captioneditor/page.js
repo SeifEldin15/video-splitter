@@ -90,16 +90,44 @@ export default function CaptionEditor() {
   const fontSizeScalingFactor = 3;
 
   return (
-    <div className="container mx-auto p-6 bg-gray-100 min-h-screen">
-      <h1 className="text-3xl font-bold mb-6 text-center text-gray-800">Caption Editor</h1>
-      
+    <div className=" mx-auto min-h-screen  main-content-container">
+
+<div class="video-editor-header-container">
+            <h1 class="video-editor-header">
+                Video Editor
+            </h1>
+            <p>(beta)</p>
+        </div>
+<nav class="nav-bar">
+            <button class="nav-button-active">Uploads & Crop</button>
+            <div class="line"></div>
+            <button class="nav-button-active">Transcribe & edit captions</button>
+            <div class="line"></div>
+            <button class="nav-button-active">Edit Caption & effects and animations</button>
+            <div class="line"></div>
+            <button class="nav-button">Generate & Download video</button>
+        </nav>
+
+<div className=' p-6 custom-color'>
+<div class="tabs-container">
+                    <div class="tabs">
+                        <div class="tab active">
+                            <i class="fa-solid fa-sliders fa-rotate-90"></i>
+                            Custom
+                        </div>
+                        <a href="transcript5.html" class="tab">
+                            <i class="fa-sharp fa-light fa-command"></i>
+                            Preset
+                        </a>
+                    </div>
+              </div>
       <div className="flex flex-col md:flex-row gap-6">
         <div className="w-full md:w-1/3 space-y-6">
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4 text-gray-700">Upload Files</h2>
+          <div className="custom-color custom-border p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 custom-text-color">Upload Files</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Video File</label>
+                <label className="block text-sm font-medium custom-text-color mb-2">Video File</label>
                 <input
                   type="file"
                   accept="video/*"
@@ -108,7 +136,7 @@ export default function CaptionEditor() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Subtitle File (.srt)</label>
+                <label className="block text-sm font-medium custom-text-color mb-2">Subtitle File (.srt)</label>
                 <input
                   type="file"
                   accept=".srt"
@@ -119,11 +147,11 @@ export default function CaptionEditor() {
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4 text-gray-700">Background Music</h2>
+          <div className="custom-color custom-border p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 custom-text-color">Background Music</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Music File</label>
+                <label className="block text-sm font-medium custom-text-color mb-2">Music File</label>
                 <input
                   type="file"
                   accept="audio/*"
@@ -132,7 +160,7 @@ export default function CaptionEditor() {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Music Volume</label>
+                <label className="block text-sm font-medium custom-text-color mb-2">Music Volume</label>
                 <input
                   type="range"
                   min="0"
@@ -146,11 +174,11 @@ export default function CaptionEditor() {
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4 text-gray-700">Caption Styling</h2>
+          <div className="custom-color custom-border p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 custom-text-color">Caption Styling</h2>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Font</label>
+                <label className="block text-sm font-medium custom-text-color mb-2">Font</label>
                 <select
                   value={font}
                   onChange={(e) => setFont(e.target.value)}
@@ -162,18 +190,18 @@ export default function CaptionEditor() {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Font Size</label>
+                <label className="block text-sm font-medium  mb-2">Font Size</label>
                 <input
                   type="number"
                   value={fontSize}
                   onChange={(e) => setFontSize(Number(e.target.value))}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                  className="text-gray-600 w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 " 
                   min="8"
                   max="72"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Color</label>
+                <label className="block text-sm font-medium custom-text-color mb-2">Color</label>
                 <div className="flex items-center space-x-2">
                   <input
                     type="color"
@@ -185,7 +213,7 @@ export default function CaptionEditor() {
                 </div>
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Position</label>
+                <label className="block text-sm font-medium custom-text-color mb-2">Position</label>
                 <select
                   value={position}
                   onChange={(e) => setPosition(e.target.value)}
@@ -196,12 +224,17 @@ export default function CaptionEditor() {
                 </select>
               </div>
             </div>
+            <div class="preview-container">
+                    <div class="subtitle-container">
+                        <p class="subtitle-text">Sample Subtitle Text</p>
+                    </div>
+                </div>
           </div>
         </div>
 
         <div className="w-full md:w-2/3">
-          <div className="bg-white p-6 rounded-lg shadow-md">
-            <h2 className="text-xl font-semibold mb-4 text-gray-700">Preview</h2>
+          <div className="custom-color custom-border p-6 rounded-lg shadow-md">
+            <h2 className="text-xl font-semibold mb-4 custom-text-color ">Preview</h2>
             <div className="flex justify-center">
               <div className="w-full max-w-[calc(100vh*9/16)] aspect-[9/16]">
                 {video ? (
@@ -229,9 +262,21 @@ export default function CaptionEditor() {
                     controls
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gray-200 text-gray-500 rounded-lg">
-                    Upload a video to preview
+                  <section class="preview-side">
+                  <div class="phone-frame">
+                      <div class="screen">
+                          <div class="notch"></div>
+                          <div class="content">
+                          {/* Preview content goes here */}
+                          </div>
+                      </div>
                   </div>
+                  <div class="credit-info">
+                      <span>Your Credits: 3910</span>
+                      <span class="credits-needed">Credits Needed: 1</span>
+                      <span>Remaining Credits: 3909</span>
+                  </div>
+              </section>
                 )}
               </div>
             </div>
@@ -256,12 +301,13 @@ export default function CaptionEditor() {
       <div className="mt-6 text-center">
         <button 
           onClick={handleGenerateVideo} 
-          className={`px-6 py-3 bg-purple-500 text-white rounded-md text-lg font-semibold hover:bg-purple-600 transition duration-200 ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
+          className={`px-6 py-3  text-white rounded-md text-lg font-semibold hover:bg-purple-600 transition duration-200 ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
           disabled={isGenerating}
         >
           {isGenerating ? 'Generating...' : 'Generate Video'}
         </button>
       </div>
-    </div>
+</div>
+</div>
   );
 }
