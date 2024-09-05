@@ -25,7 +25,7 @@ jobs:
       - name: Build project
         run: npm run build
 
-      - name: Deploy to dev server
+      - name: Deploy or update PR deployment
         if: github.event.pull_request.state == 'open'
         env:
           HOST: ${{ secrets.DEV_SERVER_IP }}
@@ -41,17 +41,65 @@ jobs:
           # Calculate a unique port number based on the PR number (use a base port, e.g., 3000)
           PORT=$((3000 + PR_NUMBER))
           
-          # Create a directory for this PR deployment
+          # Create a directory for this PR deployment if it doesn't exist
           ssh $USER@$HOST "mkdir -p ~/pr_deployments/pr_$PR_NUMBER"
           
           # Deploy the code to the PR-specific directory
           rsync -avz --delete --exclude='.git' --exclude='node_modules' ./ $USER@$HOST:~/pr_deployments/pr_$PR_NUMBER/
           
-          # Install dependencies, build, and start the application on the unique port using npm run dev
-          ssh $USER@$HOST "cd ~/pr_deployments/pr_$PR_NUMBER && npm install && npm run build && pm2 delete pr_$PR_NUMBER || true && PORT=$PORT pm2 start npm --name pr_$PR_NUMBER -- run dev"
+          # Install dependencies, build, and restart the application on the unique port
+          ssh $USER@$HOST "cd ~/pr_deployments/pr_$PR_NUMBER && npm install && npm run build && pm2 delete pr_$PR_NUMBER || true && PORT=$PORT pm2 start npm --name pr_$PR_NUMBER -- run dev -- -p \$PORT"
           
-          # Output the URL where this deployment can be accessed
-          echo "Deployment for PR #$PR_NUMBER is available at: http://$HOST:$PORT"
+          # Verify that the process is running
+          ssh $USER@$HOST "pm2 show pr_$PR_NUMBER || echo 'Process not found'"
+          
+          # Set the deployment URL as an output
+          echo "DEPLOY_URL=http://$HOST:$PORT" >> $GITHUB_OUTPUT
+
+      - name: Comment PR
+        uses: actions/github-script@v6
+        if: github.event.action == 'opened' || github.event.action == 'reopened'
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.DEPLOY_URL }}
+        with:
+          github-token: ${{secrets.GITHUB_TOKEN}}
+          script: |
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: `✅ Pull Request deployed successfully!\n\n🔗 Access the deployment at: ${process.env.DEPLOY_URL}`
+            })
+
+      - name: Update PR comment
+        uses: actions/github-script@v6
+        if: github.event.action == 'synchronize'
+        env:
+          DEPLOY_URL: ${{ steps.deploy.outputs.DEPLOY_URL }}
+        with:
+          github-token: ${{secrets.GITHUB_TOKEN}}
+          script: |
+            const comments = await github.rest.issues.listComments({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo
+            });
+            const botComment = comments.data.find(comment => comment.user.login === 'github-actions[bot]' && comment.body.includes('Pull Request deployed successfully'));
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                comment_id: botComment.id,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: `✅ Pull Request updated and redeployed successfully!\n\n🔗 Access the updated deployment at: ${process.env.DEPLOY_URL}`
+              });
+            } else {
+              await github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: `✅ Pull Request updated and redeployed successfully!\n\n🔗 Access the updated deployment at: ${process.env.DEPLOY_URL}`
+              });
+            }
 
       - name: Clean up rejected PR deployment
         if: github.event.pull_request.state == 'closed' && github.event.pull_request.merged == false
