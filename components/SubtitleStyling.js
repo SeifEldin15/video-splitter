@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { ChromePicker } from 'react-color';
 import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
+import WebFont from 'webfontloader';
 
 const presets = [
   { name: 'Classic', style: { fontSize: 24, fontFamily: 'Arial', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.5)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'none', textOutline: 'none' } },
@@ -125,6 +126,16 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
   const [showOutlineColorPicker, setShowOutlineColorPicker] = useState(false);
   const [activeTab, setActiveTab] = useState('presets');
+  const [googleFonts, setGoogleFonts] = useState([]);
+
+  useEffect(() => {
+    // Fetch the list of Google Fonts
+    fetch('https://www.googleapis.com/webfonts/v1/webfonts?key=AIzaSyBeHPkNnwPQb-FAjnfamYu9T6qxLdl6XJs')
+      .then(response => response.json())
+      .then(data => {
+        setGoogleFonts(data.items.map(font => font.family));
+      });
+  }, []);
 
   useEffect(() => {
     let rotationInterval, zoomInterval;
@@ -156,6 +167,33 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     setStyle(prevStyle => ({
       ...prevStyle,
       [property]: value
+    }));
+  };
+
+  const handleFontChange = async (fontFamily) => {
+    handleStyleChange('fontFamily', fontFamily);
+    
+    // Load the font
+    WebFont.load({
+      google: {
+        families: [fontFamily]
+      }
+    });
+
+    // Download the font file
+    const response = await fetch(`https://fonts.googleapis.com/css?family=${encodeURIComponent(fontFamily)}`);
+    const css = await response.text();
+    const fontUrl = css.match(/url\((.*?)\)/)[1];
+    
+    // Fetch the actual font file
+    const fontResponse = await fetch(fontUrl);
+    const fontBlob = await fontResponse.blob();
+    
+    // Store the font file or pass it to your FFmpeg component
+    // For example, you could use setState to store it
+    setState(prevState => ({
+      ...prevState,
+      selectedFont: fontBlob
     }));
   };
 
@@ -242,13 +280,16 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
             <select
               id="font-family"
               value={style.fontFamily}
-              onChange={(e) => handleStyleChange('fontFamily', e.target.value)}
+              onChange={(e) => handleFontChange(e.target.value)}
               className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
             >
               {fontFamilies.map((font) => (
                 <option key={font} value={font} style={{ fontFamily: font }}>
                   {font}
                 </option>
+              ))}
+              {googleFonts.map((font) => (
+                <option key={font} value={font}>{font}</option>
               ))}
             </select>
             <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
