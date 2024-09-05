@@ -5,9 +5,14 @@ import { Player, PlayerRef } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';
 import Transcribe from '../../components/Transcribe';
-import SubtitleStyling from '../../components/SubtitleStyling';
 import GenerateVideo from '../../components/GenerateVideo';
 import { FiUpload, FiVideo, FiFileText, FiCheck, FiEdit2, FiMic } from 'react-icons/fi';
+import dynamic from 'next/dynamic';
+
+// Dynamically import SubtitleStyling component
+const SubtitleStyling = dynamic(() => import('../../components/SubtitleStyling'), {
+  ssr: false,
+});
 
 const steps = [
   { name: 'Upload & Crop', icon: FiUpload },
