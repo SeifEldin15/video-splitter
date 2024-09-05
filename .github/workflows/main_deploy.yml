@@ -10,6 +10,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    if: github.event.pull_request.merged == true
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -26,7 +27,6 @@ jobs:
         run: npm run build
 
       - name: Deploy to UAT server
-        if: github.event.pull_request.merged == true
         env:
           HOST: ${{ secrets.UAT_SERVER_IP }}
           USER: ${{ secrets.UAT_SERVER_USER }}
@@ -38,16 +38,3 @@ jobs:
           ssh-keyscan -H $HOST >> ~/.ssh/known_hosts
           rsync -avz --delete --exclude='.git' --exclude='node_modules' ./ $USER@$HOST:~/videosplitternext/
           ssh $USER@$HOST "cd ~/videosplitternext && npm install && NODE_ENV=test pm2 restart videoeditor"
-
-      - name: Revert changes
-        if: github.event.pull_request.merged == false
-        env:
-          HOST: ${{ secrets.UAT_SERVER_IP }}
-          USER: ${{ secrets.UAT_SERVER_USER }}
-          SSH_PRIVATE_KEY: ${{ secrets.UAT_SERVER_SSH_KEY }}
-        run: |
-          mkdir -p ~/.ssh
-          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan -H $HOST >> ~/.ssh/known_hosts
-          ssh $USER@$HOST "cd ~/videosplitternext && git fetch origin main && git reset --hard origin/main && npm install && npm run build && pm2 restart videoeditor"
