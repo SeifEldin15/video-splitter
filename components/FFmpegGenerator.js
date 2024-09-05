@@ -43,39 +43,6 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
     }
   };
 
-  const generateSubtitleFile = (subtitles, style) => {
-    const header = `[Script Info]
-ScriptType: v4.00+
-PlayResX: 384
-PlayResY: 288
-ScaledBorderAndShadow: yes
-
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Arial,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,${style.position || 2},10,10,10,1
-
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-`;
-
-    const events = subtitles.map((sub, index) => {
-      const start = formatTime(sub.start);
-      const end = formatTime(sub.end);
-      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${sub.text}`;
-    }).join('\n');
-
-    return header + events;
-  };
-
-  const formatTime = (seconds) => {
-    const pad = (num) => num.toString().padStart(2, '0');
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = Math.floor(seconds % 60);
-    const ms = Math.floor((seconds % 1) * 100);
-    return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(ms)}`;
-  };
-
   const generateVideo = async () => {
     try {
       setProgress(0);
@@ -88,25 +55,27 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       // Write input files
       console.log('Writing input video file...');
       ffmpeg.FS('writeFile', 'input.mp4', await fetchFile(videoData.videos[0].url));
-      
-      if (audioSettings && audioSettings.src) {
-        console.log('Writing audio file...');
-        ffmpeg.FS('writeFile', 'audio.mp3', await fetchFile(audioSettings.src));
-      }
+
+      // Write font file
+      console.log('Writing font file...');
+      const fontResponse = await fetch('/tahoma.ttf');
+      const fontArrayBuffer = await fontResponse.arrayBuffer();
+      ffmpeg.FS('writeFile', 'tahoma.ttf', new Uint8Array(fontArrayBuffer));
 
       // Generate subtitle file
       console.log('Generating subtitle file...');
-      const subtitleContent = generateSubtitleFile(subtitles, subtitleStyle);
-      ffmpeg.FS('writeFile', 'subtitles.ass', subtitleContent);
+      const assContent = generateASSFile(subtitles, subtitleStyle);
+      ffmpeg.FS('writeFile', 'subtitles.ass', assContent);
 
       // Debug: Read and log the subtitle file content
       const writtenSubtitles = ffmpeg.FS('readFile', 'subtitles.ass');
       console.log('Written subtitle content:', new TextDecoder().decode(writtenSubtitles));
 
-      // Prepare FFmpeg command
+      // Prepare FFmpeg command using subtitles filter and drawtext filter for timestamp
       let command = [
         '-i', 'input.mp4',
-        '-vf', `ass=subtitles.ass:fontsdir=.`,
+        '-vf', `ass=subtitles.ass:fontsdir=.,
+                 drawtext=fontfile=tahoma.ttf:fontsize=${subtitleStyle.fontSize - 4}:fontcolor=${subtitleStyle.color.slice(1)}:box=1:boxcolor=black@0.5:boxborderw=3:x=10:y=10:text='%{pts\\:hms}'`,
         '-c:v', 'libx264',
         '-preset', 'ultrafast',
         '-c:a', 'copy',
@@ -114,10 +83,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       ];
 
       if (audioSettings && audioSettings.src) {
+        console.log('Writing audio file...');
+        ffmpeg.FS('writeFile', 'audio.mp3', await fetchFile(audioSettings.src));
+
         command = [
           '-i', 'input.mp4',
           '-i', 'audio.mp3',
-          '-filter_complex', `[1:a]volume=${audioSettings.volume}[a1];[0:a][a1]amix=inputs=2:duration=longest[a];[0:v]ass=subtitles.ass:fontsdir=.[v]`,
+          '-filter_complex', `[1:a]volume=${audioSettings.volume}[a1];[0:a][a1]amix=inputs=2:duration=longest[a];
+                             [0:v]ass=subtitles.ass:fontsdir=.,
+                             drawtext=fontfile=tahoma.ttf:fontsize=${subtitleStyle.fontSize - 4}:fontcolor=${subtitleStyle.color.slice(1)}:box=1:boxcolor=black@0.5:boxborderw=3:x=10:y=10:text='%{pts\\:hms}'[v]`,
           '-map', '[v]',
           '-map', '[a]',
           '-c:v', 'libx264',
@@ -141,6 +115,39 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       setProgress(0);
     }
   };
+
+  function generateASSFile(subtitles, style) {
+    const header = `[Script Info]
+    ScriptType: v4.00+
+    PlayResX: 720
+    PlayResY: 886
+    ScaledBorderAndShadow: yes
+
+    [V4+ Styles]
+    Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+    Style: Default,Tahoma,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,10,1
+
+    [Events]
+    Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+    `;
+
+    const events = subtitles.map((sub, index) => {
+      const start = formatTime(sub.start);
+      const end = formatTime(sub.end);
+      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${sub.text}`;
+    }).join('\n');
+
+    return header + events;
+  }
+
+  function formatTime(seconds) {
+    const pad = (num) => num.toString().padStart(2, '0');
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    const ms = Math.floor((seconds % 1) * 100);
+    return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(ms)}`;
+  }
 
   if (!ready) return <div>Loading FFmpeg...</div>;
 
