@@ -10,6 +10,9 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v2
@@ -41,6 +44,9 @@ jobs:
           # Calculate a unique port number based on the PR number (use a base port, e.g., 3000)
           PORT=$((3000 + PR_NUMBER))
           
+          # Echo the calculated port
+          echo "Calculated port for PR #$PR_NUMBER: $PORT"
+          
           # Create a directory for this PR deployment if it doesn't exist
           ssh $USER@$HOST "mkdir -p ~/pr_deployments/pr_$PR_NUMBER"
           
@@ -48,7 +54,7 @@ jobs:
           rsync -avz --delete --exclude='.git' --exclude='node_modules' ./ $USER@$HOST:~/pr_deployments/pr_$PR_NUMBER/
           
           # Install dependencies, build, and restart the application on the unique port
-          ssh $USER@$HOST "cd ~/pr_deployments/pr_$PR_NUMBER && npm install && npm run build && pm2 delete pr_$PR_NUMBER || true && PORT=$PORT pm2 start npm --name pr_$PR_NUMBER -- run dev -- -p \$PORT"
+          ssh $USER@$HOST "cd ~/pr_deployments/pr_$PR_NUMBER && npm install && npm run build && pm2 delete pr_$PR_NUMBER || true && echo 'Starting application on port $PORT' && PORT=$PORT pm2 start npm --name pr_$PR_NUMBER -- run dev -- -p \$PORT -H 0.0.0.0"
           
           # Verify that the process is running
           ssh $USER@$HOST "pm2 show pr_$PR_NUMBER || echo 'Process not found'"
