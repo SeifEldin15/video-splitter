@@ -21,8 +21,8 @@ export default function MegaEditor() {
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: '64px', // Increased from the default (usually 24px)
-    verticalPosition: 50, // Add this line for the new slider
+    fontSize: '64px',
+    verticalPosition: 50,
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);

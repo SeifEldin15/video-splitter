@@ -118,6 +118,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     textOutline: 'none',
     textOutlineColor: '#000000',
     textOutlineWidth: 1,
+    verticalPosition: 50, // Add this line
   });
 
   const [rotation, setRotation] = useState(0);

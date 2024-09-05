@@ -73,11 +73,14 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
       const writtenSubtitles = ffmpeg.FS('readFile', 'subtitles.ass');
       console.log('Written subtitle content:', new TextDecoder().decode(writtenSubtitles));
 
-      // Prepare FFmpeg command using subtitles filter and drawtext filter for timestamp
+      // Calculate vertical position
+      const verticalPosition = subtitleStyle.verticalPosition || 50;
+      const yPosition = `(h-th)*${verticalPosition/100}`;
+
+      // Prepare FFmpeg command using subtitles filter without the timestamp
       let command = [
         '-i', 'input.mp4',
-        '-vf', `ass=subtitles.ass:fontsdir=.,
-                 drawtext=fontfile=tahoma.ttf:fontsize=${subtitleStyle.fontSize - 4}:fontcolor=${subtitleStyle.color.slice(1)}:box=1:boxcolor=black@0.5:boxborderw=3:x=10:y=10:text='%{pts\\:hms}'`,
+        '-vf', `ass=subtitles.ass:fontsdir=.`,
         '-c:v', 'libx264',
         '-preset', 'ultrafast',
         '-c:a', 'copy',
@@ -92,8 +95,7 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
           '-i', 'input.mp4',
           '-i', 'audio.mp3',
           '-filter_complex', `[1:a]volume=${audioSettings.volume}[a1];[0:a][a1]amix=inputs=2:duration=longest[a];
-                             [0:v]ass=subtitles.ass:fontsdir=.,
-                             drawtext=fontfile=tahoma.ttf:fontsize=${subtitleStyle.fontSize - 4}:fontcolor=${subtitleStyle.color.slice(1)}:box=1:boxcolor=black@0.5:boxborderw=3:x=10:y=10:text='%{pts\\:hms}'[v]`,
+                             [0:v]ass=subtitles.ass:fontsdir=.[v]`,
           '-map', '[v]',
           '-map', '[a]',
           '-c:v', 'libx264',
@@ -129,7 +131,7 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
 
     [V4+ Styles]
     Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-    Style: Default,Tahoma,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,10,1
+    Style: Default,Tahoma,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,${Math.round((100 - style.verticalPosition) * 8.86)},1
 
     [Events]
     Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
