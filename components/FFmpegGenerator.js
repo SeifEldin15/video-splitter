@@ -6,6 +6,7 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
   const [error, setError] = useState(null);
+  const [isGenerating, setIsGenerating] = useState(false);
   const videoRef = useRef(null);
   const ffmpegRef = useRef(null);
 
@@ -45,6 +46,7 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
 
   const generateVideo = async () => {
     try {
+      setIsGenerating(true);
       setProgress(0);
       setOutputVideo(null);
       setError(null);
@@ -113,6 +115,8 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
       console.error('Error generating video:', error);
       setError(`Error generating video: ${error.message}`);
       setProgress(0);
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -153,16 +157,21 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
 
   return (
     <div className="space-y-4">
-      <button
-        onClick={generateVideo}
-        className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
-      >
-        Generate Video with FFmpeg
-      </button>
+      {!isGenerating && (
+        <button
+          onClick={generateVideo}
+          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+        >
+          Generate Video with FFmpeg
+        </button>
+      )}
 
-      {progress > 0 && progress < 100 && (
+      {isGenerating && (
         <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
-          <div className="bg-blue-600 h-2.5 rounded-full" style={{ width: `${progress}%` }}></div>
+          <div 
+            className="bg-blue-600 h-2.5 rounded-full" 
+            style={{ width: `${progress}%` }}
+          ></div>
         </div>
       )}
 
