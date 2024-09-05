@@ -26,28 +26,68 @@ jobs:
         run: npm run build
 
       - name: Deploy to dev server
-        if: github.event.pull_request.state != 'closed'
+        if: github.event.pull_request.state == 'open'
         env:
           HOST: ${{ secrets.DEV_SERVER_IP }}
           USER: ${{ secrets.DEV_SERVER_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.DEV_SERVER_SSH_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           mkdir -p ~/.ssh
           echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H $HOST >> ~/.ssh/known_hosts
-          rsync -avz --delete --exclude='.git' --exclude='node_modules' ./ $USER@$HOST:~/videosplitternext/
-          ssh $USER@$HOST "cd ~/videosplitternext && npm install && pm2 restart videoeditor"
+          
+          # Calculate a unique port number based on the PR number (use a base port, e.g., 3000)
+          PORT=$((3000 + PR_NUMBER))
+          
+          # Create a directory for this PR deployment
+          ssh $USER@$HOST "mkdir -p ~/pr_deployments/pr_$PR_NUMBER"
+          
+          # Deploy the code to the PR-specific directory
+          rsync -avz --delete --exclude='.git' --exclude='node_modules' ./ $USER@$HOST:~/pr_deployments/pr_$PR_NUMBER/
+          
+          # Install dependencies, build, and start the application on the unique port using npm run dev
+          ssh $USER@$HOST "cd ~/pr_deployments/pr_$PR_NUMBER && npm install && npm run build && pm2 delete pr_$PR_NUMBER || true && PORT=$PORT pm2 start npm --name pr_$PR_NUMBER -- run dev"
+          
+          # Output the URL where this deployment can be accessed
+          echo "Deployment for PR #$PR_NUMBER is available at: http://$HOST:$PORT"
 
-      - name: Revert changes
+      - name: Clean up rejected PR deployment
         if: github.event.pull_request.state == 'closed' && github.event.pull_request.merged == false
         env:
           HOST: ${{ secrets.DEV_SERVER_IP }}
           USER: ${{ secrets.DEV_SERVER_USER }}
           SSH_PRIVATE_KEY: ${{ secrets.DEV_SERVER_SSH_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           mkdir -p ~/.ssh
           echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H $HOST >> ~/.ssh/known_hosts
-          ssh $USER@$HOST "cd ~/videosplitternext && git fetch origin dev && git reset --hard origin/dev && npm install && npm run build && pm2 restart videoeditor"
+          
+          # Stop the PM2 process and remove the deployment directory
+          ssh $USER@$HOST "pm2 delete pr_$PR_NUMBER || true && rm -rf ~/pr_deployments/pr_$PR_NUMBER"
+          
+          echo "Cleaned up deployment for rejected PR #$PR_NUMBER"
+
+      - name: Update main deployment after PR merge
+        if: github.event.pull_request.state == 'closed' && github.event.pull_request.merged == true
+        env:
+          HOST: ${{ secrets.DEV_SERVER_IP }}
+          USER: ${{ secrets.DEV_SERVER_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.DEV_SERVER_SSH_KEY }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H $HOST >> ~/.ssh/known_hosts
+          
+          # Update the main deployment
+          ssh $USER@$HOST "cd ~/videosplitternext && git pull && npm install && pm2 restart videoeditor"
+          
+          # Clean up the PR-specific deployment
+          ssh $USER@$HOST "pm2 delete pr_$PR_NUMBER || true && rm -rf ~/pr_deployments/pr_$PR_NUMBER"
+          
+          echo "Updated main deployment and cleaned up PR #$PR_NUMBER deployment"
