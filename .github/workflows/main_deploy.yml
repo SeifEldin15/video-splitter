@@ -17,7 +17,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v2
         with:
-          node-version: "16"
+          node-version: "18"
 
       - name: Install dependencies
         run: npm ci
@@ -36,8 +36,8 @@ jobs:
           echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H $HOST >> ~/.ssh/known_hosts
-          scp -r .next package.json package-lock.json $USER@$HOST:~/videosplitternext/
-          ssh $USER@$HOST "cd ~/videosplitternext && npm install --omit=dev && NODE_ENV=test pm2 restart videoeditor"
+          rsync -avz --delete --exclude='.git' --exclude='node_modules' ./ $USER@$HOST:~/videosplitternext/
+          ssh $USER@$HOST "cd ~/videosplitternext && npm install && NODE_ENV=test pm2 restart videoeditor"
 
       - name: Revert changes
         if: github.event.pull_request.merged == false
