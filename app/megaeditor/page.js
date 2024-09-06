@@ -183,7 +183,7 @@ export default function MegaEditor() {
             <p>(beta)</p>
         </div>
     <div className="min-h-screen">
-      <div className="  custom-color rounded-xl shadow-lg overflow-hidden">
+      <div className="   rounded-xl shadow-lg overflow-hidden">
       <nav class="nav-bar">
             <button class="nav-button-active">Uploads & Crop</button>
             <div class="line"></div>
@@ -194,15 +194,16 @@ export default function MegaEditor() {
             <button class="nav-button">Generate & Download video</button>
         </nav>
 
-        <div className="p-8">
-          <div className="flex flex-col lg:flex-row lg:space-x-8">
-            <div className="w-full  ">
-<h2 className="text-3xl font-bold mb-8">Create Your Video</h2>
-<div className="custom-color  p-6 rounded-lg  ">
+        <div className="">
+          <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
+            <div className=' rounded-lg   mt-6 w-full '>
+            <div className="pl-4 w-full custom-color box-custom-shadow rounded-lg  max-h-[740px]  overflow-scroll overflow-x-hidden custom-scroll">
+              <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">Create Your Video</h2>
+              <div className="  p-6 rounded-lg  mt-2">
                 {renderStep()}
               </div>
-            </div>
-            <div className="w-full lg:w-1/2">
+            </div></div>
+            <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6">
               <div className=" p-6 rounded-lg ">
                 <h2 className="text-xl font-semibold  mb-4 text-center glow-text">Preview</h2>
                 {videoData ? (
@@ -239,7 +240,7 @@ export default function MegaEditor() {
                   <p className="text-gray-500"></p>
                 )}
                 {/* ... Restart and Play/Pause buttons ... */}
-              </div>   <section class="preview-side">
+              </div>   <section class="preview-side h-[610px]">
                   <div class="phone-frame">
                       <div class="screen">
                           <div class="notch"></div>
@@ -261,7 +262,7 @@ export default function MegaEditor() {
             {currentStep > 0 && (
               <button
                 onClick={prevStep}
-                className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors duration-200"
+                className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white  focus:outline-none  transition-colors duration-200"
               >
                 Back
               </button>
@@ -269,7 +270,7 @@ export default function MegaEditor() {
             <button
               onClick={nextStep}
               disabled={currentStep === steps.length - 1}
-              className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button  focus:outline-none  disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {currentStep === steps.length - 1 ? (
                 <span className="flex items-center">

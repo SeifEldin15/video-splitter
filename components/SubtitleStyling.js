@@ -162,7 +162,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   const fontFamilies = ['Arial', 'Helvetica', 'Times New Roman', 'Courier', 'Verdana', 'Georgia', 'Palatino', 'Garamond', 'Bookman', 'Comic Sans MS', 'Trebuchet MS', 'Arial Black', 'Impact'];
 
   return (
-    <div className="custom-border rounded-lg overflow-hidden">
+    <div className=" rounded-lg overflow-hidden">
       <div className="px-4 py-5 sm:px-6">
         <h3 className="text-lg leading-6 font-medium ">Subtitle Styling</h3>
       </div>
@@ -213,7 +213,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   <div className="space-y-10">
     <div className="custom-border p-6 rounded-lg shadow-inner">
       <h4 className="text-xl font-semibold  mb-6">Text Appearance</h4>
-      <div className="grid grid-cols-1 gap-y-8 gap-x-6 sm:grid-cols-2">
+      <div className="flex flex-col gap-10">
         <div className="space-y-2">
           <label htmlFor="font-size" className="block text-sm font-medium ">
             Font Size
@@ -303,7 +303,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 
     <div className="custom-border p-6 rounded-lg shadow-inner">
       <h4 className="text-xl font-semibold  mb-6">Text Effects</h4>
-      <div className="grid grid-cols-1 gap-y-8 gap-x-6 sm:grid-cols-2">
+      <div className="flex flex-col gap-10">
         <div className="space-y-2">
           <label htmlFor="text-shadow" className="block text-sm font-medium ">
             Text Shadow
@@ -391,7 +391,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 
     <div className="custom-border p-6 rounded-lg shadow-inner">
       <h4 className="text-xl font-semibold  mb-6">Layout & Background</h4>
-      <div className="grid grid-cols-1 gap-y-8 gap-x-6 sm:grid-cols-2">
+      <div className="flex flex-col gap-10">
         <div className="space-y-2">
           <label className="block text-sm font-medium ">Text Alignment</label>
           <div className="flex rounded-md shadow-sm">
@@ -481,7 +481,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 
     <div className="custom-border p-6 rounded-lg shadow-inner">
       <h4 className="text-xl font-semibold  mb-6">Animation & Effects</h4>
-      <div className="grid grid-cols-1 gap-y-8 gap-x-6 sm:grid-cols-2">
+      <div className="flex justify-between flex-col md:flex-row lg:flex-row gap-10">
         <div className="space-y-2">
           <label htmlFor="animation" className="block text-sm font-medium ">
             Animation
@@ -534,7 +534,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               {presets.map((preset) => (
                 <div
                   key={preset.name}
-                  className="cursor-pointer border rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300"
+                  className="cursor-pointer custom-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300"
                   onClick={() => setStyle({ ...preset.style, textTransform: style.textTransform })}
                 >
                   <div
@@ -559,8 +559,8 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                       Sample
                     </p>
                   </div>
-                  <div className="p-2 bg-white">
-                    <p className="text-sm font-medium text-gray-900">{preset.name}</p>
+                  <div className="p-2 ">
+                    {/* <p className="text-sm font-medium text-gray-900">{preset.name}</p> */}
                   </div>
                 </div>
               ))}

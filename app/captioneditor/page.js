@@ -108,22 +108,10 @@ export default function CaptionEditor() {
             <button class="nav-button">Generate & Download video</button>
         </nav>
 
-<div className=' p-6 custom-color'>
-<div class="tabs-container">
-                    <div class="tabs">
-                        <div class="tab active">
-                            <i class="fa-solid fa-sliders fa-rotate-90"></i>
-                            Custom
-                        </div>
-                        <a href="transcript5.html" class="tab">
-                            <i class="fa-sharp fa-light fa-command"></i>
-                            Preset
-                        </a>
-                    </div>
-              </div>
+<div className=' pt-6 '>
       <div className="flex flex-col md:flex-row gap-6">
         <div className="w-full md:w-1/3 space-y-6">
-          <div className="custom-color custom-border p-6 rounded-lg shadow-md">
+          <div className=" hover-box-shadow p-6 rounded-lg custom-color">
             <h2 className="text-xl font-semibold mb-4 custom-text-color">Upload Files</h2>
             <div className="space-y-4">
               <div>
@@ -132,7 +120,7 @@ export default function CaptionEditor() {
                   type="file"
                   accept="video/*"
                   onChange={handleVideoUpload}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2 border  rounded-md focus:ring-2 "
                 />
               </div>
               <div>
@@ -141,13 +129,13 @@ export default function CaptionEditor() {
                   type="file"
                   accept=".srt"
                   onChange={handleSubtitleUpload}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2 border  rounded-md focus:ring-2 "
                 />
               </div>
             </div>
           </div>
 
-          <div className="custom-color custom-border p-6 rounded-lg shadow-md">
+          <div className=" hover-box-shadow p-6 rounded-lg custom-color">
             <h2 className="text-xl font-semibold mb-4 custom-text-color">Background Music</h2>
             <div className="space-y-4">
               <div>
@@ -156,7 +144,7 @@ export default function CaptionEditor() {
                   type="file"
                   accept="audio/*"
                   onChange={handleMusicUpload}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2 border  rounded-md focus:ring-2 "
                 />
               </div>
               <div>
@@ -169,12 +157,12 @@ export default function CaptionEditor() {
                   onChange={(e) => setMusicVolume(Number(e.target.value))}
                   className="w-full"
                 />
-                <span className="text-sm text-gray-600">{musicVolume}%</span>
+                <span className="text-sm ">{musicVolume}%</span>
               </div>
             </div>
           </div>
 
-          <div className="custom-color custom-border p-6 rounded-lg shadow-md">
+          <div className="custom-color hover-box-shadow p-6 rounded-lg custom-color">
             <h2 className="text-xl font-semibold mb-4 custom-text-color">Caption Styling</h2>
             <div className="space-y-4">
               <div>
@@ -182,7 +170,7 @@ export default function CaptionEditor() {
                 <select
                   value={font}
                   onChange={(e) => setFont(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2 border  rounded-md focus:ring-2 "
                 >
                   {fonts.map((f) => (
                     <option key={f} value={f}>{f}</option>
@@ -195,7 +183,7 @@ export default function CaptionEditor() {
                   type="number"
                   value={fontSize}
                   onChange={(e) => setFontSize(Number(e.target.value))}
-                  className="text-gray-600 w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 " 
+                  className=" w-full p-2 border  rounded-md focus:ring-2  " 
                   min="8"
                   max="72"
                 />
@@ -207,9 +195,9 @@ export default function CaptionEditor() {
                     type="color"
                     value={color}
                     onChange={(e) => setColor(e.target.value)}
-                    className="p-1 border border-gray-300 rounded"
+                    className="p-1 border  rounded"
                   />
-                  <span className="text-sm text-gray-600">{color}</span>
+                  <span className="text-sm ">{color}</span>
                 </div>
               </div>
               <div>
@@ -217,7 +205,7 @@ export default function CaptionEditor() {
                 <select
                   value={position}
                   onChange={(e) => setPosition(e.target.value)}
-                  className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                  className="w-full p-2 border  rounded-md focus:ring-2 "
                 >
                   <option value="bottom">Bottom</option>
                   <option value="center">Center</option>
@@ -233,7 +221,7 @@ export default function CaptionEditor() {
         </div>
 
         <div className="w-full md:w-2/3">
-          <div className="custom-color custom-border p-6 rounded-lg shadow-md">
+          <div className="custom-color hover-box-shadow p-6 rounded-lg custom-color">
             <h2 className="text-xl font-semibold mb-4 custom-text-color ">Preview</h2>
             <div className="flex justify-center">
               <div className="w-full max-w-[calc(100vh*9/16)] aspect-[9/16]">
@@ -301,7 +289,7 @@ export default function CaptionEditor() {
       <div className="mt-6 text-center">
         <button 
           onClick={handleGenerateVideo} 
-          className={`px-6 py-3  text-white rounded-md text-lg font-semibold hover:bg-purple-600 transition duration-200 ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
+          className={`px-6 py-3  text-white rounded-md text-lg font-semibold  transition duration-200 custom-button ${isGenerating ? 'opacity-50 cursor-not-allowed' : ''}`}
           disabled={isGenerating}
         >
           {isGenerating ? 'Generating...' : 'Generate Video'}

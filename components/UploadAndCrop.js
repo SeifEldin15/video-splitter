@@ -178,7 +178,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
   };
 
   const renderStepIndicator = () => (
-    <div className="flex justify-between items-center mb-8">
+    <div className="flex justify-between items-center mb-8 max-w-[88%] mx-auto">
       {[1, 2, 3, 4, 5].map((s) => (
         <div key={s} className="flex flex-col items-center">
           <div className={`w-8 h-8 rounded-full flex items-center justify-center ${s <= step ? 'custom-bg-color-2 text-white' : 'bg-gray-200 '}`}>
@@ -452,8 +452,8 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
           {renderStepIndicator()}
 
 
-    <div className="max-w-4xl mx-auto custom-border p-4">
-      <div className="custom-color rounded-lg p-8">
+    <div className="max-w-4xl mx-auto  p-4">
+      <div className=" rounded-lg p-8">
         {renderStep()}
       </div>
       <div className="mt-8 flex justify-between">
