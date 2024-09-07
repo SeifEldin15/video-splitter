@@ -5,9 +5,14 @@ import { Player, PlayerRef } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';
 import Transcribe from '../../components/Transcribe';
-import SubtitleStyling from '../../components/SubtitleStyling';
 import GenerateVideo from '../../components/GenerateVideo';
 import { FiUpload, FiVideo, FiFileText, FiCheck, FiEdit2, FiMic } from 'react-icons/fi';
+import dynamic from 'next/dynamic';
+
+// Dynamically import SubtitleStyling component
+const SubtitleStyling = dynamic(() => import('../../components/SubtitleStyling'), {
+  ssr: false,
+});
 
 const steps = [
   { name: 'Upload & Crop', icon: FiUpload },
@@ -21,8 +26,8 @@ export default function MegaEditor() {
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: '64px', // Increased from the default (usually 24px)
-    verticalPosition: 50, // Add this line for the new slider
+    fontSize: '64px',
+    verticalPosition: 50,
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);

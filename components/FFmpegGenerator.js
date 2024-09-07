@@ -6,6 +6,7 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
   const [error, setError] = useState(null);
+  const [isGenerating, setIsGenerating] = useState(false);
   const videoRef = useRef(null);
   const ffmpegRef = useRef(null);
 
@@ -45,6 +46,7 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
 
   const generateVideo = async () => {
     try {
+      setIsGenerating(true);
       setProgress(0);
       setOutputVideo(null);
       setError(null);
@@ -71,11 +73,14 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
       const writtenSubtitles = ffmpeg.FS('readFile', 'subtitles.ass');
       console.log('Written subtitle content:', new TextDecoder().decode(writtenSubtitles));
 
-      // Prepare FFmpeg command using subtitles filter and drawtext filter for timestamp
+      // Calculate vertical position
+      const verticalPosition = subtitleStyle.verticalPosition || 50;
+      const yPosition = `(h-th)*${verticalPosition/100}`;
+
+      // Prepare FFmpeg command using subtitles filter without the timestamp
       let command = [
         '-i', 'input.mp4',
-        '-vf', `ass=subtitles.ass:fontsdir=.,
-                 drawtext=fontfile=tahoma.ttf:fontsize=${subtitleStyle.fontSize - 4}:fontcolor=${subtitleStyle.color.slice(1)}:box=1:boxcolor=black@0.5:boxborderw=3:x=10:y=10:text='%{pts\\:hms}'`,
+        '-vf', `ass=subtitles.ass:fontsdir=.`,
         '-c:v', 'libx264',
         '-preset', 'ultrafast',
         '-c:a', 'copy',
@@ -90,8 +95,7 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
           '-i', 'input.mp4',
           '-i', 'audio.mp3',
           '-filter_complex', `[1:a]volume=${audioSettings.volume}[a1];[0:a][a1]amix=inputs=2:duration=longest[a];
-                             [0:v]ass=subtitles.ass:fontsdir=.,
-                             drawtext=fontfile=tahoma.ttf:fontsize=${subtitleStyle.fontSize - 4}:fontcolor=${subtitleStyle.color.slice(1)}:box=1:boxcolor=black@0.5:boxborderw=3:x=10:y=10:text='%{pts\\:hms}'[v]`,
+                             [0:v]ass=subtitles.ass:fontsdir=.[v]`,
           '-map', '[v]',
           '-map', '[a]',
           '-c:v', 'libx264',
@@ -113,6 +117,8 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
       console.error('Error generating video:', error);
       setError(`Error generating video: ${error.message}`);
       setProgress(0);
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -125,7 +131,7 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
 
     [V4+ Styles]
     Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-    Style: Default,Tahoma,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,10,1
+    Style: Default,Tahoma,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,${Math.round((100 - style.verticalPosition) * 8.86)},1
 
     [Events]
     Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -153,16 +159,21 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
 
   return (
     <div className="space-y-4">
-      <button
-        onClick={generateVideo}
-        className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
-      >
-        Generate Video with FFmpeg
-      </button>
+      {!isGenerating && (
+        <button
+          onClick={generateVideo}
+          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+        >
+          Generate Video with FFmpeg
+        </button>
+      )}
 
-      {progress > 0 && progress < 100 && (
+      {isGenerating && (
         <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
-          <div className="bg-blue-600 h-2.5 rounded-full" style={{ width: `${progress}%` }}></div>
+          <div 
+            className="bg-blue-600 h-2.5 rounded-full" 
+            style={{ width: `${progress}%` }}
+          ></div>
         </div>
       )}
 
