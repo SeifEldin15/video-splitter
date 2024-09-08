@@ -1,20 +1,48 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { FiDownload, FiShare2, FiSettings } from "react-icons/fi";
+import { createFFmpeg, fetchFile } from "@ffmpeg/ffmpeg";
+
+const ffmpeg = createFFmpeg({
+  log: true,
+  corePath: "https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js",
+});
 
 export default function GenerateVideoCleaner({ videoData }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
-  const [videoFormat, setVideoFormat] = useState("mp4");
   const [videoQuality, setVideoQuality] = useState("high");
   const [progress, setProgress] = useState(0);
+  const [ffmpegLoaded, setFfmpegLoaded] = useState(false);
+  const [ffmpegError, setFfmpegError] = useState(null);
   const canvasRef = useRef(null);
 
+  useEffect(() => {
+    loadFFmpeg();
+  }, []);
+
+  const loadFFmpeg = async () => {
+    try {
+      await ffmpeg.load();
+      console.log("FFmpeg loaded successfully");
+      setFfmpegLoaded(true);
+    } catch (error) {
+      console.error("Error loading FFmpeg:", error);
+      setFfmpegError(error.message);
+    }
+  };
+
   const handleGenerateVideo = async () => {
+    if (!ffmpegLoaded) {
+      console.error("FFmpeg is not loaded yet");
+      return;
+    }
+
     setIsGenerating(true);
     setProgress(0);
     try {
       const {
         videos,
+        selectedBottomVideo,
         splitPercentage,
         mirrorTop,
         mirrorBottom,
@@ -22,101 +50,184 @@ export default function GenerateVideoCleaner({ videoData }) {
         zoomBottom,
       } = videoData;
       const topVideo = videos[0];
-      const bottomVideo = videoData.selectedBottomVideo;
+
+      // Download video files
+      const topVideoFile = await fetchFile(topVideo.url);
+      const bottomVideoFile = await fetchFile(selectedBottomVideo.url);
+
+      // Write files to FFmpeg virtual file system
+      ffmpeg.FS("writeFile", "top.mp4", topVideoFile);
+      ffmpeg.FS("writeFile", "bottom.mp4", bottomVideoFile);
+
+      // Extract audio from both videos
+      await ffmpeg.run(
+        "-i",
+        "top.mp4",
+        "-vn",
+        "-acodec",
+        "copy",
+        "top_audio.aac"
+      );
+      await ffmpeg.run(
+        "-i",
+        "bottom.mp4",
+        "-vn",
+        "-acodec",
+        "copy",
+        "bottom_audio.aac"
+      );
 
       // Create video elements
       const topVideoEl = document.createElement("video");
       const bottomVideoEl = document.createElement("video");
       topVideoEl.src = topVideo.url;
-      bottomVideoEl.src = bottomVideo.url;
+      bottomVideoEl.src = selectedBottomVideo.url;
 
       await Promise.all([
         new Promise((resolve) => (topVideoEl.onloadedmetadata = resolve)),
         new Promise((resolve) => (bottomVideoEl.onloadedmetadata = resolve)),
       ]);
 
-      // Set up canvas
+      // Set up canvas with 9:16 aspect ratio
       const canvas = canvasRef.current;
-      canvas.width = topVideoEl.videoWidth;
-      canvas.height = topVideoEl.videoHeight;
+      canvas.width = 1080;
+      canvas.height = 1920;
       const ctx = canvas.getContext("2d");
 
-      // Set up MediaRecorder
-      const stream = canvas.captureStream();
-      const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: `video/${videoFormat}`,
-        videoBitsPerSecond:
-          videoQuality === "high"
-            ? 8000000
-            : videoQuality === "medium"
-            ? 5000000
-            : 2500000,
-      });
-      const chunks = [];
+      // Process frames
+      const processFrame = async () => {
+        const splitHeight = canvas.height * (splitPercentage / 100);
+        const frameDuration = 1 / 30; // Assuming 30 fps
+        const totalFrames = Math.ceil(topVideoEl.duration / frameDuration);
 
-      mediaRecorder.ondataavailable = (e) => chunks.push(e.data);
-      mediaRecorder.onstop = () => {
-        const blob = new Blob(chunks, { type: `video/${videoFormat}` });
-        const url = URL.createObjectURL(blob);
+        for (let i = 0; i < totalFrames; i++) {
+          // Set video elements to the current time
+          topVideoEl.currentTime = i * frameDuration;
+          bottomVideoEl.currentTime = i * frameDuration;
+
+          // Wait for the currentTime to be updated
+          await new Promise((resolve) => {
+            const checkTime = () => {
+              if (
+                topVideoEl.currentTime >= i * frameDuration &&
+                bottomVideoEl.currentTime >= i * frameDuration
+              ) {
+                resolve();
+              } else {
+                requestAnimationFrame(checkTime);
+              }
+            };
+            checkTime();
+          });
+
+          // Clear canvas
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          // Draw top video
+          ctx.save();
+          if (mirrorTop) {
+            ctx.translate(canvas.width, 0);
+            ctx.scale(-1, 1);
+          }
+          const topAspectRatio = topVideoEl.videoWidth / topVideoEl.videoHeight;
+          const topWidth = canvas.width * zoomTop;
+          const topHeight = topWidth / topAspectRatio;
+          const topX = (canvas.width - topWidth) / 2;
+          const topY = (splitHeight - topHeight) / 2;
+          ctx.drawImage(topVideoEl, topX, topY, topWidth, topHeight);
+          ctx.restore();
+
+          // Draw bottom video
+          ctx.save();
+          if (mirrorBottom) {
+            ctx.translate(canvas.width, splitHeight);
+            ctx.scale(-1, 1);
+          } else {
+            ctx.translate(0, splitHeight);
+          }
+          const bottomAspectRatio =
+            bottomVideoEl.videoWidth / bottomVideoEl.videoHeight;
+          const bottomWidth = canvas.width * zoomBottom;
+          const bottomHeight = bottomWidth / bottomAspectRatio;
+          const bottomX = (canvas.width - bottomWidth) / 2;
+          const bottomY = (canvas.height - splitHeight - bottomHeight) / 2;
+          ctx.drawImage(
+            bottomVideoEl,
+            bottomX,
+            bottomY,
+            bottomWidth,
+            bottomHeight
+          );
+          ctx.restore();
+
+          // Convert canvas to image and save to FFmpeg virtual file system
+          const imageData = canvas.toDataURL("image/png").split(",")[1];
+          ffmpeg.FS(
+            "writeFile",
+            `frame_${i.toString().padStart(5, "0")}.png`,
+            Uint8Array.from(atob(imageData), (c) => c.charCodeAt(0))
+          );
+
+          // Update progress
+          setProgress((i / totalFrames) * 100);
+        }
+
+        // Generate video from frames
+        await ffmpeg.run(
+          "-framerate",
+          "30",
+          "-i",
+          "frame_%05d.png",
+          "-i",
+          "top_audio.aac",
+          "-i",
+          "bottom_audio.aac",
+          "-filter_complex",
+          "[1:a][2:a]amix=inputs=2[a]",
+          "-map",
+          "0:v",
+          "-map",
+          "[a]",
+          "-c:v",
+          "libx264",
+          "-crf",
+          videoQuality === "high"
+            ? "18"
+            : videoQuality === "medium"
+            ? "23"
+            : "28",
+          "-preset",
+          "slow",
+          "-c:a",
+          "aac",
+          "-b:a",
+          "192k",
+          "output.mp4"
+        );
+
+        // Read the output file
+        const data = ffmpeg.FS("readFile", "output.mp4");
+
+        // Create a URL
+        const url = URL.createObjectURL(
+          new Blob([data.buffer], { type: "video/mp4" })
+        );
         setGeneratedVideoUrl(url);
         setIsGenerating(false);
         setProgress(100);
-      };
 
-      // Start recording
-      mediaRecorder.start();
-
-      // Process frames
-      const processFrame = () => {
-        const splitHeight = canvas.height * (splitPercentage / 100);
-
-        // Draw top video
-        ctx.save();
-        ctx.translate(mirrorTop ? canvas.width : 0, 0);
-        ctx.scale(mirrorTop ? -1 : 1, 1);
-        ctx.drawImage(
-          topVideoEl,
-          0,
-          0,
-          topVideoEl.videoWidth,
-          splitHeight,
-          0,
-          0,
-          canvas.width,
-          splitHeight
-        );
-        ctx.restore();
-
-        // Draw bottom video
-        ctx.save();
-        ctx.translate(mirrorBottom ? canvas.width : 0, splitHeight);
-        ctx.scale(mirrorBottom ? -1 : 1, 1);
-        ctx.drawImage(
-          bottomVideoEl,
-          0,
-          bottomVideoEl.videoHeight - (canvas.height - splitHeight),
-          bottomVideoEl.videoWidth,
-          canvas.height - splitHeight,
-          0,
-          0,
-          canvas.width,
-          canvas.height - splitHeight
-        );
-        ctx.restore();
-
-        // Update progress
-        setProgress((topVideoEl.currentTime / topVideoEl.duration) * 100);
-
-        if (topVideoEl.currentTime < topVideoEl.duration) {
-          requestAnimationFrame(processFrame);
-        } else {
-          mediaRecorder.stop();
+        // Clean up files
+        ffmpeg.FS("unlink", "top.mp4");
+        ffmpeg.FS("unlink", "bottom.mp4");
+        ffmpeg.FS("unlink", "top_audio.aac");
+        ffmpeg.FS("unlink", "bottom_audio.aac");
+        ffmpeg.FS("unlink", "output.mp4");
+        for (let i = 0; i < totalFrames; i++) {
+          ffmpeg.FS("unlink", `frame_${i.toString().padStart(5, "0")}.png`);
         }
       };
 
-      topVideoEl.play();
-      bottomVideoEl.play();
-      processFrame();
+      await processFrame();
     } catch (error) {
       console.error("Error generating video:", error);
       setIsGenerating(false);
@@ -124,24 +235,19 @@ export default function GenerateVideoCleaner({ videoData }) {
     }
   };
 
+  if (ffmpegError) {
+    return <div>Error loading FFmpeg: {ffmpegError}</div>;
+  }
+
+  if (!ffmpegLoaded) {
+    return <div>Loading FFmpeg...</div>;
+  }
+
   return (
     <div className="space-y-8">
       <div className="p-6 rounded-lg custom-border">
         <h3 className="text-lg font-semibold mb-4">Video Settings</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Video Format
-            </label>
-            <select
-              value={videoFormat}
-              onChange={(e) => setVideoFormat(e.target.value)}
-              className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
-            >
-              <option value="mp4">MP4</option>
-              <option value="webm">WebM</option>
-            </select>
-          </div>
           <div>
             <label className="block text-sm font-medium mb-2">
               Video Quality
@@ -214,7 +320,7 @@ export default function GenerateVideoCleaner({ videoData }) {
       {generatedVideoUrl && (
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Generated Video</h3>
-          <div className="aspect-w-16 aspect-h-9 mb-4">
+          <div className="aspect-w-9 aspect-h-16 mb-4">
             <video
               src={generatedVideoUrl}
               controls
@@ -224,7 +330,7 @@ export default function GenerateVideoCleaner({ videoData }) {
           <div className="flex justify-center space-x-4">
             <a
               href={generatedVideoUrl}
-              download={`generated-video.${videoFormat}`}
+              download="generated-video.mp4"
               className="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
             >
               <span className="flex items-center">

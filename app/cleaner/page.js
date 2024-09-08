@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import UploadAndCropCleaner from "../../components/UploadAndCropCleaner";
 import GenerateVideoCleaner from "../../components/GenerateVideoCleaner";
 import { FiUpload } from "react-icons/fi";
@@ -13,6 +13,7 @@ export default function CleanerEditor() {
   const [generateState, setGenerateState] = useState(null);
 
   const handleVideoDataUpdate = (data) => {
+    console.log("Updating videoData:", data);
     setVideoData({
       ...data,
       mirrorTop: data.mirrorTop,
@@ -21,6 +22,10 @@ export default function CleanerEditor() {
       zoomBottom: data.zoomBottom,
     });
   };
+
+  useEffect(() => {
+    console.log("videoData updated:", videoData);
+  }, [videoData]);
 
   return (
     <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
@@ -73,11 +78,14 @@ export default function CleanerEditor() {
 
             <div className="w-full lg:w-1/2">
               <div className="bg-gray-600 p-6 rounded-lg shadow-md">
-                <h2 className="text-xl font-semibold mb-4">Preview</h2>
+                <h2 className="text-xl font-semibold mb-4 text-white">
+                  Preview
+                </h2>
                 <div className="aspect-[9/16] w-full max-w-sm mx-auto relative overflow-hidden">
                   {videoData &&
                   videoData.videos &&
-                  videoData.videos.length > 0 ? (
+                  videoData.videos.length > 0 &&
+                  videoData.selectedBottomVideo ? (
                     <>
                       <div
                         className="absolute top-0 left-0 w-full"
@@ -87,6 +95,7 @@ export default function CleanerEditor() {
                         }}
                       >
                         <video
+                          key={videoData.videos[0].url}
                           src={videoData.videos[0].url}
                           className="w-full h-full object-cover"
                           style={{
@@ -109,6 +118,7 @@ export default function CleanerEditor() {
                         }}
                       >
                         <video
+                          key={videoData.selectedBottomVideo.url}
                           src={videoData.selectedBottomVideo.url}
                           className="w-full h-full object-cover"
                           style={{

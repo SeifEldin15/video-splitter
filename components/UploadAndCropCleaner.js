@@ -37,6 +37,7 @@ export default function UploadAndCropCleaner({
       zoomTop,
       zoomBottom,
     };
+    console.log("Updating state in UploadAndCropCleaner:", newState);
     setState(newState);
     setVideoData(newState);
   }, [
@@ -69,42 +70,69 @@ export default function UploadAndCropCleaner({
           width: video.videoWidth,
           height: video.videoHeight,
         };
+        console.log("New video uploaded:", newVideo);
         setVideos([newVideo]);
+        updateState();
       };
     }
   };
 
   const handleRemoveVideo = () => {
+    console.log("Removing video");
     setVideos([]);
+    updateState();
   };
 
   const handleBottomVideoSelect = (option) => {
+    console.log("Selected bottom video:", option);
     setSelectedBottomVideo(option);
+    updateState();
   };
 
   const handleSplitPercentageChange = (e) => {
-    setSplitPercentage(parseInt(e.target.value));
+    const newPercentage = parseInt(e.target.value);
+    console.log("Split percentage changed:", newPercentage);
+    setSplitPercentage(newPercentage);
+    updateState();
   };
 
   const handleMirrorToggle = (position) => {
     if (position === "top") {
-      setMirrorTop(!mirrorTop);
+      setMirrorTop((prev) => {
+        console.log("Mirror top toggled:", !prev);
+        return !prev;
+      });
     } else {
-      setMirrorBottom(!mirrorBottom);
+      setMirrorBottom((prev) => {
+        console.log("Mirror bottom toggled:", !prev);
+        return !prev;
+      });
     }
+    updateState();
   };
 
   const handleZoomChange = (position, increase) => {
     const zoomStep = 0.1;
     if (position === "top") {
-      setZoomTop((prevZoom) =>
-        Math.max(1, Math.min(3, prevZoom + (increase ? zoomStep : -zoomStep)))
-      );
+      setZoomTop((prevZoom) => {
+        const newZoom = Math.max(
+          1,
+          Math.min(3, prevZoom + (increase ? zoomStep : -zoomStep))
+        );
+        console.log("Top zoom changed:", newZoom);
+        return newZoom;
+      });
     } else {
-      setZoomBottom((prevZoom) =>
-        Math.max(1, Math.min(3, prevZoom + (increase ? zoomStep : -zoomStep)))
-      );
+      setZoomBottom((prevZoom) => {
+        const newZoom = Math.max(
+          1,
+          Math.min(3, prevZoom + (increase ? zoomStep : -zoomStep))
+        );
+        console.log("Bottom zoom changed:", newZoom);
+        return newZoom;
+      });
     }
+    updateState();
   };
 
   return (
