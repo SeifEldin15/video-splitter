@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   FiUpload,
   FiTrash2,
@@ -41,25 +41,33 @@ export default function UploadAndCropCleaner({
   const bottomVideoRef = useRef(null);
   const containerRef = useRef(null);
 
-  useEffect(() => {
-    const newState = {
-      videos,
-      videoType,
-      joinType,
-      selectedAspectRatio,
-      aspectRatio,
-      selectedBottomVideo,
-      splitPercentage,
-      mirrorTop,
-      mirrorBottom,
-      zoomTop,
-      zoomBottom,
-    };
-    setState(newState);
-    updatePreview();
+  const updatePreview = useCallback(() => {
+    if (videoRef.current && bottomVideoRef.current) {
+      const containerHeight = containerRef.current.clientHeight;
+      const topHeight = (splitPercentage / 100) * containerHeight;
+      const bottomHeight = containerHeight - topHeight;
 
-    // Update video data for parent component
-    setVideoData({
+      videoRef.current.style.transform = `scaleX(${
+        mirrorTop ? -1 : 1
+      }) scale(${zoomTop})`;
+      videoRef.current.style.height = `${topHeight}px`;
+      videoRef.current.style.objectFit = "cover";
+
+      bottomVideoRef.current.style.transform = `scaleX(${
+        mirrorBottom ? -1 : 1
+      }) scale(${zoomBottom})`;
+      bottomVideoRef.current.style.height = `${bottomHeight}px`;
+      bottomVideoRef.current.style.objectFit = "cover";
+    }
+  }, [splitPercentage, mirrorTop, mirrorBottom, zoomTop, zoomBottom]);
+
+  useEffect(() => {
+    updatePreview();
+  }, [updatePreview]);
+
+  useEffect(() => {
+    setState((prevState) => ({
+      ...prevState,
       videos,
       videoType,
       joinType,
@@ -71,7 +79,22 @@ export default function UploadAndCropCleaner({
       mirrorBottom,
       zoomTop,
       zoomBottom,
-    });
+    }));
+
+    setVideoData((prevData) => ({
+      ...prevData,
+      videos,
+      videoType,
+      joinType,
+      selectedAspectRatio,
+      aspectRatio,
+      selectedBottomVideo,
+      splitPercentage,
+      mirrorTop,
+      mirrorBottom,
+      zoomTop,
+      zoomBottom,
+    }));
   }, [
     videos,
     selectedBottomVideo,
@@ -82,6 +105,10 @@ export default function UploadAndCropCleaner({
     zoomBottom,
     setState,
     setVideoData,
+    videoType,
+    joinType,
+    selectedAspectRatio,
+    aspectRatio,
   ]);
 
   const handleVideoUpload = (event) => {
@@ -114,26 +141,6 @@ export default function UploadAndCropCleaner({
 
   const handleSplitPercentageChange = (e) => {
     setSplitPercentage(parseInt(e.target.value));
-  };
-
-  const updatePreview = () => {
-    if (videoRef.current && bottomVideoRef.current) {
-      const containerHeight = containerRef.current.clientHeight;
-      const topHeight = (splitPercentage / 100) * containerHeight;
-      const bottomHeight = containerHeight - topHeight;
-
-      videoRef.current.style.transform = `scaleX(${
-        mirrorTop ? -1 : 1
-      }) scale(${zoomTop})`;
-      videoRef.current.style.height = `${topHeight}px`;
-      videoRef.current.style.objectFit = "cover";
-
-      bottomVideoRef.current.style.transform = `scaleX(${
-        mirrorBottom ? -1 : 1
-      }) scale(${zoomBottom})`;
-      bottomVideoRef.current.style.height = `${bottomHeight}px`;
-      bottomVideoRef.current.style.objectFit = "cover";
-    }
   };
 
   const handlePlayPause = () => {
