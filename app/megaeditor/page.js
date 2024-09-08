@@ -5,14 +5,9 @@ import { Player, PlayerRef } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';
 import Transcribe from '../../components/Transcribe';
+import SubtitleStyling from '../../components/SubtitleStyling';
 import GenerateVideo from '../../components/GenerateVideo';
 import { FiUpload, FiVideo, FiFileText, FiCheck, FiEdit2, FiMic } from 'react-icons/fi';
-import dynamic from 'next/dynamic';
-
-// Dynamically import SubtitleStyling component
-const SubtitleStyling = dynamic(() => import('../../components/SubtitleStyling'), {
-  ssr: false,
-});
 
 const steps = [
   { name: 'Upload & Crop', icon: FiUpload },
@@ -26,8 +21,8 @@ export default function MegaEditor() {
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: '64px',
-    verticalPosition: 50,
+    fontSize: '64px', // Increased from the default (usually 24px)
+    verticalPosition: 50, // Add this line for the new slider
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
@@ -36,6 +31,7 @@ export default function MegaEditor() {
   const [transcribeState, setTranscribeState] = useState(null);
   const [subtitleStylingState, setSubtitleStylingState] = useState(null);
   const [generateVideoState, setGenerateVideoState] = useState(null);
+  const [showModal, setShowModal] = useState(false);
 
   const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
@@ -45,10 +41,11 @@ export default function MegaEditor() {
       case 0:
         return (
           <UploadAndCrop
-            setVideoData={setVideoData}
-            state={uploadAndCropState}
-            setState={setUploadAndCropState}
-          />
+          setVideoData={setVideoData}
+          state={uploadAndCropState}
+          setState={setUploadAndCropState}
+          showPreview={() => setShowModal(true)}
+        />
         );
       case 1:
         return (
@@ -188,7 +185,7 @@ export default function MegaEditor() {
             <p>(beta)</p>
         </div>
     <div className="min-h-screen">
-      <div className="   rounded-xl shadow-lg overflow-hidden">
+      <div className="   rounded-xl  overflow-hidden">
       <nav class="nav-bar">
             <button class="nav-button-active">Uploads & Crop</button>
             <div class="line"></div>
@@ -198,21 +195,12 @@ export default function MegaEditor() {
             <div class="line"></div>
             <button class="nav-button">Generate & Download video</button>
         </nav>
-
-        <div className="">
-          <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
-            <div className=' rounded-lg   mt-6 w-full '>
-            <div className="pl-4 w-full custom-color box-custom-shadow rounded-lg  max-h-[740px]  overflow-scroll overflow-x-hidden custom-scroll">
-              <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">Create Your Video</h2>
-              <div className="  p-6 rounded-lg  mt-2">
-                {renderStep()}
-              </div>
-            </div></div>
-            <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6">
-              <div className=" p-6 rounded-lg ">
-                <h2 className="text-xl font-semibold  mb-4 text-center glow-text">Preview</h2>
+          {showModal && (
+            <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
+              <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
+                <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
                 {videoData ? (
-                  <div style={{ position: 'relative', width: '100%', paddingTop: `${(getCompositionDimensions().height / getCompositionDimensions().width) * 100}%` }}>
+                  <div className="flex-grow relative w-full">
                     <Player
                       ref={setPlayerRefCallback}
                       component={MyComposition2}
@@ -220,54 +208,41 @@ export default function MegaEditor() {
                       fps={30}
                       compositionWidth={getCompositionDimensions().width}
                       compositionHeight={getCompositionDimensions().height}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                      }}
-                      inputProps={{
-                        videoData: videoData,
-                        subtitles: subtitles,
-                        subtitleStyle: subtitleStyle,
-                        audioSettings: audioSettings,
-                      }}
+                      style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
+                      inputProps={{ videoData, subtitles, subtitleStyle, audioSettings }}
                       controls
                       loop
-                      autoPlay
+                      muted={true}
                       allowFullscreen
                       clickToPlay
                       doubleClickToFullscreen
                     />
                   </div>
                 ) : (
-                  <p className="text-gray-500"></p>
+                  <p className="text-gray-500">No video data available</p>
                 )}
-                {/* ... Restart and Play/Pause buttons ... */}
-              </div>   <section class="preview-side h-[610px]">
-                  <div class="phone-frame">
-                      <div class="screen">
-                          <div class="notch"></div>
-                          <div class="content">
-                          {/* Preview content goes here */}
-                          </div>
-                      </div>
-                  </div>
-                  <div class="credit-info">
-                      <span>Your Credits: 3910</span>
-                      <span class="credits-needed">Credits Needed: 1</span>
-                      <span>Remaining Credits: 3909</span>
-                  </div>
-              </section>
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
+                >
+                  Close
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="mt-12 flex justify-between">
+        <div className="">
+          <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
+            <div className=' rounded-lg   mt-6 w-full '>
+            <div className="pl-4 w-full custom-color box-custom-shadow rounded-lg  h-[670px]  overflow-scroll overflow-x-hidden custom-scroll">
+              <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">Create Your Video</h2>
+              <div className="  p-6 rounded-lg  mt-2  ">
+                {renderStep()}
+                <div className=" flex justify-end relative pb-4 mt-5 max-w-4xl mx-auto w-full">
             {currentStep > 0 && (
               <button
                 onClick={prevStep}
-                className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white  focus:outline-none  transition-colors duration-200"
+                className="absolute left-0 px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white  focus:outline-none  transition-colors duration-200  "
               >
                 Back
               </button>
@@ -275,7 +250,7 @@ export default function MegaEditor() {
             <button
               onClick={nextStep}
               disabled={currentStep === steps.length - 1}
-              className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button  focus:outline-none  disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+              className=" px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button  focus:outline-none  disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
             >
               {currentStep === steps.length - 1 ? (
                 <span className="flex items-center">
@@ -290,6 +265,32 @@ export default function MegaEditor() {
               )}
             </button>
           </div>
+              </div>
+              
+            </div></div>
+            <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6 pt-4">
+            {/* absolute inset-0 bg-black opacity-50 */}
+          
+         <section class="preview-side h-[650px]">
+         <h2 className="text-xl font-semibold mb-4 text-center ">Preview</h2>
+                  <div class="phone-frame">
+                      <div class="screen">
+                          <div class="notch"></div>
+                          <div class="content">
+                          {/* Preview content goes here */}
+                          </div>
+                      </div>
+                  </div>
+                  <div class="credit-info custom-border">
+                      <span>Your Credits: 3910</span>
+                      <span class="credits-needed">Credits Needed: 1</span>
+                      <span>Remaining Credits: 3909</span>
+                  </div>
+              </section>
+            </div>
+          </div>
+
+       
         </div>
     </div>
     </div>

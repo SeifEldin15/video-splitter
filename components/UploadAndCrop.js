@@ -28,7 +28,7 @@ const gamePresets = [
   { name: 'PUBG Mobile', aspectRatio: '9:16', url: '/presets/pubg-mobile.mp4' },
 ];
 
-export default function UploadAndCrop({ setVideoData, state, setState }) {
+export default function UploadAndCrop({ setVideoData, state, setState, showPreview }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
   const [joinType, setJoinType] = useState(state?.joinType || null);
@@ -131,7 +131,6 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
       [videoPosition]: crop
     }));
   };
-
   const handleNext = () => {
     const processedVideos = videos.map(video => ({
       file: video.file,
@@ -161,6 +160,8 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
       aspectRatio: selectedAspectRatio,
       selectedPreset,
     });
+
+    showPreview(); // Show the preview modal
   };
 
   const nextStep = () => setStep(step + 1);
@@ -181,7 +182,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
     <div className="flex justify-between items-center mb-8 max-w-[88%] mx-auto">
       {[1, 2, 3, 4, 5].map((s) => (
         <div key={s} className="flex flex-col items-center">
-          <div className={`w-8 h-8 rounded-full flex items-center justify-center ${s <= step ? 'custom-bg-color-2 text-white' : 'bg-gray-200 '}`}>
+          <div className={`w-9 h-9 rounded-full flex items-center justify-center ${s <= step ? 'custom-bg-color-2 text-white' : 'bg-gray-500 '}`}>
             {s}
           </div>
           <span className="text-xs mt-1">{stepLabels[s]}</span>
@@ -218,7 +219,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
               handleVideoTypeSelect(type);
               nextStep();
             }}
-            className="flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border transition-colors duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3"
+            className="box-custom-shadow flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border   max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3"
           >
             <Icon className="w-12 h-12 mb-2 custom-text-color2" />
             <span className="text-lg font-medium">{label}</span>
@@ -239,7 +240,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
               handleJoinTypeSelect(type);
               nextStep();
             }}
-            className="flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border transition-colors duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3"
+            className="box-custom-shadow flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border  duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3"
           >
             <Icon className="w-12 h-12 mb-2 custom-text-color2" />
             <span className="text-lg font-medium">{label}</span>
@@ -260,7 +261,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
               handleAspectRatioChange(ratio);
               nextStep();
             }}
-            className="flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border transition-colors duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3"
+            className="box-custom-shadow flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border  duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3"
           >
             <Icon className="w-12 h-12 mb-2 custom-text-color2" />
             <span className="text-lg font-medium">{label}</span>
@@ -415,8 +416,9 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
     };
 
     return (
-      <div className="mt-8 space-y-4">
+      <div className="mt-8 space-y-4 ">
         <h3 className="text-lg font-semibold">Crop Video</h3>
+        <div className='lg:flex-row md:flex-row flex flex-col justify-between  gap-5 '>
         {videos.map((video, index) => (
           <div key={index} className="custom-border rounded-lg p-4 flex justify-center ">
             <div className="relative aspect-video ">
@@ -428,7 +430,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
               >
                 <video
                   src={video.url}
-                  className="w-full h-full object-contain"
+                  className="w-full video-custom "
                   controls
                   onLoadedMetadata={(e) => {
                     getInitialCrop(video, videoType, selectedAspectRatio, joinType).then((initialCrop) => {
@@ -441,7 +443,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
             
           </div>
         ))}
-      </div>
+      </div></div>
     );
   };
 
@@ -452,11 +454,11 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
           {renderStepIndicator()}
 
 
-    <div className="max-w-4xl mx-auto  p-4">
-      <div className=" rounded-lg p-8">
+    <div className="max-w-4xl mx-auto  px-4 ">
+      <div className=" rounded-lg p-8 custom-border ">
         {renderStep()}
       </div>
-      <div className="mt-8 flex justify-between">
+      <div className="mt-4 flex justify-between">
         {step > 1 && (
           <button
             onClick={prevStep}
@@ -469,7 +471,7 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
           <button
             onClick={nextStep}
             disabled={!isNextButtonEnabled()}
-            className="ml-auto px-6 py-3 custom-button text-white rounded- transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="ml-auto px-6 py-3 custom-button text-white rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             Next <FiChevronRight className="inline ml-2" />
           </button>
@@ -481,11 +483,12 @@ export default function UploadAndCrop({ setVideoData, state, setState }) {
             className="ml-auto px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <FiCheck className="inline mr-2" />
-            Preview Video
+            
+            
+
           </button>
         )}
-      </div>
-      
+    </div>
     </div>
     </>
   );

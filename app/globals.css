@@ -1069,11 +1069,7 @@ ul {
   cursor: pointer;
 }
 
-input[type="text"], select {
-  border: none;
-  padding: 0.3125rem;
-  border-radius: 0.25rem;
-}
+
 
 .full-container {
   background-color: #1f2937 !important;
@@ -1386,7 +1382,6 @@ select {
 } .credit-info {
   color: #ffffff; /* White text */
   text-align: center;
-  border: 1px solid #5096ff;
 /* box-shadow: 0 0 15px rgba(59,130,246,.5) !important; */
   padding:20px;
 margin-top: 30px;
@@ -1462,6 +1457,9 @@ ul {
   background-color:  #5096ff;
 
 }
+.custom-border-top{
+  border-top: 1px solid rgb(75, 85, 99);
+}
 .custom-border{
   border: 1px solid rgb(75, 85, 99);
 }.custom-border2{
@@ -1486,13 +1484,13 @@ input {
   border:0px;
   background-color: rgb(55, 65, 81);
   cursor: pointer !important;
-  transition: 0.3s;
+  transition: 0.3s;   padding: 0.3125rem;
+  border-radius: 0.25rem;
 }
+ 
 input:hover {
   box-shadow: 0 0 15px rgba(59, 130, 246, 0.5) !important;
 }
-
-
 .video-editor-header-container{
   margin-bottom: 20px;
   display: flex; align-items: center;
@@ -1849,7 +1847,8 @@ input[type="checkbox"] {
 }select{
   border: 0px ;
   transition: 0.3s;
-  cursor: pointer;
+  cursor: pointer;   padding: 0.3125rem;
+  border-radius: 0.25rem;
 }select:hover {
   box-shadow: 0 0 15px rgba(59, 130, 246, 0.5) !important;
 }
@@ -1882,4 +1881,9 @@ input[type="checkbox"] {
   border-radius: 10px;
   background: #1f2937 ;
 }
- 
+ .custom-text-shadow{
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+ }
+ .video-custom{
+  max-height: 600px !important;
+ }
