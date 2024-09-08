@@ -84,17 +84,24 @@ export default function VideoJoiner() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-100 to-indigo-200 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
+    <div className="main-content-container">
+<div class="video-editor-header-container">
+            <h1 class="video-editor-header">
+                Video Editor
+            </h1>
+            <p>(beta)</p>
+        </div>    
+        
+        <div className="min-h-screen custom-color from-purple-100 to-indigo-200 py-12 px-4 sm:px-6 lg:px-8">
+      <div className=" mx-auto custom-color rounded-xl shadow-md overflow-hidden">
         <div className="p-8">
-          <h1 className="text-3xl font-extrabold text-gray-900 mb-8 text-center">Horizontal Video Joiner</h1>
           <form onSubmit={handleSubmit} className="space-y-8">
             {["left", "right"].map((position) => (
-              <div key={position} className="bg-gray-50 p-6 rounded-lg">
-                <label htmlFor={`${position}Video`} className="block text-lg font-medium text-gray-700 mb-4">
+              <div key={position} className="custom-color custom-border p-6 rounded-lg">
+                <label htmlFor={`${position}Video`} className="block text-lg font-medium custom-text-color mb-4">
                   {position.charAt(0).toUpperCase() + position.slice(1)} Video:
                 </label>
-                <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 custom-border2 border-dashed rounded-md">
                   <div className="space-y-1 text-center">
                     {position === "left" && leftVideoPreview ? (
                       <ReactCrop
@@ -126,11 +133,11 @@ export default function VideoJoiner() {
                       </ReactCrop>
                     ) : (
                       <>
-                        <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                        <svg className="mx-auto h-12 w-12 custom-text-color2" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
                           <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
-                        <div className="flex text-sm text-gray-600">
-                          <label htmlFor={`${position}Video`} className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                        <div className="flex text-sm ">
+                          <label htmlFor={`${position}Video`} className="relative cursor-pointer rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
                             <span>Upload a file</span>
                             <input
                               id={`${position}Video`}
@@ -144,7 +151,7 @@ export default function VideoJoiner() {
                           </label>
                           <p className="pl-1">or drag and drop</p>
                         </div>
-                        <p className="text-xs text-gray-500">MP4, MOV up to 10MB</p>
+                        <p className="text-xs custom-text-color">MP4, MOV up to 10MB</p>
                       </>
                     )}
                   </div>
@@ -174,7 +181,7 @@ export default function VideoJoiner() {
         </div>
         {outputVideo && (
           <div className="bg-gray-50 px-4 py-5 sm:p-6">
-            <h2 className="text-lg font-medium text-gray-900 mb-4">Output Video:</h2>
+            <h2 className="text-lg font-medium custom-text-color mb-4">Output Video:</h2>
             <div className="flex justify-center">
               <video 
                 src={outputVideo} 
@@ -196,6 +203,7 @@ export default function VideoJoiner() {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );
