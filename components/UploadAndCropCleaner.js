@@ -42,7 +42,24 @@ export default function UploadAndCropCleaner({
   const containerRef = useRef(null);
 
   useEffect(() => {
-    setState({
+    const newState = {
+      videos,
+      videoType,
+      joinType,
+      selectedAspectRatio,
+      aspectRatio,
+      selectedBottomVideo,
+      splitPercentage,
+      mirrorTop,
+      mirrorBottom,
+      zoomTop,
+      zoomBottom,
+    };
+    setState(newState);
+    updatePreview();
+
+    // Update video data for parent component
+    setVideoData({
       videos,
       videoType,
       joinType,
@@ -55,7 +72,6 @@ export default function UploadAndCropCleaner({
       zoomTop,
       zoomBottom,
     });
-    updatePreview();
   }, [
     videos,
     selectedBottomVideo,
@@ -65,6 +81,7 @@ export default function UploadAndCropCleaner({
     zoomTop,
     zoomBottom,
     setState,
+    setVideoData,
   ]);
 
   const handleVideoUpload = (event) => {

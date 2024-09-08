@@ -17,9 +17,7 @@ const SubtitleStyling = dynamic(
 );
 
 const steps = [
-  { name: "Upload & Crop", icon: FiUpload },
-  { name: "Transcribe", icon: FiMic },
-  { name: "Subtitle Styling", icon: FiEdit2 },
+  { name: "Upload, Crop & Transcribe", icon: FiUpload },
   { name: "Generate", icon: FiVideo },
 ];
 
@@ -42,45 +40,47 @@ export default function CleanerEditor() {
     setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
   const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
 
+  const handleVideoDataUpdate = (data) => {
+    setVideoData({
+      ...data,
+      mirrorTop: data.mirrorTop,
+      mirrorBottom: data.mirrorBottom,
+      zoomTop: data.zoomTop,
+      zoomBottom: data.zoomBottom,
+    });
+  };
+
   const renderStep = () => {
     switch (currentStep) {
       case 0:
         return (
-          <UploadAndCropCleaner
-            setVideoData={(data) => {
-              setVideoData({
-                ...data,
-                mirrorTop: data.mirrorTop,
-                mirrorBottom: data.mirrorBottom,
-                zoomTop: data.zoomTop,
-                zoomBottom: data.zoomBottom,
-              });
-            }}
-            state={uploadAndCropState}
-            setState={setUploadAndCropState}
-          />
+          <div>
+            <UploadAndCropCleaner
+              setVideoData={handleVideoDataUpdate}
+              state={uploadAndCropState}
+              setState={setUploadAndCropState}
+            />
+            {videoData && videoData.videos && videoData.videos.length > 0 && (
+              <div className="mt-6 space-y-4">
+                <Transcribe
+                  videoData={videoData}
+                  setSubtitles={setSubtitles}
+                  prevStep={prevStep}
+                  state={transcribeState}
+                  setState={setTranscribeState}
+                />
+                <SubtitleStyling
+                  videoData={videoData}
+                  subtitles={subtitles}
+                  setSubtitleStyle={setSubtitleStyle}
+                  state={subtitleStylingState}
+                  setState={setSubtitleStylingState}
+                />
+              </div>
+            )}
+          </div>
         );
       case 1:
-        return (
-          <Transcribe
-            videoData={videoData}
-            setSubtitles={setSubtitles}
-            prevStep={prevStep}
-            state={transcribeState}
-            setState={setTranscribeState}
-          />
-        );
-      case 2:
-        return (
-          <SubtitleStyling
-            videoData={videoData}
-            subtitles={subtitles}
-            setSubtitleStyle={setSubtitleStyle}
-            state={subtitleStylingState}
-            setState={setSubtitleStylingState}
-          />
-        );
-      case 3:
         return (
           <GenerateVideo
             videoData={videoData}
