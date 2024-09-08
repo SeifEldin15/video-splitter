@@ -241,53 +241,48 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     URL.revokeObjectURL(url);
   };
 
-  const renderVideoSelection = () => {
-    if (videoType === 'single') {
-      return (
-        <button
-          onClick={() => handleTranscribe()}
-          disabled={isTranscribing || !videoData}
-          className="w-full flex items-center justify-center p-4 rounded-lg bg-blue-500 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 hover:bg-blue-600"
-        >
-          {isTranscribing ? (
-            <>
-              <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              Transcribing...
-            </>
-          ) : (
-            <>
-              <FiMic className="mr-2" />
-              Transcribe Video
-            </>
-          )}
-        </button>
-      );
-    }
-
-    const positions = joinType === 'vertical' ? ['left', 'right'] : ['top', 'bottom'];
-
-    return (
-      <div className="grid grid-cols-2 gap-4">
-        {positions.map((position) => (
-          <button
-            key={position}
-            onClick={() => setSelectedVideo(position)}
-            className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
-              selectedVideo === position
-                ? 'bg-blue-500 text-white'
-                : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-            }`}
-          >
-            <FiVideo className="text-2xl mr-2" />
-            <span className="text-base font-medium capitalize">{position} Video</span>
-          </button>
-        ))}
+  const renderTimeInput = (timeType, index) => (
+    <div className="flex items-center space-x-1 flex-wrap">
+      <span className="text-xs whitespace-nowrap">{timeType === 'start' ? 'From' : 'To'}:</span>
+      <div className="flex items-center space-x-1">
+        <input
+          type="text"
+          value={formatTimecodeField(parsedSubtitles[index][timeType], 'hours')}
+          onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'hours', e.target.value)}
+          className="w-6 px-1 py-0.5 text-xs border rounded bg-gray-700 text-white border-gray-600"
+        />
+        <span className="text-xs">h</span>
       </div>
-    );
-  };
+      <div className="flex items-center space-x-1">
+        <input
+          type="text"
+          value={formatTimecodeField(parsedSubtitles[index][timeType], 'minutes')}
+          onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'minutes', e.target.value)}
+          className="w-6 px-1 py-0.5 text-xs border rounded bg-gray-700 text-white border-gray-600"
+        />
+        <span className="text-xs">m</span>
+      </div>
+      <div className="flex items-center space-x-1">
+        <input
+          type="text"
+          value={formatTimecodeField(parsedSubtitles[index][timeType], 'seconds')}
+          onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'seconds', e.target.value)}
+          className="w-6 px-1 py-0.5 text-xs border rounded bg-gray-700 text-white border-gray-600"
+        />
+        <span className="text-xs">s</span>
+      </div>
+      <div className="flex items-center space-x-1">
+        <input
+          type="text"
+          value={formatTimecodeField(parsedSubtitles[index][timeType], 'milliseconds')}
+          onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'milliseconds', e.target.value)}
+          className="w-8 flex justify-center py-0.5 text-xs border rounded bg-gray-700 text-white border-gray-600"
+        />
+        <span className="text-xs">ms</span>
+      </div>
+    </div>
+  );
+  
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
@@ -337,7 +332,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             <div className="mt-2 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-700 border-dashed rounded-lg">
               <div className="space-y-1 text-center">
                 <FiFileText className="mx-auto h-12 w-12 custom-text-color2" />
-                <div className="flex text-sm text-gray-400">
+                <div className="flex text-sm ">
                   <label
                     htmlFor="srt"
                     className="relativecursor-pointer rounded-md font-medium text-blue-500 hover:text-blue-400 focus-within:outline-none"
@@ -347,7 +342,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                   </label>
                   <p className="pl-1">or drag and drop</p>
                 </div>
-                <p className="text-xs text-gray-400">{srtFile?.name || 'SRT file up to 10MB'}</p>
+                <p className="text-xs ">{srtFile?.name || 'SRT file up to 10MB'}</p>
               </div>
             </div>
           </div>
@@ -358,7 +353,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             <h3 className="text-xl font-semibold text-white mb-4">Transcribe Video</h3>
             <div className="mb-6">
               {videoType === 'split' && (
-                <label className="block text-sm font-medium text-gray-300 mb-2">
+                <label className="block text-sm font-medium  mb-2">
                   Select Video to Transcribe
                 </label>
               )}
@@ -401,7 +396,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'sentence'
                     ? 'bg-blue-500 text-white'
-                    : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                    : 'bg-gray-800  hover:bg-gray-700'
                 }`}
               >
                 <FiAlignLeft className="text-2xl mr-2" />
@@ -412,7 +407,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'word'
                     ? 'bg-blue-500 text-white'
-                    : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                    : 'bg-gray-800  hover:bg-gray-700'
                 }`}
               >
                 <FiEdit3 className="text-2xl mr-2" />
@@ -423,7 +418,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'chunk'
                     ? 'bg-blue-500 text-white'
-                    : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                    : 'bg-gray-800  hover:bg-gray-700'
                 }`}
               >
                 <FiList className="text-2xl mr-2" />
@@ -432,7 +427,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             </div>
             {transcriptionType === 'chunk' && (
               <div className="mt-4">
-                <label htmlFor="chunkLength" className="block text-sm font-medium text-gray-300">
+                <label htmlFor="chunkLength" className="block text-sm font-medium ">
                   Words per chunk:
                 </label>
                 <input
@@ -440,7 +435,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                   id="chunkLength"
                   value={chunkLength}
                   onChange={(e) => setChunkLength(Math.max(1, parseInt(e.target.value)))}
-                  className="mt-1 block w-full rounded-md bg-gray-800 border-gray-700 text-white px-3 py-2 sm:text-sm"
+                  className="mt-1 block w-full rounded-md  border-gray-700 text-white px-3 py-2 sm:text-sm"
                   min="1"
                 />
               </div>
@@ -449,7 +444,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         </div>
       )}
 
-      {parsedSubtitles.length > 0 && (
+{parsedSubtitles.length > 0 && (
         <div className=" rounded-lg overflow-hidden">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
@@ -475,23 +470,11 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
               {parsedSubtitles.map((subtitle, index) => (
                 <div key={index} className="bg-gray-800 p-4 rounded-md shadow-sm">
                   {showTiming && (
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-medium text-gray-300">#{index + 1}</span>
-                      <div className="flex space-x-2">
-                        {['start', 'end'].map((timeType) => (
-                          <div key={timeType} className="flex items-center space-x-1">
-                            <span className="text-xs text-gray-400">{timeType === 'start' ? 'From' : 'To'}:</span>
-                            {['hours', 'minutes', 'seconds', 'milliseconds'].map((field) => (
-                              <input
-                                key={field}
-                                type="text"
-                                value={formatTimecodeField(subtitle[timeType], field)}
-                                onChange={(e) => handleTimecodeChange(index, timeType === 'start', field, e.target.value)}
-                                className="w-8 px-1 py-0.5 text-xs border rounded bg-gray-700 text-white border-gray-600"
-                              />
-                            ))}
-                          </div>
-                        ))}
+                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
+                      <span className="text-sm font-medium mb-2 sm:mb-0">#{index + 1}</span>
+                      <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+                        {renderTimeInput('start', index)}
+                        {renderTimeInput('end', index)}
                       </div>
                     </div>
                   )}

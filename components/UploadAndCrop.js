@@ -91,7 +91,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           position,
           duration: video.duration,
           width: video.videoWidth,
-          height: video.videoHeight
+          height: video.videoHeight,
+          fileName: file.name
         };
         setVideos(prevVideos => {
           const updatedVideos = [...prevVideos];
@@ -131,6 +132,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       [videoPosition]: crop
     }));
   };
+
   const handleNext = () => {
     const processedVideos = videos.map(video => ({
       file: video.file,
@@ -141,13 +143,12 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       crop: crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 },
     }));
 
-    // Add the selected preset if it exists and there's no second video uploaded
     if (selectedPreset && !videos.find(v => v.position === (joinType === 'vertical' ? 'right' : 'bottom'))) {
       processedVideos.push({
         file: null,
         url: selectedPreset.url,
         position: joinType === 'vertical' ? 'right' : 'bottom',
-        width: 1920, // Assuming preset videos are 1920x1080
+        width: 1920,
         height: 1080,
         crop: { unit: '%', width: 100, height: 100, x: 0, y: 0 },
       });
@@ -161,7 +162,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       selectedPreset,
     });
 
-    showPreview(); // Show the preview modal
+    showPreview();
   };
 
   const nextStep = () => setStep(step + 1);
@@ -338,6 +339,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       top: 'Upload Top Video',
       bottom: 'Upload Bottom Video',
     };
+    const uploadedVideo = videos.find(v => v.position === position);
 
     return (
       <div className="flex-1">
@@ -352,10 +354,13 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
             <div className="flex flex-col items-center">
               <FiUpload className="text-4xl custom-text-color2 mb-2" />
               <span className="text-sm ">{labels[position]}</span>
+              {uploadedVideo && (
+                <span className="text-sm mt-2 custom-text-color2">{uploadedVideo.fileName}</span>
+              )}
             </div>
           </label>
         </div>
-        {videos.find(v => v.position === position) && (
+        {uploadedVideo && (
           <button
             onClick={() => handleRemoveVideo(position)}
             className="mt-2 px-4 py-2 bg-red-500 text-white rounded w-full"
@@ -367,6 +372,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       </div>
     );
   };
+
 
   const renderCropSection = () => {
     const getInitialCrop = (video, videoType, aspectRatio, joinType) => {

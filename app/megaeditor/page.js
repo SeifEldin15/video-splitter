@@ -15,14 +15,17 @@ const steps = [
   { name: 'Subtitle Styling', icon: FiEdit2 },
   { name: 'Generate', icon: FiVideo },
 ];
+const PREVIEW_IMAGE_SINGLE = 'https://via.placeholder.com/300x200';
+const PREVIEW_IMAGE_SPLIT_1 = 'https://via.placeholder.com/300x200';
+const PREVIEW_IMAGE_SPLIT_2 = 'https://via.placeholder.com/300x200';
 
 export default function MegaEditor() {
   const [currentStep, setCurrentStep] = useState(0);
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: '64px', // Increased from the default (usually 24px)
-    verticalPosition: 50, // Add this line for the new slider
+    fontSize: '64px',
+    verticalPosition: 50,
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
@@ -41,11 +44,11 @@ export default function MegaEditor() {
       case 0:
         return (
           <UploadAndCrop
-          setVideoData={setVideoData}
-          state={uploadAndCropState}
-          setState={setUploadAndCropState}
-          showPreview={() => setShowModal(true)}
-        />
+            setVideoData={setVideoData}
+            state={uploadAndCropState}
+            setState={setUploadAndCropState}
+            showPreview={() => setShowModal(true)}
+          />
         );
       case 1:
         return (
@@ -131,23 +134,14 @@ export default function MegaEditor() {
     // Add extra height for split videos based on aspect ratio and join type
     if (videoData.videoType === 'split') {
       if (videoData.joinType === 'vertical') {
-
-
         totalHeight += -900;
-        // if (Math.abs(aspectRatio - (9 / 16)) < 0.01) {
-        //   totalHeight += 900; // Adjust this value as needed for 9:16
-        // } else if (Math.abs(aspectRatio - (16 / 9)) < 1) {
-        //   totalHeight += 1200; // Adjust this value as needed for 16:9
-        // } else if (Math.abs(aspectRatio - 1) < 0.01) {
-        //   totalHeight += 600; // Adjust this value as needed for 1:1
-        // }
       } else { // horizontal
         if (Math.abs(aspectRatio - (9 / 16)) < 0.5) {
-          totalHeight += 600; // Adjust this value as needed for 9:16
+          totalHeight += 600;
         } else if (Math.abs(aspectRatio - (16 / 9)) < 0.01) {
-          totalHeight += 200; // Adjust this value as needed for 16:9
+          totalHeight += 200;
         } else if (Math.abs(aspectRatio - 1) < 0.01) {
-          totalHeight += 400; // Adjust this value as needed for 1:1
+          totalHeight += 400;
         }
       }
     }
@@ -176,25 +170,55 @@ export default function MegaEditor() {
     };
   };
 
+ 
+
+  const renderPreviewContent = () => {
+    if (!videoData || !videoData.videos || videoData.videos.length === 0) {
+      return <img src={PREVIEW_IMAGE_SINGLE} alt="Default preview" className="w-full h-full object-cover" />;
+    }
+
+    if (videoData.videoType === 'single') {
+      return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
+    }
+
+    if (videoData.videoType === 'split') {
+      if (videoData.joinType === 'vertical') {
+        return (
+          <div className="flex flex-col h-full">
+            <img src={PREVIEW_IMAGE_SPLIT_1} alt="Split video preview 1" className="w-full h-1/2 object-cover" />
+            <img src={PREVIEW_IMAGE_SPLIT_2} alt="Split video preview 2" className="w-full h-1/2 object-cover" />
+          </div>
+        );
+      } else { // horizontal
+        return (
+          <div className="flex h-full">
+            <img src={PREVIEW_IMAGE_SPLIT_1} alt="Split video preview 1" className="w-1/2 h-full object-cover" />
+            <img src={PREVIEW_IMAGE_SPLIT_2} alt="Split video preview 2" className="w-1/2 h-full object-cover" />
+          </div>
+        );
+      }
+    }
+  };
+
   return (
     <div className='main-content-container'>
-<div class="video-editor-header-container">
-            <h1 class="video-editor-header">
-                Video Editor
-            </h1>
-            <p>(beta)</p>
-        </div>
-    <div className="min-h-screen">
-      <div className="   rounded-xl  overflow-hidden">
-      <nav class="nav-bar">
-            <button class="nav-button-active">Uploads & Crop</button>
-            <div class="line"></div>
-            <button class="nav-button-active">Transcribe & edit captions</button>
-            <div class="line"></div>
-            <button class="nav-button-active">Edit Caption & effects and animations</button>
-            <div class="line"></div>
-            <button class="nav-button">Generate & Download video</button>
-        </nav>
+      <div className="video-editor-header-container">
+        <h1 className="video-editor-header">
+          Video Editor
+        </h1>
+        <p>(beta)</p>
+      </div>
+      <div className="min-h-screen">
+        <div className="rounded-xl overflow-hidden">
+          <nav className="nav-bar">
+            <button className="nav-button-active">Uploads & Crop</button>
+            <div className="line"></div>
+            <button className="nav-button-active">Transcribe & edit captions</button>
+            <div className="line"></div>
+            <button className="nav-button-active">Edit Caption & effects and animations</button>
+            <div className="line"></div>
+            <button className="nav-button">Generate & Download video</button>
+          </nav>
           {showModal && (
             <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
               <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
@@ -231,69 +255,65 @@ export default function MegaEditor() {
             </div>
           )}
 
-        <div className="">
-          <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
-            <div className=' rounded-lg   mt-6 w-full '>
-            <div className="pl-4 w-full custom-color box-custom-shadow rounded-lg  h-[670px]  overflow-scroll overflow-x-hidden custom-scroll">
-              <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">Create Your Video</h2>
-              <div className="  p-6 rounded-lg  mt-2  ">
-                {renderStep()}
-                <div className=" flex justify-end relative pb-4 mt-5 max-w-4xl mx-auto w-full">
-            {currentStep > 0 && (
-              <button
-                onClick={prevStep}
-                className="absolute left-0 px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white  focus:outline-none  transition-colors duration-200  "
-              >
-                Back
-              </button>
-            )}
-            <button
-              onClick={nextStep}
-              disabled={currentStep === steps.length - 1}
-              className=" px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button  focus:outline-none  disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
-            >
-              {currentStep === steps.length - 1 ? (
-                <span className="flex items-center">
-                  <FiCheck className="mr-2" />
-                  Finish
-                </span>
-              ) : (
-                <span className="flex items-center">
-                  {steps[currentStep + 1].icon({ className: "mr-2" })}
-                  Next: {steps[currentStep + 1].name}
-                </span>
-              )}
-            </button>
-          </div>
+          <div className="">
+            <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
+              <div className='rounded-lg mt-6 w-full'>
+                <div className="pl-4 w-full custom-color box-custom-shadow rounded-lg h-[670px] overflow-scroll overflow-x-hidden custom-scroll">
+                  <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">Create Your Video</h2>
+                  <div className="p-6 rounded-lg mt-2">
+                    {renderStep()}
+                    <div className="flex justify-end relative pb-4 mt-5 max-w-4xl mx-auto w-full">
+                      {currentStep > 0 && (
+                        <button
+                          onClick={prevStep}
+                          className="absolute left-0 px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white focus:outline-none transition-colors duration-200"
+                        >
+                          Back
+                        </button>
+                      )}
+                      <button
+                        onClick={nextStep}
+                        disabled={currentStep === steps.length - 1}
+                        className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                      >
+                        {currentStep === steps.length - 1 ? (
+                          <span className="flex items-center">
+                            <FiCheck className="mr-2" />
+                            Finish
+                          </span>
+                        ) : (
+                          <span className="flex items-center">
+                            {steps[currentStep + 1].icon({ className: "mr-2" })}
+                            Next: {steps[currentStep + 1].name}
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              
-            </div></div>
-            <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6 pt-4">
-            {/* absolute inset-0 bg-black opacity-50 */}
-          
-         <section class="preview-side h-[650px]">
-         <h2 className="text-xl font-semibold mb-4 text-center ">Preview</h2>
-                  <div class="phone-frame">
-                      <div class="screen">
-                          <div class="notch"></div>
-                          <div class="content">
-                          {/* Preview content goes here */}
-                          </div>
+              <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6 pt-4">
+                <section className="preview-side h-[650px]">
+                  <h2 className="text-xl font-semibold mb-4 text-center">Preview</h2>
+                  <div className="phone-frame">
+                    <div className="screen">
+                      <div className="notch"></div>
+                      <div className="content">
+                        {renderPreviewContent()}
                       </div>
+                    </div>
                   </div>
-                  <div class="credit-info custom-border">
-                      <span>Your Credits: 3910</span>
-                      <span class="credits-needed">Credits Needed: 1</span>
-                      <span>Remaining Credits: 3909</span>
+                  <div className="credit-info custom-border">
+                    <span>Your Credits: 3910</span>
+                    <span className="credits-needed">Credits Needed: 1</span>
+                    <span>Remaining Credits: 3909</span>
                   </div>
-              </section>
+                </section>
+              </div>
             </div>
           </div>
-
-       
         </div>
-    </div>
-    </div>
+      </div>
     </div>
   );
 }
