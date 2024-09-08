@@ -256,7 +256,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         <button
           onClick={() => handleTranscribe()}
           disabled={isTranscribing || !videoData}
-          className="w-full flex items-center justify-center p-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+          className="w-full flex items-center justify-center p-4 rounded-lg custom-button text-white  disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
         >
           {isTranscribing ? (
             <>
@@ -300,17 +300,16 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
 
   return (
     <div className="space-y-8 max-w-3xl mx-auto">
-      <h2 className="text-3xl font-bold text-gray-900 text-center">Transcribe Video</h2>
       
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+      <div className="custom-border  rounded-lg overflow-hidden">
         <div className="p-6">
-          <h3 className="text-xl font-semibold text-gray-800 mb-4">Transcription Method</h3>
-          <div className="grid grid-cols-2 gap-4">
+          <h3 className="text-xl font-semibold  mb-4">Transcription Method</h3>
+          <div className="flex justify-around flex-col gap-10 lg:flex-row md:flex-row lg:gap-0 md:gap-0">
             <button
               onClick={() => setTranscriptionMethod('upload')}
               className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                 transcriptionMethod === 'upload'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'custom-button text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
@@ -321,7 +320,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
               onClick={() => setTranscriptionMethod('transcribe')}
               className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                 transcriptionMethod === 'transcribe'
-                  ? 'bg-indigo-600 text-white'
+                  ? 'custom-button text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
             >
@@ -333,31 +332,31 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       </div>
 
       {transcriptionMethod === 'upload' ? (
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div className="custom-border  rounded-lg overflow-hidden">
           <div className="p-6">
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Upload SRT File</h3>
-            <div className="mt-2 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg">
+            <h3 className="text-xl font-semibold  mb-4">Upload SRT File</h3>
+            <div className="mt-2 flex justify-center px-6 pt-5 pb-6 border-2 custom-border2 border-dashed rounded-lg">
               <div className="space-y-1 text-center">
-                <FiFileText className="mx-auto h-12 w-12 text-gray-400" />
-                <div className="flex text-sm text-gray-600">
+                <FiFileText className="mx-auto h-12 w-12 custom-text-color2" />
+                <div className="flex text-sm ">
                   <label
                     htmlFor="srt"
-                    className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-indigo-500"
+                    className="relative cursor-pointer  rounded-md font-medium custom-text-color2  focus-within:outline-none "
                   >
                     <span>Upload a file</span>
                     <input id="srt" name="srt" type="file" className="sr-only" accept=".srt" onChange={handleFileUpload} />
                   </label>
                   <p className="pl-1">or drag and drop</p>
                 </div>
-                <p className="text-xs text-gray-500">{srtFile?.name || 'SRT file up to 10MB'}</p>
+                <p className="text-xs ">{srtFile?.name || 'SRT file up to 10MB'}</p>
               </div>
             </div>
           </div>
         </div>
       ) : (
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div className="  rounded-lg overflow-hidden custom-border">
           <div className="p-6">
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Transcribe Video</h3>
+            <h3 className="text-xl font-semibold  mb-4">Transcribe Video</h3>
             <div className="mb-6">
               {videoType === 'split' && (
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -394,15 +393,15 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       )}
 
       {transcriptionMethod === 'transcribe' && (
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div className="  rounded-lg overflow-hidden">
           <div className="p-6">
-            <h3 className="text-xl font-semibold text-gray-800 mb-4">Transcription Type</h3>
-            <div className="grid grid-cols-3 gap-4 mb-4">
+            <h3 className="text-xl font-semibold  mb-4">Transcription Type</h3>
+            <div className="flex justify-between flex-col lg:flex-row gap-5">
               <button
                 onClick={() => setTranscriptionType('sentence')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'sentence'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'custom-button'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -413,7 +412,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                 onClick={() => setTranscriptionType('word')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'word'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'custom-button'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -424,7 +423,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                 onClick={() => setTranscriptionType('chunk')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'chunk'
-                    ? 'bg-indigo-600 text-white'
+                    ? 'custom-button'
                     : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                 }`}
               >
@@ -434,7 +433,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             </div>
             {transcriptionType === 'chunk' && (
               <div className="mt-4">
-                <label htmlFor="chunkLength" className="block text-sm font-medium text-gray-700">
+                <label htmlFor="chunkLength" className="block text-sm font-medium">
                   Words per chunk:
                 </label>
                 <input
@@ -442,7 +441,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                   id="chunkLength"
                   value={chunkLength}
                   onChange={(e) => setChunkLength(Math.max(1, parseInt(e.target.value)))}
-                  className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full rounded-md custom-border2 px-2 sm:text-sm"
                   min="1"
                 />
               </div>
@@ -452,13 +451,13 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       )}
 
       {parsedSubtitles.length > 0 && (
-        <div className="bg-white shadow-lg rounded-lg overflow-hidden">
+        <div className="  rounded-lg overflow-hidden">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-xl font-semibold text-gray-800">Edit Subtitles</h3>
+              <h3 className="text-xl font-semibold ">Edit Subtitles</h3>
               <button
                 onClick={() => setShowTiming(!showTiming)}
-                className="flex items-center px-3 py-1 text-sm font-medium text-indigo-600 border border-indigo-600 rounded-md hover:bg-indigo-50 transition-colors duration-200"
+                className="flex items-center px-3 py-1 text-sm font-medium text-indigo-600 border  rounded-md custom-border custom-text-color2 transition-colors duration-200"
               >
                 {showTiming ? (
                   <>
@@ -475,10 +474,10 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             </div>
             <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
               {parsedSubtitles.map((subtitle, index) => (
-                <div key={index} className="bg-gray-50 p-4 rounded-md shadow-sm">
+                <div key={index} className="custom-background-color2 p-4 rounded-md shadow-sm">
                   {showTiming && (
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-medium text-gray-500">#{index + 1}</span>
+                      <span className="text-sm font-medium ">#{index + 1}</span>
                       <div className="flex space-x-2">
                         {['start', 'end'].map((timeType) => (
                           <div key={timeType} className="flex items-center space-x-1">
@@ -499,7 +498,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                   )}
                   <textarea
                     rows={showTiming ? "2" : "1"}
-                    className="w-full px-3 py-2 text-gray-700 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full px-3 py-2  border rounded-lg focus:outline-none custom-background-color2 custom-border3"
                     value={subtitle.text}
                     onChange={(e) => handleSubtitleChange(index, e.target.value)}
                   ></textarea>
@@ -507,13 +506,13 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                     <div className="flex justify-end mt-2 space-x-2">
                       <button
                         onClick={() => handleDeleteSubtitle(index)}
-                        className="text-red-600 hover:text-red-800"
+                        className="custom-text-color2"
                       >
                         <FiTrash2 />
                       </button>
                       <button
                         onClick={() => handleAddSubtitle(index)}
-                        className="text-green-600 hover:text-green-800"
+                        className="custom-text-color2"
                       >
                         <FiPlus />
                       </button>
@@ -525,7 +524,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             <div className="mt-4">
               <button
                 onClick={handleCreateTranscriptionFile}
-                className="flex items-center justify-center w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                className="flex items-center justify-center w-full py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white custom-button focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
               >
                 <FiDownload className="mr-2" />
                 Download Transcription File

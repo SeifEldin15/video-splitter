@@ -1,7 +1,6 @@
 import React, { useState, useRef } from 'react';
-import { FiDownload, FiShare2, FiSettings, FiMusic, FiUpload, FiPlay, FiPause, FiCpu } from 'react-icons/fi';
+import { FiDownload, FiShare2, FiSettings, FiMusic, FiUpload, FiPlay, FiPause } from 'react-icons/fi';
 import { blobToBase64 } from '../utils/blobUtils';
-import FFmpegGenerator from './FFmpegGenerator';
 
 const API_BASE_URL = "https://clipping.clippergoat.com/api";
 
@@ -12,7 +11,7 @@ const audioPresets = [
   { id: 'funny', name: 'Funny', src: '/audio/funny.mp3' },
 ];
 
-export default function GenerateVideo({ videoData, subtitles, initialSubtitleStyle, audioSettings }) {
+export default function GenerateVideo({ videoData, subtitles, subtitleStyle, audioSettings }) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
   const [videoFormat, setVideoFormat] = useState('mp4');
@@ -23,64 +22,44 @@ export default function GenerateVideo({ videoData, subtitles, initialSubtitleSty
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioVolume, setAudioVolume] = useState(1); // New state for audio volume
   const audioRef = useRef(null);
-  const [showFFmpegGenerator, setShowFFmpegGenerator] = useState(false);
-  const [subtitleStyle, setSubtitleStyle] = useState(initialSubtitleStyle || {
-    fontSize: '30',
-    color: '#ffffff',
-    position: '2', // 2 is bottom-center
-  });
+  
 
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
     try {
-      // Create a FormData object
-      const formData = new FormData();
-
-      // Append video file
-      const videoFile = await fetch(videoData.videos[0].url).then(r => r.blob());
-      formData.append('video', videoFile, 'video.mp4');
-
-      // Append other data
-      formData.append('subtitles', JSON.stringify(subtitles));
-      formData.append('subtitleStyle', JSON.stringify(subtitleStyle));
-      formData.append('videoFormat', videoFormat);
-      formData.append('videoQuality', videoQuality);
-      formData.append('includeSubtitles', includeSubtitles);
-
-      // Send the request
-      const response = await fetch('/api/generate-video', {
+      // Prepare video data (only the first video)
+      const videoWithBase64 = await prepareVideoData(videoData.videos[0]);
+  
+      const response = await fetch(`${API_BASE_URL}/generate-video`, {
         method: 'POST',
-        body: formData,
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          videoData: {
+            ...videoData,
+            videos: [videoWithBase64],
+          },
+          subtitles,
+          subtitleStyle,
+          videoFormat,
+          videoQuality: videoQuality || 'medium',
+          includeSubtitles,
+          credentials: "include",
+        }),
       });
-
+  
       if (!response.ok) {
-        throw new Error('Failed to generate video');
+        const errorText = await response.text();
+        throw new Error(`Failed to generate video: ${response.status} ${response.statusText}. ${errorText}`);
       }
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const events = decoder.decode(value).split('\n\n');
-        for (const event of events) {
-          if (event.startsWith('data: ')) {
-            const data = JSON.parse(event.slice(6));
-            if (data.type === 'progress') {
-              setProgress(parseFloat(data.value));
-            } else if (data.type === 'complete') {
-              setGeneratedVideoUrl(data.videoUrl);
-              setIsGenerating(false);
-            } else if (data.type === 'error') {
-              throw new Error(data.message);
-            }
-          }
-        }
-      }
+  
+      const data = await response.json();
+      setGeneratedVideoUrl(data.videoUrl);
     } catch (error) {
       console.error('Error generating video:', error);
+      // Handle error (e.g., show error message to user)
+    } finally {
       setIsGenerating(false);
     }
   };
@@ -137,19 +116,15 @@ export default function GenerateVideo({ videoData, subtitles, initialSubtitleSty
     return { ...video, base64: videoBase64 };
   };
 
-  const handleGenerateWithFFmpeg = () => {
-    setShowFFmpegGenerator(true);
-  };
-
   return (
     <div className="space-y-8">
-      <h2 className="text-2xl font-bold text-gray-900">Generate Video</h2>
+      {/* <h2 className="text-2xl font-bold ">Generate Video</h2> */}
       
-      <div className="bg-white p-6 rounded-lg shadow-md">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Video Settings</h3>
+      <div className=" p-6 rounded-lg custom-border">
+        <h3 className="text-lg font-semibold  mb-4">Video Settings</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium  mb-2">
               Video Format
             </label>
             <select
@@ -163,7 +138,7 @@ export default function GenerateVideo({ videoData, subtitles, initialSubtitleSty
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium  mb-2">
               Video Quality
             </label>
             <select
@@ -186,16 +161,16 @@ export default function GenerateVideo({ videoData, subtitles, initialSubtitleSty
               onChange={(e) => setIncludeSubtitles(e.target.checked)}
               className="form-checkbox h-5 w-5 text-indigo-600"
             />
-            <span className="ml-2 text-sm text-gray-700">Include subtitles in the video</span>
+            <span className="ml-2 text-sm ">Include subtitles in the video</span>
           </label>
         </div>
       </div>
 
-      <div className="bg-white p-6 rounded-lg shadow-md">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Audio Settings</h3>
+      <div className=" p-6 rounded-lg custom-border">
+        <h3 className="text-lg font-semibold  mb-4">Audio Settings</h3>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium  mb-2">
               Select Audio Preset
             </label>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -204,29 +179,29 @@ export default function GenerateVideo({ videoData, subtitles, initialSubtitleSty
                   key={audio.id}
                   onClick={() => handleAudioSelect(audio)}
                   className={`p-4 border rounded-md text-center ${
-                    selectedAudio === audio ? 'border-indigo-500 bg-indigo-50' : 'border-gray-300 hover:border-indigo-500'
+                    selectedAudio === audio ? 'custom-border3' : 'custom-border'
                   }`}
                 >
-                  <FiMusic className="mx-auto h-8 w-8 text-indigo-500 mb-2" />
-                  <span className="text-sm font-medium text-gray-900">{audio.name}</span>
+                  <FiMusic className="mx-auto h-8 w-8 custom-text-color2 mb-2" />
+                  <span className="text-sm font-medium ">{audio.name}</span>
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium  mb-2">
               Or Upload Custom Audio
             </label>
             <div className="flex items-center space-x-4">
-              <label className="flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
-                <FiUpload className="mr-2 h-5 w-5 text-gray-400" />
+              <label className="flex items-center px-4 py-2  rounded-md  text-white text-sm font-medium    focus-within:ring-2 focus-within:ring-offset-2 custom-button">
+                <FiUpload className="mr-2 h-5 w-5 " />
                 <span>Upload Audio</span>
                 <input type="file" className="sr-only" accept="audio/*" onChange={handleCustomAudioUpload} />
               </label>
               {(selectedAudio || customAudio) && (
                 <button
                   onClick={toggleAudioPlayback}
-                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-700 bg-indigo-100 hover:bg-indigo-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+                  className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-black bg-white  focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
                   {isPlaying ? <FiPause className="mr-2" /> : <FiPlay className="mr-2" />}
                   {isPlaying ? 'Pause' : 'Play'} Preview
@@ -236,7 +211,7 @@ export default function GenerateVideo({ videoData, subtitles, initialSubtitleSty
             {customAudio && <p className="mt-2 text-sm text-gray-500">{customAudio.name}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium  mb-2">
               Background Audio Volume
             </label>
             <div className="flex items-center space-x-4">
@@ -257,11 +232,11 @@ export default function GenerateVideo({ videoData, subtitles, initialSubtitleSty
 
       <audio ref={audioRef} className="hidden" />
 
-      <div className="flex justify-center space-x-4">
-        {/* <button
+      <div className="flex justify-center">
+        <button
           onClick={handleGenerateVideo}
           disabled={isGenerating}
-          className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+          className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
         >
           {isGenerating ? (
             <span className="flex items-center">
@@ -274,33 +249,15 @@ export default function GenerateVideo({ videoData, subtitles, initialSubtitleSty
           ) : (
             <span className="flex items-center">
               <FiSettings className="mr-2" />
-              Generate Video (Server-side)
+              Generate Video
             </span>
           )}
-        </button> */}
-        <button
-          onClick={handleGenerateWithFFmpeg}
-          className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-200"
-        >
-          <span className="flex items-center">
-            <FiCpu className="mr-2" />
-            Generate Video
-          </span>
         </button>
       </div>
 
-      {showFFmpegGenerator && (
-        <FFmpegGenerator
-          videoData={videoData}
-          subtitles={subtitles}
-          subtitleStyle={subtitleStyle}
-          audioSettings={audioSettings}
-        />
-      )}
-
       {generatedVideoUrl && (
-        <div className="bg-white p-6 rounded-lg shadow-md">
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Generated Video</h3>
+        <div className=" p-6 rounded-lg custom-border">
+          <h3 className="text-lg font-semibold  mb-4">Generated Video</h3>
           <div className="aspect-w-16 aspect-h-9 mb-4">
             <video src={generatedVideoUrl} controls className="rounded-lg w-full h-full object-cover" />
           </div>
