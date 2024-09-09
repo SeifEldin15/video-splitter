@@ -1,96 +1,62 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { FiDownload, FiShare2, FiSettings, FiX } from "react-icons/fi";
+import { WebcodecsEncoder } from "@diffusionstudio/core";
 
-// Function to convert blob to base64
-const blobToBase64 = (blob) => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => resolve(reader.result);
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-};
-
-export default function GenerateVideoCleaner({ videoData }) {
+export default function GenerateVideoCleaner({
+  generateState,
+  setGenerateState,
+}) {
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
   const [videoQuality, setVideoQuality] = useState("high");
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(null);
 
-  useEffect(() => {
-    let eventSource;
-
-    if (isGenerating) {
-      eventSource = new EventSource("/api/generate-video-progress");
-      eventSource.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        setProgress(data.progress);
-      };
-      eventSource.onerror = () => {
-        eventSource.close();
-      };
-    }
-
-    return () => {
-      if (eventSource) {
-        eventSource.close();
-      }
-    };
-  }, [isGenerating]);
-
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
     setProgress(0);
     setError(null);
     try {
-      const {
-        videos,
-        selectedBottomVideo,
-        splitPercentage,
-        mirrorTop,
-        mirrorBottom,
-        zoomTop,
-        zoomBottom,
-      } = videoData;
-      const topVideo = videos[0];
+      const { composition } = generateState;
 
-      // Fetch the top video file from the blob URL
-      const topVideoResponse = await fetch(topVideo.url);
-      const topVideoBlob = await topVideoResponse.blob();
+      if (!composition) {
+        throw new Error(
+          "Composition not found. Please ensure the preview is loaded."
+        );
+      }
 
-      // Convert top video blob to base64
-      const topVideoBase64 = await blobToBase64(topVideoBlob);
-
-      // Prepare the data to be sent
-      const data = {
-        topVideoData: topVideoBase64,
-        bottomVideoUrl: selectedBottomVideo.url,
-        splitPercentage,
-        mirrorTop,
-        mirrorBottom,
-        zoomTop,
-        zoomBottom,
-        videoQuality,
+      // Set up encoder
+      const qualitySettings = {
+        low: { resolution: 0.5, videoBitrate: 1e6 },
+        medium: { resolution: 0.75, videoBitrate: 5e6 },
+        high: { resolution: 1, videoBitrate: 10e6 },
       };
 
-      const response = await fetch("/api/generate-video-local", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
+      const encoder = new WebcodecsEncoder(composition, {
+        ...qualitySettings[videoQuality],
+        fps: 30,
       });
 
-      const result = await response.json();
+      // Set up progress tracking
+      encoder.on("progress", (value) => {
+        setProgress(value * 100);
+      });
 
-      if (result.success) {
-        setGeneratedVideoUrl(result.videoUrl);
-        setIsGenerating(false);
-        setProgress(100);
-      } else {
-        throw new Error(result.error || "Failed to generate video");
-      }
+      // Export video
+      const fileHandle = await window.showSaveFilePicker({
+        suggestedName: "untitled_video.mp4",
+        types: [
+          {
+            description: "Video File",
+            accept: { "video/mp4": [".mp4"] },
+          },
+        ],
+      });
+
+      await encoder.export(fileHandle);
+      setIsGenerating(false);
+      setProgress(100);
+      setGeneratedVideoUrl(URL.createObjectURL(await fileHandle.getFile()));
     } catch (error) {
       console.error("Error generating video:", error);
       setIsGenerating(false);
@@ -100,11 +66,10 @@ export default function GenerateVideoCleaner({ videoData }) {
   };
 
   const handleCancelGeneration = () => {
-    // Implement cancellation logic here
+    // TODO: Implement cancellation logic if possible with Diffusion Studio Core
     setIsGenerating(false);
     setProgress(0);
     setError(null);
-    // You may need to send a cancellation request to the server
   };
 
   return (
@@ -137,7 +102,7 @@ export default function GenerateVideoCleaner({ videoData }) {
           >
             <span className="flex items-center">
               <FiSettings className="mr-2" />
-              Generate Video
+              Generate Video with Diffusion Studio
             </span>
           </button>
         ) : (
