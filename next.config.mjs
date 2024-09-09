@@ -78,19 +78,6 @@ const nextConfig = {
     largePageDataBytes: 128 * 1024 * 1024, // 128MB
   },
 
-  // Updated API configuration
-  api: {
-    bodyParser: {
-      sizeLimit: '100mb', // Increase the size limit for API routes
-    },
-    responseLimit: false, // Remove the response size limit
-    externalResolver: true,
-  },
-
-  server: {
-    host: "0.0.0.0",
-  },
-
   // Increase timeouts
   serverRuntimeConfig: {
     serverTimeout: 600000, // 10 minutes
@@ -106,6 +93,9 @@ const nextConfig = {
 
   // Increase the buffer size for responses
   generateEtags: false,
+
+  // Disable static optimization for API routes
+  output: "standalone",
 };
 
 export default nextConfig;
