@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { FiDownload, FiShare2, FiSettings } from "react-icons/fi";
+import React, { useState, useEffect } from "react";
+import { FiDownload, FiShare2, FiSettings, FiX } from "react-icons/fi";
 
 // Function to convert blob to base64
 const blobToBase64 = (blob) => {
@@ -16,10 +16,33 @@ export default function GenerateVideoCleaner({ videoData }) {
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
   const [videoQuality, setVideoQuality] = useState("high");
   const [progress, setProgress] = useState(0);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    let eventSource;
+
+    if (isGenerating) {
+      eventSource = new EventSource("/api/generate-video-progress");
+      eventSource.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        setProgress(data.progress);
+      };
+      eventSource.onerror = () => {
+        eventSource.close();
+      };
+    }
+
+    return () => {
+      if (eventSource) {
+        eventSource.close();
+      }
+    };
+  }, [isGenerating]);
 
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
     setProgress(0);
+    setError(null);
     try {
       const {
         videos,
@@ -72,7 +95,16 @@ export default function GenerateVideoCleaner({ videoData }) {
       console.error("Error generating video:", error);
       setIsGenerating(false);
       setProgress(0);
+      setError(error.message || "An error occurred while generating the video");
     }
+  };
+
+  const handleCancelGeneration = () => {
+    // Implement cancellation logic here
+    setIsGenerating(false);
+    setProgress(0);
+    setError(null);
+    // You may need to send a cancellation request to the server
   };
 
   return (
@@ -98,42 +130,27 @@ export default function GenerateVideoCleaner({ videoData }) {
       </div>
 
       <div className="flex flex-col items-center">
-        <button
-          onClick={handleGenerateVideo}
-          disabled={isGenerating}
-          className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200 mb-4"
-        >
-          {isGenerating ? (
-            <span className="flex items-center">
-              <svg
-                className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                ></circle>
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                ></path>
-              </svg>
-              Generating Video...
-            </span>
-          ) : (
+        {!isGenerating ? (
+          <button
+            onClick={handleGenerateVideo}
+            className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button transition-colors duration-200 mb-4"
+          >
             <span className="flex items-center">
               <FiSettings className="mr-2" />
               Generate Video
             </span>
-          )}
-        </button>
+          </button>
+        ) : (
+          <button
+            onClick={handleCancelGeneration}
+            className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-red-600 hover:bg-red-700 transition-colors duration-200 mb-4"
+          >
+            <span className="flex items-center">
+              <FiX className="mr-2" />
+              Cancel Generation
+            </span>
+          </button>
+        )}
         {isGenerating && (
           <div className="w-full max-w-md">
             <div className="bg-gray-200 rounded-full h-2.5 mb-4">
@@ -143,6 +160,11 @@ export default function GenerateVideoCleaner({ videoData }) {
               ></div>
             </div>
             <p className="text-center">{Math.round(progress)}% Complete</p>
+          </div>
+        )}
+        {error && (
+          <div className="mt-4 p-4 bg-red-100 border border-red-400 text-red-700 rounded-md">
+            {error}
           </div>
         )}
       </div>

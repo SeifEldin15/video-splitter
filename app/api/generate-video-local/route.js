@@ -2,8 +2,10 @@ import { exec } from "child_process";
 import { writeFile, unlink } from "fs/promises";
 import { NextResponse } from "next/server";
 import path from "path";
+import { sendProgressUpdate } from "../generate-video-progress/route";
 
 export async function POST(req) {
+  console.log("Video generation started");
   try {
     const {
       topVideoData,
@@ -16,6 +18,16 @@ export async function POST(req) {
       videoQuality,
     } = await req.json();
 
+    console.log("Received video generation request with parameters:", {
+      bottomVideoUrl,
+      splitPercentage,
+      mirrorTop,
+      mirrorBottom,
+      zoomTop,
+      zoomBottom,
+      videoQuality,
+    });
+
     const outputPath = path.join(
       process.cwd(),
       "public",
@@ -25,6 +37,7 @@ export async function POST(req) {
     // Save top video data
     const topVideoPath = path.join(process.cwd(), "public", "top-video.mp4");
     await saveBase64Video(topVideoData, topVideoPath);
+    console.log("Top video saved to:", topVideoPath);
 
     // Handle bottom video
     let bottomVideoPath = path.join(
@@ -34,9 +47,11 @@ export async function POST(req) {
     );
     if (!bottomVideoUrl.startsWith("/")) {
       await downloadVideo(bottomVideoUrl, bottomVideoPath);
+      console.log("Bottom video downloaded to:", bottomVideoPath);
     } else {
       // If it's a server path, just use it directly
       bottomVideoPath = path.join(process.cwd(), "public", bottomVideoUrl);
+      console.log("Using existing bottom video:", bottomVideoPath);
     }
 
     // Generate FFmpeg command
@@ -51,16 +66,21 @@ export async function POST(req) {
       zoomBottom,
       videoQuality
     );
+    console.log("Generated FFmpeg command:", ffmpegCommand);
 
     // Execute FFmpeg command
+    console.log("Executing FFmpeg command...");
     await executeFFmpegCommand(ffmpegCommand);
+    console.log("FFmpeg command execution completed");
 
     // Clean up temporary files
     await unlink(topVideoPath);
     if (!bottomVideoUrl.startsWith("/")) {
       await unlink(bottomVideoPath);
     }
+    console.log("Temporary files cleaned up");
 
+    console.log("Video generation completed successfully");
     return NextResponse.json({
       success: true,
       videoUrl: "/generated-video.mp4",
@@ -98,35 +118,83 @@ function generateFFmpegCommand(
   zoomBottom,
   videoQuality
 ) {
-  const splitFilter = `split=2[top][bottom];[top]crop=iw:ih*${
-    splitPercentage / 100
-  }:0:0[croppedtop];[bottom]crop=iw:ih*${(100 - splitPercentage) / 100}:0:ih*${
-    splitPercentage / 100
-  }[croppedbottom]`;
+  const topHeight = Math.floor(1920 * (splitPercentage / 100));
+  const bottomHeight = 1920 - topHeight;
+
   const mirrorTopFilter = mirrorTop ? "hflip," : "";
   const mirrorBottomFilter = mirrorBottom ? "hflip," : "";
-  const zoomTopFilter = `scale=${zoomTop * 100}%:${
-    zoomTop * 100
-  }%,crop=iw/${zoomTop}:ih/${zoomTop}`;
-  const zoomBottomFilter = `scale=${zoomBottom * 100}%:${
-    zoomBottom * 100
-  }%,crop=iw/${zoomBottom}:ih/${zoomBottom}`;
 
+  // Limit zoom factors to prevent extreme values
+  zoomTop = Math.min(Math.max(zoomTop, 1), 5);
+  zoomBottom = Math.min(Math.max(zoomBottom, 1), 5);
+
+  const zoomTopFilter =
+    zoomTop !== 1
+      ? `scale=iw/${zoomTop}:-1,scale=iw*${zoomTop}:ih*${zoomTop},crop=iw/${zoomTop}:ih/${zoomTop},`
+      : "";
+  const zoomBottomFilter =
+    zoomBottom !== 1
+      ? `scale=iw/${zoomBottom}:-1,scale=iw*${zoomBottom}:ih*${zoomBottom},crop=iw/${zoomBottom}:ih/${zoomBottom},`
+      : "";
+
+  const filterComplex =
+    `[0:v]${mirrorTopFilter}${zoomTopFilter}scale=1080:${topHeight}[top];` +
+    `[1:v]${mirrorBottomFilter}${zoomBottomFilter}scale=1080:${bottomHeight}[bottom];` +
+    `[top][bottom]vstack,setsar=1`;
+
+  const preset = videoQuality === "high" ? "slow" : "veryfast";
   const crf =
     videoQuality === "high" ? "18" : videoQuality === "medium" ? "23" : "28";
 
-  return `ffmpeg -i "${topVideoPath}" -i "${bottomVideoPath}" -filter_complex "${splitFilter};[croppedtop]${mirrorTopFilter}${zoomTopFilter}[top];[croppedbottom]${mirrorBottomFilter}${zoomBottomFilter}[bottom];[top][bottom]vstack,scale=1080:1920,setsar=1" -c:v libx264 -preset slow -crf ${crf} -c:a aac -b:a 192k "${outputPath}"`;
+  return `ffmpeg -y -i "${topVideoPath}" -i "${bottomVideoPath}" -filter_complex "${filterComplex}" -c:v libx264 -preset ${preset} -crf ${crf} -c:a aac -b:a 192k "${outputPath}"`;
 }
 
 function executeFFmpegCommand(command) {
   return new Promise((resolve, reject) => {
-    exec(command, (error, stdout, stderr) => {
-      if (error) {
-        console.error(`FFmpeg error: ${error}`);
-        reject(error);
-      } else {
-        console.log(`FFmpeg output: ${stdout}`);
+    const ffmpegProcess = exec(command);
+    let duration = 0;
+
+    ffmpegProcess.stderr.on("data", (data) => {
+      console.log("FFmpeg output:", data);
+      // Parse duration if not already set
+      if (duration === 0) {
+        const durationMatch = data.match(
+          /Duration: (\d{2}):(\d{2}):(\d{2})\.\d{2}/
+        );
+        if (durationMatch) {
+          duration =
+            parseInt(durationMatch[1]) * 3600 +
+            parseInt(durationMatch[2]) * 60 +
+            parseInt(durationMatch[3]);
+          console.log("Video duration:", duration, "seconds");
+        }
+      }
+
+      // Parse progress
+      const timeMatch = data.match(/time=(\d{2}):(\d{2}):(\d{2})\.\d{2}/);
+      if (timeMatch && duration > 0) {
+        const currentTime =
+          parseInt(timeMatch[1]) * 3600 +
+          parseInt(timeMatch[2]) * 60 +
+          parseInt(timeMatch[3]);
+        const progress = Math.min((currentTime / duration) * 100, 100);
+        console.log("Current progress:", progress.toFixed(2) + "%");
+        sendProgressUpdate(progress);
+      }
+    });
+
+    ffmpegProcess.on("error", (error) => {
+      console.error(`FFmpeg error: ${error}`);
+      reject(error);
+    });
+
+    ffmpegProcess.on("close", (code) => {
+      if (code === 0) {
+        console.log("FFmpeg process completed successfully");
         resolve();
+      } else {
+        console.error(`FFmpeg process exited with code ${code}`);
+        reject(new Error(`FFmpeg process exited with code ${code}`));
       }
     });
   });
