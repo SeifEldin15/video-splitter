@@ -15,6 +15,7 @@ const nextConfig = {
       fs: false,
       net: false,
       tls: false,
+      crypto: false, // This tells webpack not to polyfill or mock crypto
     };
 
     return config;
