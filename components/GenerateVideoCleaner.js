@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { FiDownload, FiShare2, FiSettings, FiX } from "react-icons/fi";
 import { WebcodecsEncoder } from "@diffusionstudio/core";
 
@@ -9,8 +9,10 @@ export default function GenerateVideoCleaner({
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
   const [videoQuality, setVideoQuality] = useState("high");
+  const [fps, setFps] = useState(30);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState(null);
+  const encoderRef = useRef(null);
 
   const handleGenerateVideo = async () => {
     setIsGenerating(true);
@@ -32,14 +34,16 @@ export default function GenerateVideoCleaner({
         high: { resolution: 1, videoBitrate: 10e6 },
       };
 
-      const encoder = new WebcodecsEncoder(composition, {
+      encoderRef.current = new WebcodecsEncoder(composition, {
         ...qualitySettings[videoQuality],
-        fps: 30,
+        fps: fps,
+        debug: true,
       });
 
       // Set up progress tracking
-      encoder.on("progress", (value) => {
-        setProgress(value * 100);
+      encoderRef.current.on("render", (event) => {
+        const { progress, total } = event.detail;
+        setProgress((progress / total) * 100);
       });
 
       // Export video
@@ -53,7 +57,7 @@ export default function GenerateVideoCleaner({
         ],
       });
 
-      await encoder.export(fileHandle);
+      await encoderRef.current.export(fileHandle);
       setIsGenerating(false);
       setProgress(100);
       setGeneratedVideoUrl(URL.createObjectURL(await fileHandle.getFile()));
@@ -62,11 +66,15 @@ export default function GenerateVideoCleaner({
       setIsGenerating(false);
       setProgress(0);
       setError(error.message || "An error occurred while generating the video");
+    } finally {
+      encoderRef.current = null;
     }
   };
 
   const handleCancelGeneration = () => {
-    // TODO: Implement cancellation logic if possible with Diffusion Studio Core
+    if (encoderRef.current) {
+      encoderRef.current.cancel();
+    }
     setIsGenerating(false);
     setProgress(0);
     setError(null);
@@ -90,6 +98,18 @@ export default function GenerateVideoCleaner({
               <option value="medium">Medium (720p)</option>
               <option value="high">High (1080p)</option>
             </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Frame Rate (FPS)
+            </label>
+            <input
+              type="number"
+              value={fps}
+              onChange={(e) => setFps(Math.max(1, parseInt(e.target.value)))}
+              className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+              min="1"
+            />
           </div>
         </div>
       </div>

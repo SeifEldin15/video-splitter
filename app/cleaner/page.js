@@ -142,7 +142,7 @@ export default function CleanerEditor() {
 
       {/* CompositionPreview moved outside and lower */}
       <div className="mt-16 max-w-3xl mx-auto">
-        <div className="bg-gray-600 p-6 rounded-lg shadow-md">
+        <div className="bg-gray-600 p-6 rounded-lg shadow-md w-full h-[2200px]">
           <h2 className="text-xl font-semibold mb-4 text-white">
             Composition Preview
           </h2>

@@ -4,6 +4,8 @@ import { Composition, VideoSource, VideoClip } from "@diffusionstudio/core";
 const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
   const playerRef = useRef(null);
   const compositionRef = useRef(null);
+  const timelineRef = useRef(null);
+  const cursorRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
 
   const updateComposition = useCallback(async () => {
@@ -15,7 +17,10 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
     ) {
       // Create new composition if it doesn't exist
       if (!compositionRef.current) {
-        compositionRef.current = new Composition();
+        compositionRef.current = new Composition({
+          width: 1080,
+          height: 1920,
+        });
         compositionRef.current.attachPlayer(playerRef.current);
       } else {
         // Clear existing clips
@@ -29,8 +34,9 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
         const topSource = await VideoSource.from(videoData.videos[0].url);
         const topVideo = new VideoClip(topSource, {
           position: "top",
-          height: `${videoData.splitPercentage}%`,
+          height: "100%",
           width: "100%",
+          objectFit: "cover",
         });
 
         if (videoData.mirrorTop) {
@@ -51,8 +57,10 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
         );
         const bottomVideo = new VideoClip(bottomSource, {
           position: "bottom",
-          height: `${100 - videoData.splitPercentage}%`,
+          height: "20%",
           width: "100%",
+          objectFit: "cover",
+          volume: 0,
         });
 
         if (videoData.mirrorBottom) {
@@ -62,8 +70,6 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
         if (videoData.zoomBottom !== 1) {
           bottomVideo.scale(videoData.zoomBottom);
         }
-
-        await composition.add(bottomVideo);
       }
 
       // Update generateState with the current composition
@@ -71,12 +77,33 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
         ...prevState,
         composition: composition,
       }));
+
+      // Setup timeline
+      setupTimeline(composition);
     }
   }, [videoData, setGenerateState]);
 
   useEffect(() => {
     updateComposition();
   }, [updateComposition]);
+
+  const setupTimeline = (composition) => {
+    composition.on("currentframe", (evt) => {
+      const pos = evt.detail / composition.duration.frames;
+      if (cursorRef.current && timelineRef.current) {
+        cursorRef.current.style.left = `${
+          timelineRef.current.clientWidth * pos
+        }px`;
+      }
+    });
+
+    if (timelineRef.current) {
+      timelineRef.current.addEventListener("click", (evt) => {
+        const pos = evt.offsetX / timelineRef.current.clientWidth;
+        composition.seek(composition.duration.frames * pos);
+      });
+    }
+  };
 
   const handlePlay = async () => {
     if (compositionRef.current) {
@@ -100,12 +127,73 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
     }
   };
 
+  const handleForward = async () => {
+    if (compositionRef.current) {
+      const currentTime = compositionRef.current.currentTime;
+      await compositionRef.current.seek(currentTime + 5);
+    }
+  };
+
+  const handleBackward = async () => {
+    if (compositionRef.current) {
+      const currentTime = compositionRef.current.currentTime;
+      await compositionRef.current.seek(Math.max(currentTime - 5, 0));
+    }
+  };
+
   return (
     <div className="w-full flex flex-col items-center justify-center mt-16">
-      <div className="w-full max-w-md aspect-[9/16] bg-gray-100">
-        <div ref={playerRef} className="w-full h-full"></div>
+      <div
+        id="player-container"
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          width: "1100px",
+          aspectRatio: "9/16",
+          backgroundColor: "#f3f4f6",
+          overflow: "hidden",
+        }}
+      >
+        <div
+          id="player"
+          ref={playerRef}
+          style={{ width: "1020px", height: "1920px", objectFit: "contain" }}
+        ></div>
+      </div>
+      <div
+        id="timeline"
+        ref={timelineRef}
+        style={{
+          width: "100%",
+          height: "10px",
+          backgroundColor: "#e5e7eb",
+          position: "relative",
+          marginTop: "10px",
+          cursor: "pointer",
+        }}
+      >
+        <div
+          ref={cursorRef}
+          style={{
+            width: "10px",
+            height: "10px",
+            backgroundColor: "#3b82f6",
+            borderRadius: "50%",
+            position: "absolute",
+            top: "0",
+            left: "0",
+            transform: "translateX(-50%)",
+          }}
+        ></div>
       </div>
       <div className="mt-4 flex space-x-4">
+        <button
+          onClick={handleBackward}
+          className="px-4 py-2 bg-gray-500 text-white rounded"
+        >
+          -5s
+        </button>
         {isPlaying ? (
           <button
             onClick={handlePause}
@@ -126,6 +214,12 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
           className="px-4 py-2 bg-green-500 text-white rounded"
         >
           Repeat
+        </button>
+        <button
+          onClick={handleForward}
+          className="px-4 py-2 bg-gray-500 text-white rounded"
+        >
+          +5s
         </button>
       </div>
     </div>
