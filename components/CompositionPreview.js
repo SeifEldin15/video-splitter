@@ -70,6 +70,8 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
         if (videoData.zoomBottom !== 1) {
           bottomVideo.scale(videoData.zoomBottom);
         }
+
+        await composition.add(bottomVideo);
       }
 
       // Update generateState with the current composition
