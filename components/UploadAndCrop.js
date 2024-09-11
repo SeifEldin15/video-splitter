@@ -2,8 +2,110 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Player } from '@remotion/player';
 import ReactCrop from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
-import { FiUpload, FiTrash2, FiCheck, FiMonitor, FiSmartphone, FiSquare, FiFilm, FiColumns, FiAlignCenter, FiChevronRight } from 'react-icons/fi';
+import { FiUpload, FiTrash2, FiCheck, FiMonitor, FiSmartphone, FiSquare, FiFilm, FiColumns, FiAlignCenter, FiChevronRight, FiChevronLeft } from 'react-icons/fi';
 import { MyComposition2 } from './MyComposition2';
+import Slider from 'react-slick';
+import 'slick-carousel/slick/slick.css';
+import 'slick-carousel/slick/slick-theme.css';
+const PrevArrow = (props) => {
+  const { className, style, onClick } = props;
+  return (
+    <div
+      className={`${className} z-10`}
+      style={{ ...style, display: 'block', left: '10px' }}
+      onClick={onClick}
+    >
+      {/* <FiChevronLeft className="text-white text-2xl" /> */}
+    </div>
+  );
+};
+
+const NextArrow = (props) => {
+  const { className, style, onClick } = props;
+  return (
+    <div
+      className={`${className} z-10`}
+      style={{ ...style, display: 'block', right: '10px' }}
+      onClick={onClick}
+    >
+      {/* <FiChevronRight className="text-white text-2xl" /> */}
+    </div>
+  );
+};
+const CustomArrow = ({ direction, onClick }) => {
+  const isLeft = direction === 'left';
+  return (
+    <button
+      onClick={onClick}
+      className={`absolute top-1/2 -translate-y-1/2 ${isLeft ? 'left-2' : 'right-2'} custom-slider-btn
+                  z-10 bg-opacity-50 hover:bg-opacity-75 transition-all 
+                  rounded-full p-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500`}
+      aria-label={isLeft ? 'Previous' : 'Next'}
+    >
+      {isLeft ? (
+        <FiChevronLeft className="" />
+      ) : (
+        <FiChevronRight className="" />
+      )}
+    </button>
+  );
+};
+
+const GamePresetsSlider = ({ gamePresets, selectedPreset, handlePresetSelect }) => {
+  const settings = {
+    dots: true,
+    infinite: true,
+    speed: 500,
+    slidesToShow: 4,
+    slidesToScroll: 1,
+    prevArrow: <CustomArrow direction="left" />,
+    nextArrow: <CustomArrow direction="right" />,
+    responsive: [
+      {
+        breakpoint: 1024,
+        settings: {
+          slidesToShow: 3,
+          slidesToScroll: 1,
+        }
+      },
+      {
+        breakpoint: 600,
+        settings: {
+          slidesToShow: 2,
+          slidesToScroll: 1,
+        }
+      },
+      {
+        breakpoint: 480,
+        settings: {
+          slidesToShow: 1,
+          slidesToScroll: 1,
+        }
+      }
+    ]
+  };
+  return (
+    <div className="relative ">
+      <Slider {...settings}>
+        {gamePresets.map((preset) => (
+          <div key={preset.name} className="px-2 ml-6 ">
+            <button
+              onClick={() => handlePresetSelect(preset)}
+              className={`flex flex-col items-center justify-center p-2 border-2 rounded-lg transition-colors duration-200 w-[150px]  ml-[-7px]  ${
+                selectedPreset?.name === preset.name ? 'custom-border' : 'custom-border'
+              }`}
+            >
+              <img src={preset.thumbnail || preset.url} alt={preset.name} className="w-full h-20 object-cover rounded mb-2" />
+              <span className="text-sm font-medium text-center">{preset.name}</span>
+            </button>
+          </div>
+        ))}
+      </Slider>
+    </div>
+  );
+};
+
+
 
 const aspectRatios = {
   '16:9': { value: 16 / 9, icon: FiMonitor, label: 'Landscape' },
@@ -290,30 +392,22 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           </div>
           <div className="flex items-center">
             <div className="flex-grow border-t custom-border2"></div>
-            <span className="flex-shrink mx-4  font-medium">OR</span>
+            <span className="flex-shrink mx-4 font-medium">OR</span>
             <div className="flex-grow border-t custom-border2"></div>
           </div>
           <div>
             <h4 className="text-md font-medium mb-2">Select a Preset</h4>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              {gamePresets.map((preset) => (
-                <button
-                  key={preset.name}
-                  onClick={() => handlePresetSelect(preset)}
-                  className={`flex flex-col items-center justify-center p-2 border-2 rounded-lg transition-colors duration-200 ${
-                    selectedPreset?.name === preset.name ? 'custom-border' : 'custom-border'
-                  }`}
-                >
-                  <img src={preset.thumbnail || preset.url} alt={preset.name} className="w-full h-20 object-cover rounded mb-2" />
-                  <span className="text-sm font-medium text-center">{preset.name}</span>
-                </button>
-              ))}
-            </div>
+            <GamePresetsSlider
+              gamePresets={gamePresets}
+              selectedPreset={selectedPreset}
+              handlePresetSelect={handlePresetSelect}
+            />
           </div>
         </div>
       </div>
     </div>
   );
+
 
   const renderUploadSection = () => (
     <div className="space-y-4">

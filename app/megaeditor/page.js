@@ -38,12 +38,15 @@ export default function MegaEditor() {
     // Increment both currentStep and activeSection
     setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
     setActiveSection((prev) => Math.min(prev + 1, sections.length - 1));
+    window.scrollTo(0, 0);
+
   };
   
   const prevStep = () => {
     // Decrement both currentStep and activeSection
     setCurrentStep((prev) => Math.max(prev - 1, 0));
     setActiveSection((prev) => Math.max(prev - 1, 0));
+    window.scrollTo(0, 0);
   };
   
   const [videoData, setVideoData] = useState(null);
