@@ -1,37 +1,26 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  reactStrictMode: true,
   webpack: (config, { isServer }) => {
-    // Existing WebAssembly configuration
     config.experiments = {
       ...config.experiments,
       asyncWebAssembly: true,
     };
 
-    // Existing server-side external configuration
     if (isServer) {
       config.externals.push("ffmpeg-static");
     }
 
-    // New Swagger-related configuration
     config.resolve.fallback = {
       ...config.resolve.fallback,
       fs: false,
       net: false,
       tls: false,
-    };
-
-    // Optimize for large file uploads
-    config.performance = {
-      ...config.performance,
-      maxAssetSize: 1024 * 1024 * 100, // 100 MB
-      maxEntrypointSize: 1024 * 1024 * 100, // 100 MB
+      crypto: false, // This tells webpack not to polyfill or mock crypto
     };
 
     return config;
   },
 
-  // Updated headers configuration
   async headers() {
     return [
       {
@@ -39,7 +28,7 @@ const nextConfig = {
         headers: [
           {
             key: "Access-Control-Allow-Origin",
-            value: "*", // Allow all origins
+            value: "*",
           },
           {
             key: "Access-Control-Allow-Methods",
@@ -61,7 +50,6 @@ const nextConfig = {
         ],
       },
       {
-        // New configuration for serving video files
         source: "/output/:path*",
         headers: [
           {
@@ -75,37 +63,27 @@ const nextConfig = {
 
   experimental: {
     serverComponentsExternalPackages: ["openai", "ffmpeg-static"],
-    largePageDataBytes: 128 * 1024 * 1024, // 128MB
   },
 
-  // Updated API configuration
-  api: {
-    bodyParser: {
-      sizeLimit: '100mb', // Increase the size limit for API routes
-    },
-    responseLimit: false, // Remove the response size limit
-    externalResolver: true,
-  },
-
-  server: {
-    host: "0.0.0.0",
-  },
-
-  // Increase timeouts
   serverRuntimeConfig: {
     serverTimeout: 600000, // 10 minutes
   },
 
-  // Disable powered by header
   poweredByHeader: false,
 
-  // Optimize for long-running connections
   httpAgentOptions: {
     keepAlive: true,
   },
-
-  // Increase the buffer size for responses
-  generateEtags: false,
 };
+
+// Development-specific configuration
+if (process.env.NODE_ENV === "development") {
+  nextConfig.reactStrictMode = false;
+} else {
+  // Production-specific configuration
+  nextConfig.reactStrictMode = true;
+  nextConfig.output = "standalone";
+  nextConfig.experimental.largePageDataBytes = 128 * 1024 * 1024; // 128MB
+}
 
 export default nextConfig;
