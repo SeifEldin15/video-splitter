@@ -7,6 +7,7 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
   const timelineRef = useRef(null);
   const cursorRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [scale, setScale] = useState(0.3); // Add scale state
 
   const updateComposition = useCallback(async () => {
     if (
@@ -33,9 +34,9 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
       if (videoData.videos[0]) {
         const topSource = await VideoSource.from(videoData.videos[0].url);
         const topVideo = new VideoClip(topSource, {
-          position: "top",
-          height: "100%",
-          width: "100%",
+          position: { x: 0, y: 0 },
+          height: 1920 * 0.8,
+          width: 1080,
           objectFit: "cover",
         });
 
@@ -56,9 +57,10 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
           videoData.selectedBottomVideo.url
         );
         const bottomVideo = new VideoClip(bottomSource, {
-          position: "bottom",
-          height: "20%",
-          width: "100%",
+          //need to pass in some type of position in x,y
+          position: { x: 0, y: 1920 * 0.8 },
+          height: 1920 * 0.2,
+          width: 1080,
           objectFit: "cover",
           volume: 0,
         });
@@ -143,16 +145,34 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
     }
   };
 
+  const handleScaleChange = (event) => {
+    setScale(parseFloat(event.target.value));
+  };
+
   return (
     <div className="w-full flex flex-col items-center justify-center mt-16">
+      <div className="flex items-center mb-2">
+        <label htmlFor="scale-slider" className="mr-2 text-sm">
+          Scale:
+        </label>
+        <input
+          id="scale-slider"
+          type="range"
+          min="0.1"
+          max="1"
+          step="0.1"
+          value={scale}
+          onChange={handleScaleChange}
+          className="w-32"
+        />
+        <span className="ml-2 text-sm">{(scale * 100).toFixed(0)}%</span>
+      </div>
       <div
         id="player-container"
         style={{
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          width: "1100px",
-          aspectRatio: "9/16",
+          position: "relative",
+          width: `${1080 * scale}px`,
+          height: `${1920 * scale}px`,
           backgroundColor: "#f3f4f6",
           overflow: "hidden",
         }}
@@ -160,7 +180,14 @@ const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
         <div
           id="player"
           ref={playerRef}
-          style={{ width: "1020px", height: "1920px", objectFit: "contain" }}
+          style={{
+            width: "1080px",
+            height: "1920px",
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: `translate(-50%, -50%) scale(${scale})`,
+          }}
         ></div>
       </div>
       <div
