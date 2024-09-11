@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import UploadAndCropCleaner from "../../components/UploadAndCropCleaner";
 import GenerateVideoCleaner from "../../components/GenerateVideoCleaner";
+import CompositionPreview from "../../components/CompositionPreview";
 import { FiUpload } from "react-icons/fi";
 
 const steps = [{ name: "Upload & Crop", icon: FiUpload }];
@@ -10,10 +11,11 @@ const steps = [{ name: "Upload & Crop", icon: FiUpload }];
 export default function CleanerEditor() {
   const [videoData, setVideoData] = useState(null);
   const [uploadAndCropState, setUploadAndCropState] = useState(null);
-  const [generateState, setGenerateState] = useState(null);
+  const [generateState, setGenerateState] = useState({
+    composition: null,
+  });
 
   const handleVideoDataUpdate = (data) => {
-    console.log("Updating videoData:", data);
     setVideoData({
       ...data,
       mirrorTop: data.mirrorTop,
@@ -22,10 +24,6 @@ export default function CleanerEditor() {
       zoomBottom: data.zoomBottom,
     });
   };
-
-  useEffect(() => {
-    console.log("videoData updated:", videoData);
-  }, [videoData]);
 
   return (
     <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
@@ -64,12 +62,8 @@ export default function CleanerEditor() {
                   videoData.videos.length > 0 && (
                     <div className="mt-6 bg-gray-600 space-y-4">
                       <GenerateVideoCleaner
-                        videoData={videoData}
-                        subtitles={[]}
-                        subtitleStyle={{}}
-                        audioSettings={null}
-                        state={generateState}
-                        setState={setGenerateState}
+                        generateState={generateState}
+                        setGenerateState={setGenerateState}
                       />
                     </div>
                   )}
@@ -77,7 +71,7 @@ export default function CleanerEditor() {
             </div>
 
             <div className="w-full lg:w-1/2">
-              <div className="bg-gray-600 p-6 rounded-lg shadow-md">
+              <div className="bg-gray-600 p-6 rounded-lg shadow-md mb-8">
                 <h2 className="text-xl font-semibold mb-4 text-white">
                   Preview
                 </h2>
@@ -143,6 +137,20 @@ export default function CleanerEditor() {
               </div>
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* CompositionPreview moved outside and lower */}
+      <div className="mt-16 max-w-3xl mx-auto">
+        <div className="bg-gray-600 p-6 rounded-lg shadow-md w-full h-[900px]">
+          <h2 className="text-xl font-semibold mb-4 text-white">
+            Composition Preview
+          </h2>
+          <CompositionPreview
+            videoData={videoData}
+            generateState={generateState}
+            setGenerateState={setGenerateState}
+          />
         </div>
       </div>
     </div>
