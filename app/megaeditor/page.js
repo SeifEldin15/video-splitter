@@ -15,12 +15,37 @@ const steps = [
   { name: 'Subtitle Styling', icon: FiEdit2 },
   { name: 'Generate', icon: FiVideo },
 ];
+
+ 
+
 const PREVIEW_IMAGE_SINGLE = 'https://via.placeholder.com/300x200';
 const PREVIEW_IMAGE_SPLIT_1 = 'https://via.placeholder.com/300x200';
 const PREVIEW_IMAGE_SPLIT_2 = 'https://via.placeholder.com/300x200';
 
 export default function MegaEditor() {
+  
+  const sections = [
+    "Uploads & Crop",
+    "Transcribe & edit captions",
+    "Edit Caption & effects and animations",
+    "Generate & Download video"
+  ];
+  
+  const [activeSection, setActiveSection] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
+  
+  const nextStep = () => {
+    // Increment both currentStep and activeSection
+    setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
+    setActiveSection((prev) => Math.min(prev + 1, sections.length - 1));
+  };
+  
+  const prevStep = () => {
+    // Decrement both currentStep and activeSection
+    setCurrentStep((prev) => Math.max(prev - 1, 0));
+    setActiveSection((prev) => Math.max(prev - 1, 0));
+  };
+  
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
@@ -36,8 +61,6 @@ export default function MegaEditor() {
   const [generateVideoState, setGenerateVideoState] = useState(null);
   const [showModal, setShowModal] = useState(false);
 
-  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
-  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
 
   const renderStep = () => {
     switch (currentStep) {
@@ -210,14 +233,23 @@ export default function MegaEditor() {
       </div>
       <div className="min-h-screen">
         <div className="rounded-xl overflow-hidden">
-          <nav className="nav-bar">
-            <button className="nav-button-active">Uploads & Crop</button>
-            <div className="line"></div>
-            <button className="nav-button-active">Transcribe & edit captions</button>
-            <div className="line"></div>
-            <button className="nav-button-active">Edit Caption & effects and animations</button>
-            <div className="line"></div>
-            <button className="nav-button">Generate & Download video</button>
+        <nav className="nav-bar">
+            {sections.map((section, index) => (
+              <React.Fragment key={index}>
+                <button
+                  className={`px-4 py-2 rounded ${
+                    index <= activeSection
+                      ? 'nav-button-active'
+                      : 'nav-button'
+                  }`}
+                >
+                  {section}
+                </button>
+                {index < sections.length - 1 && (
+                  <div className={index < activeSection ? "line" : "line2"}></div>
+                )}
+              </React.Fragment>
+            ))}
           </nav>
           {showModal && (
             <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">

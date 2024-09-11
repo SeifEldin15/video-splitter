@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft, FiList, FiEye, FiEyeOff } from 'react-icons/fi';
+import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft, FiList, FiEye, FiEyeOff, FiEdit } from 'react-icons/fi';
 import axios from 'axios';
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
@@ -243,53 +243,95 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
 
   const renderTimeInput = (timeType, index) => (
     <div className="flex items-center space-x-1 flex-wrap">
-      <span className="text-xs whitespace-nowrap">{timeType === 'start' ? 'From' : 'To'}:</span>
+      <span className="text-sm	 whitespace-nowrap">{timeType === 'start' ? 'From' : 'To'}:</span>
       <div className="flex items-center space-x-1">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'hours')}
           onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'hours', e.target.value)}
-          className="w-6 px-1 py-0.5 text-xs border rounded bg-gray-700 text-white border-gray-600"
+          className="flex justify-center w-7  py-0.5 text-sm	 border rounded bg-gray-700 text-white border-gray-600"
         />
-        <span className="text-xs">h</span>
+        <span className="text-sm	">h</span>
       </div>
       <div className="flex items-center space-x-1">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'minutes')}
           onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'minutes', e.target.value)}
-          className="w-6 px-1 py-0.5 text-xs border rounded bg-gray-700 text-white border-gray-600"
+          className="flex justify-center w-7  py-0.5 text-sm	 border rounded bg-gray-700 text-white border-gray-600"
         />
-        <span className="text-xs">m</span>
+        <span className="text-sm	">m</span>
       </div>
       <div className="flex items-center space-x-1">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'seconds')}
           onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'seconds', e.target.value)}
-          className="w-6 px-1 py-0.5 text-xs border rounded bg-gray-700 text-white border-gray-600"
+          className="flex justify-center w-7  py-0.5 text-sm	 border rounded bg-gray-700 text-white border-gray-600"
         />
-        <span className="text-xs">s</span>
+        <span className="text-sm	">s</span>
       </div>
       <div className="flex items-center space-x-1">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'milliseconds')}
           onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'milliseconds', e.target.value)}
-          className="w-8 flex justify-center py-0.5 text-xs border rounded bg-gray-700 text-white border-gray-600"
+          className="max-w-9 flex justify-center  text-sm	 border rounded bg-gray-700 text-white border-gray-600"
         />
-        <span className="text-xs">ms</span>
+        <span className="text-sm	">ms</span>
       </div>
     </div>
   );
-  
+  const renderVideoSelection = () => {
+    if (videoType === 'single') {
+      return (
+        <button
+          onClick={() => handleTranscribe()}
+          disabled={isTranscribing || !videoData}
+          className="w-full flex items-center justify-center p-4 rounded-lg custom-button text-white  disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+        >
+          {isTranscribing ? (
+            <>
+              <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Transcribing...
+            </>
+          ) : (
+            <>
+              <FiMic className="mr-2" />
+              Transcribe Video
+            </>
+          )}
+        </button>
+      );
+    }
+    const positions = joinType === 'vertical' ? ['left', 'right'] : ['top', 'bottom'];
+  }
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
-      <div className="rounded-lg overflow-hidden">
-        <div className="p-6 custom-border">
+      <div className=" overflow-hidden">
+        <div className="p-6 custom-border rounded-lg">
           <h3 className="text-xl font-semibold text-white mb-4">Transcription Method</h3>
-          <div className="flex justify-around flex-col gap-10 lg:flex-row md:flex-row lg:gap-0 md:gap-0">
+          <div className="flex justify-around flex-col gap-10 lg:flex-row md:flex-row place-items-center	">
+          <button
+              onClick={() => setTranscriptionMethod('transcribe')}
+              className={`box-custom-shadow flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3 ${
+                transcriptionMethod === 'transcribe'
+                  ? 'bg-blue-500 text-white'
+                  : 'bg-gray-800 text-white hover:bg-gray-700'
+              }`}
+            >
+              <FiMic  className={`text-3xl mb-2   h-12 w-12 ${
+                transcriptionMethod === 'transcribe'
+                  ? 'text-white'
+                  : ' custom-text-color2 '
+              }`}/>
+              <span className="text-sm font-medium">Transcribe Video</span>
+            </button>
+
             <button
               onClick={() => setTranscriptionMethod('upload')}
               className={`box-custom-shadow flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3 ${
@@ -305,20 +347,22 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
               }`}/>
               <span className="text-sm font-medium ">Upload SRT file</span>
             </button>
+
+
             <button
-              onClick={() => setTranscriptionMethod('transcribe')}
+              onClick={() => setTranscriptionMethod('create')}
               className={`box-custom-shadow flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3 ${
-                transcriptionMethod === 'transcribe'
+                transcriptionMethod === 'create'
                   ? 'bg-blue-500 text-white'
                   : 'bg-gray-800 text-white hover:bg-gray-700'
               }`}
             >
-              <FiMic  className={`text-3xl mb-2   h-12 w-12 ${
-                transcriptionMethod === 'transcribe'
+              <FiEdit  className={`text-3xl mb-2   h-12 w-12 ${
+                transcriptionMethod === 'create'
                   ? 'text-white'
                   : ' custom-text-color2 '
               }`}/>
-              <span className="text-sm font-medium">Transcribe Video</span>
+              <span className="text-sm font-medium">Crate Trancsript</span>
             </button>
           </div>
         </div>
@@ -342,7 +386,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                   </label>
                   <p className="pl-1">or drag and drop</p>
                 </div>
-                <p className="text-xs ">{srtFile?.name || 'SRT file up to 10MB'}</p>
+                <p className="text-sm	 ">{srtFile?.name || 'SRT file up to 10MB'}</p>
               </div>
             </div>
           </div>
@@ -353,7 +397,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             <h3 className="text-xl font-semibold text-white mb-4">Transcribe Video</h3>
             <div className="mb-6">
               {videoType === 'split' && (
-                <label className="block text-sm font-medium  mb-2">
+                <label className="block text-sm font-medium mb-2">
                   Select Video to Transcribe
                 </label>
               )}
@@ -471,7 +515,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                 <div key={index} className="bg-gray-800 p-4 rounded-md shadow-sm">
                   {showTiming && (
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
-                      <span className="text-sm font-medium mb-2 sm:mb-0">#{index + 1}</span>
+                      <span className="text-lg font-medium mb-2 sm:mb-0">#{index + 1}</span>
                       <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                         {renderTimeInput('start', index)}
                         {renderTimeInput('end', index)}
@@ -480,7 +524,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                   )}
                   <textarea
                     rows={showTiming ? "2" : "1"}
-                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white"
+                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white text-lg"
                     value={subtitle.text}
                     onChange={(e) => handleSubtitleChange(index, e.target.value)}
                   ></textarea>

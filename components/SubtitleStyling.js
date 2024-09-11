@@ -556,7 +556,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                   className={`p-2 ${getAnimationClass(preset.style.animation)}`}
                   style={{
                     fontFamily: preset.style.fontFamily,
-                    fontSize: `${preset.style.fontSize / 1.5}px`,
+                    fontSize: `${preset.style.fontSize / 1.2}px`,
                     color: preset.style.color,
                     backgroundColor: preset.style.backgroundColor,
                     textAlign: preset.style.textAlign,

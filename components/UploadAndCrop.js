@@ -421,13 +421,14 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       });
     };
 
-    return (
-      <div className="mt-8 space-y-4 ">
-        <h3 className="text-lg font-semibold">Crop Video</h3>
-        <div className='lg:flex-row md:flex-row flex flex-col justify-between  gap-5 '>
-        {videos.map((video, index) => (
-          <div key={index} className="custom-border rounded-lg p-4 flex justify-center ">
-            <div className="relative aspect-video ">
+    
+  return (
+    <div className="mt-8 space-y-4">
+      <h3 className="text-lg font-semibold">Crop Video</h3>
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-[repeat(auto-fit,minmax(0,320px))] sm:justify-center">
+      {videos.map((video, index) => (
+          <div key={index} className="custom-border rounded-lg p-4 flex justify-center items-center">
+            <div className="relative aspect-video">
               <ReactCrop
                 crop={crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 }}
                 onChange={(_, percentCrop) => handleCropChange(percentCrop, video.position)}
@@ -436,7 +437,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
               >
                 <video
                   src={video.url}
-                  className="w-full video-custom "
+                  className="w-full h-full"
                   controls
                   onLoadedMetadata={(e) => {
                     getInitialCrop(video, videoType, selectedAspectRatio, joinType).then((initialCrop) => {
@@ -446,12 +447,14 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
                 />
               </ReactCrop>
             </div>
-            
           </div>
         ))}
-      </div></div>
-    );
-  };
+      </div>
+    </div>
+  );
+};
+
+
 
   return (
     <>
