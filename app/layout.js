@@ -1,5 +1,6 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "../utils/cryptoPolyfill";
 
 const inter = Inter({ subsets: ["latin"] });
 
