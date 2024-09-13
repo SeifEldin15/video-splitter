@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FiDownload } from 'react-icons/fi';
 
-export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, audioSettings }) {
+export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, audioSettings, videoFormat, videoQuality, onGenerate }) {
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
@@ -112,7 +112,9 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
       console.log('Reading output file...');
       const data = ffmpeg.FS('readFile', 'output.mp4');
       const blob = new Blob([data.buffer], { type: 'video/mp4' });
-      setOutputVideo(URL.createObjectURL(blob));
+      const videoUrl = URL.createObjectURL(blob);
+      setOutputVideo(videoUrl);
+      onGenerate(videoUrl); // Call the callback with the generated video URL
     } catch (error) {
       console.error('Error generating video:', error);
       setError(`Error generating video: ${error.message}`);
