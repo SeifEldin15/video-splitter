@@ -22,10 +22,23 @@ const PREVIEW_IMAGE_SINGLE = 'https://via.assets.so/img.jpg?w=400&h=150&tc=blue&
 
 
 export default function MegaEditor() {
+  
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
+    
     const checkVisibility = () => {
+      const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    // Set the state to true when the component mounts (only on the client-side)
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    // Return null or a placeholder during server-side rendering
+    return null;
+  }
       const generateStepButton = document.getElementById('generate-step-button');
       
       if (!generateStepButton) {
