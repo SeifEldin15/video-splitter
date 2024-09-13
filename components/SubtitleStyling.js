@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { ChromePicker } from 'react-color';
 import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
-import WebFont from 'webfontloader';
 
 const presets = [
   { name: 'Classic', style: { fontSize: 24, fontFamily: 'Arial', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.5)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'none', textOutline: 'none' } },
@@ -118,7 +117,6 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     textOutline: 'none',
     textOutlineColor: '#000000',
     textOutlineWidth: 1,
-    verticalPosition: 50, // Add this line
   });
 
   const [rotation, setRotation] = useState(0);
@@ -127,16 +125,8 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
   const [showOutlineColorPicker, setShowOutlineColorPicker] = useState(false);
   const [activeTab, setActiveTab] = useState('presets');
-  const [googleFonts, setGoogleFonts] = useState([]);
+  const [selectedPreset, setSelectedPreset] = useState(null);
 
-  useEffect(() => {
-    // Fetch the list of Google Fonts
-    fetch('https://www.googleapis.com/webfonts/v1/webfonts?key=AIzaSyBeHPkNnwPQb-FAjnfamYu9T6qxLdl6XJs')
-      .then(response => response.json())
-      .then(data => {
-        setGoogleFonts(data.items.map(font => font.family));
-      });
-  }, []);
 
   useEffect(() => {
     let rotationInterval, zoomInterval;
@@ -163,7 +153,6 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     setState({ style });
     setSubtitleStyle(style); // Add this line to update the parent component
   }, [style, setState, setSubtitleStyle]);
-
   const handleStyleChange = (property, value) => {
     setStyle(prevStyle => ({
       ...prevStyle,
@@ -171,32 +160,11 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     }));
   };
 
-  const handleFontChange = async (fontFamily) => {
-    handleStyleChange('fontFamily', fontFamily);
-    
-    // Load the font
-    WebFont.load({
-      google: {
-        families: [fontFamily]
-      }
-    });
-
-    // Download the font file
-    const response = await fetch(`https://fonts.googleapis.com/css?family=${encodeURIComponent(fontFamily)}`);
-    const css = await response.text();
-    const fontUrl = css.match(/url\((.*?)\)/)[1];
-    
-    // Fetch the actual font file
-    const fontResponse = await fetch(fontUrl);
-    const fontBlob = await fontResponse.blob();
-    
-    // Store the font file or pass it to your FFmpeg component
-    // For example, you could use setState to store it
-    setState(prevState => ({
-      ...prevState,
-      selectedFont: fontBlob
-    }));
+  const handlePresetSelection = (preset) => {
+    setStyle(preset.style);
+    setSelectedPreset(preset.name);
   };
+
 
   const fontFamilies = ['Arial', 'Helvetica', 'Times New Roman', 'Courier', 'Verdana', 'Georgia', 'Palatino', 'Garamond', 'Bookman', 'Comic Sans MS', 'Trebuchet MS', 'Arial Black', 'Impact'];
 
@@ -210,7 +178,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
           <div className="mb-6">
             <div className="sm:hidden">
               <select
-                className="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:border-indigo-500 focus:outline-none focus:ring-indigo-500 sm:text-sm"
+                className="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base  focus:outline-none  sm:text-sm"
                 value={activeTab}
                 onChange={(e) => setActiveTab(e.target.value)}
               >
@@ -265,7 +233,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               max="72"
               value={style.fontSize}
               onChange={(e) => handleStyleChange('fontSize', parseInt(e.target.value))}
-              className="flex-grow range-slider"
+              className="flex-grow range-slider "
             />
             <span className="w-16 text-center  custom-border rounded-md py-2 text-sm">
               {style.fontSize}px
@@ -281,21 +249,18 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
             <select
               id="font-family"
               value={style.fontFamily}
-              onChange={(e) => handleFontChange(e.target.value)}
-              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+              onChange={(e) => handleStyleChange('fontFamily', e.target.value)}
+              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none   sm:text-sm rounded-md"
             >
               {fontFamilies.map((font) => (
                 <option key={font} value={font} style={{ fontFamily: font }}>
                   {font}
                 </option>
               ))}
-              {googleFonts.map((font) => (
-                <option key={font} value={font}>{font}</option>
-              ))}
             </select>
-            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 ">
+            {/* <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 ">
               <FiChevronDown className="h-4 w-4" />
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -306,7 +271,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
           <div className="relative">
             <button
               type="button"
-              className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
               onClick={() => setShowTextColorPicker(!showTextColorPicker)}
             >
               <span className="flex items-center">
@@ -333,7 +298,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
             id="text-case"
             value={style.textTransform}
             onChange={(e) => handleStyleChange('textTransform', e.target.value)}
-            className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+            className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none   sm:text-sm rounded-md"
           >
             {textCaseOptions.map((option) => (
               <option key={option.value} value={option.value}>{option.name}</option>
@@ -356,7 +321,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               id="text-shadow"
               value={style.textShadow || 'none'}
               onChange={(e) => handleStyleChange('textShadow', e.target.value)}
-              className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+              className=" pl-3 pr-10 py-2 block w-full sm:text-sm border-gray-300 rounded-md"
               placeholder="e.g. 2px 2px 4px #000000"
             />
           </div>
@@ -371,7 +336,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               id="text-outline"
               value={style.textOutline}
               onChange={(e) => handleStyleChange('textOutline', e.target.value)}
-              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none   sm:text-sm rounded-md"
             >
               <option value="none">None</option>
               <option value="outline">Outline</option>
@@ -388,7 +353,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               <div className="mt-1 relative">
                 <button
                   type="button"
-                  className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
                   onClick={() => setShowOutlineColorPicker(!showOutlineColorPicker)}
                 >
                   <span className="flex items-center">
@@ -419,7 +384,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                   max="10"
                   value={style.textOutlineWidth}
                   onChange={(e) => handleStyleChange('textOutlineWidth', parseInt(e.target.value))}
-                  className="flex-grow range-slider"
+                  className="flex-grow range-slider custom-shadow-4"
                 />
                 <span className="w-16 text-center  custom-border rounded-md py-2 text-sm">
                   {style.textOutlineWidth}px
@@ -485,9 +450,9 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               max="100"
               value={style.verticalPosition}
               onChange={(e) => handleStyleChange('verticalPosition', parseInt(e.target.value))}
-              className="flex-grow range-slider"
+              className="flex-grow range-slider custom-shadow-4"
             />
-            <span className="w-16 text-center  custom-border rounded-md py-2 text-sm">
+            <span className="w-16 text-center  custom-border rounded-md py-2 text-sm ">
               {style.verticalPosition}%
             </span>
           </div>
@@ -500,7 +465,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
           <div className="relative">
             <button
               type="button"
-              className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+              className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
               onClick={() => setShowBgColorPicker(!showBgColorPicker)}
             >
               <span className="flex items-center">
@@ -532,7 +497,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
             id="animation"
             value={style.animation}
             onChange={(e) => handleStyleChange('animation', e.target.value)}
-            className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
+            className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none   sm:text-sm rounded-md"
           >
             {animations.map((anim) => (
               <option key={anim.value} value={anim.value}>{anim.name}</option>
@@ -547,7 +512,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               type="checkbox"
               checked={style.randomRotation}
               onChange={(e) => handleStyleChange('randomRotation', e.target.checked)}
-              className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+              className=" h-4 w-4 text-indigo-600 border-gray-300 rounded"
             />
             <label htmlFor="random-rotation" className="ml-3 block text-sm ">
               Random Rotation Effect
@@ -560,7 +525,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               type="checkbox"
               checked={style.zoom}
               onChange={(e) => handleStyleChange('zoom', e.target.checked)}
-              className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded"
+              className=" h-4 w-4 text-indigo-600 border-gray-300 rounded"
             />
             <label htmlFor="zoom" className="ml-3 block text-sm ">
               Zoom Animation Effect
@@ -571,43 +536,48 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     </div>
   </div>
 )}
-          {activeTab === 'presets' && (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-              {presets.map((preset) => (
-                <div
-                  key={preset.name}
-                  className="cursor-pointer custom-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow duration-300"
-                  onClick={() => setStyle({ ...preset.style, textTransform: style.textTransform })}
+  {activeTab === 'presets' && (
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+      {presets.map((preset) => (
+        <div
+          key={preset.name}
+          className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
+            selectedPreset === preset.name ? 'ring-2 custom-border' : ''
+          }`}
+          onClick={() => handlePresetSelection(preset)}
+        >
+              <div
+                className="h-20 bg-gray-800 flex items-center justify-center"
+                style={{
+                  alignItems: preset.style.verticalPosition === 100 ? 'flex-end' : preset.style.verticalPosition === 50 ? 'center' : 'flex-start',
+                }}
+              >
+                <p
+                  className={`p-2 ${getAnimationClass(preset.style.animation)}`}
+                  style={{
+                    fontFamily: preset.style.fontFamily,
+                    fontSize: `${preset.style.fontSize / 1.2}px`,
+                    color: preset.style.color,
+                    backgroundColor: preset.style.backgroundColor,
+                    textAlign: preset.style.textAlign,
+                    textShadow: preset.style.textShadow,
+                    maxWidth: '90%',
+                    textTransform: style.textTransform,
+                  }}
                 >
-                  <div
-                    className="h-20 bg-gray-800 flex items-center justify-center"
-                    style={{
-                      alignItems: preset.style.verticalPosition === 100 ? 'flex-end' : preset.style.verticalPosition === 50 ? 'center' : 'flex-start',
-                    }}
-                  >
-                    <p
-                      className={`p-2 ${getAnimationClass(preset.style.animation)}`}
-                      style={{
-                        fontFamily: preset.style.fontFamily,
-                        fontSize: `${preset.style.fontSize / 2}px`,
-                        color: preset.style.color,
-                        backgroundColor: preset.style.backgroundColor,
-                        textAlign: preset.style.textAlign,
-                        textShadow: preset.style.textShadow,
-                        maxWidth: '90%',
-                        textTransform: style.textTransform,
-                      }}
-                    >
-                      Sample
-                    </p>
-                  </div>
-                  <div className="p-2 ">
-                    {/* <p className="text-sm font-medium text-gray-900">{preset.name}</p> */}
-                  </div>
-                </div>
-              ))}
+                  Sample
+                </p>
+              </div>
+              <div className="p-2">
+                <p className={`text-sm font-medium ${selectedPreset === preset.name ? 'text-indigo-600' : ''}`}>
+                  {preset.name}
+                </p>
+              </div>
             </div>
-          )}
+          ))}
+        </div>
+      )}
+
 
           <div className="mt-8">
             <h3 className="text-lg font-medium mb-4">Preview</h3>
