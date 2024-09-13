@@ -368,63 +368,6 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         </div>
       </div>
 
-      {transcriptionMethod === 'transcribe' && (
-        <div className=" rounded-lg overflow-hidden">
-          <div className="p-6">
-            <h3 className="text-xl font-semibold text-white mb-4">Transcription Type</h3>
-            <div className="flex flex-col lg:flex-row gap-4">
-              <button
-                onClick={() => setTranscriptionType('sentence')}
-                className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
-                  transcriptionType === 'sentence'
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-800  hover:bg-gray-700'
-                }`}
-              >
-                <FiAlignLeft className="text-2xl mr-2" />
-                <span className="text-base font-medium">Sentence-based</span>
-              </button>
-              <button
-                onClick={() => setTranscriptionType('word')}
-                className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
-                  transcriptionType === 'word'
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-800  hover:bg-gray-700'
-                }`}
-              >
-                <FiEdit3 className="text-2xl mr-2" />
-                <span className="text-base font-medium">Word-by-word</span>
-              </button>
-              <button
-                onClick={() => setTranscriptionType('chunk')}
-                className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
-                  transcriptionType === 'chunk'
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-800  hover:bg-gray-700'
-                }`}
-              >
-                <FiList className="text-2xl mr-2" />
-                <span className="text-base font-medium">Chunked</span>
-              </button>
-            </div>
-            {transcriptionType === 'chunk' && (
-              <div className="mt-4">
-                <label htmlFor="chunkLength" className="block text-sm font-medium ">
-                  Words per chunk:
-                </label>
-                <input
-                  type="number"
-                  id="chunkLength"
-                  value={chunkLength}
-                  onChange={(e) => setChunkLength(Math.max(1, parseInt(e.target.value)))}
-                  className="mt-1 block w-full rounded-md  border-gray-700 text-white px-3 py-2 sm:text-sm"
-                  min="1"
-                />
-              </div>
-            )}
-          </div>
-        </div>
-      )}
 
       {transcriptionMethod === 'upload' ? (
         <div className=" rounded-lg overflow-hidden ">
@@ -487,7 +430,65 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         </div>
       )}
 
-      {parsedSubtitles.length > 0 && (
+      {transcriptionMethod === 'transcribe' && (
+        <div className=" rounded-lg overflow-hidden">
+          <div className="p-6">
+            <h3 className="text-xl font-semibold text-white mb-4">Transcription Type</h3>
+            <div className="flex flex-col lg:flex-row gap-4">
+              <button
+                onClick={() => setTranscriptionType('sentence')}
+                className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+                  transcriptionType === 'sentence'
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-800  hover:bg-gray-700'
+                }`}
+              >
+                <FiAlignLeft className="text-2xl mr-2" />
+                <span className="text-base font-medium">Sentence-based</span>
+              </button>
+              <button
+                onClick={() => setTranscriptionType('word')}
+                className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+                  transcriptionType === 'word'
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-800  hover:bg-gray-700'
+                }`}
+              >
+                <FiEdit3 className="text-2xl mr-2" />
+                <span className="text-base font-medium">Word-by-word</span>
+              </button>
+              <button
+                onClick={() => setTranscriptionType('chunk')}
+                className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+                  transcriptionType === 'chunk'
+                    ? 'bg-blue-500 text-white'
+                    : 'bg-gray-800  hover:bg-gray-700'
+                }`}
+              >
+                <FiList className="text-2xl mr-2" />
+                <span className="text-base font-medium">Chunked</span>
+              </button>
+            </div>
+            {transcriptionType === 'chunk' && (
+              <div className="mt-4">
+                <label htmlFor="chunkLength" className="block text-sm font-medium ">
+                  Words per chunk:
+                </label>
+                <input
+                  type="number"
+                  id="chunkLength"
+                  value={chunkLength}
+                  onChange={(e) => setChunkLength(Math.max(1, parseInt(e.target.value)))}
+                  className="mt-1 block w-full rounded-md  border-gray-700 text-white px-3 py-2 sm:text-sm"
+                  min="1"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+{parsedSubtitles.length > 0 && (
         <div className=" rounded-lg overflow-hidden">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
