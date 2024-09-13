@@ -222,43 +222,55 @@ useEffect(() => {
       clipPath: `inset(${cropPercentage.y}% ${100 - cropPercentage.x - cropPercentage.width}% ${100 - cropPercentage.y - cropPercentage.height}% ${cropPercentage.x}%)`,
     };
   };
-  const renderPreviewContent = () => {
-    if (!document.getElementById('step-for-preview')) {
-      return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
-    }
-    else{
 
-      const previewDiv = document.getElementById('step-for-preview');
-    const videoType = previewDiv ? previewDiv.getAttribute('data-video-type') : 'single';
-    const joinType = previewDiv ? previewDiv.getAttribute('data-join-type') : null;
-  
-    if (videoType === 'single') {
-      return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
+const renderPreviewContent = () => {
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    // Set the state to true when the component mounts (only on the client-side)
+    setIsClient(true);
+  }, []);
+
+  if (!isClient) {
+    // Return null or a placeholder during server-side rendering
+    return null;
+  }
+
+  const previewDiv = document.getElementById('step-for-preview');
+  const videoType = previewDiv ? previewDiv.getAttribute('data-video-type') : 'single';
+  const joinType = previewDiv ? previewDiv.getAttribute('data-join-type') : null;
+
+  if (!document.getElementById('step-for-preview')) {
+    return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
+  }
+
+  if (videoType === 'single') {
+    return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
+  }
+
+  if (videoType === 'split') {
+    if (joinType === 'vertical') {
+      return (
+        <div className="flex h-full">
+          <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className="w-1/2 h-full object-cover" />
+          <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className="w-1/2 h-full object-cover" />
+        </div>
+      );
     }
-  
-    if (videoType === 'split') {
-      if (joinType === 'vertical') {
-        return (
-          <div className="flex h-full">
-            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className="w-1/2 h-full object-cover" />
-            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className="w-1/2 h-full object-cover" />
-          </div>
-        );
-      } 
-    }
-    if (videoType === 'split') {
-      if (joinType === 'horizontal') {
-        return (
-          <div className="flex flex-col h-full w-full">
-            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className=" h-full object-cover" />
-            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className=" h-full object-cover" />
-          </div>
-        );
-      } 
+
+    if (joinType === 'horizontal') {
+      return (
+        <div className="flex flex-col h-full w-full">
+          <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className="h-full object-cover" />
+          <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className="h-full object-cover" />
+        </div>
+      );
     }
   }
-    // Default case if no valid data is found
-  };
+
+  // Default case if no valid data is found
+  return null;
+};
   return (
     <div className='main-content-container'>
       <div className="video-editor-header-container">
