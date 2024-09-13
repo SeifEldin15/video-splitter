@@ -22,23 +22,15 @@ const PREVIEW_IMAGE_SINGLE = 'https://via.assets.so/img.jpg?w=400&h=150&tc=blue&
 
 
 export default function MegaEditor() {
-  
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    
+    // Function to check visibility
     const checkVisibility = () => {
-      const [isClient, setIsClient] = useState(false);
+      if (typeof window === 'undefined' || typeof document === 'undefined') {
+        return;
+      }
 
-  useEffect(() => {
-    // Set the state to true when the component mounts (only on the client-side)
-    setIsClient(true);
-  }, []);
-
-  if (!isClient) {
-    // Return null or a placeholder during server-side rendering
-    return null;
-  }
       const generateStepButton = document.getElementById('generate-step-button');
       
       if (!generateStepButton) {
@@ -51,25 +43,26 @@ export default function MegaEditor() {
       const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
       setIsVisible(isVisible);
     };
-  
 
-  // Initial check
-  checkVisibility();
+    // Initial check
+    checkVisibility();
 
-  // Set up a MutationObserver to watch for DOM changes
-  const observer = new MutationObserver(checkVisibility);
-  observer.observe(document.body, { childList: true, subtree: true });
+    // Set up a MutationObserver to watch for DOM changes
+    const observer = new MutationObserver(checkVisibility);
+    observer.observe(document.body, { childList: true, subtree: true });
 
-  // Also check on scroll and resize
-  window.addEventListener('scroll', checkVisibility);
-  window.addEventListener('resize', checkVisibility);
+    // Also check on scroll and resize
+    window.addEventListener('scroll', checkVisibility);
+    window.addEventListener('resize', checkVisibility);
 
-  return () => {
-    observer.disconnect();
-    window.removeEventListener('scroll', checkVisibility);
-    window.removeEventListener('resize', checkVisibility);
-  };
-}, []);
+    // Cleanup function
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', checkVisibility);
+      window.removeEventListener('resize', checkVisibility);
+    };
+  }, []);
+
   const sections = [
     "Uploads & Crop",
     "Transcribe & edit captions",
