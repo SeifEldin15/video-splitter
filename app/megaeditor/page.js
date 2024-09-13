@@ -223,8 +223,12 @@ useEffect(() => {
     };
   };
   const renderPreviewContent = () => {
-    const previewDiv = document.getElementById('step-for-preview');
-    console.log(previewDiv);
+    if (!document.getElementById('step-for-preview')) {
+      return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
+    }
+    else{
+
+      const previewDiv = document.getElementById('step-for-preview');
     const videoType = previewDiv ? previewDiv.getAttribute('data-video-type') : 'single';
     const joinType = previewDiv ? previewDiv.getAttribute('data-join-type') : null;
   
@@ -252,6 +256,7 @@ useEffect(() => {
         );
       } 
     }
+  }
     // Default case if no valid data is found
   };
   return (
