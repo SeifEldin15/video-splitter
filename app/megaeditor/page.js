@@ -24,15 +24,21 @@ const PREVIEW_IMAGE_SINGLE = 'https://via.assets.so/img.jpg?w=400&h=150&tc=blue&
 export default function MegaEditor() {
   const [isVisible, setIsVisible] = useState(false);
 
-useEffect(() => {
-  const checkVisibility = () => {
-    const generateStepButton = document.getElementById('generate-step-button');
-    if (generateStepButton) {
+  useEffect(() => {
+    const checkVisibility = () => {
+      const generateStepButton = document.getElementById('generate-step-button');
+      
+      if (!generateStepButton) {
+        // If the element is removed from the DOM, set isVisible to false
+        setIsVisible(false);
+        return;
+      }
+  
       const rect = generateStepButton.getBoundingClientRect();
       const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
       setIsVisible(isVisible);
-    }
-  };
+    };
+  
 
   // Initial check
   checkVisibility();
@@ -62,20 +68,29 @@ useEffect(() => {
   const [currentStep, setCurrentStep] = useState(0);
   
   const nextStep = () => {
-    // Increment both currentStep and activeSection
     setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
     setActiveSection((prev) => Math.min(prev + 1, sections.length - 1));
+    
     window.scrollTo(0, 0);
-
+    
+    const scrollableContainers = document.querySelectorAll('.custom-scroll');
+    scrollableContainers.forEach(container => {
+      container.scrollTop = 0;
+    });
   };
   
   const prevStep = () => {
-    // Decrement both currentStep and activeSection
     setCurrentStep((prev) => Math.max(prev - 1, 0));
     setActiveSection((prev) => Math.max(prev - 1, 0));
+    
     window.scrollTo(0, 0);
+    
+    const scrollableContainers = document.querySelectorAll('.custom-scroll');
+    scrollableContainers.forEach(container => {
+      container.scrollTop = 0;
+    });
   };
-  
+    
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
