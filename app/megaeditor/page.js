@@ -18,12 +18,39 @@ const steps = [
 
  
 
-const PREVIEW_IMAGE_SINGLE = 'https://via.placeholder.com/300x200';
-const PREVIEW_IMAGE_SPLIT_1 = 'https://via.placeholder.com/300x200';
-const PREVIEW_IMAGE_SPLIT_2 = 'https://via.placeholder.com/300x200';
+const PREVIEW_IMAGE_SINGLE = 'https://via.assets.so/img.jpg?w=400&h=150&tc=blue&bg=%23cecece';
+
 
 export default function MegaEditor() {
-  
+  const [isVisible, setIsVisible] = useState(false);
+
+useEffect(() => {
+  const checkVisibility = () => {
+    const generateStepButton = document.getElementById('generate-step-button');
+    if (generateStepButton) {
+      const rect = generateStepButton.getBoundingClientRect();
+      const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+      setIsVisible(isVisible);
+    }
+  };
+
+  // Initial check
+  checkVisibility();
+
+  // Set up a MutationObserver to watch for DOM changes
+  const observer = new MutationObserver(checkVisibility);
+  observer.observe(document.body, { childList: true, subtree: true });
+
+  // Also check on scroll and resize
+  window.addEventListener('scroll', checkVisibility);
+  window.addEventListener('resize', checkVisibility);
+
+  return () => {
+    observer.disconnect();
+    window.removeEventListener('scroll', checkVisibility);
+    window.removeEventListener('resize', checkVisibility);
+  };
+}, []);
   const sections = [
     "Uploads & Crop",
     "Transcribe & edit captions",
@@ -195,37 +222,38 @@ export default function MegaEditor() {
       clipPath: `inset(${cropPercentage.y}% ${100 - cropPercentage.x - cropPercentage.width}% ${100 - cropPercentage.y - cropPercentage.height}% ${cropPercentage.x}%)`,
     };
   };
-
- 
-
   const renderPreviewContent = () => {
-    if (!videoData || !videoData.videos || videoData.videos.length === 0) {
-      return <img src={PREVIEW_IMAGE_SINGLE} alt="Default preview" className="w-full h-full object-cover" />;
-    }
-
-    if (videoData.videoType === 'single') {
+    const previewDiv = document.getElementById('step-for-preview');
+    console.log(previewDiv);
+    const videoType = previewDiv ? previewDiv.getAttribute('data-video-type') : 'single';
+    const joinType = previewDiv ? previewDiv.getAttribute('data-join-type') : null;
+  
+    if (videoType === 'single') {
       return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
     }
-
-    if (videoData.videoType === 'split') {
-      if (videoData.joinType === 'vertical') {
-        return (
-          <div className="flex flex-col h-full">
-            <img src={PREVIEW_IMAGE_SPLIT_1} alt="Split video preview 1" className="w-full h-1/2 object-cover" />
-            <img src={PREVIEW_IMAGE_SPLIT_2} alt="Split video preview 2" className="w-full h-1/2 object-cover" />
-          </div>
-        );
-      } else { // horizontal
+  
+    if (videoType === 'split') {
+      if (joinType === 'vertical') {
         return (
           <div className="flex h-full">
-            <img src={PREVIEW_IMAGE_SPLIT_1} alt="Split video preview 1" className="w-1/2 h-full object-cover" />
-            <img src={PREVIEW_IMAGE_SPLIT_2} alt="Split video preview 2" className="w-1/2 h-full object-cover" />
+            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className="w-1/2 h-full object-cover" />
+            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className="w-1/2 h-full object-cover" />
           </div>
         );
-      }
+      } 
     }
+    if (videoType === 'split') {
+      if (joinType === 'horizontal') {
+        return (
+          <div className="flex flex-col h-full w-full">
+            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className=" h-full object-cover" />
+            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className=" h-full object-cover" />
+          </div>
+        );
+      } 
+    }
+    // Default case if no valid data is found
   };
-
   return (
     <div className='main-content-container'>
       <div className="video-editor-header-container">
@@ -293,11 +321,11 @@ export default function MegaEditor() {
           <div className="">
             <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
               <div className='rounded-lg mt-6 w-full'>
-                <div className="pl-4 w-full custom-color box-custom-shadow rounded-lg h-[670px] overflow-scroll overflow-x-hidden custom-scroll">
+                <div className={`lg:pl-4 md:pl-4 ${currentStep === 0 ? '' : 'pb-9'}  relative w-full custom-color box-custom-shadow rounded-lg lg:h-[670px]  overflow-scroll overflow-x-hidden custom-scroll`}>
                   <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">Create Your Video</h2>
                   <div className="p-6 rounded-lg mt-2">
                     {renderStep()}
-                    <div className="flex justify-end relative pb-4 mt-5 max-w-4xl mx-auto w-full">
+                    <div className={`flex justify-end    ${currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px]' : ''} w-[95%] relative pb-4 mt-5 max-w-4xl mx-auto w-full lg:flex-row md:flex-row flex-col ${isVisible ? 'block' : 'hidden'}`} >
                       {currentStep > 0 && (
                         <button
                           onClick={prevStep}
@@ -309,7 +337,7 @@ export default function MegaEditor() {
                       <button
                         onClick={nextStep}
                         disabled={currentStep === steps.length - 1}
-                        className="px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                        className="lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
                       >
                         {currentStep === steps.length - 1 ? (
                           <span className="flex items-center">
