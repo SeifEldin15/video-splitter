@@ -157,7 +157,7 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
     return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(ms)}`;
   }
 
-  if (!ready) return <div>Loading FFmpeg...</div>;
+  if (!ready) return <div>Please wait Loading</div>;
 
   return (
     <div className="space-y-4">
@@ -181,20 +181,6 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
 
       {error && (
         <div className="text-red-500">{error}</div>
-      )}
-
-      {outputVideo && (
-        <div className="space-y-4">
-          <video ref={videoRef} src={outputVideo} controls className="w-full" />
-          <a
-            href={outputVideo}
-            download="generated_video.mp4"
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
-          >
-            <FiDownload className="mr-2" />
-            Download Video
-          </a>
-        </div>
       )}
     </div>
   );
