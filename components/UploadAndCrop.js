@@ -268,8 +268,16 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   };
 
   const nextStep = () => setStep(step + 1);
-  const prevStep = () => setStep(step - 1);
-
+  const prevStep = () => {
+    setStep(step - 1);
+    
+    window.scrollTo(0, 0);
+    
+    const scrollableContainers = document.querySelectorAll('.custom-scroll');
+    scrollableContainers.forEach(container => {
+      container.scrollTop = 0;
+    });
+  };
   const isNextButtonEnabled = () => {
     if (step === 4) {
       if (videoType === 'single') {

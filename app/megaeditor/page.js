@@ -25,7 +25,6 @@ export default function MegaEditor() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Function to check visibility
     const checkVisibility = () => {
       if (typeof window === 'undefined' || typeof document === 'undefined') {
         return;
@@ -34,7 +33,6 @@ export default function MegaEditor() {
       const generateStepButton = document.getElementById('generate-step-button');
       
       if (!generateStepButton) {
-        // If the element is removed from the DOM, set isVisible to false
         setIsVisible(false);
         return;
       }
@@ -44,18 +42,14 @@ export default function MegaEditor() {
       setIsVisible(isVisible);
     };
 
-    // Initial check
     checkVisibility();
 
-    // Set up a MutationObserver to watch for DOM changes
     const observer = new MutationObserver(checkVisibility);
     observer.observe(document.body, { childList: true, subtree: true });
 
-    // Also check on scroll and resize
     window.addEventListener('scroll', checkVisibility);
     window.addEventListener('resize', checkVisibility);
 
-    // Cleanup function
     return () => {
       observer.disconnect();
       window.removeEventListener('scroll', checkVisibility);
@@ -88,14 +82,33 @@ export default function MegaEditor() {
   const prevStep = () => {
     setCurrentStep((prev) => Math.max(prev - 1, 0));
     setActiveSection((prev) => Math.max(prev - 1, 0));
-    
+  
     window.scrollTo(0, 0);
-    
-    const scrollableContainers = document.querySelectorAll('.custom-scroll');
-    scrollableContainers.forEach(container => {
-      container.scrollTop = 0;
-    });
+  
+    setTimeout(() => {
+      const scrollableContainers = document.querySelectorAll('.custom-scroll');
+      scrollableContainers.forEach(container => {
+        container.scrollTop = 0;
+      });
+  
+      const mainContentContainer = document.querySelector('.main-content-container');
+      if (mainContentContainer) {
+        mainContentContainer.scrollTop = 0;
+      }
+  
+      const otherContainers = [
+        document.querySelector('.video-editor-header-container'),
+        document.querySelector('.preview-side')
+      ];
+  
+      otherContainers.forEach(container => {
+        if (container) {
+          container.scrollTop = 0;
+        }
+      });
+    }, 0);
   };
+  
     
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
@@ -190,7 +203,6 @@ export default function MegaEditor() {
       }
     });
 
-    // Ensure minimum dimensions and maintain aspect ratio
     const minWidth = 640;
     const minHeight = 360;
     let aspectRatio = totalWidth / totalHeight;
@@ -205,7 +217,6 @@ export default function MegaEditor() {
       totalWidth = totalHeight * aspectRatio;
     }
 
-    // Add extra height for split videos based on aspect ratio and join type
     if (videoData.videoType === 'split') {
       if (videoData.joinType === 'vertical') {
         totalHeight += -900;
