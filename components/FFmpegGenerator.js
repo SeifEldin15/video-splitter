@@ -121,30 +121,90 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         })(),
       ]);
 
-      // Construct filter_complex
+      // Construct filter_complex with cropping
       let filterComplex = '';
-      if (videoData.videos.length === 1) {
-        filterComplex = `[0:v]scale=1280:720[v0], ass=subtitles.ass:fontsdir=. [v_final]`;
-      } else if (videoData.videos.length === 2) {
-        // Assuming horizontal stacking; adjust filter if vertical stacking is needed
-        filterComplex = `[0:v]scale=-2:720[v0], [1:v]scale=-2:720[v1], [v0][v1]hstack=inputs=2[v_stack], [v_stack]ass=subtitles.ass:fontsdir=. [v_final]`;
+      const inputs = videoData.videos.length;
+      const cropFilters = [];
+      const scaledInputs = [];
+
+      // Iterate over each video to apply cropping
+      for (let i = 0; i < inputs; i++) {
+        const video = videoData.videos[i];
+        const crop = video.crop || { width: 100, height: 100, x: 0, y: 0 };
+        const videoWidth = video.width;
+        const videoHeight = video.height;
+
+        // Calculate crop parameters in pixels
+        const cropW = Math.round((videoWidth * crop.width) / 100);
+        const cropH = Math.round((videoHeight * crop.height) / 100);
+        const cropX = Math.round((videoWidth * crop.x) / 100);
+        const cropY = Math.round((videoHeight * crop.y) / 100);
+
+        // Define crop filter for this video
+        const croppedLabel = `cropped${i}`;
+        cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
+
+        // Define scaling if necessary (e.g., to maintain consistent dimensions)
+        // Here, scaling is optional based on your requirements
+        // For demonstration, we'll scale cropped videos to have height 720 while maintaining aspect ratio
+        scaledInputs.push(`[${croppedLabel}]scale=-2:720[scaled${i}]`);
       }
+
+      // Combine crop and scale filters with semicolons to separate filter chains
+      filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
+
+      // Handle single or split video scenarios
+      if (inputs === 1) {
+        filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=. [v_final]`;
+      } else if (inputs === 2) {
+        // Determine stacking direction based on joinType
+        const joinType = videoData.joinType; // 'vertical' or 'horizontal'
+        if (joinType === 'vertical') {
+          // Side by side (hstack)
+          filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
+        } else if (joinType === 'horizontal') {
+          // Top and Bottom (vstack)
+          filterComplex += `; [scaled0][scaled1]vstack=inputs=2[v_stack]`;
+        } else {
+          // Default to hstack if joinType is undefined
+          filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
+        }
+        filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=. [v_final]`;
+      }
+
+      // Log the constructed filter_complex for debugging
+      console.log('Constructed filter_complex:', filterComplex);
 
       // Determine number of threads based on CPU cores
       const threads = navigator.hardwareConcurrency || 4;
 
-      // Run FFmpeg command
-      await ffmpeg.current.run(
-        '-i', 'input1.mp4',
-        ...(videoData.videos.length === 2 ? ['-i', 'input2.mp4'] : []),
-        '-filter_complex', filterComplex,
-        '-map', '[v_final]',
-        '-c:a', 'copy',
-        '-c:v', 'libx264',
-        '-preset', 'ultrafast',
-        '-threads', `${threads}`,
+      // Run FFmpeg command with the constructed filter_complex
+      const ffmpegArgs = [];
+
+      for (let i = 0; i < inputs; i++) {
+        ffmpegArgs.push('-i', `input${i + 1}.mp4`);
+      }
+
+      ffmpegArgs.push(
+        '-filter_complex',
+        filterComplex,
+        '-map',
+        '[v_final]',
+        '-c:a',
+        'copy',
+        '-c:v',
+        'libx264',
+        '-preset',
+        'ultrafast',
+        '-threads',
+        `${threads}`,
         'output.mp4'
       );
+
+      // Log the FFmpeg arguments for debugging
+      console.log('FFmpeg Args:', ffmpegArgs);
+
+      await ffmpeg.current.run(...ffmpegArgs);
 
       // Read the output file
       const data = ffmpeg.current.FS('readFile', 'output.mp4');
