@@ -1,47 +1,88 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload } from 'react-icons/fi';
 
-export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, audioSettings }) {
+export default function FFmpegGenerator({
+  videoData,
+  subtitles,
+  subtitleStyle,
+  audioSettings,
+  videoFormat,
+  videoQuality,
+  onGenerate,
+}) {
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
   const [error, setError] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const videoRef = useRef(null);
-  const ffmpegRef = useRef(null);
+  const ffmpeg = useRef(null);
+  const fontLoaded = useRef(false);
 
   useEffect(() => {
-    const script = document.createElement('script');
-    script.src = 'https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js';
-    script.async = true;
-    script.onload = () => {
-      if (typeof window.FFmpeg !== 'undefined') {
-        ffmpegRef.current = window.FFmpeg.createFFmpeg({ 
-          log: true,
-          progress: ({ ratio }) => {
-            setProgress(Math.round(ratio * 100));
-          },
-        });
-        load();
-      } else {
+    const loadFFmpegInstance = async () => {
+      ffmpeg.current = createFFmpeg({
+        log: true,
+        corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js', // Use latest version
+        wasmPath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
+        workerPath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.worker.js',
+        progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
+      });
+      try {
+        await ffmpeg.current.load();
+        setReady(true);
+      } catch (err) {
+        console.error('Failed to load FFmpeg:', err);
         setError('Failed to load FFmpeg');
       }
     };
-    document.body.appendChild(script);
-
-    return () => {
-      document.body.removeChild(script);
-    };
+    loadFFmpegInstance();
   }, []);
 
-  const load = async () => {
-    try {
-      await ffmpegRef.current.load();
-      setReady(true);
-    } catch (error) {
-      console.error('Failed to load FFmpeg:', error);
-      setError('Failed to load FFmpeg');
+  const loadFont = async () => {
+    if (!fontLoaded.current) {
+      const fontResponse = await fetch('/tahoma.ttf');
+      if (!fontResponse.ok) {
+        throw new Error('Failed to fetch font from /tahoma.ttf');
+      }
+      const fontArrayBuffer = await fontResponse.arrayBuffer();
+      const fontData = new Uint8Array(fontArrayBuffer);
+      ffmpeg.current.FS('writeFile', 'tahoma.ttf', fontData);
+      fontLoaded.current = true;
     }
+  };
+
+  const generateASSFile = (subtitles, style) => {
+    const header = `[Script Info]
+ScriptType: v4.00+
+PlayResX: 1280
+PlayResY: 720
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Tahoma,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,443,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+    const events = subtitles
+      .map((sub) => {
+        const start = formatTime(sub.start);
+        const end = formatTime(sub.end);
+        return `Dialogue: 0,${start},${end},Default,,0,0,0,,${sub.text}`;
+      })
+      .join('\n');
+    return header + events;
+  };
+
+  const formatTime = (seconds) => {
+    const pad = (num) => num.toString().padStart(2, '0');
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = Math.floor(seconds % 60);
+    const ms = Math.floor((seconds % 1) * 100);
+    return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(ms)}`;
   };
 
   const generateVideo = async () => {
@@ -51,111 +92,135 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
       setOutputVideo(null);
       setError(null);
 
-      const { fetchFile } = window.FFmpeg;
-      const ffmpeg = ffmpegRef.current;
+      // Parallel operations: Load font, generate subtitles, and write video files
+      await Promise.all([
+        loadFont(),
+        (async () => {
+          const subtitleContent = generateASSFile(subtitles, subtitleStyle);
+          const encoder = new TextEncoder();
+          const subtitleData = encoder.encode(subtitleContent);
+          ffmpeg.current.FS('writeFile', 'subtitles.ass', subtitleData);
+        })(),
+        (async () => {
+          const writeVideos = videoData.videos.map(async (video, index) => {
+            const inputFileName = `input${index + 1}.mp4`;
+            if (video.file) {
+              const data = await fetchFile(video.file);
+              ffmpeg.current.FS('writeFile', inputFileName, data);
+            } else if (video.url) {
+              const response = await fetch(video.url);
+              if (!response.ok) {
+                throw new Error(`Failed to fetch video from ${video.url}`);
+              }
+              const arrayBuffer = await response.arrayBuffer();
+              const binaryData = new Uint8Array(arrayBuffer);
+              ffmpeg.current.FS('writeFile', inputFileName, binaryData);
+            }
+          });
+          await Promise.all(writeVideos);
+        })(),
+      ]);
 
-      // Write input files
-      console.log('Writing input video file...');
-      ffmpeg.FS('writeFile', 'input.mp4', await fetchFile(videoData.videos[0].url));
+      // Construct filter_complex with cropping
+      let filterComplex = '';
+      const inputs = videoData.videos.length;
+      const cropFilters = [];
+      const scaledInputs = [];
 
-      // Write font file
-      console.log('Writing font file...');
-      const fontResponse = await fetch('/tahoma.ttf');
-      const fontArrayBuffer = await fontResponse.arrayBuffer();
-      ffmpeg.FS('writeFile', 'tahoma.ttf', new Uint8Array(fontArrayBuffer));
+      // Iterate over each video to apply cropping
+      for (let i = 0; i < inputs; i++) {
+        const video = videoData.videos[i];
+        const crop = video.crop || { width: 100, height: 100, x: 0, y: 0 };
+        const videoWidth = video.width;
+        const videoHeight = video.height;
 
-      // Generate subtitle file
-      console.log('Generating subtitle file...');
-      const assContent = generateASSFile(subtitles, subtitleStyle);
-      ffmpeg.FS('writeFile', 'subtitles.ass', assContent);
+        // Calculate crop parameters in pixels
+        const cropW = Math.round((videoWidth * crop.width) / 100);
+        const cropH = Math.round((videoHeight * crop.height) / 100);
+        const cropX = Math.round((videoWidth * crop.x) / 100);
+        const cropY = Math.round((videoHeight * crop.y) / 100);
 
-      // Debug: Read and log the subtitle file content
-      const writtenSubtitles = ffmpeg.FS('readFile', 'subtitles.ass');
-      console.log('Written subtitle content:', new TextDecoder().decode(writtenSubtitles));
+        // Define crop filter for this video
+        const croppedLabel = `cropped${i}`;
+        cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
 
-      // Calculate vertical position
-      const verticalPosition = subtitleStyle.verticalPosition || 50;
-      const yPosition = `(h-th)*${verticalPosition/100}`;
-
-      // Prepare FFmpeg command using subtitles filter without the timestamp
-      let command = [
-        '-i', 'input.mp4',
-        '-vf', `ass=subtitles.ass:fontsdir=.`,
-        '-c:v', 'libx264',
-        '-preset', 'ultrafast',
-        '-c:a', 'copy',
-        'output.mp4'
-      ];
-
-      if (audioSettings && audioSettings.src) {
-        console.log('Writing audio file...');
-        ffmpeg.FS('writeFile', 'audio.mp3', await fetchFile(audioSettings.src));
-
-        command = [
-          '-i', 'input.mp4',
-          '-i', 'audio.mp3',
-          '-filter_complex', `[1:a]volume=${audioSettings.volume}[a1];[0:a][a1]amix=inputs=2:duration=longest[a];
-                             [0:v]ass=subtitles.ass:fontsdir=.[v]`,
-          '-map', '[v]',
-          '-map', '[a]',
-          '-c:v', 'libx264',
-          '-preset', 'ultrafast',
-          'output.mp4'
-        ];
+        // Define scaling if necessary (e.g., to maintain consistent dimensions)
+        // Here, scaling is optional based on your requirements
+        // For demonstration, we'll scale cropped videos to have height 720 while maintaining aspect ratio
+        scaledInputs.push(`[${croppedLabel}]scale=-2:720[scaled${i}]`);
       }
 
-      console.log('Running FFmpeg command:', command.join(' '));
-      await ffmpeg.run(...command);
+      // Combine crop and scale filters with semicolons to separate filter chains
+      filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
 
-      setProgress(100);
+      // Handle single or split video scenarios
+      if (inputs === 1) {
+        filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=. [v_final]`;
+      } else if (inputs === 2) {
+        // Determine stacking direction based on joinType
+        const joinType = videoData.joinType; // 'vertical' or 'horizontal'
+        if (joinType === 'vertical') {
+          // Side by side (hstack)
+          filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
+        } else if (joinType === 'horizontal') {
+          // Top and Bottom (vstack)
+          filterComplex += `; [scaled0][scaled1]vstack=inputs=2[v_stack]`;
+        } else {
+          // Default to hstack if joinType is undefined
+          filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
+        }
+        filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=. [v_final]`;
+      }
 
-      console.log('Reading output file...');
-      const data = ffmpeg.FS('readFile', 'output.mp4');
-      const blob = new Blob([data.buffer], { type: 'video/mp4' });
-      setOutputVideo(URL.createObjectURL(blob));
-    } catch (error) {
-      console.error('Error generating video:', error);
-      setError(`Error generating video: ${error.message}`);
-      setProgress(0);
-    } finally {
+      // Log the constructed filter_complex for debugging
+      console.log('Constructed filter_complex:', filterComplex);
+
+      // Determine number of threads based on CPU cores
+      const threads = navigator.hardwareConcurrency || 4;
+
+      // Run FFmpeg command with the constructed filter_complex
+      const ffmpegArgs = [];
+
+      for (let i = 0; i < inputs; i++) {
+        ffmpegArgs.push('-i', `input${i + 1}.mp4`);
+      }
+
+      ffmpegArgs.push(
+        '-filter_complex',
+        filterComplex,
+        '-map',
+        '[v_final]',
+        '-c:a',
+        'copy',
+        '-c:v',
+        'libx264',
+        '-preset',
+        'ultrafast',
+        '-threads',
+        `${threads}`,
+        'output.mp4'
+      );
+
+      // Log the FFmpeg arguments for debugging
+      console.log('FFmpeg Args:', ffmpegArgs);
+
+      await ffmpeg.current.run(...ffmpegArgs);
+
+      // Read the output file
+      const data = ffmpeg.current.FS('readFile', 'output.mp4');
+      const videoBlob = new Blob([data.buffer], { type: 'video/mp4' });
+      const videoUrl = URL.createObjectURL(videoBlob);
+      setOutputVideo(videoUrl);
+      onGenerate(videoUrl);
+      setIsGenerating(false);
+    } catch (err) {
+      console.error('Error generating video:', err);
+      setError(`Error generating video: ${err.message}`);
       setIsGenerating(false);
     }
   };
 
-  function generateASSFile(subtitles, style) {
-    const header = `[Script Info]
-    ScriptType: v4.00+
-    PlayResX: 720
-    PlayResY: 886
-    ScaledBorderAndShadow: yes
-
-    [V4+ Styles]
-    Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-    Style: Default,Tahoma,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,${Math.round((100 - style.verticalPosition) * 8.86)},1
-
-    [Events]
-    Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-    `;
-
-    const events = subtitles.map((sub, index) => {
-      const start = formatTime(sub.start);
-      const end = formatTime(sub.end);
-      return `Dialogue: 0,${start},${end},Default,,0,0,0,,${sub.text}`;
-    }).join('\n');
-
-    return header + events;
-  }
-
-  function formatTime(seconds) {
-    const pad = (num) => num.toString().padStart(2, '0');
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = Math.floor(seconds % 60);
-    const ms = Math.floor((seconds % 1) * 100);
-    return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(ms)}`;
-  }
-
-  if (!ready) return <div>Loading FFmpeg...</div>;
+  if (!ready) return <div>Please wait, Loading...</div>;
 
   return (
     <div className="space-y-4">
@@ -167,30 +232,23 @@ export default function FFmpegGenerator({ videoData, subtitles, subtitleStyle, a
           Generate Video with FFmpeg
         </button>
       )}
-
       {isGenerating && (
         <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
-          <div 
-            className="bg-blue-600 h-2.5 rounded-full" 
+          <div
+            className="bg-blue-600 h-2.5 rounded-full"
             style={{ width: `${progress}%` }}
           ></div>
         </div>
       )}
-
-      {error && (
-        <div className="text-red-500">{error}</div>
-      )}
-
+      {error && <div className="text-red-500">{error}</div>}
       {outputVideo && (
-        <div className="space-y-4">
-          <video ref={videoRef} src={outputVideo} controls className="w-full" />
+        <div className="mt-4">
           <a
             href={outputVideo}
-            download="generated_video.mp4"
-            className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700"
+            download="output.mp4"
+            className="flex items-center text-blue-600 hover:underline"
           >
-            <FiDownload className="mr-2" />
-            Download Video
+            <FiDownload className="mr-2" /> Download Video
           </a>
         </div>
       )}
