@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useState, useCallback, useEffect } from 'react';
-import { Player, PlayerRef } from '@remotion/player';
+import { Player } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';
 import Transcribe from '../../components/Transcribe';
 import SubtitleStyling from '../../components/SubtitleStyling';
 import GenerateVideo from '../../components/GenerateVideo';
-import { FiUpload, FiVideo, FiFileText, FiCheck, FiEdit2, FiMic } from 'react-icons/fi';
+import { FiUpload, FiVideo, FiFileText, FiCheck, FiEdit2, FiMic, FiChevronRight } from 'react-icons/fi';
 
 const steps = [
   { name: 'Upload & Crop', icon: FiUpload },
@@ -16,10 +16,7 @@ const steps = [
   { name: 'Generate', icon: FiVideo },
 ];
 
- 
-
 const PREVIEW_IMAGE_SINGLE = 'https://via.assets.so/img.jpg?w=400&h=150&tc=blue&bg=%23cecece';
-
 
 export default function MegaEditor() {
   const [isVisible, setIsVisible] = useState(false);
@@ -109,7 +106,6 @@ export default function MegaEditor() {
     }, 0);
   };
   
-    
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
@@ -176,133 +172,71 @@ export default function MegaEditor() {
   }, []);
 
   const getCompositionDimensions = () => {
-    if (!videoData || !videoData.videos || videoData.videos.length === 0) {
+    if (!videoData || !videoData.aspectRatio) {
       return { width: 1920, height: 1080 }; // Default size
     }
 
-    const videos = videoData.videos;
-    let totalWidth = 0;
-    let totalHeight = 0;
+    const aspectRatio = parseAspectRatio(videoData.aspectRatio);
+    const baseWidth = 1280; // You can choose a base width
+    const baseHeight = Math.round(baseWidth / aspectRatio);
 
-    videos.forEach(video => {
-      const crop = video.crop || { unit: '%', width: 100, height: 100, x: 0, y: 0 };
-      const cropWidth = (video.width || 1920) * (crop.width / 100);
-      const cropHeight = (video.height || 1080) * (crop.height / 100);
-
-      if (videoData.videoType === 'split') {
-        if (videoData.joinType === 'vertical') {
-          totalWidth += cropWidth;
-          totalHeight = Math.max(totalHeight, cropHeight);
-        } else { // horizontal
-          totalWidth = Math.max(totalWidth, cropWidth);
-          totalHeight += cropHeight;
-        }
-      } else { // single video
-        totalWidth = cropWidth;
-        totalHeight = cropHeight;
-      }
-    });
-
-    const minWidth = 640;
-    const minHeight = 360;
-    let aspectRatio = totalWidth / totalHeight;
-
-    if (totalWidth < minWidth || isNaN(totalWidth)) {
-      totalWidth = minWidth;
-      totalHeight = totalWidth / aspectRatio;
-    }
-
-    if (totalHeight < minHeight || isNaN(totalHeight)) {
-      totalHeight = minHeight;
-      totalWidth = totalHeight * aspectRatio;
-    }
-
-    if (videoData.videoType === 'split') {
-      if (videoData.joinType === 'vertical') {
-        totalHeight += -900;
-      } else { // horizontal
-        if (Math.abs(aspectRatio - (9 / 16)) < 0.5) {
-          totalHeight += 600;
-        } else if (Math.abs(aspectRatio - (16 / 9)) < 0.01) {
-          totalHeight += 200;
-        } else if (Math.abs(aspectRatio - 1) < 0.01) {
-          totalHeight += 400;
-        }
-      }
-    }
-
-    return { 
-      width: Math.round(totalWidth) || 1920, 
-      height: Math.round(totalHeight) || 1080 
-    };
+    return { width: baseWidth, height: baseHeight };
   };
 
-  const getCropStyle = () => {
-    if (!videoData || !videoData.videos || videoData.videos.length === 0) return {};
-
-    const video = videoData.videos[0];
-    const crop = video.crop || { unit: '%', width: 100, height: 100, x: 0, y: 0 };
-
-    const cropPercentage = {
-      x: crop.unit === 'px' ? (crop.x / video.width) * 100 : crop.x,
-      y: crop.unit === 'px' ? (crop.y / video.height) * 100 : crop.y,
-      width: crop.unit === 'px' ? (crop.width / video.width) * 100 : crop.width,
-      height: crop.unit === 'px' ? (crop.height / video.height) * 100 : crop.height,
-    };
-
-    return {
-      clipPath: `inset(${cropPercentage.y}% ${100 - cropPercentage.x - cropPercentage.width}% ${100 - cropPercentage.y - cropPercentage.height}% ${cropPercentage.x}%)`,
-    };
+  const parseAspectRatio = (ratio) => {
+    const [width, height] = ratio.split(':').map(Number);
+    return width / height;
   };
 
-const renderPreviewContent = () => {
-  const [isClient, setIsClient] = useState(false);
+  const renderPreviewContent = () => {
+    const [isClient, setIsClient] = useState(false);
 
-  useEffect(() => {
-    // Set the state to true when the component mounts (only on the client-side)
-    setIsClient(true);
-  }, []);
+    useEffect(() => {
+      // Set the state to true when the component mounts (only on the client-side)
+      setIsClient(true);
+    }, []);
 
-  if (!isClient) {
-    // Return null or a placeholder during server-side rendering
+    if (!isClient) {
+      // Return null or a placeholder during server-side rendering
+      return null;
+    }
+
+    const previewDiv = document.getElementById('step-for-preview');
+    const videoType = previewDiv ? previewDiv.getAttribute('data-video-type') : 'single';
+    const joinType = previewDiv ? previewDiv.getAttribute('data-join-type') : null;
+
+    if (!document.getElementById('step-for-preview')) {
+      return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
+    }
+
+    if (videoType === 'single') {
+      return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
+    }
+
+    if (videoType === 'split') {
+      if (joinType === 'vertical') {
+        return (
+          <div className="flex h-full">
+            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className="w-1/2 h-full object-cover" />
+            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className="w-1/2 h-full object-cover" />
+          </div>
+        );
+      }
+
+      if (joinType === 'horizontal') {
+        return (
+          <div className="flex flex-col h-full w-full">
+            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className="h-1/2 w-full object-cover" />
+            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className="h-1/2 w-full object-cover" />
+          </div>
+        );
+      }
+    }
+
+    // Default case if no valid data is found
     return null;
-  }
+  };
 
-  const previewDiv = document.getElementById('step-for-preview');
-  const videoType = previewDiv ? previewDiv.getAttribute('data-video-type') : 'single';
-  const joinType = previewDiv ? previewDiv.getAttribute('data-join-type') : null;
-
-  if (!document.getElementById('step-for-preview')) {
-    return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
-  }
-
-  if (videoType === 'single') {
-    return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
-  }
-
-  if (videoType === 'split') {
-    if (joinType === 'vertical') {
-      return (
-        <div className="flex h-full">
-          <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className="w-1/2 h-full object-cover" />
-          <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className="w-1/2 h-full object-cover" />
-        </div>
-      );
-    }
-
-    if (joinType === 'horizontal') {
-      return (
-        <div className="flex flex-col h-full w-full">
-          <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className="h-full object-cover" />
-          <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className="h-full object-cover" />
-        </div>
-      );
-    }
-  }
-
-  // Default case if no valid data is found
-  return null;
-};
   return (
     <div className='main-content-container'>
       <div className="video-editor-header-container">
@@ -313,7 +247,7 @@ const renderPreviewContent = () => {
       </div>
       <div className="min-h-screen">
         <div className="rounded-xl overflow-hidden">
-        <nav className="nav-bar">
+          <nav className="nav-bar">
             {sections.map((section, index) => (
               <React.Fragment key={index}>
                 <button
@@ -336,24 +270,25 @@ const renderPreviewContent = () => {
               <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
                 <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
                 {videoData ? (
-                  <div className="flex-grow relative w-full">
-                    <Player
-                      ref={setPlayerRefCallback}
-                      component={MyComposition2}
-                      durationInFrames={300}
-                      fps={30}
-                      compositionWidth={getCompositionDimensions().width}
-                      compositionHeight={getCompositionDimensions().height}
-                      style={{ width: '100%', height: '100%', position: 'absolute', top: 0, left: 0 }}
-                      inputProps={{ videoData, subtitles, subtitleStyle, audioSettings }}
-                      controls
-                      loop
-                      muted={true}
-                      allowFullscreen
-                      clickToPlay
-                      doubleClickToFullscreen
-                    />
-                  </div>
+                  <Player
+                    ref={setPlayerRefCallback}
+                    component={MyComposition2}
+                    durationInFrames={300}
+                    fps={30}
+                    compositionWidth={getCompositionDimensions().width}
+                    compositionHeight={getCompositionDimensions().height}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                    }}
+                    inputProps={{ videoData, subtitles, subtitleStyle, audioSettings }}
+                    controls
+                    loop
+                    muted={true}
+                    allowFullscreen
+                    clickToPlay
+                    doubleClickToFullscreen
+                  />
                 ) : (
                   <p className="text-gray-500">No video data available</p>
                 )}
@@ -370,11 +305,11 @@ const renderPreviewContent = () => {
           <div className="">
             <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
               <div className='rounded-lg mt-6 w-full'>
-                <div className={`lg:pl-4 md:pl-4 ${currentStep === 0 ? '' : 'pb-9'}  relative w-full custom-color box-custom-shadow rounded-lg lg:h-[670px]  overflow-scroll overflow-x-hidden custom-scroll`}>
+                <div className={`lg:pl-4 md:pl-4 ${currentStep === 0 ? '' : 'pb-9'} relative w-full custom-color box-custom-shadow rounded-lg lg:h-[670px] overflow-scroll overflow-x-hidden custom-scroll`}>
                   <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">Create Your Video</h2>
                   <div className="p-6 rounded-lg mt-2">
                     {renderStep()}
-                    <div className={`flex justify-end    ${currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px]' : ''} w-[95%] relative pb-4 mt-5 max-w-4xl mx-auto w-full lg:flex-row md:flex-row flex-col ${isVisible ? 'block' : 'hidden'}`} >
+                    <div className={`flex justify-end ${currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px]' : ''} w-[95%] relative pb-4 mt-5 max-w-4xl mx-auto w-full lg:flex-row md:flex-row flex-col ${isVisible ? 'block' : 'hidden'}`} >
                       {currentStep > 0 && (
                         <button
                           onClick={prevStep}
