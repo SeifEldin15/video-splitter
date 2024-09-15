@@ -117,12 +117,11 @@ export default function MegaEditor() {
       });
     }, 0);
   };
-
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: "64px",
-    verticalPosition: 50,
+    fontSize: '64px', // Increased from the default (usually 24px)
+    verticalPosition: 50, // Add this line for the new slider
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
@@ -131,7 +130,9 @@ export default function MegaEditor() {
   const [transcribeState, setTranscribeState] = useState(null);
   const [subtitleStylingState, setSubtitleStylingState] = useState(null);
   const [generateVideoState, setGenerateVideoState] = useState(null);
+
   const [showModal, setShowModal] = useState(false);
+  const [showVideoInPreview, setShowVideoInPreview] = useState(false);
 
   const renderStep = () => {
     switch (currentStep) {
@@ -287,12 +288,10 @@ export default function MegaEditor() {
     const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
-      // Set the state to true when the component mounts (only on the client-side)
       setIsClient(true);
     }, []);
 
     if (!isClient) {
-      // Return null or a placeholder during server-side rendering
       return null;
     }
 
@@ -304,12 +303,27 @@ export default function MegaEditor() {
       ? previewDiv.getAttribute("data-join-type")
       : null;
 
-    if (!document.getElementById("step-for-preview")) {
+    if ((showModal || showVideoInPreview) && videoData) {
       return (
-        <img
-          src={PREVIEW_IMAGE_SINGLE}
-          alt="Single video preview"
-          className="w-full h-full object-cover"
+        <Player
+          component={MyComposition2}
+          durationInFrames={300}
+          fps={30}
+          compositionWidth={getCompositionDimensions().width}
+          compositionHeight={getCompositionDimensions().height}
+          style={{
+            width: "100%",
+            height: "100%",
+          }}
+          inputProps={{
+            videoData,
+            subtitles,
+            subtitleStyle,
+            audioSettings,
+          }}
+          controls
+          loop
+          muted={true}
         />
       );
     }
@@ -389,52 +403,55 @@ export default function MegaEditor() {
               </React.Fragment>
             ))}
           </nav>
-          {showModal && (
-            <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
-              <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
-                <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
-                {videoData ? (
-                  <div className="flex-grow relative w-full">
-                    <Player
-                      ref={setPlayerRefCallback}
-                      component={MyComposition2}
-                      durationInFrames={300}
-                      fps={30}
-                      compositionWidth={getCompositionDimensions().width}
-                      compositionHeight={getCompositionDimensions().height}
-                      style={{
-                        width: "100%",
-                        height: "100%",
-                        position: "absolute",
-                        top: 0,
-                        left: 0,
-                      }}
-                      inputProps={{
-                        videoData,
-                        subtitles,
-                        subtitleStyle,
-                        audioSettings,
-                      }}
-                      controls
-                      loop
-                      muted={true}
-                      allowFullscreen
-                      clickToPlay
-                      doubleClickToFullscreen
-                    />
-                  </div>
-                ) : (
-                  <p className="text-gray-500">No video data available</p>
-                )}
-                <button
-                  onClick={() => setShowModal(false)}
-                  className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
-                >
-                  Close
-                </button>
+      {showModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
+          <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
+            <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
+            {videoData ? (
+              <div className="flex-grow relative w-full">
+                <Player
+                  ref={setPlayerRefCallback}
+                  component={MyComposition2}
+                  durationInFrames={300}
+                  fps={30}
+                  compositionWidth={getCompositionDimensions().width}
+                  compositionHeight={getCompositionDimensions().height}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                  }}
+                  inputProps={{
+                    videoData,
+                    subtitles,
+                    subtitleStyle,
+                    audioSettings,
+                  }}
+                  controls
+                  loop
+                  muted={true}
+                  allowFullscreen
+                  clickToPlay
+                  doubleClickToFullscreen
+                />
               </div>
-            </div>
-          )}
+            ) : (
+              <p className="text-gray-500">No video data available</p>
+            )}
+            <button
+              onClick={() => {
+                setShowModal(false);
+                setShowVideoInPreview(true);
+              }}
+              className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
 
           <div className="">
             <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
