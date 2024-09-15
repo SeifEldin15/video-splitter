@@ -125,7 +125,6 @@ const splitTypes = [
 
 const gamePresets = [
   { name: 'Subway Surfers', aspectRatio: '16:9', url: '/presets/subway-720x640.mp4' },
-  { name: 'Minecraft', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/subway-720x640.mp4' },
   { name: 'Among Us', aspectRatio: '16:9', url: '/presets/among-us.mp4' },
   { name: 'PUBG Mobile', aspectRatio: '9:16', url: '/presets/pubg-mobile.mp4' },
 ];
@@ -478,7 +477,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
 
 
   const renderCropSection = () => {
-    const getInitialCrop = (video, videoType, aspectRatio, joinType) => {
+    const getInitialCrop = async (video, videoType, aspectRatio, joinType) => {
       const isSplit = videoType === 'split';
 
       const videoElement = document.createElement('video');
@@ -489,7 +488,15 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           const videoWidth = videoElement.videoWidth;
           const videoHeight = videoElement.videoHeight;
           const videoAspect = videoWidth / videoHeight;
-          const targetAspect = aspectRatios[aspectRatio].value;
+          const targetRatioObj = aspectRatios[aspectRatio];
+
+          if (!targetRatioObj) {
+            console.error(`Invalid aspect ratio selected: ${aspectRatio}`);
+            resolve({ unit: '%', width: 100, height: 100, x: 0, y: 0 });
+            return;
+          }
+
+          const targetAspect = targetRatioObj.value;
 
           let crop;
           if (isSplit) {
@@ -510,7 +517,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
               crop = { unit: '%', width: 100, height: cropHeight, x: 0, y: (100 - cropHeight) / 2 };
             }
           } else {
-            // For single videos (unchanged)
+            // For single videos
             if (videoAspect > targetAspect) {
               const cropWidth = (targetAspect / videoAspect) * 100;
               crop = { unit: '%', width: cropWidth, height: 100, x: (100 - cropWidth) / 2, y: 0 };
@@ -519,6 +526,13 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
               crop = { unit: '%', width: 100, height: cropHeight, x: 0, y: (100 - cropHeight) / 2 };
             }
           }
+
+          // Ensure crop values are valid numbers
+          crop.width = isNaN(crop.width) ? 100 : crop.width;
+          crop.height = isNaN(crop.height) ? 100 : crop.height;
+          crop.x = isNaN(crop.x) ? 0 : crop.x;
+          crop.y = isNaN(crop.y) ? 0 : crop.y;
+
           resolve(crop);
         };
       });
