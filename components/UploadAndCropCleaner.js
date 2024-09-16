@@ -9,7 +9,7 @@ import {
 import bottomVideoOptions from "./bottomVideoOptions";
 
 const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
-  console.log("UploadAndCropCleaner rendered");
+  console.log("UploadAndCropCleaner rendered", { state, setState });
 
   const [videos, setVideos] = useState(state?.videos || []);
   const [selectedBottomVideo, setSelectedBottomVideo] = useState(
@@ -25,6 +25,11 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
   const [zoomTop, setZoomTop] = useState(state?.zoomTop || 1);
   const [zoomBottom, setZoomBottom] = useState(state?.zoomBottom || 1);
 
+  // Log initial state of selectedBottomVideo
+  useEffect(() => {
+    console.log("Initial selectedBottomVideo:", selectedBottomVideo);
+  }, []);
+
   const updateState = useCallback(() => {
     console.log("updateState called");
     const newState = {
@@ -36,8 +41,18 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
       zoomTop,
       zoomBottom,
     };
-    setState(newState);
-    setVideoData(newState);
+    console.log("New state to be set:", newState);
+    if (typeof setState !== "function") {
+      console.error("setState is not a function", setState);
+      return;
+    }
+    try {
+      setState(newState);
+      setVideoData(newState);
+      console.log("State updated successfully");
+    } catch (error) {
+      console.error("Error updating state:", error);
+    }
   }, [
     videos,
     selectedBottomVideo,
@@ -80,6 +95,7 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
           height: video.videoHeight,
         };
         setVideos([newVideo]);
+        console.log("New video set:", newVideo);
       };
     }
   }, []);
@@ -90,7 +106,7 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
   }, []);
 
   const handleBottomVideoSelect = useCallback((option) => {
-    console.log("handleBottomVideoSelect called");
+    console.log("handleBottomVideoSelect called", option);
     setSelectedBottomVideo(option);
   }, []);
 
@@ -101,7 +117,7 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
   }, []);
 
   const handleMirrorToggle = useCallback((position) => {
-    console.log("handleMirrorToggle called");
+    console.log("handleMirrorToggle called", position);
     if (position === "top") {
       setMirrorTop((prev) => !prev);
     } else {
@@ -110,21 +126,25 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
   }, []);
 
   const handleZoomChange = useCallback((position, increase) => {
-    console.log("handleZoomChange called");
+    console.log("handleZoomChange called", position, increase);
     const zoomStep = 0.1;
     if (position === "top") {
       setZoomTop((prevZoom) => {
-        return Math.max(
+        const newZoom = Math.max(
           1,
           Math.min(3, prevZoom + (increase ? zoomStep : -zoomStep))
         );
+        console.log("New top zoom:", newZoom);
+        return newZoom;
       });
     } else {
       setZoomBottom((prevZoom) => {
-        return Math.max(
+        const newZoom = Math.max(
           1,
           Math.min(3, prevZoom + (increase ? zoomStep : -zoomStep))
         );
+        console.log("New bottom zoom:", newZoom);
+        return newZoom;
       });
     }
   }, []);
@@ -139,13 +159,13 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
             <h3 className="text-lg font-semibold">Select Bottom Video</h3>
             <select
               value={selectedBottomVideo.category}
-              onChange={(e) =>
-                handleBottomVideoSelect(
-                  memoizedBottomVideoOptions.find(
-                    (option) => option.category === e.target.value
-                  )
-                )
-              }
+              onChange={(e) => {
+                const newOption = memoizedBottomVideoOptions.find(
+                  (option) => option.category === e.target.value
+                );
+                console.log("New bottom video selected:", newOption);
+                handleBottomVideoSelect(newOption);
+              }}
               className="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
             >
               {memoizedBottomVideoOptions.map((option) => (

@@ -1,35 +1,51 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useMemo } from "react";
 import UploadAndCropCleaner from "../../components/UploadAndCropCleaner";
 import GenerateVideoCleaner from "../../components/GenerateVideoCleaner";
 import CompositionPreview from "../../components/CompositionPreview";
-import { FiUpload } from "react-icons/fi";
+import { FiUpload, FiEye } from "react-icons/fi";
 
 const steps = [{ name: "Upload & Crop", icon: FiUpload }];
 
 const MemoizedUploadAndCropCleaner = React.memo(UploadAndCropCleaner);
 const MemoizedGenerateVideoCleaner = React.memo(GenerateVideoCleaner);
+const MemoizedCompositionPreview = React.memo(CompositionPreview);
 
 export default function CleanerEditor() {
   console.log("CleanerEditor rendered");
 
   const [videoData, setVideoData] = useState(null);
-  const [uploadAndCropState, setUploadAndCropState] = useState(null);
   const [generateState, setGenerateState] = useState({
     composition: null,
     mirrorTop: false,
     mirrorBottom: false,
   });
   const [heightRatio, setHeightRatio] = useState(0.8);
+  const [previewTrigger, setPreviewTrigger] = useState(0);
+  const [uploadAndCropState, setUploadAndCropState] = useState(null);
+  const [composition, setComposition] = useState(null);
 
   useEffect(() => {
-    console.log("CleanerEditor useEffect triggered");
-  });
+    console.log("CleanerEditor initial render", {
+      videoData,
+      generateState,
+      heightRatio,
+      previewTrigger,
+      uploadAndCropState,
+      setUploadAndCropState: typeof setUploadAndCropState,
+      composition,
+    });
+  }, []);
+
+  const handlePreviewUpdate = useCallback(() => {
+    console.log("handlePreviewUpdate called");
+    setPreviewTrigger((prev) => prev + 1);
+  }, []);
 
   const handleVideoDataUpdate = useCallback(
     (data) => {
-      console.log("handleVideoDataUpdate called with:", data);
+      console.log("handleVideoDataUpdate called", data);
       setVideoData((prevData) => {
         const newData = {
           ...prevData,
@@ -39,65 +55,46 @@ export default function CleanerEditor() {
           zoomTop: data.zoomTop,
           zoomBottom: data.zoomBottom,
         };
-        console.log("New videoData:", newData);
+        console.log("New videoData", newData);
         return newData;
       });
+      handlePreviewUpdate(); // Automatically trigger preview update
     },
-    [generateState.mirrorTop, generateState.mirrorBottom]
+    [generateState.mirrorTop, generateState.mirrorBottom, handlePreviewUpdate]
   );
 
   const handleHeightRatioChange = useCallback((newRatio) => {
-    console.log("handleHeightRatioChange called with:", newRatio);
+    console.log("handleHeightRatioChange called", newRatio);
     setHeightRatio(newRatio);
-    setVideoData((prevData) => {
-      const newData = {
-        ...prevData,
-        splitPercentage: newRatio * 100,
-      };
-      console.log("New videoData after height ratio change:", newData);
-      return newData;
-    });
   }, []);
 
-  const handleCompositionUpdate = useCallback(
-    (composition, mirrorTop, mirrorBottom) => {
-      console.log("handleCompositionUpdate called with:", {
-        composition,
-        mirrorTop,
-        mirrorBottom,
-      });
-      setGenerateState((prevState) => {
-        const newState = {
-          ...prevState,
-          composition,
-          mirrorTop,
-          mirrorBottom,
-        };
-        console.log("New generateState:", newState);
-        return newState;
-      });
-      setVideoData((prevData) => {
-        const newData = {
-          ...prevData,
-          mirrorTop,
-          mirrorBottom,
-        };
-        console.log("New videoData after composition update:", newData);
-        return newData;
-      });
-    },
-    []
+  const handleCompositionUpdate = useCallback((newComposition) => {
+    console.log("handleCompositionUpdate called", newComposition);
+    setComposition(newComposition);
+    setGenerateState((prevState) => ({
+      ...prevState,
+      composition: newComposition,
+    }));
+  }, []);
+
+  // Automatically trigger preview update when videoData changes
+  useEffect(() => {
+    if (videoData) {
+      console.log("videoData changed, triggering preview update", videoData);
+      handlePreviewUpdate();
+    }
+  }, [videoData, handlePreviewUpdate]);
+
+  // Log whenever uploadAndCropState changes
+  useEffect(() => {
+    console.log("uploadAndCropState changed:", uploadAndCropState);
+  }, [uploadAndCropState]);
+
+  // Memoize generateState to prevent unnecessary re-renders
+  const memoizedGenerateState = useMemo(
+    () => generateState,
+    [generateState.composition]
   );
-
-  const memoizedVideoData = useMemo(() => {
-    console.log("memoizedVideoData updated:", videoData);
-    return videoData;
-  }, [videoData]);
-
-  const memoizedGenerateState = useMemo(() => {
-    console.log("memoizedGenerateState updated:", generateState);
-    return generateState;
-  }, [generateState]);
 
   return (
     <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
@@ -131,9 +128,9 @@ export default function CleanerEditor() {
                   state={uploadAndCropState}
                   setState={setUploadAndCropState}
                 />
-                {memoizedVideoData &&
-                  memoizedVideoData.videos &&
-                  memoizedVideoData.videos.length > 0 && (
+                {videoData &&
+                  videoData.videos &&
+                  videoData.videos.length > 0 && (
                     <div className="mt-6 bg-gray-600 space-y-4">
                       <MemoizedGenerateVideoCleaner
                         generateState={memoizedGenerateState}
@@ -146,16 +143,28 @@ export default function CleanerEditor() {
 
             <div className="w-full lg:w-1/2">
               <div className="bg-gray-600 p-6 rounded-lg shadow-md mb-8">
-                <h2 className="text-xl font-semibold mb-4 text-white">
-                  Composition Preview
-                </h2>
+                <div className="flex justify-between items-center mb-4">
+                  <h2 className="text-xl font-semibold text-white">
+                    Composition Preview
+                  </h2>
+                  <button
+                    onClick={handlePreviewUpdate}
+                    className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700 transition-colors duration-200"
+                  >
+                    <span className="flex items-center">
+                      <FiEye className="mr-2" />
+                      Update Preview
+                    </span>
+                  </button>
+                </div>
                 <div className="h-[600px]">
-                  <CompositionPreview
-                    videoData={memoizedVideoData}
+                  <MemoizedCompositionPreview
+                    videoData={videoData}
                     generateState={memoizedGenerateState}
-                    onCompositionUpdate={handleCompositionUpdate}
                     heightRatio={heightRatio}
                     onHeightRatioChange={handleHeightRatioChange}
+                    previewTrigger={previewTrigger}
+                    onCompositionUpdate={handleCompositionUpdate}
                   />
                 </div>
               </div>

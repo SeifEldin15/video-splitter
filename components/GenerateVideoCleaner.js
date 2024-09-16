@@ -1,11 +1,15 @@
-import React, { useState, useRef, useCallback, useMemo } from "react";
+import React, {
+  useState,
+  useRef,
+  useCallback,
+  useMemo,
+  useEffect,
+} from "react";
 import { FiDownload, FiShare2, FiSettings, FiX } from "react-icons/fi";
 import { WebcodecsEncoder } from "@diffusionstudio/core";
 
 const GenerateVideoCleaner = React.memo(
   ({ generateState, setGenerateState }) => {
-    console.log("GenerateVideoCleaner rendered");
-
     const [isGenerating, setIsGenerating] = useState(false);
     const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
     const [videoQuality, setVideoQuality] = useState("high");
@@ -13,6 +17,11 @@ const GenerateVideoCleaner = React.memo(
     const [progress, setProgress] = useState(0);
     const [error, setError] = useState(null);
     const encoderRef = useRef(null);
+
+    // Log when generateState changes
+    useEffect(() => {
+      console.log("GenerateVideoCleaner: generateState updated", generateState);
+    }, [generateState]);
 
     const qualitySettings = useMemo(
       () => ({
@@ -85,17 +94,14 @@ const GenerateVideoCleaner = React.memo(
     }, []);
 
     const handleVideoQualityChange = useCallback((e) => {
-      console.log("handleVideoQualityChange called");
       setVideoQuality(e.target.value);
     }, []);
 
     const handleFpsChange = useCallback((e) => {
-      console.log("handleFpsChange called");
       setFps(Math.max(1, parseInt(e.target.value)));
     }, []);
 
     const handleShareVideo = useCallback(() => {
-      console.log("handleShareVideo called");
       if (navigator.share) {
         navigator.share({
           title: "Generated Video",
@@ -107,8 +113,9 @@ const GenerateVideoCleaner = React.memo(
       }
     }, [generatedVideoUrl]);
 
-    return (
-      <div className="space-y-8">
+    // Memoize the video settings section
+    const videoSettingsSection = useMemo(
+      () => (
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Video Settings</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -140,6 +147,13 @@ const GenerateVideoCleaner = React.memo(
             </div>
           </div>
         </div>
+      ),
+      [videoQuality, fps, handleVideoQualityChange, handleFpsChange]
+    );
+
+    return (
+      <div className="space-y-8">
+        {videoSettingsSection}
 
         <div className="flex flex-col items-center">
           {!isGenerating ? (
