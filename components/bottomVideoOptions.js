@@ -6,4 +6,6 @@ const bottomVideoOptions = [
   },
 ];
 
+console.log("bottomVideoOptions loaded:", bottomVideoOptions);
+
 export default bottomVideoOptions;
