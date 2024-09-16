@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { Player } from '@remotion/player';
@@ -10,30 +10,33 @@ import GenerateVideo from '../../components/GenerateVideo';
 import { FiUpload, FiVideo, FiFileText, FiCheck, FiEdit2, FiMic, FiChevronRight } from 'react-icons/fi';
 
 const steps = [
-  { name: 'Upload & Crop', icon: FiUpload },
-  { name: 'Transcribe', icon: FiMic },
-  { name: 'Subtitle Styling', icon: FiEdit2 },
-  { name: 'Generate', icon: FiVideo },
+  { name: "Upload & Crop", icon: FiUpload },
+  { name: "Transcribe", icon: FiMic },
+  { name: "Subtitle Styling", icon: FiEdit2 },
+  { name: "Generate", icon: FiVideo },
 ];
 
-const PREVIEW_IMAGE_SINGLE = 'https://via.assets.so/img.jpg?w=400&h=150&tc=blue&bg=%23cecece';
+const PREVIEW_IMAGE_SINGLE =
+  "https://via.assets.so/img.jpg?w=400&h=150&tc=blue&bg=%23cecece";
 
 export default function MegaEditor() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
     const checkVisibility = () => {
-      if (typeof window === 'undefined' || typeof document === 'undefined') {
+      if (typeof window === "undefined" || typeof document === "undefined") {
         return;
       }
 
-      const generateStepButton = document.getElementById('generate-step-button');
-      
+      const generateStepButton = document.getElementById(
+        "generate-step-button"
+      );
+
       if (!generateStepButton) {
         setIsVisible(false);
         return;
       }
-  
+
       const rect = generateStepButton.getBoundingClientRect();
       const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
       setIsVisible(isVisible);
@@ -44,13 +47,13 @@ export default function MegaEditor() {
     const observer = new MutationObserver(checkVisibility);
     observer.observe(document.body, { childList: true, subtree: true });
 
-    window.addEventListener('scroll', checkVisibility);
-    window.addEventListener('resize', checkVisibility);
+    window.addEventListener("scroll", checkVisibility);
+    window.addEventListener("resize", checkVisibility);
 
     return () => {
       observer.disconnect();
-      window.removeEventListener('scroll', checkVisibility);
-      window.removeEventListener('resize', checkVisibility);
+      window.removeEventListener("scroll", checkVisibility);
+      window.removeEventListener("resize", checkVisibility);
     };
   }, []);
 
@@ -58,59 +61,60 @@ export default function MegaEditor() {
     "Uploads & Crop",
     "Transcribe & edit captions",
     "Edit Caption & effects and animations",
-    "Generate & Download video"
+    "Generate & Download video",
   ];
-  
+
   const [activeSection, setActiveSection] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
-  
+
   const nextStep = () => {
     setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
     setActiveSection((prev) => Math.min(prev + 1, sections.length - 1));
-    
+
     window.scrollTo(0, 0);
-    
-    const scrollableContainers = document.querySelectorAll('.custom-scroll');
-    scrollableContainers.forEach(container => {
+
+    const scrollableContainers = document.querySelectorAll(".custom-scroll");
+    scrollableContainers.forEach((container) => {
       container.scrollTop = 0;
     });
   };
-  
+
   const prevStep = () => {
     setCurrentStep((prev) => Math.max(prev - 1, 0));
     setActiveSection((prev) => Math.max(prev - 1, 0));
-  
+
     window.scrollTo(0, 0);
-  
+
     setTimeout(() => {
-      const scrollableContainers = document.querySelectorAll('.custom-scroll');
-      scrollableContainers.forEach(container => {
+      const scrollableContainers = document.querySelectorAll(".custom-scroll");
+      scrollableContainers.forEach((container) => {
         container.scrollTop = 0;
       });
-  
-      const mainContentContainer = document.querySelector('.main-content-container');
+
+      const mainContentContainer = document.querySelector(
+        ".main-content-container"
+      );
       if (mainContentContainer) {
         mainContentContainer.scrollTop = 0;
       }
-  
+
       const otherContainers = [
-        document.querySelector('.video-editor-header-container'),
-        document.querySelector('.preview-side')
+        document.querySelector(".video-editor-header-container"),
+        document.querySelector(".preview-side"),
       ];
-  
-      otherContainers.forEach(container => {
+
+      otherContainers.forEach((container) => {
         if (container) {
           container.scrollTop = 0;
         }
       });
     }, 0);
   };
-  
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: '64px',
-    verticalPosition: 50,
+    fontSize: '64px', // Increased from the default (usually 24px)
+    verticalPosition: 50, // Add this line for the new slider
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
@@ -119,8 +123,9 @@ export default function MegaEditor() {
   const [transcribeState, setTranscribeState] = useState(null);
   const [subtitleStylingState, setSubtitleStylingState] = useState(null);
   const [generateVideoState, setGenerateVideoState] = useState(null);
-  const [showModal, setShowModal] = useState(false);
 
+  const [showModal, setShowModal] = useState(false);
+  const [showVideoInPreview, setShowVideoInPreview] = useState(false);
 
   const renderStep = () => {
     switch (currentStep) {
@@ -155,10 +160,10 @@ export default function MegaEditor() {
         );
       case 3:
         return (
-          <GenerateVideo 
-            videoData={videoData} 
-            subtitles={subtitles} 
-            subtitleStyle={subtitleStyle} 
+          <GenerateVideo
+            videoData={videoData}
+            subtitles={subtitles}
+            subtitleStyle={subtitleStyle}
             audioSettings={audioSettings}
           />
         );
@@ -188,40 +193,49 @@ export default function MegaEditor() {
     return width / height;
   };
 
-  const renderPreviewContent = () => {
-    const [isClient, setIsClient] = useState(false);
+    const renderPreviewContent = () => {
+      const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
-      // Set the state to true when the component mounts (only on the client-side)
       setIsClient(true);
     }, []);
 
     if (!isClient) {
-      // Return null or a placeholder during server-side rendering
       return null;
     }
 
-    const previewDiv = document.getElementById('step-for-preview');
-    const videoType = previewDiv ? previewDiv.getAttribute('data-video-type') : 'single';
-    const joinType = previewDiv ? previewDiv.getAttribute('data-join-type') : null;
+    const previewDiv = document.getElementById("step-for-preview");
+    const videoType = previewDiv
+      ? previewDiv.getAttribute("data-video-type")
+      : "single";
+    const joinType = previewDiv
+      ? previewDiv.getAttribute("data-join-type")
+      : null;
 
-    if (!document.getElementById('step-for-preview')) {
-      return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
+    if ((showModal || showVideoInPreview) && videoData) {
+      return (
+        <Player
+          component={MyComposition2}
+          durationInFrames={300}
+          fps={30}
+          compositionWidth={getCompositionDimensions().width}
+          compositionHeight={getCompositionDimensions().height}
+          style={{
+            width: "100%",
+            height: "100%",
+          }}
+          inputProps={{
+            videoData,
+            subtitles,
+            subtitleStyle,
+            audioSettings,
+          }}
+          controls
+          loop
+          muted={true}
+        />
+      );
     }
-
-    if (videoType === 'single') {
-      return <img src={PREVIEW_IMAGE_SINGLE} alt="Single video preview" className="w-full h-full object-cover" />;
-    }
-
-    if (videoType === 'split') {
-      if (joinType === 'vertical') {
-        return (
-          <div className="flex h-full">
-            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 1" className="w-1/2 h-full object-cover" />
-            <img src={PREVIEW_IMAGE_SINGLE} alt="Split video preview 2" className="w-1/2 h-full object-cover" />
-          </div>
-        );
-      }
 
       if (joinType === 'horizontal') {
         return (
@@ -238,11 +252,9 @@ export default function MegaEditor() {
   };
 
   return (
-    <div className='main-content-container'>
+    <div className="main-content-container">
       <div className="video-editor-header-container">
-        <h1 className="video-editor-header">
-          Video Editor
-        </h1>
+        <h1 className="video-editor-header">Video Editor</h1>
         <p>(beta)</p>
       </div>
       <div className="min-h-screen">
@@ -252,15 +264,15 @@ export default function MegaEditor() {
               <React.Fragment key={index}>
                 <button
                   className={`px-4 py-2 rounded ${
-                    index <= activeSection
-                      ? 'nav-button-active'
-                      : 'nav-button'
+                    index <= activeSection ? "nav-button-active" : "nav-button"
                   }`}
                 >
                   {section}
                 </button>
                 {index < sections.length - 1 && (
-                  <div className={index < activeSection ? "line" : "line2"}></div>
+                  <div
+                    className={index < activeSection ? "line" : "line2"}
+                  ></div>
                 )}
               </React.Fragment>
             ))}
@@ -304,12 +316,22 @@ export default function MegaEditor() {
 
           <div className="">
             <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
-              <div className='rounded-lg mt-6 w-full'>
-                <div className={`lg:pl-4 md:pl-4 ${currentStep === 0 ? '' : 'pb-9'} relative w-full custom-color box-custom-shadow rounded-lg lg:h-[670px] overflow-scroll overflow-x-hidden custom-scroll`}>
-                  <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">Create Your Video</h2>
+              <div className="rounded-lg mt-6 w-full">
+                <div
+                  className={`lg:pl-4 md:pl-4 ${
+                    currentStep === 0 ? "" : "pb-9"
+                  }  relative w-full custom-color box-custom-shadow rounded-lg lg:h-[670px]  overflow-scroll overflow-x-hidden custom-scroll`}
+                >
+                  <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">
+                    Create Your Video
+                  </h2>
                   <div className="p-6 rounded-lg mt-2">
                     {renderStep()}
-                    <div className={`flex justify-end ${currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px]' : ''} w-[95%] relative pb-4 mt-5 max-w-4xl mx-auto w-full lg:flex-row md:flex-row flex-col ${isVisible ? 'block' : 'hidden'}`} >
+                    <div
+                      className={`flex justify-end    ${
+                        currentStep === 0 ? "lg:top-[-68px] md:top-[-68px]" : ""
+                      } w-[95%] relative pb-4 mt-5 max-w-4xl mx-auto w-full lg:flex-row md:flex-row flex-col `}
+                    >
                       {currentStep > 0 && (
                         <button
                           onClick={prevStep}
@@ -321,7 +343,12 @@ export default function MegaEditor() {
                       <button
                         onClick={nextStep}
                         disabled={currentStep === steps.length - 1}
-                        className="lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button focus:outline-none disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+                        className={`
+    ${currentStep === 0 ? (isVisible ? "block" : "hidden") : "block"}
+    lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium 
+    rounded-md text-white custom-button focus:outline-none disabled:opacity-50 
+    disabled:cursor-not-allowed transition-colors duration-200
+  `}
                       >
                         {currentStep === steps.length - 1 ? (
                           <span className="flex items-center">
@@ -341,13 +368,13 @@ export default function MegaEditor() {
               </div>
               <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6 pt-4">
                 <section className="preview-side h-[650px]">
-                  <h2 className="text-xl font-semibold mb-4 text-center">Preview</h2>
+                  <h2 className="text-xl font-semibold mb-4 text-center">
+                    Preview
+                  </h2>
                   <div className="phone-frame">
                     <div className="screen">
                       <div className="notch"></div>
-                      <div className="content">
-                        {renderPreviewContent()}
-                      </div>
+                      <div className="content">{renderPreviewContent()}</div>
                     </div>
                   </div>
                   <div className="credit-info custom-border">

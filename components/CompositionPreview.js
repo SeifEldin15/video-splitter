@@ -1,258 +1,426 @@
-import React, { useEffect, useRef, useCallback, useState } from "react";
-import { Composition, VideoSource, VideoClip } from "@diffusionstudio/core";
+import React, {
+  useEffect,
+  useRef,
+  useCallback,
+  useState,
+  useMemo,
+} from "react";
+import {
+  Composition,
+  VideoSource,
+  VideoClip,
+  VideoTrack,
+} from "@diffusionstudio/core";
+import debounce from "lodash/debounce";
 
-const CompositionPreview = ({ videoData, generateState, setGenerateState }) => {
-  const playerRef = useRef(null);
-  const compositionRef = useRef(null);
-  const timelineRef = useRef(null);
-  const cursorRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [scale, setScale] = useState(0.3); // Add scale state
+const CompositionPreview = React.memo(
+  ({
+    videoData,
+    setVideoData,
+    generateState,
+    heightRatio,
+    onHeightRatioChange,
+    previewTrigger,
+    onCompositionUpdate,
+  }) => {
+    const playerRef = useRef(null);
+    const compositionRef = useRef(null);
+    const timelineRef = useRef(null);
+    const cursorRef = useRef(null);
+    const topVideoDurationRef = useRef(null);
+    const [isPlaying, setIsPlaying] = useState(false);
+    const [scale, setScale] = useState(0.3);
+    const [mirrorTop, setMirrorTop] = useState(videoData?.mirrorTop || false);
+    const [mirrorBottom, setMirrorBottom] = useState(
+      videoData?.mirrorBottom || false
+    );
 
-  const updateComposition = useCallback(async () => {
-    if (
-      videoData &&
-      videoData.videos &&
-      videoData.videos.length > 0 &&
-      playerRef.current
-    ) {
-      // Create new composition if it doesn't exist
+    const memoizedVideoData = useMemo(
+      () => ({
+        topVideo: videoData?.videos?.[0],
+        bottomVideo: videoData?.selectedBottomVideo,
+        zoomTop: videoData?.zoomTop,
+        zoomBottom: videoData?.zoomBottom,
+      }),
+      [videoData]
+    );
+
+    const videoSourcesRef = useRef({
+      top: null,
+      bottom: null,
+    });
+
+    const debouncedOnCompositionUpdate = useMemo(
+      () => debounce(onCompositionUpdate, 200),
+      [onCompositionUpdate]
+    );
+
+    const setCompositionDuration = useCallback((composition) => {
+      if (topVideoDurationRef.current) {
+        composition.duration.time = topVideoDurationRef.current;
+        console.log(
+          `Composition duration set to: ${topVideoDurationRef.current}ms`
+        );
+      }
+    }, []);
+
+    const updateComposition = useCallback(async () => {
+      console.log("Updating composition...");
+      if (!playerRef.current) {
+        console.log("Player not ready");
+        return;
+      }
+
+      let clipCount = 0;
+
+      // Load top video source
+      if (memoizedVideoData.topVideo && !videoSourcesRef.current.top) {
+        try {
+          videoSourcesRef.current.top = await VideoSource.from(
+            memoizedVideoData.topVideo.url
+          );
+          console.log("Top video source loaded");
+        } catch (error) {
+          console.error("Error loading top video source:", error);
+          return;
+        }
+      }
+
+      if (!videoSourcesRef.current.top) {
+        console.log("Top video source not available");
+        return;
+      }
+
+      // Load bottom video source if available
+      if (memoizedVideoData.bottomVideo && !videoSourcesRef.current.bottom) {
+        try {
+          videoSourcesRef.current.bottom = await VideoSource.from(
+            memoizedVideoData.bottomVideo.url
+          );
+          console.log("Bottom video source loaded");
+        } catch (error) {
+          console.error("Error loading bottom video source:", error);
+          // Continue with top video only
+        }
+      }
+
       if (!compositionRef.current) {
         compositionRef.current = new Composition({
           width: 1080,
           height: 1920,
         });
         compositionRef.current.attachPlayer(playerRef.current);
+        console.log("New composition created and attached to player");
       } else {
-        // Clear existing clips
-        compositionRef.current.clear();
+        // Remove all existing video tracks from the composition
+        compositionRef.current.removeTracks(VideoTrack);
+        console.log("All existing video tracks removed from composition");
       }
 
       const composition = compositionRef.current;
 
-      // Add top video
-      if (videoData.videos[0]) {
-        const topSource = await VideoSource.from(videoData.videos[0].url);
-        const topVideo = new VideoClip(topSource, {
-          position: { x: 0, y: 0 },
-          height: 1920 * 0.8,
-          width: 1080,
-          objectFit: "cover",
-        });
+      // Add top video clip
+      const topVideo = new VideoClip(videoSourcesRef.current.top, {
+        position: { x: 0, y: 0 },
+        height: videoSourcesRef.current.bottom ? 1920 * heightRatio : 1920,
+        width: 1080,
+        objectFit: "cover",
+        scaleX: mirrorTop ? -1 : 1,
+      });
 
-        if (videoData.mirrorTop) {
-          topVideo.flip("horizontal");
-        }
+      await composition.add(topVideo);
+      clipCount++;
+      console.log(
+        `Top video clip added to composition. Clip count: ${clipCount}`
+      );
 
-        if (videoData.zoomTop !== 1) {
-          topVideo.scale(videoData.zoomTop);
-        }
+      // Store the top video duration
+      topVideoDurationRef.current = topVideo.duration.time;
 
-        await composition.add(topVideo);
-      }
-
-      // Add bottom video
-      if (videoData.selectedBottomVideo) {
-        const bottomSource = await VideoSource.from(
-          videoData.selectedBottomVideo.url
-        );
-        const bottomVideo = new VideoClip(bottomSource, {
-          //need to pass in some type of position in x,y
-          position: { x: 0, y: 1920 * 0.8 },
-          height: 1920 * 0.2,
+      // Add bottom video clip if available
+      if (videoSourcesRef.current.bottom) {
+        const bottomVideo = new VideoClip(videoSourcesRef.current.bottom, {
+          position: { x: 0, y: 1920 * heightRatio },
+          height: 1920 * (1 - heightRatio),
           width: 1080,
           objectFit: "cover",
           volume: 0,
+          scaleX: mirrorBottom ? -1 : 1,
         });
 
-        if (videoData.mirrorBottom) {
-          bottomVideo.flip("horizontal");
-        }
-
-        if (videoData.zoomBottom !== 1) {
-          bottomVideo.scale(videoData.zoomBottom);
-        }
-
         await composition.add(bottomVideo);
+        clipCount++;
+        console.log(
+          `Bottom video clip added to composition. Clip count: ${clipCount}`
+        );
+      } else {
+        console.log("No bottom video available, using top video only");
       }
 
-      // Update generateState with the current composition
-      setGenerateState((prevState) => ({
-        ...prevState,
-        composition: composition,
-      }));
+      // Set the composition duration to the top video duration
+      setCompositionDuration(composition);
 
-      // Setup timeline
       setupTimeline(composition);
-    }
-  }, [videoData, setGenerateState]);
+      debouncedOnCompositionUpdate(composition);
+      console.log(`Composition updated with ${clipCount} tracks`);
+    }, [
+      memoizedVideoData.topVideo,
+      memoizedVideoData.bottomVideo,
+      memoizedVideoData.zoomTop,
+      memoizedVideoData.zoomBottom,
+      heightRatio,
+      mirrorTop,
+      mirrorBottom,
+      debouncedOnCompositionUpdate,
+      setCompositionDuration,
+    ]);
 
-  useEffect(() => {
-    updateComposition();
-  }, [updateComposition]);
+    useEffect(() => {
+      updateComposition();
+    }, [updateComposition, previewTrigger]);
 
-  const setupTimeline = (composition) => {
-    composition.on("currentframe", (evt) => {
-      const pos = evt.detail / composition.duration.frames;
-      if (cursorRef.current && timelineRef.current) {
-        cursorRef.current.style.left = `${
-          timelineRef.current.clientWidth * pos
-        }px`;
-      }
-    });
+    useEffect(() => {
+      setMirrorTop(videoData?.mirrorTop || false);
+      setMirrorBottom(videoData?.mirrorBottom || false);
+    }, [videoData]);
 
-    if (timelineRef.current) {
-      timelineRef.current.addEventListener("click", (evt) => {
-        const pos = evt.offsetX / timelineRef.current.clientWidth;
-        composition.seek(composition.duration.frames * pos);
-      });
-    }
-  };
+    const setupTimeline = useCallback((composition) => {
+      if (!timelineRef.current) return;
+      const duration = composition.duration;
+      timelineRef.current.style.width = `${duration * 50}px`;
+      console.log("Timeline setup complete");
+    }, []);
 
-  const handlePlay = async () => {
-    if (compositionRef.current) {
-      await compositionRef.current.play();
+    const handlePlay = useCallback(() => {
+      compositionRef.current?.play();
       setIsPlaying(true);
-    }
-  };
+      console.log("Playback started");
+    }, []);
 
-  const handlePause = async () => {
-    if (compositionRef.current) {
-      await compositionRef.current.pause();
+    const handlePause = useCallback(() => {
+      compositionRef.current?.pause();
       setIsPlaying(false);
-    }
-  };
+      console.log("Playback paused");
+    }, []);
 
-  const handleRepeat = async () => {
-    if (compositionRef.current) {
-      await compositionRef.current.seek(0);
-      await compositionRef.current.play();
+    const handleRepeat = useCallback(() => {
+      compositionRef.current?.seek(0);
+      compositionRef.current?.play();
       setIsPlaying(true);
-    }
-  };
+      console.log("Playback repeated");
+    }, []);
 
-  const handleForward = async () => {
-    if (compositionRef.current) {
-      const currentTime = compositionRef.current.currentTime;
-      await compositionRef.current.seek(currentTime + 5);
-    }
-  };
+    const handleForward = useCallback(() => {
+      if (compositionRef.current) {
+        const currentTime = compositionRef.current.currentTime;
+        const duration = compositionRef.current.duration;
+        const newTime = Math.min(currentTime + 5, duration);
+        console.log(`Seeking forward to: ${newTime}`);
+        compositionRef.current.seek(newTime);
+        if (cursorRef.current) {
+          const percentage = (newTime / duration) * 100;
+          cursorRef.current.style.left = `${percentage}%`;
+        }
+      }
+    }, []);
 
-  const handleBackward = async () => {
-    if (compositionRef.current) {
-      const currentTime = compositionRef.current.currentTime;
-      await compositionRef.current.seek(Math.max(currentTime - 5, 0));
-    }
-  };
+    const handleBackward = useCallback(() => {
+      if (compositionRef.current) {
+        const currentTime = compositionRef.current.currentTime;
+        const newTime = Math.max(currentTime - 5, 0);
+        console.log(`Seeking backward to: ${newTime}`);
+        compositionRef.current.seek(newTime);
+        if (cursorRef.current) {
+          const percentage = (newTime / compositionRef.current.duration) * 100;
+          cursorRef.current.style.left = `${percentage}%`;
+        }
+      }
+    }, []);
 
-  const handleScaleChange = (event) => {
-    setScale(parseFloat(event.target.value));
-  };
+    const handleScaleChange = useCallback((e) => {
+      setScale(parseFloat(e.target.value));
+    }, []);
 
-  return (
-    <div className="w-full flex flex-col items-center justify-center mt-16">
-      <div className="flex items-center mb-2">
-        <label htmlFor="scale-slider" className="mr-2 text-sm">
-          Scale:
-        </label>
-        <input
-          id="scale-slider"
-          type="range"
-          min="0.1"
-          max="1"
-          step="0.1"
-          value={scale}
-          onChange={handleScaleChange}
-          className="w-32"
-        />
-        <span className="ml-2 text-sm">{(scale * 100).toFixed(0)}%</span>
-      </div>
-      <div
-        id="player-container"
-        style={{
-          position: "relative",
-          width: `${1080 * scale}px`,
-          height: `${1920 * scale}px`,
-          backgroundColor: "#f3f4f6",
-          overflow: "hidden",
-        }}
-      >
-        <div
-          id="player"
-          ref={playerRef}
-          style={{
-            width: "1080px",
-            height: "1920px",
-            position: "absolute",
-            top: "50%",
-            left: "50%",
-            transform: `translate(-50%, -50%) scale(${scale})`,
-          }}
-        ></div>
-      </div>
-      <div
-        id="timeline"
-        ref={timelineRef}
-        style={{
-          width: "100%",
-          height: "10px",
-          backgroundColor: "#e5e7eb",
-          position: "relative",
-          marginTop: "10px",
-          cursor: "pointer",
-        }}
-      >
-        <div
-          ref={cursorRef}
-          style={{
-            width: "10px",
-            height: "10px",
-            backgroundColor: "#3b82f6",
-            borderRadius: "50%",
-            position: "absolute",
-            top: "0",
-            left: "0",
-            transform: "translateX(-50%)",
-          }}
-        ></div>
-      </div>
-      <div className="mt-4 flex space-x-4">
-        <button
-          onClick={handleBackward}
-          className="px-4 py-2 bg-gray-500 text-white rounded"
-        >
-          -5s
-        </button>
-        {isPlaying ? (
-          <button
-            onClick={handlePause}
-            className="px-4 py-2 bg-blue-500 text-white rounded"
-          >
-            Pause
-          </button>
-        ) : (
-          <button
-            onClick={handlePlay}
-            className="px-4 py-2 bg-blue-500 text-white rounded"
-          >
-            Play
-          </button>
+    const handleHeightRatioChange = useCallback(
+      (e) => {
+        const newRatio = parseFloat(e.target.value);
+        onHeightRatioChange(newRatio);
+      },
+      [onHeightRatioChange]
+    );
+
+    const toggleMirrorTop = useCallback(() => {
+      const newMirrorTop = !mirrorTop;
+      setMirrorTop(newMirrorTop);
+      setVideoData((prevData) => ({ ...prevData, mirrorTop: newMirrorTop }));
+    }, [mirrorTop, setVideoData]);
+
+    const toggleMirrorBottom = useCallback(() => {
+      const newMirrorBottom = !mirrorBottom;
+      setMirrorBottom(newMirrorBottom);
+      setVideoData((prevData) => ({
+        ...prevData,
+        mirrorBottom: newMirrorBottom,
+      }));
+    }, [mirrorBottom, setVideoData]);
+
+    const handleSeek = useCallback((e) => {
+      if (!compositionRef.current || !timelineRef.current) return;
+      const rect = timelineRef.current.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const duration = compositionRef.current.duration;
+      const seekTime = (x / rect.width) * duration;
+      compositionRef.current.seek(seekTime);
+      if (cursorRef.current) {
+        cursorRef.current.style.left = `${x}px`;
+      }
+      console.log(`Seeked to: ${seekTime}`);
+    }, []);
+
+    return (
+      <div className="w-full flex flex-col items-center justify-center mt-16">
+        <div className="flex items-center mb-2">
+          <label htmlFor="scale-slider" className="mr-2 text-sm">
+            Scale:
+          </label>
+          <input
+            id="scale-slider"
+            type="range"
+            min="0.1"
+            max="1"
+            step="0.1"
+            value={scale}
+            onChange={handleScaleChange}
+            className="w-32"
+          />
+          <span className="ml-2 text-sm">{(scale * 100).toFixed(0)}%</span>
+        </div>
+        {memoizedVideoData.bottomVideo && (
+          <div className="flex items-center mb-2">
+            <label htmlFor="height-ratio-slider" className="mr-2 text-sm">
+              Top Video Height:
+            </label>
+            <input
+              id="height-ratio-slider"
+              type="range"
+              min="0.1"
+              max="0.9"
+              step="0.1"
+              value={heightRatio}
+              onChange={handleHeightRatioChange}
+              className="w-32"
+            />
+            <span className="ml-2 text-sm">
+              {(heightRatio * 100).toFixed(0)}%
+            </span>
+          </div>
         )}
-        <button
-          onClick={handleRepeat}
-          className="px-4 py-2 bg-green-500 text-white rounded"
+        <div className="flex items-center mb-2">
+          <button
+            onClick={toggleMirrorTop}
+            className={`px-4 py-2 ${
+              mirrorTop ? "bg-blue-500" : "bg-gray-500"
+            } text-white rounded mr-2`}
+          >
+            Mirror Top
+          </button>
+          <button
+            onClick={toggleMirrorBottom}
+            className={`px-4 py-2 ${
+              mirrorBottom ? "bg-blue-500" : "bg-gray-500"
+            } text-white rounded`}
+          >
+            Mirror Bottom
+          </button>
+        </div>
+        <div
+          id="player-container"
+          style={{
+            position: "relative",
+            width: `${1080 * scale}px`,
+            height: `${1920 * scale}px`,
+            backgroundColor: "#f3f4f6",
+            overflow: "hidden",
+          }}
         >
-          Repeat
-        </button>
-        <button
-          onClick={handleForward}
-          className="px-4 py-2 bg-gray-500 text-white rounded"
+          <div
+            id="player"
+            ref={playerRef}
+            style={{
+              width: "1080px",
+              height: "1920px",
+              position: "absolute",
+              top: "50%",
+              left: "50%",
+              transform: `translate(-50%, -50%) scale(${scale})`,
+            }}
+          ></div>
+        </div>
+        <div
+          id="timeline"
+          ref={timelineRef}
+          style={{
+            width: "100%",
+            height: "10px",
+            backgroundColor: "#e5e7eb",
+            position: "relative",
+            marginTop: "10px",
+            cursor: "pointer",
+          }}
+          onClick={handleSeek}
         >
-          +5s
-        </button>
+          <div
+            ref={cursorRef}
+            style={{
+              width: "10px",
+              height: "10px",
+              backgroundColor: "#3b82f6",
+              borderRadius: "50%",
+              position: "absolute",
+              top: "0",
+              left: "0",
+              transform: "translateX(-50%)",
+            }}
+          ></div>
+        </div>
+        <div className="mt-4 flex space-x-4">
+          <button
+            onClick={handleBackward}
+            className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors duration-200"
+          >
+            -5s
+          </button>
+          {isPlaying ? (
+            <button
+              onClick={handlePause}
+              className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200"
+            >
+              Pause
+            </button>
+          ) : (
+            <button
+              onClick={handlePlay}
+              className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition-colors duration-200"
+            >
+              Play
+            </button>
+          )}
+          <button
+            onClick={handleRepeat}
+            className="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200"
+          >
+            Repeat
+          </button>
+          <button
+            onClick={handleForward}
+            className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors duration-200"
+          >
+            +5s
+          </button>
+        </div>
       </div>
-    </div>
-  );
-};
+    );
+  }
+);
 
 export default CompositionPreview;
