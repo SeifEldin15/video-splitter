@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   FiUpload,
   FiTrash2,
@@ -8,11 +8,9 @@ import {
 } from "react-icons/fi";
 import bottomVideoOptions from "./bottomVideoOptions";
 
-export default function UploadAndCropCleaner({
-  setVideoData,
-  state,
-  setState,
-}) {
+const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
+  console.log("UploadAndCropCleaner rendered");
+
   const [videos, setVideos] = useState(state?.videos || []);
   const [selectedBottomVideo, setSelectedBottomVideo] = useState(
     state?.selectedBottomVideo || bottomVideoOptions[0]
@@ -28,6 +26,7 @@ export default function UploadAndCropCleaner({
   const [zoomBottom, setZoomBottom] = useState(state?.zoomBottom || 1);
 
   const updateState = useCallback(() => {
+    console.log("updateState called");
     const newState = {
       videos,
       selectedBottomVideo,
@@ -52,10 +51,21 @@ export default function UploadAndCropCleaner({
   ]);
 
   useEffect(() => {
+    console.log("UploadAndCropCleaner useEffect triggered");
     updateState();
-  }, [updateState]);
+  }, [
+    videos,
+    selectedBottomVideo,
+    splitPercentage,
+    mirrorTop,
+    mirrorBottom,
+    zoomTop,
+    zoomBottom,
+    updateState,
+  ]);
 
-  const handleVideoUpload = (event) => {
+  const handleVideoUpload = useCallback((event) => {
+    console.log("handleVideoUpload called");
     const file = event.target.files[0];
     if (file) {
       const url = URL.createObjectURL(file);
@@ -70,37 +80,37 @@ export default function UploadAndCropCleaner({
           height: video.videoHeight,
         };
         setVideos([newVideo]);
-        updateState();
       };
     }
-  };
+  }, []);
 
-  const handleRemoveVideo = () => {
+  const handleRemoveVideo = useCallback(() => {
+    console.log("handleRemoveVideo called");
     setVideos([]);
-    updateState();
-  };
+  }, []);
 
-  const handleBottomVideoSelect = (option) => {
+  const handleBottomVideoSelect = useCallback((option) => {
+    console.log("handleBottomVideoSelect called");
     setSelectedBottomVideo(option);
-    updateState();
-  };
+  }, []);
 
-  const handleSplitPercentageChange = (e) => {
+  const handleSplitPercentageChange = useCallback((e) => {
+    console.log("handleSplitPercentageChange called");
     const newPercentage = parseInt(e.target.value);
     setSplitPercentage(newPercentage);
-    updateState();
-  };
+  }, []);
 
-  const handleMirrorToggle = (position) => {
+  const handleMirrorToggle = useCallback((position) => {
+    console.log("handleMirrorToggle called");
     if (position === "top") {
       setMirrorTop((prev) => !prev);
     } else {
       setMirrorBottom((prev) => !prev);
     }
-    updateState();
-  };
+  }, []);
 
-  const handleZoomChange = (position, increase) => {
+  const handleZoomChange = useCallback((position, increase) => {
+    console.log("handleZoomChange called");
     const zoomStep = 0.1;
     if (position === "top") {
       setZoomTop((prevZoom) => {
@@ -117,8 +127,9 @@ export default function UploadAndCropCleaner({
         );
       });
     }
-    updateState();
-  };
+  }, []);
+
+  const memoizedBottomVideoOptions = useMemo(() => bottomVideoOptions, []);
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -130,14 +141,14 @@ export default function UploadAndCropCleaner({
               value={selectedBottomVideo.category}
               onChange={(e) =>
                 handleBottomVideoSelect(
-                  bottomVideoOptions.find(
+                  memoizedBottomVideoOptions.find(
                     (option) => option.category === e.target.value
                   )
                 )
               }
               className="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
             >
-              {bottomVideoOptions.map((option) => (
+              {memoizedBottomVideoOptions.map((option) => (
                 <option key={option.category} value={option.category}>
                   {option.category}
                 </option>
@@ -262,4 +273,6 @@ export default function UploadAndCropCleaner({
       </div>
     </div>
   );
-}
+});
+
+export default UploadAndCropCleaner;
