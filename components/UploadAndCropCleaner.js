@@ -1,61 +1,47 @@
-import React, { useState, useEffect, useCallback } from "react";
-import {
-  FiUpload,
-  FiTrash2,
-  FiRefreshCcw,
-  FiZoomIn,
-  FiZoomOut,
-} from "react-icons/fi";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import { FiUpload, FiTrash2 } from "react-icons/fi";
 import bottomVideoOptions from "./bottomVideoOptions";
 
-export default function UploadAndCropCleaner({
-  setVideoData,
-  state,
-  setState,
-}) {
+const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
+  console.log("UploadAndCropCleaner rendered", { state, setState });
+
   const [videos, setVideos] = useState(state?.videos || []);
   const [selectedBottomVideo, setSelectedBottomVideo] = useState(
     state?.selectedBottomVideo || bottomVideoOptions[0]
   );
-  const [splitPercentage, setSplitPercentage] = useState(
-    state?.splitPercentage || 80
-  );
-  const [mirrorTop, setMirrorTop] = useState(state?.mirrorTop || false);
-  const [mirrorBottom, setMirrorBottom] = useState(
-    state?.mirrorBottom || false
-  );
-  const [zoomTop, setZoomTop] = useState(state?.zoomTop || 1);
-  const [zoomBottom, setZoomBottom] = useState(state?.zoomBottom || 1);
+
+  // Log initial state of selectedBottomVideo
+  useEffect(() => {
+    console.log("Initial selectedBottomVideo:", selectedBottomVideo);
+  }, []);
 
   const updateState = useCallback(() => {
+    console.log("updateState called");
     const newState = {
       videos,
       selectedBottomVideo,
-      splitPercentage,
-      mirrorTop,
-      mirrorBottom,
-      zoomTop,
-      zoomBottom,
     };
-    setState(newState);
-    setVideoData(newState);
-  }, [
-    videos,
-    selectedBottomVideo,
-    splitPercentage,
-    mirrorTop,
-    mirrorBottom,
-    zoomTop,
-    zoomBottom,
-    setState,
-    setVideoData,
-  ]);
+    console.log("New state to be set:", newState);
+    if (typeof setState !== "function") {
+      console.error("setState is not a function", setState);
+      return;
+    }
+    try {
+      setState(newState);
+      setVideoData(newState);
+      console.log("State updated successfully");
+    } catch (error) {
+      console.error("Error updating state:", error);
+    }
+  }, [videos, selectedBottomVideo, setState, setVideoData]);
 
   useEffect(() => {
+    console.log("UploadAndCropCleaner useEffect triggered");
     updateState();
-  }, [updateState]);
+  }, [videos, selectedBottomVideo, updateState]);
 
-  const handleVideoUpload = (event) => {
+  const handleVideoUpload = useCallback((event) => {
+    console.log("handleVideoUpload called");
     const file = event.target.files[0];
     if (file) {
       const url = URL.createObjectURL(file);
@@ -70,55 +56,22 @@ export default function UploadAndCropCleaner({
           height: video.videoHeight,
         };
         setVideos([newVideo]);
-        updateState();
+        console.log("New video set:", newVideo);
       };
     }
-  };
+  }, []);
 
-  const handleRemoveVideo = () => {
+  const handleRemoveVideo = useCallback(() => {
+    console.log("handleRemoveVideo called");
     setVideos([]);
-    updateState();
-  };
+  }, []);
 
-  const handleBottomVideoSelect = (option) => {
+  const handleBottomVideoSelect = useCallback((option) => {
+    console.log("handleBottomVideoSelect called", option);
     setSelectedBottomVideo(option);
-    updateState();
-  };
+  }, []);
 
-  const handleSplitPercentageChange = (e) => {
-    const newPercentage = parseInt(e.target.value);
-    setSplitPercentage(newPercentage);
-    updateState();
-  };
-
-  const handleMirrorToggle = (position) => {
-    if (position === "top") {
-      setMirrorTop((prev) => !prev);
-    } else {
-      setMirrorBottom((prev) => !prev);
-    }
-    updateState();
-  };
-
-  const handleZoomChange = (position, increase) => {
-    const zoomStep = 0.1;
-    if (position === "top") {
-      setZoomTop((prevZoom) => {
-        return Math.max(
-          1,
-          Math.min(3, prevZoom + (increase ? zoomStep : -zoomStep))
-        );
-      });
-    } else {
-      setZoomBottom((prevZoom) => {
-        return Math.max(
-          1,
-          Math.min(3, prevZoom + (increase ? zoomStep : -zoomStep))
-        );
-      });
-    }
-    updateState();
-  };
+  const memoizedBottomVideoOptions = useMemo(() => bottomVideoOptions, []);
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -128,16 +81,16 @@ export default function UploadAndCropCleaner({
             <h3 className="text-lg font-semibold">Select Bottom Video</h3>
             <select
               value={selectedBottomVideo.category}
-              onChange={(e) =>
-                handleBottomVideoSelect(
-                  bottomVideoOptions.find(
-                    (option) => option.category === e.target.value
-                  )
-                )
-              }
+              onChange={(e) => {
+                const newOption = memoizedBottomVideoOptions.find(
+                  (option) => option.category === e.target.value
+                );
+                console.log("New bottom video selected:", newOption);
+                handleBottomVideoSelect(newOption);
+              }}
               className="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"
             >
-              {bottomVideoOptions.map((option) => (
+              {memoizedBottomVideoOptions.map((option) => (
                 <option key={option.category} value={option.category}>
                   {option.category}
                 </option>
@@ -177,89 +130,10 @@ export default function UploadAndCropCleaner({
               </div>
             </div>
           </div>
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Split Percentage</h3>
-            <div className="flex items-center space-x-4">
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={splitPercentage}
-                onChange={handleSplitPercentageChange}
-                className="w-full"
-              />
-              <span>{splitPercentage}%</span>
-            </div>
-          </div>
-          <div className="space-y-4">
-            <h3 className="text-lg font-semibold">Video Effects</h3>
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <h4 className="text-md font-medium mb-2">Top Video</h4>
-                <button
-                  onClick={() => handleMirrorToggle("top")}
-                  className={`px-4 py-2 ${
-                    mirrorTop ? "bg-blue-500" : "bg-gray-300"
-                  } text-white rounded mr-2 mb-2`}
-                >
-                  <FiRefreshCcw className="inline mr-2" />
-                  Mirror
-                </button>
-                <div className="flex items-center space-x-2 mb-2">
-                  <button
-                    onClick={() => handleZoomChange("top", true)}
-                    className="px-4 py-2 bg-gray-300 text-white rounded"
-                  >
-                    <FiZoomIn className="inline mr-2" />
-                    Zoom In
-                  </button>
-                  <span className="text-white">
-                    Zoom: {zoomTop.toFixed(1)}x
-                  </span>
-                  <button
-                    onClick={() => handleZoomChange("top", false)}
-                    className="px-4 py-2 bg-gray-300 text-white rounded"
-                  >
-                    <FiZoomOut className="inline mr-2" />
-                    Zoom Out
-                  </button>
-                </div>
-              </div>
-              <div>
-                <h4 className="text-md font-medium mb-2">Bottom Video</h4>
-                <button
-                  onClick={() => handleMirrorToggle("bottom")}
-                  className={`px-4 py-2 ${
-                    mirrorBottom ? "bg-blue-500" : "bg-gray-300"
-                  } text-white rounded mr-2 mb-2`}
-                >
-                  <FiRefreshCcw className="inline mr-2" />
-                  Mirror
-                </button>
-                <div className="flex items-center space-x-2 mb-2">
-                  <button
-                    onClick={() => handleZoomChange("bottom", true)}
-                    className="px-4 py-2 bg-gray-300 text-white rounded"
-                  >
-                    <FiZoomIn className="inline mr-2" />
-                    Zoom In
-                  </button>
-                  <span className="text-white">
-                    Zoom: {zoomBottom.toFixed(1)}x
-                  </span>
-                  <button
-                    onClick={() => handleZoomChange("bottom", false)}
-                    className="px-4 py-2 bg-gray-300 text-white rounded"
-                  >
-                    <FiZoomOut className="inline mr-2" />
-                    Zoom Out
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>
   );
-}
+});
+
+export default UploadAndCropCleaner;
