@@ -7,31 +7,7 @@ import { MyComposition2 } from './MyComposition2';
 import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
-const PrevArrow = (props) => {
-  const { className, style, onClick } = props;
-  return (
-    <div
-      className={`${className} z-10`}
-      style={{ ...style, display: 'block', left: '10px' }}
-      onClick={onClick}
-    >
-      {/* <FiChevronLeft className="text-white text-2xl" /> */}
-    </div>
-  );
-};
 
-const NextArrow = (props) => {
-  const { className, style, onClick } = props;
-  return (
-    <div
-      className={`${className} z-10`}
-      style={{ ...style, display: 'block', right: '10px' }}
-      onClick={onClick}
-    >
-      {/* <FiChevronRight className="text-white text-2xl" /> */}
-    </div>
-  );
-};
 const CustomArrow = ({ direction, onClick }) => {
   const isLeft = direction === 'left';
   return (
@@ -167,10 +143,20 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     if (type === 'single') {
       setJoinType(null);
     }
+    // Clear previously uploaded videos when changing video type
+    setVideos([]);
+    setCrops({});
+    setSelectedPreset(null);
   };
 
+
+  
   const handleJoinTypeSelect = (type) => {
     setJoinType(type);
+    // Clear previously uploaded videos when changing join type
+    setVideos([]);
+    setCrops({});
+    setSelectedPreset(null);
   };
 
   const handleAspectRatioChange = (ratio) => {
@@ -270,6 +256,13 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   const prevStep = () => {
     setStep(step - 1);
     
+    // Clear videos and related data if going back to step 2 or earlier
+    if (step <= 3) {
+      setVideos([]);
+      setCrops({});
+      setSelectedPreset(null);
+    }
+    
     window.scrollTo(0, 0);
     
     const scrollableContainers = document.querySelectorAll('.custom-scroll');
@@ -277,6 +270,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       container.scrollTop = 0;
     });
   };
+
   const isNextButtonEnabled = () => {
     if (step === 4) {
       if (videoType === 'single') {
@@ -573,13 +567,13 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
 
   return (
     <>
-      {renderStepIndicator()}
+{renderStepIndicator()}
       <div className="max-w-4xl mx-auto px-4">
         <div className="rounded-lg p-4 md:p-8 custom-border">
           {renderStep()}
         </div>
-        <div className={`mt-4 flex justify-between ${step === 5 ? ' lg:w-[57%] md:w-[57%]' : ''}`}>
-        {step > 1 && (
+        <div className={`mt-4 flex justify-between ${step === 5 ? ' lg:w-[59%] md:w-[59%]' : ''}`}>
+          {step > 1 && (
             <button
               onClick={prevStep}
               className="px-4 py-2 md:px-6 md:py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-200 text-sm md:text-base"
@@ -609,18 +603,17 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           )}
         </div>
         <div 
-        id="step-for-preview" 
-        data-join-type={joinType} 
-        data-video-type={videoType}
-        className="hidden"
-      >
-        {JSON.stringify({joinType, videoType})}
-      </div>
+          id="step-for-preview" 
+          data-join-type={joinType} 
+          data-video-type={videoType}
+          className="hidden"
+        >
+          {JSON.stringify({joinType, videoType})}
+        </div>
       </div>
     </>
   );
 }
-
 
 const stepLabels = {
   1: 'Video Type',
