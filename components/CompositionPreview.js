@@ -66,9 +66,42 @@ const CompositionPreview = React.memo(
 
     const updateComposition = useCallback(async () => {
       console.log("Updating composition...");
-      if (!playerRef.current || !videoSourcesRef.current.top) {
-        console.log("Player or top video source not ready");
+      if (!playerRef.current) {
+        console.log("Player not ready");
         return;
+      }
+
+      let clipCount = 0;
+
+      // Load top video source
+      if (memoizedVideoData.topVideo && !videoSourcesRef.current.top) {
+        try {
+          videoSourcesRef.current.top = await VideoSource.from(
+            memoizedVideoData.topVideo.url
+          );
+          console.log("Top video source loaded");
+        } catch (error) {
+          console.error("Error loading top video source:", error);
+          return;
+        }
+      }
+
+      if (!videoSourcesRef.current.top) {
+        console.log("Top video source not available");
+        return;
+      }
+
+      // Load bottom video source if available
+      if (memoizedVideoData.bottomVideo && !videoSourcesRef.current.bottom) {
+        try {
+          videoSourcesRef.current.bottom = await VideoSource.from(
+            memoizedVideoData.bottomVideo.url
+          );
+          console.log("Bottom video source loaded");
+        } catch (error) {
+          console.error("Error loading bottom video source:", error);
+          // Continue with top video only
+        }
       }
 
       if (!compositionRef.current) {
@@ -89,14 +122,17 @@ const CompositionPreview = React.memo(
       // Add top video clip
       const topVideo = new VideoClip(videoSourcesRef.current.top, {
         position: { x: 0, y: 0 },
-        height: 1920 * heightRatio,
+        height: videoSourcesRef.current.bottom ? 1920 * heightRatio : 1920,
         width: 1080,
         objectFit: "cover",
         scaleX: mirrorTop ? -1 : 1,
       });
 
       await composition.add(topVideo);
-      console.log("Top video clip added to composition");
+      clipCount++;
+      console.log(
+        `Top video clip added to composition. Clip count: ${clipCount}`
+      );
 
       // Store the top video duration
       topVideoDurationRef.current = topVideo.duration.time;
@@ -113,11 +149,12 @@ const CompositionPreview = React.memo(
         });
 
         await composition.add(bottomVideo);
-        console.log("Bottom video clip added to composition");
+        clipCount++;
+        console.log(
+          `Bottom video clip added to composition. Clip count: ${clipCount}`
+        );
       } else {
-        // Adjust top video height if no bottom video
-        topVideo.height = 1920;
-        console.log("Top video height adjusted (no bottom video)");
+        console.log("No bottom video available, using top video only");
       }
 
       // Set the composition duration to the top video duration
@@ -125,8 +162,10 @@ const CompositionPreview = React.memo(
 
       setupTimeline(composition);
       debouncedOnCompositionUpdate(composition);
-      console.log("Composition update complete");
+      console.log(`Composition updated with ${clipCount} tracks`);
     }, [
+      memoizedVideoData.topVideo,
+      memoizedVideoData.bottomVideo,
       memoizedVideoData.zoomTop,
       memoizedVideoData.zoomBottom,
       heightRatio,
@@ -136,36 +175,14 @@ const CompositionPreview = React.memo(
       setCompositionDuration,
     ]);
 
-    const loadVideoSources = useCallback(async () => {
-      console.log("Loading video sources...");
-      if (memoizedVideoData.topVideo && !videoSourcesRef.current.top) {
-        videoSourcesRef.current.top = await VideoSource.from(
-          memoizedVideoData.topVideo.url
-        );
-        console.log("Top video source loaded");
-      }
-      if (memoizedVideoData.bottomVideo && !videoSourcesRef.current.bottom) {
-        videoSourcesRef.current.bottom = await VideoSource.from(
-          memoizedVideoData.bottomVideo.url
-        );
-        console.log("Bottom video source loaded");
-      }
-      updateComposition();
-    }, [
-      memoizedVideoData.topVideo,
-      memoizedVideoData.bottomVideo,
-      updateComposition,
-    ]);
-
     useEffect(() => {
-      loadVideoSources();
-    }, [loadVideoSources, previewTrigger]);
+      updateComposition();
+    }, [updateComposition, previewTrigger]);
 
     useEffect(() => {
       setMirrorTop(videoData?.mirrorTop || false);
       setMirrorBottom(videoData?.mirrorBottom || false);
-      updateComposition();
-    }, [videoData, updateComposition, previewTrigger, heightRatio]);
+    }, [videoData]);
 
     const setupTimeline = useCallback((composition) => {
       if (!timelineRef.current) return;

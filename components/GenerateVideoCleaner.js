@@ -8,11 +8,6 @@ import React, {
 import { FiDownload, FiShare2, FiSettings, FiX } from "react-icons/fi";
 import { Encoder } from "@diffusionstudio/core";
 
-// Browser compatibility fallback for showSaveFilePicker
-if (!("showSaveFilePicker" in window)) {
-  Object.assign(window, { showSaveFilePicker: async () => undefined });
-}
-
 const GenerateVideoCleaner = React.memo(
   ({ generateState, setGenerateState }) => {
     const [isGenerating, setIsGenerating] = useState(false);
