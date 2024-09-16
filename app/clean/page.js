@@ -97,7 +97,7 @@ export default function CleanerEditor() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8 pb-24">
       <div className="max-w-7xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
         <div className="p-8">
           <div className="mb-12">
@@ -157,9 +157,10 @@ export default function CleanerEditor() {
                     </span>
                   </button>
                 </div>
-                <div className="h-[600px]">
+                <div className="min-h-[400px]">
                   <MemoizedCompositionPreview
                     videoData={videoData}
+                    setVideoData={setVideoData}
                     generateState={memoizedGenerateState}
                     heightRatio={heightRatio}
                     onHeightRatioChange={handleHeightRatioChange}

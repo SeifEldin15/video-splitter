@@ -6,28 +6,31 @@ import React, {
   useEffect,
 } from "react";
 import { FiDownload, FiShare2, FiSettings, FiX } from "react-icons/fi";
-import { WebcodecsEncoder } from "@diffusionstudio/core";
+import { Encoder } from "@diffusionstudio/core";
+
+// Browser compatibility fallback for showSaveFilePicker
+if (!("showSaveFilePicker" in window)) {
+  Object.assign(window, { showSaveFilePicker: async () => undefined });
+}
 
 const GenerateVideoCleaner = React.memo(
   ({ generateState, setGenerateState }) => {
     const [isGenerating, setIsGenerating] = useState(false);
     const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
-    const [videoQuality, setVideoQuality] = useState("high");
+    const [videoQuality, setVideoQuality] = useState("normal");
     const [fps, setFps] = useState(30);
     const [progress, setProgress] = useState(0);
     const [error, setError] = useState(null);
     const encoderRef = useRef(null);
 
-    // Log when generateState changes
     useEffect(() => {
       console.log("GenerateVideoCleaner: generateState updated", generateState);
     }, [generateState]);
 
     const qualitySettings = useMemo(
       () => ({
-        low: { resolution: 0.5, videoBitrate: 1e6 },
-        medium: { resolution: 0.75, videoBitrate: 5e6 },
-        high: { resolution: 1, videoBitrate: 10e6 },
+        normal: { resolution: 1, videoBitrate: 10e6 },
+        "4k": { resolution: 2, videoBitrate: 20e6 },
       }),
       []
     );
@@ -46,10 +49,9 @@ const GenerateVideoCleaner = React.memo(
           );
         }
 
-        encoderRef.current = new WebcodecsEncoder(composition, {
+        encoderRef.current = new Encoder(composition, {
           ...qualitySettings[videoQuality],
           fps: fps,
-          debug: true,
         });
 
         encoderRef.current.on("render", (event) => {
@@ -67,7 +69,7 @@ const GenerateVideoCleaner = React.memo(
           ],
         });
 
-        await encoderRef.current.export(fileHandle);
+        await encoderRef.current.render(fileHandle);
         setIsGenerating(false);
         setProgress(100);
         setGeneratedVideoUrl(URL.createObjectURL(await fileHandle.getFile()));
@@ -113,7 +115,6 @@ const GenerateVideoCleaner = React.memo(
       }
     }, [generatedVideoUrl]);
 
-    // Memoize the video settings section
     const videoSettingsSection = useMemo(
       () => (
         <div className="p-6 rounded-lg custom-border">
@@ -128,9 +129,8 @@ const GenerateVideoCleaner = React.memo(
                 onChange={handleVideoQualityChange}
                 className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
               >
-                <option value="low">Low (480p)</option>
-                <option value="medium">Medium (720p)</option>
-                <option value="high">High (1080p)</option>
+                <option value="normal">Normal (1080p)</option>
+                <option value="4k">4K</option>
               </select>
             </div>
             <div>
