@@ -42,9 +42,9 @@ export default function FFmpegGenerator({
   const loadFont = async () => {
     if (!fontLoaded.current) {
       try {
-        const fontResponse = await fetch('/tahoma.ttf');
+        const fontResponse = await fetch('/fonts/tahoma.ttf');
         if (!fontResponse.ok) {
-          throw new Error('Failed to fetch font from /tahoma.ttf');
+          throw new Error('Failed to fetch font from /fonts/tahoma.ttf');
         }
         const fontArrayBuffer = await fontResponse.arrayBuffer();
         const fontData = new Uint8Array(fontArrayBuffer);
