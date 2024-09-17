@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft, FiList, FiEye, FiEyeOff, FiEdit } from 'react-icons/fi';
+import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft, FiList, FiEye, FiEyeOff, FiEdit, FiRotateCcw } from 'react-icons/fi';
 import axios from 'axios';
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
@@ -13,6 +13,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
   const [parsedSubtitles, setParsedSubtitles] = useState(state?.parsedSubtitles || []);
   const [showTiming, setShowTiming] = useState(true);
   const [rawTranscript, setRawTranscript] = useState(state?.rawTranscript || null);
+  const [originalTranscript, setOriginalTranscript] = useState(null);
 
   const videoType = videoData?.videoType || 'single';
   const joinType = videoData?.joinType || null;
@@ -134,7 +135,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         }
         console.log('Transcription status:', transcript.status);
       }
-
+      setOriginalTranscript(transcript); // Store the original transcript
       setRawTranscript(transcript);
       updateSubtitles();
 
@@ -146,6 +147,12 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     }
   };
 
+  const handleRevertToOriginal = () => {
+    if (originalTranscript) {
+      setRawTranscript(originalTranscript);
+      updateSubtitles();
+    }
+  };
   const updateSubtitles = () => {
     if (!rawTranscript) return;
 
@@ -529,26 +536,36 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       )}
 
 {parsedSubtitles.length > 0 && (
-        <div className=" rounded-lg overflow-hidden">
+        <div className="rounded-lg overflow-hidden">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xl font-semibold text-white">Edit Subtitles</h3>
-              <button
-                onClick={() => setShowTiming(!showTiming)}
-                className="flex items-center px-3 py-1 text-sm font-medium text-blue-400 border border-blue-400 rounded-md hover:bg-blue-400 hover:text-white transition-colors duration-200"
-              >
-                {showTiming ? (
-                  <>
-                    <FiEyeOff className="mr-2" />
-                    Hide Timing
-                  </>
-                ) : (
-                  <>
-                    <FiEye className="mr-2" />
-                    Show Timing
-                  </>
-                )}
-              </button>
+              <div className="flex space-x-2">
+                <button
+                  onClick={() => setShowTiming(!showTiming)}
+                  className="flex items-center px-3 py-1 text-sm font-medium text-blue-400 border border-blue-400 rounded-md hover:bg-blue-400 hover:text-white transition-colors duration-200"
+                >
+                  {showTiming ? (
+                    <>
+                      <FiEyeOff className="mr-2" />
+                      Hide Timing
+                    </>
+                  ) : (
+                    <>
+                      <FiEye className="mr-2" />
+                      Show Timing
+                    </>
+                  )}
+                </button>
+                <button
+                  onClick={handleRevertToOriginal}
+                  disabled={!originalTranscript}
+                  className="flex items-center px-3 py-1 text-sm font-medium text-green-400 border border-green-400 rounded-md hover:bg-green-400 hover:text-white transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <FiRotateCcw className="mr-2" />
+                  Revert to Original
+                </button>
+              </div>
             </div>
             <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
               {parsedSubtitles.map((subtitle, index) => (

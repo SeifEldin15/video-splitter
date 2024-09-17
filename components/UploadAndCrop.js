@@ -536,10 +536,10 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     return (
       <div className="mt-8 space-y-4">
         <h3 className="text-lg font-semibold p-2">Crop Video</h3>
-        <div className="responsive-grid2">
+        <div className="responsive-grid2 ">
           {videos.map((video, index) => (
-            <div key={index} className="custom-border rounded-lg p-4 flex justify-center items-center ">
-              <div className="relative w-full aspect-video">
+            <div key={index} className=" rounded-lg p-4 flex justify-center items-center  h-full  custom-color2	">
+              <div className="relative w-full aspect-video ">
                 <ReactCrop
                   crop={crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 }}
                   onChange={(_, percentCrop) => handleCropChange(percentCrop, video.position)}
@@ -598,7 +598,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
               className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
             >
               Generate Video &nbsp;
-              <FiCheck className="inline mr-2" />
+              {/* <FiCheck className="inline mr-2" /> */}
             </button>
           )}
         </div>
