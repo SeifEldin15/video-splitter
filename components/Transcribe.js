@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft, FiList, FiEye, FiEyeOff, FiEdit } from 'react-icons/fi';
+import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft, FiList, FiEye, FiEyeOff, FiEdit, FiRotateCcw } from 'react-icons/fi';
 import axios from 'axios';
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
@@ -12,6 +12,8 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
   const [selectedVideo, setSelectedVideo] = useState(state?.selectedVideo || null);
   const [parsedSubtitles, setParsedSubtitles] = useState(state?.parsedSubtitles || []);
   const [showTiming, setShowTiming] = useState(true);
+  const [rawTranscript, setRawTranscript] = useState(state?.rawTranscript || null);
+  const [originalTranscript, setOriginalTranscript] = useState(null);
 
   const videoType = videoData?.videoType || 'single';
   const joinType = videoData?.joinType || null;
@@ -34,8 +36,15 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       isTranscribing,
       selectedVideo,
       parsedSubtitles,
+      rawTranscript,
     });
-  }, [transcriptionMethod, transcriptionType, chunkLength, srtFile, srtContent, isTranscribing, selectedVideo, parsedSubtitles, setState]);
+  }, [transcriptionMethod, transcriptionType, chunkLength, srtFile, srtContent, isTranscribing, selectedVideo, parsedSubtitles, rawTranscript, setState]);
+
+  useEffect(() => {
+    if (rawTranscript) {
+      updateSubtitles();
+    }
+  }, [transcriptionType, chunkLength, rawTranscript]);
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
@@ -126,29 +135,10 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         }
         console.log('Transcription status:', transcript.status);
       }
+      setOriginalTranscript(transcript); // Store the original transcript
+      setRawTranscript(transcript);
+      updateSubtitles();
 
-      if (transcriptionType === 'word') {
-        const wordSubtitles = transcript.words.map((word, index) => ({
-          start: word.start / 1000,
-          end: word.end / 1000,
-          text: word.text
-        }));
-        setParsedSubtitles(wordSubtitles);
-        setSubtitles(wordSubtitles);
-        setSrtContent(generateSRT(wordSubtitles));
-      } else if (transcriptionType === 'chunk') {
-        const chunkSubtitles = createChunkedSubtitles(transcript.words, chunkLength);
-        setParsedSubtitles(chunkSubtitles);
-        setSubtitles(chunkSubtitles);
-        setSrtContent(generateSRT(chunkSubtitles));
-      } else {
-        const srtResponse = await axios.get(`https://api.assemblyai.com/v2/transcript/${transcriptId}/srt`, {
-          headers: {
-            'Authorization': process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
-          },
-        });
-        setSrtContent(srtResponse.data);
-      }
     } catch (error) {
       console.error('Error transcribing video:', error);
       alert(`Error transcribing video: ${error.message}`);
@@ -157,18 +147,53 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     }
   };
 
-  const createChunkedSubtitles = (words, chunkSize) => {
+  const handleRevertToOriginal = () => {
+    if (originalTranscript) {
+      setRawTranscript(originalTranscript);
+      updateSubtitles();
+    }
+  };
+  const updateSubtitles = () => {
+    if (!rawTranscript) return;
+
+    let newSubtitles;
+    if (transcriptionType === 'word') {
+      newSubtitles = rawTranscript.words.map((word) => ({
+        start: word.start / 1000,
+        end: word.end / 1000,
+        text: word.text
+      }));
+    } else if (transcriptionType === 'chunk') {
+      newSubtitles = createChunkedSubtitles(rawTranscript.words, chunkLength);
+    } else {
+      // Sentence-based
+      newSubtitles = rawTranscript.utterances.map((utterance) => ({
+        start: utterance.start / 1000,
+        end: utterance.end / 1000,
+        text: utterance.text
+      }));
+    }
+
+    setParsedSubtitles(newSubtitles);
+    setSubtitles(newSubtitles);
+    setSrtContent(generateSRT(newSubtitles));
+  };
+
+  function createChunkedSubtitles(words, chunkSize) {
     const chunks = [];
     for (let i = 0; i < words.length; i += chunkSize) {
       const chunk = words.slice(i, i + chunkSize);
-      chunks.push({
-        start: chunk[0].start / 1000,
-        end: chunk[chunk.length - 1].end / 1000,
-        text: chunk.map(word => word.text).join(' ')
-      });
+      if (chunk.length > 0 && chunk[0].start !== undefined && chunk[chunk.length - 1].end !== undefined) {
+        chunks.push({
+          start: chunk[0].start / 1000,
+          end: chunk[chunk.length - 1].end / 1000,
+          text: chunk.map(word => word.text).join(' ')
+        });
+      }
     }
     return chunks;
-  };
+  }
+  
 
   const handleSubtitleChange = (index, newText) => {
     const updatedSubtitles = [...parsedSubtitles];
@@ -406,7 +431,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                   </label>
                   <p className="pl-1">or drag and drop</p>
                 </div>
-                <p className="text-sm	 ">{srtFile?.name || 'SRT file up to 10MB'}</p>
+                <p className="text-sm	 text-blue-500 hover:text-blue-400">{srtFile?.name || 'SRT file up to 10MB'}</p>
               </div>
             </div>
           </div>
@@ -452,8 +477,8 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         </div>
       )}
 
-      {transcriptionMethod === 'transcribe' && (
-        <div className=" rounded-lg overflow-hidden">
+{transcriptionMethod === 'transcribe' && (
+        <div className="rounded-lg overflow-hidden">
           <div className="p-6">
             <h3 className="text-xl font-semibold text-white mb-4">Transcription Type</h3>
             <div className="flex flex-col lg:flex-row gap-4">
@@ -511,26 +536,36 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       )}
 
 {parsedSubtitles.length > 0 && (
-        <div className=" rounded-lg overflow-hidden">
+        <div className="rounded-lg overflow-hidden">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
               <h3 className="text-xl font-semibold text-white">Edit Subtitles</h3>
-              <button
-                onClick={() => setShowTiming(!showTiming)}
-                className="flex items-center px-3 py-1 text-sm font-medium text-blue-400 border border-blue-400 rounded-md hover:bg-blue-400 hover:text-white transition-colors duration-200"
-              >
-                {showTiming ? (
-                  <>
-                    <FiEyeOff className="mr-2" />
-                    Hide Timing
-                  </>
-                ) : (
-                  <>
-                    <FiEye className="mr-2" />
-                    Show Timing
-                  </>
-                )}
-              </button>
+              <div className="flex space-x-2">
+                <button
+                  onClick={() => setShowTiming(!showTiming)}
+                  className="flex items-center px-3 py-1 text-sm font-medium text-blue-400 border border-blue-400 rounded-md hover:bg-blue-400 hover:text-white transition-colors duration-200"
+                >
+                  {showTiming ? (
+                    <>
+                      <FiEyeOff className="mr-2" />
+                      Hide Timing
+                    </>
+                  ) : (
+                    <>
+                      <FiEye className="mr-2" />
+                      Show Timing
+                    </>
+                  )}
+                </button>
+                <button
+                  onClick={handleRevertToOriginal}
+                  disabled={!originalTranscript}
+                  className="flex items-center px-3 py-1 text-sm font-medium text-green-400 border border-green-400 rounded-md hover:bg-green-400 hover:text-white transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  <FiRotateCcw className="mr-2" />
+                  Revert to Original
+                </button>
+              </div>
             </div>
             <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
               {parsedSubtitles.map((subtitle, index) => (
