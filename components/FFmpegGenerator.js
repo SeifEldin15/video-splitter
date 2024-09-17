@@ -41,14 +41,20 @@ export default function FFmpegGenerator({
 
   const loadFont = async () => {
     if (!fontLoaded.current) {
-      const fontResponse = await fetch('/tahoma.ttf');
-      if (!fontResponse.ok) {
-        throw new Error('Failed to fetch font from /tahoma.ttf');
+      try {
+        const fontResponse = await fetch('/tahoma.ttf');
+        if (!fontResponse.ok) {
+          throw new Error('Failed to fetch font from /tahoma.ttf');
+        }
+        const fontArrayBuffer = await fontResponse.arrayBuffer();
+        const fontData = new Uint8Array(fontArrayBuffer);
+        ffmpeg.current.FS('writeFile', 'tahoma.ttf', fontData);
+        fontLoaded.current = true;
+      } catch (err) {
+        console.error('Error loading font:', err);
+        setError('Failed to load the required font for video generation.');
+        throw err;
       }
-      const fontArrayBuffer = await fontResponse.arrayBuffer();
-      const fontData = new Uint8Array(fontArrayBuffer);
-      ffmpeg.current.FS('writeFile', 'tahoma.ttf', fontData);
-      fontLoaded.current = true;
     }
   };
 
