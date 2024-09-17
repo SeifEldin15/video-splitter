@@ -522,8 +522,7 @@ export default function MegaEditor() {
                   </h2>
                   <div className="phone-frame">
                     <div className="screen">
-                      <div className="notch"></div>
-                      <div className="content">{renderPreviewContent()}</div>
+                      <div className="content custom-color2">{renderPreviewContent()}</div>
                     </div>
                   </div>
                   <div className="credit-info custom-border">
