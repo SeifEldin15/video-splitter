@@ -25,7 +25,7 @@ export default function FFmpegGenerator({
         log: true,
         corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js', // Use latest version
         wasmPath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
-        workerPath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.worker.js',
+        worker: false,
         progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
       });
       try {
@@ -41,14 +41,20 @@ export default function FFmpegGenerator({
 
   const loadFont = async () => {
     if (!fontLoaded.current) {
-      const fontResponse = await fetch('/tahoma.ttf');
-      if (!fontResponse.ok) {
-        throw new Error('Failed to fetch font from /tahoma.ttf');
+      try {
+        const fontResponse = await fetch('/fonts/tahoma.ttf');
+        if (!fontResponse.ok) {
+          throw new Error('Failed to fetch font from /fonts/tahoma.ttf');
+        }
+        const fontArrayBuffer = await fontResponse.arrayBuffer();
+        const fontData = new Uint8Array(fontArrayBuffer);
+        ffmpeg.current.FS('writeFile', 'tahoma.ttf', fontData);
+        fontLoaded.current = true;
+      } catch (err) {
+        console.error('Error loading font:', err);
+        setError('Failed to load the required font for video generation.');
+        throw err;
       }
-      const fontArrayBuffer = await fontResponse.arrayBuffer();
-      const fontData = new Uint8Array(fontArrayBuffer);
-      ffmpeg.current.FS('writeFile', 'tahoma.ttf', fontData);
-      fontLoaded.current = true;
     }
   };
 
@@ -121,13 +127,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         })(),
       ]);
 
-      // Construct filter_complex with cropping
+      // Construct filter_complex with consistent scaling
       let filterComplex = '';
       const inputs = videoData.videos.length;
       const cropFilters = [];
       const scaledInputs = [];
+      const fixedWidth = 720; // Fixed width for consistency
 
-      // Iterate over each video to apply cropping
+      // Iterate over each video to apply cropping and scaling
       for (let i = 0; i < inputs; i++) {
         const video = videoData.videos[i];
         const crop = video.crop || { width: 100, height: 100, x: 0, y: 0 };
@@ -144,10 +151,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         const croppedLabel = `cropped${i}`;
         cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
 
-        // Define scaling if necessary (e.g., to maintain consistent dimensions)
-        // Here, scaling is optional based on your requirements
-        // For demonstration, we'll scale cropped videos to have height 720 while maintaining aspect ratio
-        scaledInputs.push(`[${croppedLabel}]scale=-2:720[scaled${i}]`);
+        // Define scaling with fixed width while maintaining aspect ratio
+        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`);
       }
 
       // Combine crop and scale filters with semicolons to separate filter chains
