@@ -112,8 +112,8 @@ export default function MegaEditor() {
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: '64px', // Increased from the default (usually 24px)
-    verticalPosition: 50, // Add this line for the new slider
+    fontSize: 64, // Changed from '64px' to 64 (number)
+    verticalPosition: 50,
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
@@ -133,6 +133,9 @@ export default function MegaEditor() {
   }, []);
 
   const [isGenerated, setIsGenerated] = useState(false);
+
+  // Function to scale font size
+  const scaleFontSize = (size) => size * 3;
 
   const renderPreviewContent = () => {
     useEffect(() => {
@@ -170,7 +173,10 @@ export default function MegaEditor() {
           inputProps={{
             videoData,
             subtitles,
-            subtitleStyle,
+            subtitleStyle: {
+              ...subtitleStyle,
+              fontSize: scaleFontSize(subtitleStyle.fontSize), // Apply scaling here
+            },
             audioSettings,
           }}
           controls
@@ -345,7 +351,10 @@ export default function MegaEditor() {
                   inputProps={{
                     videoData,
                     subtitles,
-                    subtitleStyle,
+                    subtitleStyle: {
+                      ...subtitleStyle,
+                      fontSize: scaleFontSize(subtitleStyle.fontSize), // Apply scaling here
+                    },
                     audioSettings,
                   }}
                   controls
