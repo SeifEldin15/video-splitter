@@ -34,6 +34,7 @@ const CompositionPreview = React.memo(
     const [mirrorBottom, setMirrorBottom] = useState(
       videoData?.mirrorBottom || false
     );
+    const [isCompositionReady, setIsCompositionReady] = useState(false);
 
     const memoizedVideoData = useMemo(
       () => ({
@@ -57,7 +58,7 @@ const CompositionPreview = React.memo(
 
     const setCompositionDuration = useCallback((composition) => {
       if (topVideoDurationRef.current) {
-        composition.duration.time = topVideoDurationRef.current;
+        composition.duration = topVideoDurationRef.current;
         console.log(
           `Composition duration set to: ${topVideoDurationRef.current}ms`
         );
@@ -125,7 +126,6 @@ const CompositionPreview = React.memo(
         height: videoSourcesRef.current.bottom ? 1920 * heightRatio : 1920,
         width: 1080,
         objectFit: "cover",
-        scaleX: mirrorTop ? -1 : 1,
       });
 
       await composition.add(topVideo);
@@ -135,7 +135,7 @@ const CompositionPreview = React.memo(
       );
 
       // Store the top video duration
-      topVideoDurationRef.current = topVideo.duration.time;
+      topVideoDurationRef.current = topVideo.duration;
 
       // Add bottom video clip if available
       if (videoSourcesRef.current.bottom) {
@@ -145,6 +145,7 @@ const CompositionPreview = React.memo(
           width: 1080,
           objectFit: "cover",
           volume: 0,
+          //offset: 30 * 5, fps 30, 5 seconds
           scaleX: mirrorBottom ? -1 : 1,
         });
 
@@ -163,6 +164,7 @@ const CompositionPreview = React.memo(
       setupTimeline(composition);
       debouncedOnCompositionUpdate(composition);
       console.log(`Composition updated with ${clipCount} tracks`);
+      setIsCompositionReady(true);
     }, [
       memoizedVideoData.topVideo,
       memoizedVideoData.bottomVideo,
@@ -186,56 +188,105 @@ const CompositionPreview = React.memo(
 
     const setupTimeline = useCallback((composition) => {
       if (!timelineRef.current) return;
-      const duration = composition.duration;
-      timelineRef.current.style.width = `${duration * 50}px`;
+      const duration = composition.time().duration;
+      timelineRef.current.style.width = `${duration * 0.05}px`;
       console.log("Timeline setup complete");
     }, []);
 
     const handlePlay = useCallback(() => {
+      if (!isCompositionReady) {
+        console.log("Composition not ready for playback");
+        return;
+      }
       compositionRef.current?.play();
       setIsPlaying(true);
       console.log("Playback started");
-    }, []);
+    }, [isCompositionReady]);
 
     const handlePause = useCallback(() => {
+      if (!isCompositionReady) {
+        console.log("Composition not ready for pause");
+        return;
+      }
       compositionRef.current?.pause();
       setIsPlaying(false);
       console.log("Playback paused");
-    }, []);
+    }, [isCompositionReady]);
 
     const handleRepeat = useCallback(() => {
+      if (!isCompositionReady) {
+        console.log("Composition not ready for repeat");
+        return;
+      }
       compositionRef.current?.seek(0);
       compositionRef.current?.play();
       setIsPlaying(true);
+
+      // Reset the timeline cursor position
+      if (cursorRef.current) {
+        cursorRef.current.style.left = "0%";
+      }
+
       console.log("Playback repeated");
-    }, []);
+    }, [isCompositionReady]);
+
+    const seekAndPlay = useCallback(
+      (newFrame) => {
+        if (!compositionRef.current) return;
+
+        compositionRef.current.seek(newFrame);
+
+        if (isPlaying) {
+          compositionRef.current.play();
+        }
+
+        const totalFrames = compositionRef.current.durationLimit.frames;
+        if (cursorRef.current && totalFrames > 0) {
+          const percentage = (newFrame / totalFrames) * 100;
+          cursorRef.current.style.left = `${percentage}%`;
+        }
+      },
+      [isPlaying]
+    );
 
     const handleForward = useCallback(() => {
-      if (compositionRef.current) {
-        const currentTime = compositionRef.current.currentTime;
-        const duration = compositionRef.current.duration;
-        const newTime = Math.min(currentTime + 5, duration);
-        console.log(`Seeking forward to: ${newTime}`);
-        compositionRef.current.seek(newTime);
-        if (cursorRef.current) {
-          const percentage = (newTime / duration) * 100;
-          cursorRef.current.style.left = `${percentage}%`;
-        }
+      if (!isCompositionReady || !compositionRef.current) {
+        console.log("Composition not ready for forward seek");
+        return;
       }
-    }, []);
+      try {
+        const fps = compositionRef.current.fps;
+        const currentFrame = compositionRef.current.frame;
+        const totalFrames = compositionRef.current.durationLimit.frames;
+        const newFrame = Math.min(currentFrame + 5 * fps, totalFrames - 1);
+
+        console.log(`Current frame: ${currentFrame}, FPS: ${fps}`);
+        console.log(`Seeking forward to frame: ${newFrame}`);
+
+        seekAndPlay(newFrame);
+      } catch (error) {
+        console.error("Error during forward seek:", error);
+      }
+    }, [isCompositionReady, seekAndPlay]);
 
     const handleBackward = useCallback(() => {
-      if (compositionRef.current) {
-        const currentTime = compositionRef.current.currentTime;
-        const newTime = Math.max(currentTime - 5, 0);
-        console.log(`Seeking backward to: ${newTime}`);
-        compositionRef.current.seek(newTime);
-        if (cursorRef.current) {
-          const percentage = (newTime / compositionRef.current.duration) * 100;
-          cursorRef.current.style.left = `${percentage}%`;
-        }
+      if (!isCompositionReady || !compositionRef.current) {
+        console.log("Composition not ready for backward seek");
+        return;
       }
-    }, []);
+      try {
+        const fps = compositionRef.current.fps;
+        const currentFrame = compositionRef.current.frame;
+        const newFrame = Math.max(currentFrame - 5 * fps, 0);
+
+        console.log(`Current frame: ${currentFrame}, FPS: ${fps}`);
+        console.log(`Seeking backward to frame: ${newFrame}`);
+
+        seekAndPlay(newFrame);
+      } catch (error) {
+        console.error("Error during backward seek:", error);
+      }
+    }, [isCompositionReady, seekAndPlay]);
 
     const handleScaleChange = useCallback((e) => {
       setScale(parseFloat(e.target.value));
@@ -264,18 +315,33 @@ const CompositionPreview = React.memo(
       }));
     }, [mirrorBottom, setVideoData]);
 
-    const handleSeek = useCallback((e) => {
-      if (!compositionRef.current || !timelineRef.current) return;
-      const rect = timelineRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const duration = compositionRef.current.duration;
-      const seekTime = (x / rect.width) * duration;
-      compositionRef.current.seek(seekTime);
-      if (cursorRef.current) {
-        cursorRef.current.style.left = `${x}px`;
-      }
-      console.log(`Seeked to: ${seekTime}`);
-    }, []);
+    const handleSeek = useCallback(
+      (e) => {
+        if (
+          !isCompositionReady ||
+          !compositionRef.current ||
+          !timelineRef.current
+        ) {
+          console.log("Composition not ready for seek");
+          return;
+        }
+        try {
+          const rect = timelineRef.current.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const totalFrames = compositionRef.current.durationLimit.frames;
+          if (totalFrames > 0) {
+            const seekFrame = Math.round((x / rect.width) * totalFrames);
+            console.log(`Seeking to frame: ${seekFrame}`);
+            seekAndPlay(seekFrame);
+          } else {
+            console.log("Invalid duration, cannot seek");
+          }
+        } catch (error) {
+          console.error("Error during seek:", error);
+        }
+      },
+      [isCompositionReady, seekAndPlay]
+    );
 
     return (
       <div className="w-full flex flex-col items-center justify-center mt-16">
@@ -387,6 +453,7 @@ const CompositionPreview = React.memo(
           <button
             onClick={handleBackward}
             className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors duration-200"
+            disabled={!isCompositionReady}
           >
             -5s
           </button>
@@ -394,6 +461,7 @@ const CompositionPreview = React.memo(
             <button
               onClick={handlePause}
               className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 transition-colors duration-200"
+              disabled={!isCompositionReady}
             >
               Pause
             </button>
@@ -401,6 +469,7 @@ const CompositionPreview = React.memo(
             <button
               onClick={handlePlay}
               className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition-colors duration-200"
+              disabled={!isCompositionReady}
             >
               Play
             </button>
@@ -408,12 +477,14 @@ const CompositionPreview = React.memo(
           <button
             onClick={handleRepeat}
             className="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition-colors duration-200"
+            disabled={!isCompositionReady}
           >
             Repeat
           </button>
           <button
             onClick={handleForward}
             className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors duration-200"
+            disabled={!isCompositionReady}
           >
             +5s
           </button>
