@@ -25,7 +25,7 @@ export default function FFmpegGenerator({
         log: true,
         corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js', // Use latest version
         wasmPath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
-        workerPath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.worker.js',
+        worker: false,
         progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
       });
       try {
@@ -127,13 +127,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         })(),
       ]);
 
-      // Construct filter_complex with cropping
+      // Construct filter_complex with consistent scaling
       let filterComplex = '';
       const inputs = videoData.videos.length;
       const cropFilters = [];
       const scaledInputs = [];
+      const fixedWidth = 720; // Fixed width for consistency
 
-      // Iterate over each video to apply cropping
+      // Iterate over each video to apply cropping and scaling
       for (let i = 0; i < inputs; i++) {
         const video = videoData.videos[i];
         const crop = video.crop || { width: 100, height: 100, x: 0, y: 0 };
@@ -150,10 +151,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         const croppedLabel = `cropped${i}`;
         cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
 
-        // Define scaling if necessary (e.g., to maintain consistent dimensions)
-        // Here, scaling is optional based on your requirements
-        // For demonstration, we'll scale cropped videos to have height 720 while maintaining aspect ratio
-        scaledInputs.push(`[${croppedLabel}]scale=-2:720[scaled${i}]`);
+        // Define scaling with fixed width while maintaining aspect ratio
+        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`);
       }
 
       // Combine crop and scale filters with semicolons to separate filter chains
