@@ -34,21 +34,20 @@ export default function MegaEditor() {
       if (typeof window === "undefined" || typeof document === "undefined") {
         return;
       }
-
-      const generateStepButton = document.getElementById(
-        "generate-step-button"
-      );
-
+    
+      const generateStepButton = document.getElementById("generate-step-button");
+    
       if (!generateStepButton) {
         setIsVisible(false);
         return;
       }
-
-      const rect = generateStepButton.getBoundingClientRect();
-      const isVisible = rect.top >= 0 && rect.bottom <= window.innerHeight;
+    
+      // Check if the element is visible on the page
+      const isVisible = generateStepButton.offsetParent !== null;
       setIsVisible(isVisible);
     };
-
+    
+    
     checkVisibility();
 
     const observer = new MutationObserver(checkVisibility);
@@ -283,6 +282,7 @@ export default function MegaEditor() {
       }%)`,
     };
   };
+  const [isGenerated, setIsGenerated] = useState(false);
 
   const renderPreviewContent = () => {
     const [isClient, setIsClient] = useState(false);
@@ -290,6 +290,15 @@ export default function MegaEditor() {
     useEffect(() => {
       setIsClient(true);
     }, []);
+
+    useEffect(() => {
+      if ((showModal || showVideoInPreview) && videoData) {
+        setIsGenerated(true);
+      } else {
+        setIsGenerated(false);
+      }
+    }, [showModal, showVideoInPreview, videoData]);
+
 
     if (!isClient) {
       return null;
@@ -479,28 +488,29 @@ export default function MegaEditor() {
                           Back
                         </button>
                       )}
-                      <button
-                        onClick={nextStep}
-                        disabled={currentStep === steps.length - 1}
-                        className={`
-    ${currentStep === 0 ? (isVisible ? "block" : "hidden") : "block"}
-    lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium 
-    rounded-md text-white custom-button focus:outline-none disabled:opacity-50 
-    disabled:cursor-not-allowed transition-colors duration-200
-  `}
-                      >
-                        {currentStep === steps.length - 1 ? (
-                          <span className="flex items-center">
-                            <FiCheck className="mr-2" />
-                            Finish
-                          </span>
-                        ) : (
-                          <span className="flex items-center">
-                            {steps[currentStep + 1].icon({ className: "mr-2" })}
-                            Next: {steps[currentStep + 1].name}
-                          </span>
-                        )}
-                      </button>
+                  <button
+                    onClick={nextStep}
+                    disabled={currentStep === 0 && !isGenerated}
+                    className={`
+                      ${currentStep === 0 ? (isVisible ? "block" : "hidden") : "block"}
+                      lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium 
+                      rounded-md text-white custom-button focus:outline-none
+                      ${currentStep === 0 && !isGenerated ? "opacity-50 cursor-not-allowed bg-gray-400" : ""}
+                      transition-colors duration-200
+                    `}
+                  >
+                    {currentStep === steps.length - 1 ? (
+                      <span className="flex items-center">
+                        <FiCheck className="mr-2" />
+                        Finish
+                      </span>
+                    ) : (
+                      <span className="flex items-center">
+                        {steps[currentStep + 1].icon({ className: "mr-2" })}
+                        Next: {steps[currentStep + 1].name}
+                      </span>
+                    )}
+                  </button>
                     </div>
                   </div>
                 </div>
@@ -512,8 +522,7 @@ export default function MegaEditor() {
                   </h2>
                   <div className="phone-frame">
                     <div className="screen">
-                      <div className="notch"></div>
-                      <div className="content">{renderPreviewContent()}</div>
+                      <div className="content custom-color2">{renderPreviewContent()}</div>
                     </div>
                   </div>
                   <div className="credit-info custom-border">
