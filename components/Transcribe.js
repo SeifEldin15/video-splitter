@@ -1,6 +1,34 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useDropzone } from 'react-dropzone';
 import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft, FiList, FiEye, FiEyeOff, FiEdit, FiRotateCcw } from 'react-icons/fi';
 import axios from 'axios';
+
+const SrtDropzone = ({ onDrop }) => {
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop,
+    accept: {
+      'text/srt': ['.srt'],
+      'text/plain': ['.srt']
+    },
+    multiple: false
+  });
+
+  return (
+    <div {...getRootProps()} className="mt-2 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-700 border-dashed rounded-lg cursor-pointer">
+      <div className="space-y-1 text-center">
+        <FiFileText className="mx-auto h-12 w-12 custom-text-color2" />
+        <div className="flex text-sm">
+          <label htmlFor="srt" className="relative cursor-pointer rounded-md font-medium text-blue-500 hover:text-blue-400 focus-within:outline-none">
+            <span>{isDragActive ? 'Drop the file here' : 'Upload a file'}</span>
+            <input {...getInputProps()} id="srt" name="srt" className="sr-only" />
+          </label>
+          <p className="pl-1">{isDragActive ? '' : 'or drag and drop'}</p>
+        </div>
+        <p className="text-sm text-blue-500 hover:text-blue-400">SRT file up to 10MB</p>
+      </div>
+    </div>
+  );
+};
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
   const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'upload');
@@ -46,8 +74,8 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     }
   }, [transcriptionType, chunkLength, rawTranscript]);
 
-  const handleFileUpload = (e) => {
-    const file = e.target.files[0];
+  const handleSrtDrop = useCallback((acceptedFiles) => {
+    const file = acceptedFiles[0];
     if (file) {
       setSrtFile(file);
       const reader = new FileReader();
@@ -61,7 +89,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       };
       reader.readAsText(file);
     }
-  };
+  }, []);
 
   const handleTranscribe = async () => {
     if (!videoData) return;
@@ -415,25 +443,15 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
 
 
       {transcriptionMethod === 'upload' ? (
-        <div className=" rounded-lg overflow-hidden ">
+        <div className="rounded-lg overflow-hidden">
           <div className="p-6">
             <h3 className="text-xl font-semibold text-white mb-4">Upload SRT File</h3>
-            <div className="mt-2 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-700 border-dashed rounded-lg">
-              <div className="space-y-1 text-center">
-                <FiFileText className="mx-auto h-12 w-12 custom-text-color2" />
-                <div className="flex text-sm ">
-                  <label
-                    htmlFor="srt"
-                    className="relativecursor-pointer rounded-md font-medium text-blue-500 hover:text-blue-400 focus-within:outline-none"
-                  >
-                    <span>Upload a file</span>
-                    <input id="srt" name="srt" type="file" className="sr-only" accept=".srt" onChange={handleFileUpload} />
-                  </label>
-                  <p className="pl-1">or drag and drop</p>
-                </div>
-                <p className="text-sm	 text-blue-500 hover:text-blue-400">{srtFile?.name || 'SRT file up to 10MB'}</p>
-              </div>
-            </div>
+            <SrtDropzone onDrop={handleSrtDrop} />
+            {srtFile && (
+              <p className="mt-2 text-sm text-blue-500 hover:text-blue-400">
+                {srtFile.name}
+              </p>
+            )}
           </div>
         </div>
       ) : (
