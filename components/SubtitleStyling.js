@@ -111,6 +111,7 @@ const textCaseOptions = [
 export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle, state, setState }) {
   const [style, setStyle] = useState(state?.style || {
     ...presets[0].style,
+    fontSize: 24, // Ensure fontSize is a number
     textTransform: 'none',
     randomRotation: false,
     zoom: false,

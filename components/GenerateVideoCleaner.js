@@ -9,11 +9,10 @@ import { FiDownload, FiShare2, FiSettings, FiX } from "react-icons/fi";
 import { Encoder } from "@diffusionstudio/core";
 
 const GenerateVideoCleaner = React.memo(
-  ({ generateState, setGenerateState }) => {
+  ({ generateState, setGenerateState, fps, setFps }) => {
     const [isGenerating, setIsGenerating] = useState(false);
     const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
     const [videoQuality, setVideoQuality] = useState("normal");
-    const [fps, setFps] = useState(30);
     const [progress, setProgress] = useState(0);
     const [error, setError] = useState(null);
     const encoderRef = useRef(null);
@@ -43,6 +42,9 @@ const GenerateVideoCleaner = React.memo(
             "Composition not found. Please ensure the preview is loaded."
           );
         }
+
+        // Log the FPS value before starting the rendering process
+        console.log("Starting video rendering with FPS:", fps);
 
         encoderRef.current = new Encoder(composition, {
           ...qualitySettings[videoQuality],
@@ -94,9 +96,12 @@ const GenerateVideoCleaner = React.memo(
       setVideoQuality(e.target.value);
     }, []);
 
-    const handleFpsChange = useCallback((e) => {
-      setFps(Math.max(1, parseInt(e.target.value)));
-    }, []);
+    const handleFpsChange = useCallback(
+      (e) => {
+        setFps(Math.max(1, parseInt(e.target.value)));
+      },
+      [setFps]
+    );
 
     const handleShareVideo = useCallback(() => {
       if (navigator.share) {
