@@ -3,7 +3,7 @@ import { ChromePicker } from 'react-color';
 import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
 
 const presets = [
-  { name: 'Classic', style: { fontSize: 24, fontFamily: 'Arial', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.5)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'none', textOutline: 'none' } },
+  { name: 'Classic', style: { fontSize: 24, fontFamily: 'Arial', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.0)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'none', textOutline: 'none' } },
   { name: 'Neon Glow', style: { fontSize: 28, fontFamily: 'Verdana', color: '#00ff00', backgroundColor: 'rgba(0, 0, 0, 0.3)', textAlign: 'center', verticalPosition: 50, textShadow: '0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 15px #00ff00', animation: 'neonPulse', textOutline: 'none' } },
   { name: 'Retro Wave', style: { fontSize: 32, fontFamily: 'Arial Black', color: '#ff00ff', backgroundColor: 'rgba(0, 0, 0, 0.6)', textAlign: 'center', verticalPosition: 80, textShadow: '2px 2px 0px #00ffff', animation: 'wavyText', textOutline: 'none' } },
   { name: 'Cyberpunk', style: { fontSize: 26, fontFamily: 'Courier New', color: '#ffff00', backgroundColor: 'rgba(0, 0, 0, 0.7)', textAlign: 'left', verticalPosition: 20, textShadow: '0 0 3px #ff00ff', animation: 'glitchText', textOutline: 'none' } },
