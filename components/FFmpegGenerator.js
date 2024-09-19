@@ -248,13 +248,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       {error && <div className="text-red-500">{error}</div>}
       {outputVideo && (
         <div className="mt-4">
-          <a
-            href={outputVideo}
-            download="output.mp4"
-            className="flex items-center text-blue-600 hover:underline"
-          >
-            <FiDownload className="mr-2" /> Download Video
-          </a>
+          
         </div>
       )}
     </div>
