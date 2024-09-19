@@ -235,7 +235,9 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     const updatedSubtitles = [...parsedSubtitles];
     const timeKey = isStart ? 'start' : 'end';
     const currentTime = updatedSubtitles[index][timeKey];
-    const [hours, minutes, seconds, milliseconds] = parseTimecode(currentTime).split(':');
+    
+    // Use formatTimecode to convert the numerical time back to a string
+    const [hours, minutes, seconds, milliseconds] = formatTimecode(currentTime).split(/[:.,]/);
     
     let updatedTime;
     switch (field) {
@@ -251,9 +253,11 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       case 'milliseconds':
         updatedTime = `${hours}:${minutes}:${seconds},${value.padStart(3, '0')}`;
         break;
+      default:
+        updatedTime = formatTimecode(currentTime); // Fallback to original time if field is unrecognized
     }
     
-    updatedSubtitles[index][timeKey] = parseFloat(parseTimecode(updatedTime));
+    updatedSubtitles[index][timeKey] = parseTimecode(updatedTime);
     setParsedSubtitles(updatedSubtitles);
     setSubtitles(updatedSubtitles);
     setSrtContent(generateSRT(updatedSubtitles));
