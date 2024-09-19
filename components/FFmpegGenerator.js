@@ -164,13 +164,24 @@ Style: Default,Tahoma,${style.fontSize},${fontColorASS},&H000000FF&,${outlineCol
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 `;
+
     const events = subtitles
       .map((sub) => {
         const start = formatTime(sub.start);
         const end = formatTime(sub.end);
-        return `Dialogue: 0,${start},${end},Default,,0,0,0,,${sub.text}`;
+        let text = sub.text;
+
+        // Apply text transformation based on textTransform
+        if (style.textTransform === 'uppercase') {
+          text = text.toUpperCase();
+        } else if (style.textTransform === 'lowercase') {
+          text = text.toLowerCase();
+        }
+
+        return `Dialogue: 0,${start},${end},Default,,0,0,0,,${text}`;
       })
       .join('\n');
+
     return header + events;
   };
 
@@ -241,14 +252,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         // Define crop filter for this video
         const croppedLabel = `cropped${i}`;
-        cropFilters.push(
-          `[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`
-        );
+        cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
 
         // Define scaling with fixed width while maintaining aspect ratio
-        scaledInputs.push(
-          `[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`
-        );
+        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`);
       }
 
       // Combine crop and scale filters with semicolons to separate filter chains
