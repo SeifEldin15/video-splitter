@@ -62,6 +62,20 @@ const convertColorToASS = (color) => {
   }
 };
 
+// Helper function to map textAlign to ASS Alignment numbers
+const mapTextAlignToASSAlignment = (textAlign) => {
+  switch (textAlign) {
+    case 'left':
+      return '1'; // Bottom Left
+    case 'center':
+      return '2'; // Bottom Center
+    case 'right':
+      return '3'; // Bottom Right
+    default:
+      return '2'; // Default to Bottom Center if undefined
+  }
+};
+
 export default function FFmpegGenerator({
   videoData,
   subtitles,
@@ -151,6 +165,9 @@ export default function FFmpegGenerator({
       throw err;
     }
 
+    // Map textAlign to ASS Alignment number
+    const alignment = mapTextAlignToASSAlignment(style.textAlign);
+
     const header = `[Script Info]
 ScriptType: v4.00+
 PlayResX: 1280
@@ -159,7 +176,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Tahoma,${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutline === 'outline' ? style.textOutlineWidth : 2},2,2,10,10,443,1
+Style: Default,Tahoma,${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutline === 'outline' ? style.textOutlineWidth : 2},2,${alignment},10,10,443,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
