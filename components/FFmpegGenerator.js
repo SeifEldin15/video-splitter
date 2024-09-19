@@ -2,6 +2,66 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload } from 'react-icons/fi';
 
+// Helper function to convert HEX or RGBA to ASS color format
+const convertColorToASS = (color) => {
+  if (color.startsWith('#')) {
+    // Handle HEX format
+    let hex = color.replace('#', '');
+
+    // Ensure the hex code is 6 characters
+    if (hex.length !== 6) {
+      throw new Error('Invalid HEX color format. Expected #RRGGBB.');
+    }
+
+    const RR = hex.slice(0, 2);
+    const GG = hex.slice(2, 4);
+    const BB = hex.slice(4, 6);
+
+    // ASS color format is &HAABBGGRR&
+    // We'll set AA to 00 for full opacity
+    return `&H00${BB}${GG}${RR}&`;
+  } else if (color.startsWith('rgba')) {
+    // Handle RGBA format
+    const rgbaMatch = color.match(
+      /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d*\.?\d+))?\s*\)$/
+    );
+
+    if (!rgbaMatch) {
+      throw new Error(
+        'Invalid RGBA color format. Expected rgba(r, g, b, a).'
+      );
+    }
+
+    const r = parseInt(rgbaMatch[1], 10);
+    const g = parseInt(rgbaMatch[2], 10);
+    const b = parseInt(rgbaMatch[3], 10);
+    let a = 1; // Default alpha
+
+    if (rgbaMatch[4] !== undefined) {
+      a = parseFloat(rgbaMatch[4]);
+      if (isNaN(a) || a < 0 || a > 1) {
+        throw new Error(
+          'Invalid alpha value in RGBA color. Expected a number between 0 and 1.'
+        );
+      }
+    }
+
+    // Convert alpha from [0,1] to [00, FF], inverted for ASS (00 is opaque, FF is transparent)
+    const AA = (255 - Math.round(a * 255)).toString(16).padStart(2, '0');
+
+    // Convert RGB to HEX
+    const RR = r.toString(16).padStart(2, '0').toUpperCase();
+    const GG = g.toString(16).padStart(2, '0').toUpperCase();
+    const BB = b.toString(16).padStart(2, '0').toUpperCase();
+
+    return `&H${AA}${BB}${GG}${RR}&`;
+  } else {
+    throw new Error(
+      'Unsupported color format. Please use HEX (#RRGGBB) or RGBA (rgba(r, g, b, a)) formats.'
+    );
+  }
+};
+
 export default function FFmpegGenerator({
   videoData,
   subtitles,
@@ -23,8 +83,10 @@ export default function FFmpegGenerator({
     const loadFFmpegInstance = async () => {
       ffmpeg.current = createFFmpeg({
         log: true,
-        corePath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js', // Use latest version
-        wasmPath: 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
+        corePath:
+          'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js', // Use latest version
+        wasmPath:
+          'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
         worker: false,
         progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
       });
@@ -59,6 +121,36 @@ export default function FFmpegGenerator({
   };
 
   const generateASSFile = (subtitles, style) => {
+    let fontColorASS, bgColorASS, outlineColorASS;
+
+    try {
+      fontColorASS = convertColorToASS(style.color);
+    } catch (err) {
+      console.error('Error converting font color:', err);
+      setError(`Error converting font color: ${err.message}`);
+      throw err;
+    }
+
+    try {
+      bgColorASS = style.backgroundColor
+        ? convertColorToASS(style.backgroundColor)
+        : '&H00000000&'; // Transparent if not specified
+    } catch (err) {
+      console.error('Error converting background color:', err);
+      setError(`Error converting background color: ${err.message}`);
+      throw err;
+    }
+
+    try {
+      outlineColorASS = style.textOutlineColor
+        ? convertColorToASS(style.textOutlineColor)
+        : '&H00000000&'; // Transparent if not specified
+    } catch (err) {
+      console.error('Error converting outline color:', err);
+      setError(`Error converting outline color: ${err.message}`);
+      throw err;
+    }
+
     const header = `[Script Info]
 ScriptType: v4.00+
 PlayResX: 1280
@@ -67,7 +159,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Tahoma,${style.fontSize},&H${style.color.slice(1)}&,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,2,2,10,10,443,1
+Style: Default,Tahoma,${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutline === 'outline' ? style.textOutlineWidth : 2},2,2,10,10,443,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -149,10 +241,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         // Define crop filter for this video
         const croppedLabel = `cropped${i}`;
-        cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
+        cropFilters.push(
+          `[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`
+        );
 
         // Define scaling with fixed width while maintaining aspect ratio
-        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`);
+        scaledInputs.push(
+          `[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`
+        );
       }
 
       // Combine crop and scale filters with semicolons to separate filter chains
@@ -248,7 +344,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       {error && <div className="text-red-500">{error}</div>}
       {outputVideo && (
         <div className="mt-4">
-          
+          {/* You can add video preview or download link here */}
         </div>
       )}
     </div>
