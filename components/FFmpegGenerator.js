@@ -168,6 +168,9 @@ export default function FFmpegGenerator({
     // Map textAlign to ASS Alignment number
     const alignment = mapTextAlignToASSAlignment(style.textAlign);
 
+    const verticalPosition = style.verticalPosition || 50; // Default to 50 if not provided
+    const marginV = Math.round((720 * verticalPosition) / 100); // Calculate MarginV based on verticalPosition
+
     const header = `[Script Info]
 ScriptType: v4.00+
 PlayResX: 1280
@@ -176,7 +179,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Tahoma,${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutline === 'outline' ? style.textOutlineWidth : 2},2,${alignment},10,10,443,1
+Style: Default,Tahoma,${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutline === 'outline' ? style.textOutlineWidth : 2},2,${alignment},10,10,${marginV},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
