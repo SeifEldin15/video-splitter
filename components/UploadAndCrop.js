@@ -196,6 +196,17 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     setAspectRatio(newAspectRatio);
   };
 
+  // Helper function to add video
+  const addVideo = (videoData) => {
+    setVideos((prevVideos) => {
+      const updatedVideos = prevVideos.filter(
+        (v) => v.position !== videoData.position
+      );
+      return [...updatedVideos, videoData];
+    });
+  };
+
+  // Handle uploaded video
   const handleVideoDrop = useCallback((acceptedFiles, position) => {
     const file = acceptedFiles[0];
     if (file) {
@@ -210,38 +221,33 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           duration: video.duration,
           width: video.videoWidth,
           height: video.videoHeight,
-          fileName: file.name
+          fileName: file.name,
         };
-        setVideos(prevVideos => {
-          const updatedVideos = [...prevVideos];
-          const existingIndex = updatedVideos.findIndex(v => v.position === position);
-          if (existingIndex !== -1) {
-            updatedVideos[existingIndex] = newVideo;
-          } else {
-            updatedVideos.push(newVideo);
-          }
-          return updatedVideos;
-        });
+        addVideo(newVideo);
       };
     }
   }, []);
 
-  const handleRemoveVideo = (position) => {
-    setVideos(prevVideos => prevVideos.filter(v => v.position !== position));
+  // Handle preset selection
+  const handlePresetSelect = (preset) => {
+    const videoElement = document.createElement('video');
+    videoElement.src = preset.url;
+    videoElement.onloadedmetadata = () => {
+      const newVideo = {
+        file: null,
+        url: preset.url,
+        position: joinType === 'vertical' ? 'right' : 'bottom',
+        duration: videoElement.duration,
+        width: videoElement.videoWidth,
+        height: videoElement.videoHeight,
+        fileName: preset.name,
+      };
+      addVideo(newVideo);
+    };
   };
 
-  const handlePresetSelect = (preset) => {
-    setSelectedPreset(preset);
-    const newVideo = {
-      file: null,
-      url: preset.url,
-      position: joinType === 'vertical' ? 'right' : 'bottom',
-      crop: { unit: '%', width: 100, height: 100 },
-    };
-    setVideos(prevVideos => {
-      const updatedVideos = prevVideos.filter(v => v.position !== newVideo.position);
-      return [...updatedVideos, newVideo];
-    });
+  const handleRemoveVideo = (position) => {
+    setVideos(prevVideos => prevVideos.filter(v => v.position !== position));
   };
 
   const handleCropChange = (crop, videoPosition) => {
