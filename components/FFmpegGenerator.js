@@ -247,6 +247,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       const cropFilters = [];
       const scaledInputs = [];
       const fixedWidth = 720;
+      const targetFps = 30; // Define target frame rate
 
       for (let i = 0; i < inputs; i++) {
         const video = videoData.videos[i];
@@ -258,7 +259,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         const croppedLabel = `cropped${i}`;
         cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
-        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`);
+        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`); // Added fps filter
       }
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
@@ -320,6 +321,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         '[v_final]',
         '-map',
         '[a_final]',
+        '-r',
+        `${targetFps}`, // Set output frame rate
+        '-vsync',
+        '2', // Handle frame duplication
         '-c:v',
         'libx264',
         '-preset',
