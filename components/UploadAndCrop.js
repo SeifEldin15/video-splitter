@@ -105,7 +105,7 @@ const gamePresets = [
   { name: 'PUBG Mobile', aspectRatio: '9:16', url: '/presets/pubg-mobile.mp4' },
 ];
 
-export default function UploadAndCrop({ setVideoData, state, setState, showPreview }) {
+export default function UploadAndCrop({ setVideoData, state, setState, showPreview, onCalculatedValue }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
   const [joinType, setJoinType] = useState(state?.joinType || null);
@@ -164,7 +164,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     const newAspectRatio = aspectRatios[ratio].value;
     setAspectRatio(newAspectRatio);
   };
-
   const handleVideoUpload = (event, position) => {
     const file = event.target.files[0];
     if (file) {
@@ -172,15 +171,37 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       const video = document.createElement('video');
       video.src = url;
       video.onloadedmetadata = () => {
+        const durationInSeconds = video.duration;
+        const calculatedValue = durationInSeconds * 30;
+        console.log(`Video duration: ${durationInSeconds} seconds`);
+        console.log(`Calculated value (duration * 30): ${calculatedValue}`);
+
+        // Create hidden input with calculatedValue
+        // const hiddenInput = document.createElement('input');
+        // hiddenInput.type = 'hidden';
+        // hiddenInput.id = 'testtestteste';
+        // hiddenInput.name = `calculatedValue_${position}`;
+        // hiddenInput.value = calculatedValue;
+        // document.body.appendChild(hiddenInput);
+
+        // console.log(hiddenInput);
+
         const newVideo = {
           file,
           url,
           position,
-          duration: video.duration,
+          duration: durationInSeconds,
           width: video.videoWidth,
           height: video.videoHeight,
-          fileName: file.name
+          fileName: file.name,
+          calculatedValue: calculatedValue, // Store calculatedValue
         };
+
+        // Invoke the callback to pass calculatedValue to parent
+        if (onCalculatedValue) {
+          onCalculatedValue(position, calculatedValue);
+        }
+
         setVideos(prevVideos => {
           const updatedVideos = [...prevVideos];
           const existingIndex = updatedVideos.findIndex(v => v.position === position);
@@ -194,7 +215,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       };
     }
   };
-
+    
   const handleRemoveVideo = (position) => {
     setVideos(prevVideos => prevVideos.filter(v => v.position !== position));
   };
