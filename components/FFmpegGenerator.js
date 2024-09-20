@@ -241,7 +241,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         })(),
       ]);
 
-      // Construct filter_complex
+      // Construct filter_complex for video
       let filterComplex = '';
       const inputs = videoData.videos.length;
       const cropFilters = [];
@@ -263,6 +263,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
 
+      // Handle Video Stacking
       if (inputs === 1) {
         if (subtitles.length > 0) {
           filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=./fonts [v_final]`;
@@ -287,6 +288,24 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       console.log('Constructed filter_complex:', filterComplex);
 
+      // New: Construct audio_filter_complex to mix audio
+      let audioFilterComplex = '';
+      if (inputs > 0) {
+        const audioInputs = videoData.videos.map((_, index) => `[${index}:a]`);
+        if (audioInputs.length === 1) {
+          audioFilterComplex = `${audioInputs[0]}aformat=fltp:44100:stereo[a_final]`;
+        } else {
+          audioFilterComplex = `${audioInputs.join('')} amix=inputs=${inputs}:duration=longest [a_final]`;
+        }
+      }
+
+      // Combine video and audio filter_complex
+      let combinedFilterComplex = filterComplex;
+      if (audioFilterComplex) {
+        combinedFilterComplex += `; ${audioFilterComplex}`;
+      }
+
+      // FFmpeg Arguments
       const threads = navigator.hardwareConcurrency || 4;
       const ffmpegArgs = [];
 
@@ -296,15 +315,19 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       ffmpegArgs.push(
         '-filter_complex',
-        filterComplex,
+        combinedFilterComplex,
         '-map',
         '[v_final]',
-        '-c:a',
-        'copy',
+        '-map',
+        '[a_final]',
         '-c:v',
         'libx264',
         '-preset',
         'ultrafast',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
         '-threads',
         `${threads}`,
         'output.mp4'
