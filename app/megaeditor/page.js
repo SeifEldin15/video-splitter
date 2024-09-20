@@ -411,96 +411,12 @@ export default function MegaEditor() {
     // Default case if no valid data is found
     return null;
   };
-
-
-  const skipToGenerateVideo = () => {
-    setCurrentStep(3); // Set to GenerateVideo step
-    setActiveSection(3); // Set active section to GenerateVideo
-    setSubtitles([]); // Clear subtitles
-    setSubtitleStyle({
-      color: '#FFFFFF',
-      backgroundColor: '#00000000',
-      textOutlineColor: '#000000',
-      fontSize: 64,
-      textAlign: 'center',
-      textTransform: 'none',
-      textOutline: 'outline',
-      textOutlineWidth: 2,
-      verticalPosition: 50,
-    }); // Reset subtitleStyle to default
-    window.scrollTo(0, 0);
-  };
-
-  const renderStep = () => {
-    switch (currentStep) {
-      case 0:
-        return (
-          <UploadAndCrop
-            setVideoData={setVideoData}
-            state={uploadAndCropState}
-            setState={setUploadAndCropState}
-            showPreview={() => setShowModal(true)}
-            onSkipTranscribe={skipToGenerateVideo}
-          />
-        );
-      case 1:
-        return (
-          <Transcribe
-            videoData={videoData}
-            setSubtitles={setSubtitles}
-            prevStep={prevStep}
-            state={transcribeState}
-            setState={setTranscribeState}
-          />
-        );
-      case 2:
-        return (
-          <SubtitleStyling
-            videoData={videoData}
-            subtitles={subtitles}
-            setSubtitleStyle={setSubtitleStyle}
-            state={subtitleStylingState}
-            setState={setSubtitleStylingState}
-          />
-        );
-      case 3:
-        return (
-          <GenerateVideo
-            videoData={videoData}
-            subtitles={subtitles}
-            subtitleStyle={subtitleStyle}
-            audioSettings={audioSettings}
-          />
-        );
-      default:
-        return null;
-    }
-  };
-
-  const setPlayerRefCallback = useCallback((ref) => {
-    setPlayerRef(ref);
-  }, []);
-
-  const getCompositionDimensions = () => {
-    if (!videoData || !videoData.aspectRatio) {
-      return { width: 1920, height: 1080 }; // Default size
-    }
-
-    const aspectRatio = parseAspectRatio(videoData.aspectRatio);
-    const baseWidth = 1280; // You can choose a base width
-    const baseHeight = Math.round(baseWidth / aspectRatio);
-
-    return { width: baseWidth, height: baseHeight };
-  };
-
-  const parseAspectRatio = (ratio) => {
-    const [width, height] = ratio.split(':').map(Number);
-    return width / height;
-  };
-
-
   return (
     <div className="main-content-container">
+      <div className="video-editor-header-container">
+        <h1 className="video-editor-header">Video Editor</h1>
+        <p>(beta)</p>
+      </div>
       <div className="min-h-screen">
         <div className="rounded-xl overflow-hidden">
           <nav className="nav-bar">
