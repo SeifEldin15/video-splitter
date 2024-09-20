@@ -128,13 +128,18 @@ export default function FFmpegGenerator({
   const loadFont = async () => {
     if (!fontLoaded.current) {
       try {
+        // Create a 'fonts' directory
+        ffmpeg.current.FS('mkdir', 'fonts');
+
         const fontResponse = await fetch('/fonts/tahoma.ttf');
         if (!fontResponse.ok) {
           throw new Error('Failed to fetch font from /fonts/tahoma.ttf');
         }
         const fontArrayBuffer = await fontResponse.arrayBuffer();
         const fontData = new Uint8Array(fontArrayBuffer);
-        ffmpeg.current.FS('writeFile', 'tahoma.ttf', fontData);
+
+        // Write the font file into the 'fonts' directory
+        ffmpeg.current.FS('writeFile', 'fonts/tahoma.ttf', fontData);
         fontLoaded.current = true;
       } catch (err) {
         console.error('Error loading font:', err);
@@ -260,7 +265,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       if (inputs === 1) {
         if (subtitles.length > 0) {
-          filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=. [v_final]`;
+          filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=./fonts [v_final]`;
         } else {
           filterComplex += `; [scaled0]format=yuv420p [v_final]`;
         }
@@ -274,7 +279,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
           filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
         }
         if (subtitles.length > 0) {
-          filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=. [v_final]`;
+          filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=./fonts [v_final]`;
         } else {
           filterComplex += `; [v_stack]format=yuv420p [v_final]`;
         }
@@ -344,7 +349,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       {error && <div className="text-red-500">{error}</div>}
       {outputVideo && (
         <div className="mt-4">
-          {/* You can add video preview or download link here */}
+          
         </div>
       )}
     </div>
