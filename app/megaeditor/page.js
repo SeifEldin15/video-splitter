@@ -323,10 +323,6 @@ export default function MegaEditor() {
 
   return (
     <div className="main-content-container">
-      <div className="video-editor-header-container">
-        <h1 className="video-editor-header">Video Editor</h1>
-        <p>(beta)</p>
-      </div>
       <div className="min-h-screen">
         <div className="rounded-xl overflow-hidden">
           <nav className="nav-bar">
