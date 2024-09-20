@@ -5,6 +5,8 @@ import { Player, PlayerRef } from "@remotion/player";
 import { MyComposition2 } from "../../components/MyComposition2";
 import UploadAndCrop from "../../components/UploadAndCrop";
 import Transcribe from "../../components/Transcribe";
+import { VideoProvider } from "../../components/VideoContext";
+
 import SubtitleStyling from "../../components/SubtitleStyling";
 import GenerateVideo from "../../components/GenerateVideo";
 import {
@@ -25,9 +27,19 @@ const steps = [
 
 const PREVIEW_IMAGE_SINGLE =
   "https://via.assets.so/img.jpg?w=400&h=150&tc=blue&bg=%23cecece";
-
 export default function MegaEditor() {
+  const [calculatedValues, setCalculatedValues] = useState({});
   const [isVisible, setIsVisible] = useState(false);
+  const handleCalculatedValue = (position, value) => {
+    setCalculatedValues(prevValues => ({
+      ...prevValues,
+      [position]: value,
+    }));
+    console.log(`Received calculatedValue for ${position}:`, value);
+    
+    // Update durationInFrames when the position corresponds to it
+    setDurationInFrames(Math.floor(value));
+  };
 
   useEffect(() => {
     const checkVisibility = () => {
@@ -141,6 +153,7 @@ export default function MegaEditor() {
             setVideoData={setVideoData}
             state={uploadAndCropState}
             setState={setUploadAndCropState}
+            onCalculatedValue={handleCalculatedValue}
             showPreview={() => setShowModal(true)}
           />
         );
@@ -283,6 +296,19 @@ export default function MegaEditor() {
     };
   };
   const [isGenerated, setIsGenerated] = useState(false);
+  const [isClient, setIsClient] = useState(false);
+  const [durationInFrames, setDurationInFrames] = useState(1); // Default value
+
+  // useEffect(() => {
+  //   setIsClient(true);
+  //   const hiddenInput21 = document.getElementById('testtestteste');
+  //   console.log(hiddenInput21);
+  //   if (hiddenInput21) {
+  //     const calculatedValue = parseInt(hiddenInput21.value); // Changed from ariaValueMax to value
+  //     setDurationInFrames(calculatedValue);
+  //     console.log(calculatedValue); // Log the correct value
+  //   }
+  // }, []);
 
   const renderPreviewContent = () => {
     const [isClient, setIsClient] = useState(false);
@@ -311,12 +337,11 @@ export default function MegaEditor() {
     const joinType = previewDiv
       ? previewDiv.getAttribute("data-join-type")
       : null;
-
-    if ((showModal || showVideoInPreview) && videoData) {
-      return (
-        <Player
+      if ((showModal || showVideoInPreview) && videoData) {
+        return (
+          <Player
           component={MyComposition2}
-          durationInFrames={300}
+          durationInFrames={durationInFrames} // This now uses the updated state
           fps={30}
           compositionWidth={getCompositionDimensions().width}
           compositionHeight={getCompositionDimensions().height}
@@ -334,8 +359,9 @@ export default function MegaEditor() {
           loop
           muted={true}
         />
-      );
-    }
+        );
+      }
+    
 
     if (videoType === "single") {
       return (
@@ -412,56 +438,55 @@ export default function MegaEditor() {
               </React.Fragment>
             ))}
           </nav>
-      {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
-          <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
-            <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
-            {videoData ? (
-              <div className="flex-grow relative w-full">
-                <Player
-                  ref={setPlayerRefCallback}
-                  component={MyComposition2}
-                  durationInFrames={300}
-                  fps={30}
-                  compositionWidth={getCompositionDimensions().width}
-                  compositionHeight={getCompositionDimensions().height}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                  }}
-                  inputProps={{
-                    videoData,
-                    subtitles,
-                    subtitleStyle,
-                    audioSettings,
-                  }}
-                  controls
-                  loop
-                  muted={true}
-                  allowFullscreen
-                  clickToPlay
-                  doubleClickToFullscreen
-                />
-              </div>
-            ) : (
-              <p className="text-gray-500">No video data available</p>
-            )}
-            <button
-              onClick={() => {
-                setShowModal(false);
-                setShowVideoInPreview(true);
+          {showModal && (
+    <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
+      <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
+        <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
+        {videoData ? (
+          <div className="flex-grow relative w-full">
+            <Player
+              ref={setPlayerRefCallback}
+              component={MyComposition2}
+              durationInFrames={durationInFrames}
+              fps={30}
+              compositionWidth={getCompositionDimensions().width}
+              compositionHeight={getCompositionDimensions().height}
+              style={{
+                width: "100%",
+                height: "100%",
+                position: "absolute",
+                top: 0,
+                left: 0,
               }}
-              className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
-            >
-              Close
-            </button>
+              inputProps={{
+                videoData,
+                subtitles,
+                subtitleStyle,
+                audioSettings,
+              }}
+              controls
+              loop
+              muted={true}
+              allowFullscreen
+              clickToPlay
+              doubleClickToFullscreen
+            />
           </div>
-        </div>
-      )}
-
+        ) : (
+          <p className="text-gray-500">No video data available</p>
+        )}
+        <button
+          onClick={() => {
+            setShowModal(false);
+            setShowVideoInPreview(true);
+          }}
+          className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
+        >
+          Close
+        </button>
+      </div>
+    </div>
+  )}
           <div className="">
             <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
               <div className="rounded-lg mt-6 w-full">
