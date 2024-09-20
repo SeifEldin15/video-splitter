@@ -136,7 +136,7 @@ const Dropzone = ({ onDrop, accept, position }) => {
   );
 };
 
-export default function UploadAndCrop({ setVideoData, state, setState, showPreview }) {
+export default function UploadAndCrop({ setVideoData, state, setState, showPreview, onSkipTranscribe }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
   const [joinType, setJoinType] = useState(state?.joinType || null);
@@ -611,15 +611,22 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
             </button>
           )}
           {step === 5 && (
-            <button
-              onClick={handleNext}
-              disabled={videos.length === 0 || (videoType === 'split' && videos.length < 2 && !selectedPreset)}
-              id="generate-step-button"
-              className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
-            >
-              Generate Video &nbsp;
-              {/* <FiCheck className="inline mr-2" /> */}
-            </button>
+            <>
+              <button
+                onClick={handleNext}
+                disabled={videos.length === 0 || (videoType === 'split' && videos.length < 2 && !selectedPreset)}
+                id="generate-step-button"
+                className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
+              >
+                Generate Video &nbsp;
+              </button>
+              <button
+                onClick={onSkipTranscribe}
+                className="ml-4 px-4 py-2 md:px-6 md:py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm md:text-base"
+              >
+                Skip Transcribe
+              </button>
+            </>
           )}
         </div>
         <div 
