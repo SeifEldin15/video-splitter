@@ -78,8 +78,18 @@ const mapTextAlignToASSAlignment = (textAlign) => {
 
 export default function FFmpegGenerator({
   videoData,
-  subtitles,
-  subtitleStyle,
+  subtitles = [], // Default to empty array
+  subtitleStyle = {
+    color: '#FFFFFF',
+    backgroundColor: '#00000000',
+    textOutlineColor: '#000000',
+    fontSize: 64,
+    textAlign: 'center',
+    textTransform: 'none',
+    textOutline: 'outline',
+    textOutlineWidth: 2,
+    verticalPosition: 50,
+  },
   audioSettings,
   videoFormat,
   videoQuality,
@@ -135,41 +145,21 @@ export default function FFmpegGenerator({
   };
 
   const generateASSFile = (subtitles, style) => {
+    if (subtitles.length === 0) return null; // Skip if no subtitles
+
     let fontColorASS, bgColorASS, outlineColorASS;
 
     try {
       fontColorASS = convertColorToASS(style.color);
+      bgColorASS = style.backgroundColor ? convertColorToASS(style.backgroundColor) : '&H00000000&';
+      outlineColorASS = style.textOutlineColor ? convertColorToASS(style.textOutlineColor) : '&H00000000&';
     } catch (err) {
-      console.error('Error converting font color:', err);
-      setError(`Error converting font color: ${err.message}`);
+      setError(`Color conversion error: ${err.message}`);
       throw err;
     }
 
-    try {
-      bgColorASS = style.backgroundColor
-        ? convertColorToASS(style.backgroundColor)
-        : '&H00000000&'; // Transparent if not specified
-    } catch (err) {
-      console.error('Error converting background color:', err);
-      setError(`Error converting background color: ${err.message}`);
-      throw err;
-    }
-
-    try {
-      outlineColorASS = style.textOutlineColor
-        ? convertColorToASS(style.textOutlineColor)
-        : '&H00000000&'; // Transparent if not specified
-    } catch (err) {
-      console.error('Error converting outline color:', err);
-      setError(`Error converting outline color: ${err.message}`);
-      throw err;
-    }
-
-    // Map textAlign to ASS Alignment number
     const alignment = mapTextAlignToASSAlignment(style.textAlign);
-
-    const verticalPosition = style.verticalPosition || 50; // Default to 50 if not provided
-    const marginV = Math.round((720 * verticalPosition) / 100); // Calculate MarginV based on verticalPosition
+    const marginV = Math.round((720 * style.verticalPosition) / 100);
 
     const header = `[Script Info]
 ScriptType: v4.00+
@@ -191,12 +181,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         const end = formatTime(sub.end);
         let text = sub.text;
 
-        // Apply text transformation based on textTransform
-        if (style.textTransform === 'uppercase') {
-          text = text.toUpperCase();
-        } else if (style.textTransform === 'lowercase') {
-          text = text.toLowerCase();
-        }
+        if (style.textTransform === 'uppercase') text = text.toUpperCase();
+        else if (style.textTransform === 'lowercase') text = text.toLowerCase();
 
         return `Dialogue: 0,${start},${end},Default,,0,0,0,,${text}`;
       })
@@ -221,14 +207,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       setOutputVideo(null);
       setError(null);
 
-      // Parallel operations: Load font, generate subtitles, and write video files
+      // Parallel operations
       await Promise.all([
         loadFont(),
         (async () => {
-          const subtitleContent = generateASSFile(subtitles, subtitleStyle);
-          const encoder = new TextEncoder();
-          const subtitleData = encoder.encode(subtitleContent);
-          ffmpeg.current.FS('writeFile', 'subtitles.ass', subtitleData);
+          if (subtitles.length > 0) {
+            const subtitleContent = generateASSFile(subtitles, subtitleStyle);
+            const encoder = new TextEncoder();
+            const subtitleData = encoder.encode(subtitleContent);
+            ffmpeg.current.FS('writeFile', 'subtitles.ass', subtitleData);
+          }
         })(),
         (async () => {
           const writeVideos = videoData.videos.map(async (video, index) => {
@@ -238,9 +226,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
               ffmpeg.current.FS('writeFile', inputFileName, data);
             } else if (video.url) {
               const response = await fetch(video.url);
-              if (!response.ok) {
-                throw new Error(`Failed to fetch video from ${video.url}`);
-              }
+              if (!response.ok) throw new Error(`Failed to fetch video from ${video.url}`);
               const arrayBuffer = await response.arrayBuffer();
               const binaryData = new Uint8Array(arrayBuffer);
               ffmpeg.current.FS('writeFile', inputFileName, binaryData);
@@ -250,63 +236,53 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         })(),
       ]);
 
-      // Construct filter_complex with consistent scaling
+      // Construct filter_complex
       let filterComplex = '';
       const inputs = videoData.videos.length;
       const cropFilters = [];
       const scaledInputs = [];
-      const fixedWidth = 720; // Fixed width for consistency
+      const fixedWidth = 720;
 
-      // Iterate over each video to apply cropping and scaling
       for (let i = 0; i < inputs; i++) {
         const video = videoData.videos[i];
         const crop = video.crop || { width: 100, height: 100, x: 0, y: 0 };
-        const videoWidth = video.width;
-        const videoHeight = video.height;
+        const cropW = Math.round((video.width * crop.width) / 100);
+        const cropH = Math.round((video.height * crop.height) / 100);
+        const cropX = Math.round((video.width * crop.x) / 100);
+        const cropY = Math.round((video.height * crop.y) / 100);
 
-        // Calculate crop parameters in pixels
-        const cropW = Math.round((videoWidth * crop.width) / 100);
-        const cropH = Math.round((videoHeight * crop.height) / 100);
-        const cropX = Math.round((videoWidth * crop.x) / 100);
-        const cropY = Math.round((videoHeight * crop.y) / 100);
-
-        // Define crop filter for this video
         const croppedLabel = `cropped${i}`;
         cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
-
-        // Define scaling with fixed width while maintaining aspect ratio
         scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`);
       }
 
-      // Combine crop and scale filters with semicolons to separate filter chains
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
 
-      // Handle single or split video scenarios
       if (inputs === 1) {
-        filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=. [v_final]`;
+        if (subtitles.length > 0) {
+          filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=. [v_final]`;
+        } else {
+          filterComplex += `; [scaled0]format=yuv420p [v_final]`;
+        }
       } else if (inputs === 2) {
-        // Determine stacking direction based on joinType
-        const joinType = videoData.joinType; // 'vertical' or 'horizontal'
+        const joinType = videoData.joinType;
         if (joinType === 'vertical') {
-          // Side by side (hstack)
           filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
         } else if (joinType === 'horizontal') {
-          // Top and Bottom (vstack)
           filterComplex += `; [scaled0][scaled1]vstack=inputs=2[v_stack]`;
         } else {
-          // Default to hstack if joinType is undefined
           filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
         }
-        filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=. [v_final]`;
+        if (subtitles.length > 0) {
+          filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=. [v_final]`;
+        } else {
+          filterComplex += `; [v_stack]format=yuv420p [v_final]`;
+        }
       }
 
-      // Log the constructed filter_complex for debugging
       console.log('Constructed filter_complex:', filterComplex);
 
-      // Determine number of threads based on CPU cores
       const threads = navigator.hardwareConcurrency || 4;
-
-      // Run FFmpeg command with the constructed filter_complex
       const ffmpegArgs = [];
 
       for (let i = 0; i < inputs; i++) {
@@ -329,12 +305,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         'output.mp4'
       );
 
-      // Log the FFmpeg arguments for debugging
       console.log('FFmpeg Args:', ffmpegArgs);
 
       await ffmpeg.current.run(...ffmpegArgs);
-
-      // Read the output file
       const data = ffmpeg.current.FS('readFile', 'output.mp4');
       const videoBlob = new Blob([data.buffer], { type: 'video/mp4' });
       const videoUrl = URL.createObjectURL(videoBlob);
