@@ -5,7 +5,6 @@ import { Player, PlayerRef } from "@remotion/player";
 import { MyComposition2 } from "../../components/MyComposition2";
 import UploadAndCrop from "../../components/UploadAndCrop";
 import Transcribe from "../../components/Transcribe";
-import { VideoProvider } from "../../components/VideoContext";
 
 import SubtitleStyling from "../../components/SubtitleStyling";
 import GenerateVideo from "../../components/GenerateVideo";
