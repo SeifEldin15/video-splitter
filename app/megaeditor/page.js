@@ -236,6 +236,24 @@ export default function MegaEditor() {
     return null;
   };
 
+  const skipToGenerateVideo = () => {
+    setCurrentStep(3); // Set to GenerateVideo step
+    setActiveSection(3); // Set active section to GenerateVideo
+    setSubtitles([]); // Clear subtitles
+    setSubtitleStyle({
+      color: '#FFFFFF',
+      backgroundColor: '#00000000',
+      textOutlineColor: '#000000',
+      fontSize: 64,
+      textAlign: 'center',
+      textTransform: 'none',
+      textOutline: 'outline',
+      textOutlineWidth: 2,
+      verticalPosition: 50,
+    }); // Reset subtitleStyle to default
+    window.scrollTo(0, 0);
+  };
+
   const renderStep = () => {
     switch (currentStep) {
       case 0:
@@ -245,6 +263,7 @@ export default function MegaEditor() {
             state={uploadAndCropState}
             setState={setUploadAndCropState}
             showPreview={() => setShowModal(true)}
+            onSkipTranscribe={skipToGenerateVideo}
           />
         );
       case 1:
@@ -304,10 +323,6 @@ export default function MegaEditor() {
 
   return (
     <div className="main-content-container">
-      <div className="video-editor-header-container">
-        <h1 className="video-editor-header">Video Editor</h1>
-        <p>(beta)</p>
-      </div>
       <div className="min-h-screen">
         <div className="rounded-xl overflow-hidden">
           <nav className="nav-bar">
