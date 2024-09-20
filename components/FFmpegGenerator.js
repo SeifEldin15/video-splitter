@@ -289,16 +289,33 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       console.log('Constructed filter_complex:', filterComplex);
 
-      // New: Construct audio_filter_complex to mix audio
+      // **Modified Audio Filtering Logic Starts Here**
       let audioFilterComplex = '';
       if (inputs > 0) {
-        const audioInputs = videoData.videos.map((_, index) => `[${index}:a]`);
-        if (audioInputs.length === 1) {
-          audioFilterComplex = `${audioInputs[0]}aformat=fltp:44100:stereo[a_final]`;
+        if (inputs === 2) {
+          const joinType = videoData.joinType;
+          if (joinType === 'vertical') {
+            // Mute the bottom video's audio (input1)
+            audioFilterComplex = `[0:a]volume=1[a0_out]; [1:a]volume=0[a1_out]; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
+          } else if (joinType === 'horizontal') {
+            // Mute the left video's audio (input0)
+            audioFilterComplex = `[0:a]volume=0[a0_out]; [1:a]volume=1[a1_out]; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
+          } else {
+            // Default behavior: Mix all audio streams without muting
+            const audioInputs = videoData.videos.map((_, index) => `[${index}:a]`).join('');
+            audioFilterComplex = `${audioInputs}amix=inputs=${inputs}:duration=longest [a_final]`;
+          }
         } else {
-          audioFilterComplex = `${audioInputs.join('')} amix=inputs=${inputs}:duration=longest [a_final]`;
+          // Existing behavior for other number of inputs
+          const audioInputs = videoData.videos.map((_, index) => `[${index}:a]`);
+          if (audioInputs.length === 1) {
+            audioFilterComplex = `${audioInputs[0]}aformat=fltp:44100:stereo[a_final]`;
+          } else {
+            audioFilterComplex = `${audioInputs.join('')}amix=inputs=${inputs}:duration=longest [a_final]`;
+          }
         }
       }
+      // **Modified Audio Filtering Logic Ends Here**
 
       // Combine video and audio filter_complex
       let combinedFilterComplex = filterComplex;
