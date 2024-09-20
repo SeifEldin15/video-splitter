@@ -25,6 +25,7 @@ export default function CleanerEditor() {
   const [previewTrigger, setPreviewTrigger] = useState(0);
   const [uploadAndCropState, setUploadAndCropState] = useState(null);
   const [composition, setComposition] = useState(null);
+  const [fps, setFps] = useState(30);
 
   useEffect(() => {
     console.log("CleanerEditor initial render", {
@@ -35,6 +36,7 @@ export default function CleanerEditor() {
       uploadAndCropState,
       setUploadAndCropState: typeof setUploadAndCropState,
       composition,
+      fps,
     });
   }, []);
 
@@ -135,6 +137,8 @@ export default function CleanerEditor() {
                       <MemoizedGenerateVideoCleaner
                         generateState={memoizedGenerateState}
                         setGenerateState={setGenerateState}
+                        fps={fps}
+                        setFps={setFps}
                       />
                     </div>
                   )}

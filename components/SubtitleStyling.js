@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ChromePicker } from 'react-color';
 import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
 const animationPresets = [
@@ -232,6 +232,7 @@ const presets = [
 
   }
 },
+
 ];
 
 
@@ -405,6 +406,7 @@ const textCaseOptions = [
 export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle, state, setState }) {
   const [style, setStyle] = useState(state?.style || {
     ...presets[0].style,
+    fontSize: 24, // Ensure fontSize is a number
     textTransform: 'none',
     randomRotation: false,
     zoom: false,
@@ -421,6 +423,29 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   const [activeTab, setActiveTab] = useState('presets');
   const [selectedPreset, setSelectedPreset] = useState(null);
   const [selectedAnimationPreset, setSelectedAnimationPreset] = useState(null);
+
+  const textColorPickerRef = useRef(null);
+  const bgColorPickerRef = useRef(null);
+  const outlineColorPickerRef = useRef(null);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (textColorPickerRef.current && !textColorPickerRef.current.contains(event.target)) {
+        setShowTextColorPicker(false);
+      }
+      if (bgColorPickerRef.current && !bgColorPickerRef.current.contains(event.target)) {
+        setShowBgColorPicker(false);
+      }
+      if (outlineColorPickerRef.current && !outlineColorPickerRef.current.contains(event.target)) {
+        setShowOutlineColorPicker(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   useEffect(() => {
     let rotationInterval, zoomInterval;
@@ -569,7 +594,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
           <label htmlFor="text-color" className="block text-sm font-medium ">
             Text Color
           </label>
-          <div className="relative">
+          <div className="relative" ref={textColorPickerRef}>
             <button
               type="button"
               className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
@@ -651,7 +676,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               <label htmlFor="outline-color" className="block text-sm font-medium ">
                 Outline Color
               </label>
-              <div className="mt-1 relative">
+              <div className="mt-1 relative" ref={outlineColorPickerRef}>
                 <button
                   type="button"
                   className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
@@ -763,7 +788,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
           <label htmlFor="bg-color" className="block text-sm font-medium ">
             Background Color
           </label>
-          <div className="relative">
+          <div className="relative" ref={bgColorPickerRef}>
             <button
               type="button"
               className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
