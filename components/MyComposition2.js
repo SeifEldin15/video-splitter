@@ -53,16 +53,12 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
     const xOffset = (compositionWidth - cropWidth * scale) / 2;
     const yOffset = (compositionHeight - cropHeight * scale) / 2;
 
-    // Handle cases where crop width or height is 100%
-    const finalWidth = crop.width === 100 ? '100%' : `${scaledVideoWidth}px`;
-    const finalHeight = crop.height === 100 ? '100%' : `${scaledVideoHeight}px`;
-
     return (
       <AbsoluteFill key={index} style={{ left, top, width: compositionWidth, height: compositionHeight, overflow: 'hidden' }}>
         <div style={{
           position: 'absolute',
-          width: finalWidth,
-          height: finalHeight,
+          width: `${scaledVideoWidth}px`,
+          height: `${scaledVideoHeight}px`,
           left: `${xOffset - cropX * scale}px`,
           top: `${yOffset - cropY * scale}px`,
         }}>
