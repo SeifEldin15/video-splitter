@@ -111,7 +111,6 @@ export default function FFmpegGenerator({
           'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js', // Use latest version
         wasmPath:
           'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
-        worker: false,
         progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
       });
       try {
@@ -323,8 +322,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         combinedFilterComplex += `; ${audioFilterComplex}`;
       }
 
-      // FFmpeg Arguments
-      const threads = navigator.hardwareConcurrency || 4;
+      // Limit threads to a reasonable number based on hardware
+      const threads = Math.min(navigator.hardwareConcurrency || 4, 4); // Limit to 4 threads
+
       const ffmpegArgs = [];
 
       for (let i = 0; i < inputs; i++) {
@@ -339,9 +339,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         '-map',
         '[a_final]',
         '-r',
-        `${targetFps}`, // Set output frame rate
+        `${targetFps}`,
         '-vsync',
-        '2', // Handle frame duplication
+        '2',
         '-c:v',
         'libx264',
         '-preset',
@@ -351,7 +351,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         '-b:a',
         '192k',
         '-threads',
-        `${threads}`,
+        `${threads}`, // Use the adjusted number of threads
         'output.mp4'
       );
 
