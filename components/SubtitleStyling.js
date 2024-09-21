@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ChromePicker } from 'react-color';
 import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
 const animationPresets = [
@@ -32,7 +32,7 @@ const presets = [
       fontWeight: 1000,
       fontFamily: 'MyFont',
       color: '#F8E71C',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
+      
       textTransform: 'uppercase',
       textAlign: 'center',
       verticalPosition: 50,
@@ -50,7 +50,7 @@ const presets = [
       fontWeight: 1000,
       fontFamily: 'MyFont',  
       color: 'white',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
+      
       textTransform: 'uppercase', 
       textAlign: 'center',
       verticalPosition: 50,
@@ -68,7 +68,7 @@ const presets = [
     fontWeight: 1000,
     fontFamily: 'MyFont',  
     color: 'rgb(193, 43, 255)', 
-    backgroundColor: 'rgba(0, 0, 0, 0)', 
+     
     textTransform: 'uppercase',  
     textAlign: 'center',
     lineHeight: '1.076em',
@@ -86,7 +86,7 @@ const presets = [
   style: {
     fontSize: '50',
     fontWeight: 1000,
-    backgroundColor: 'rgba(0, 0, 0, 0)',
+    
     fontFamily: 'MyFont',  
     color: 'rgb(142, 255, 212)', 
     textTransform: 'uppercase',  
@@ -106,7 +106,7 @@ const presets = [
     fontSize: '110px',
     fontWeight: 1000, 
     fontFamily: 'MyFont', 
-    backgroundColor: 'rgba(0, 0, 0, 0)',
+    
     color: 'rgb(255, 0, 0)', 
     fontStyle: 'italic',  
     textTransform: 'uppercase',
@@ -127,7 +127,7 @@ const presets = [
     fontWeight: 1000,
     fontFamily: 'MyFont',  
     color: 'white',
-    backgroundColor: 'rgba(0, 0, 0, 0)',
+    
     textTransform: 'lowercase', 
     textAlign: 'center',
     verticalPosition: 50,
@@ -142,7 +142,7 @@ const presets = [
   style: {
     fontSize: '120px',
     fontWeight: 800,
-    backgroundColor: 'rgba(0, 0, 0, 0)',
+    
     fontFamily: '"bungee", sans-serif',
     color: 'rgb(17, 0, 255)',
     fontStyle: 'normal',  
@@ -158,7 +158,7 @@ const presets = [
   style: {
 
     fontWeight: 1000,
-    backgroundColor: 'rgba(0, 0, 0, 0)',
+    
     fontSize: '110px',
     fontFamily: '"MyFont',  
     color: 'rgb(47, 251, 0)',  
@@ -176,7 +176,7 @@ const presets = [
     fontWeight: 1000,
     fontFamily: 'tedgs', 
     fontSize: '72px',
-    backgroundColor: 'rgba(0, 0, 0, 0)',
+    
     color: 'rgb(0, 0, 0)',  
     textAlign: 'center',
     textShadow: '5px 5px 2px rgb(0, 0, 0)',  
@@ -206,7 +206,7 @@ const presets = [
     fontWeight: 1000, animation: 'energeticBounce',
     fontFamily: 'MyFont',  
     color: 'white',
-    backgroundColor: 'rgba(0, 0, 0, 0)',
+    
     textTransform: 'uppercase', 
     textAlign: 'center',
     verticalPosition: 50,
@@ -232,6 +232,7 @@ const presets = [
 
   }
 },
+
 ];
 
 
@@ -309,8 +310,6 @@ const animations = [
   { name: 'Holographic Projection', value: 'holographicProjection' },
   { name: 'Tesseract Unfolding', value: 'tesseractUnfolding' },
   { name: 'Singularity Collapse', value: 'singularityCollapse' },
-  { name: 'Multiline', value: 'multiline' },
-  { name: 'Quick Erase', value: 'quickErase' },
   { name: 'Feather', value: 'feather' },
   { name: 'Slide Up', value: 'slideUp' },
   { name: 'Twist', value: 'twist' },
@@ -326,6 +325,7 @@ const animations = [
   { name: 'Tilt With Border', value: 'tiltWithBorder' },
   { name: 'Word Frame', value: 'wordFrame' },
   { name: 'Frame Pop', value: 'framePop' },
+
   { name: 'Top Arch', value: 'topArch' },
   { name: 'Scream', value: 'scream' },
   { name: 'Gushing', value: 'gushing' },
@@ -339,7 +339,6 @@ const animations = [
   { name: 'Rotation Verbatim', value: 'rotationVerbatim' },
   { name: 'Flip Verbatim', value: 'flipVerbatim' },
   { name: 'Flutter', value: 'flutter' },
-  { name: 'Random Typewriter', value: 'randomTypewriter' },
   { name: 'Ease Out Right', value: 'easeOutRight' },
   { name: 'Bounce Out Left', value: 'bounceOutLeft' },
   { name: 'Bounce Out Right', value: 'bounceOutRight' },
@@ -367,9 +366,9 @@ const animations = [
   { name: 'Pulse', value: 'pulse' },
   { name: 'Flip', value: 'flip' },
   { name: 'Shake', value: 'shake' },
-  { name: 'Multiline', value: 'multiline' },
-  { name: 'Quick Erase', value: 'quickErase' },
+  { name: 'Quick Erase', value: 'quick-erase' },
   { name: 'Flicker', value: 'flicker' },
+  { name: 'Background Follow', value: 'bgFollow' }, // New animation
   { name: 'Retro B&W', value: 'retroBW' },
   { name: 'VHS', value: 'vhs' },
   { name: 'Jump', value: 'jump' },
@@ -385,6 +384,7 @@ const animations = [
   { name: 'Flare', value: 'flare' },
   { name: 'Pixel Bounce', value: 'pixel-bounce' },
   { name: 'backgroundMove', value: 'backgroundMove' },
+
   { name: 'Gush', value: 'gush' },
   { name: 'Press', value: 'press' },
   { name: 'Tremble', value: 'tremble' },
@@ -403,6 +403,7 @@ const textCaseOptions = [
 export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle, state, setState }) {
   const [style, setStyle] = useState(state?.style || {
     ...presets[0].style,
+    fontSize: 24, // Ensure fontSize is a number
     textTransform: 'none',
     randomRotation: false,
     zoom: false,
@@ -412,13 +413,50 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   });
   const [bgPos, setBgPos] = useState({ x: 0, y: 0 });
   const [rotation, setRotation] = useState(0);
-  const [scale, setScale] = useState(1);
+  const [currentWordIndex, setCurrentWordIndex] = useState(0);
+  
+  const words = "sample text sentence".split(" ");
+    const [scale, setScale] = useState(1);
   const [showTextColorPicker, setShowTextColorPicker] = useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
   const [showOutlineColorPicker, setShowOutlineColorPicker] = useState(false);
   const [activeTab, setActiveTab] = useState('presets');
   const [selectedPreset, setSelectedPreset] = useState(null);
   const [selectedAnimationPreset, setSelectedAnimationPreset] = useState(null);
+
+  const textColorPickerRef = useRef(null);
+  const bgColorPickerRef = useRef(null);
+  const outlineColorPickerRef = useRef(null);
+  useEffect(() => {
+    let wordInterval;
+    if (style.animation === 'backgroundMove') {
+      wordInterval = setInterval(() => {
+        setCurrentWordIndex((prevIndex) => (prevIndex + 1) % words.length);
+      }, 2000); // Change word every 2 seconds
+    }
+    return () => {
+      clearInterval(wordInterval);
+    };
+  }, [style.animation, words.length]);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (textColorPickerRef.current && !textColorPickerRef.current.contains(event.target)) {
+        setShowTextColorPicker(false);
+      }
+      if (bgColorPickerRef.current && !bgColorPickerRef.current.contains(event.target)) {
+        setShowBgColorPicker(false);
+      }
+      if (outlineColorPickerRef.current && !outlineColorPickerRef.current.contains(event.target)) {
+        setShowOutlineColorPicker(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
 
   useEffect(() => {
     let rotationInterval, zoomInterval;
@@ -467,7 +505,10 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
   };
 
   const fontFamilies = ['Arial', 'Helvetica', 'Times New Roman', 'Courier', 'Verdana', 'Georgia', 'Palatino', 'Garamond', 'Bookman', 'Comic Sans MS', 'Trebuchet MS', 'Arial Black', 'Impact'];
-
+  const handleMouseMove = (event) => {
+    const { clientX, clientY } = event;
+    setBgPos({ x: clientX, y: clientY });
+  };
   return (
     <div className="rounded-lg overflow-hidden">
       <div className="mb-6">
@@ -567,7 +608,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
           <label htmlFor="text-color" className="block text-sm font-medium ">
             Text Color
           </label>
-          <div className="relative">
+          <div className="relative" ref={textColorPickerRef}>
             <button
               type="button"
               className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
@@ -649,7 +690,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
               <label htmlFor="outline-color" className="block text-sm font-medium ">
                 Outline Color
               </label>
-              <div className="mt-1 relative">
+              <div className="mt-1 relative" ref={outlineColorPickerRef}>
                 <button
                   type="button"
                   className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
@@ -761,7 +802,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
           <label htmlFor="bg-color" className="block text-sm font-medium ">
             Background Color
           </label>
-          <div className="relative">
+          <div className="relative" ref={bgColorPickerRef}>
             <button
               type="button"
               className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
@@ -916,33 +957,74 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
              )}
              <div className="mt-8">
                <h3 className="text-lg font-medium mb-4">Preview</h3>
-               <div
-                 className="relative w-full h-40 bg-gray-800 rounded-lg overflow-hidden"
-                 style={{
-                   display: 'flex',
-                   alignItems: 'center',
-                   justifyContent: style.textAlign === 'left' ? 'flex-start' : style.textAlign === 'right' ? 'flex-end' : 'center',
-                 }}
-               >
-                 <p
-                   className={`p-4 ${getAnimationClass(style.animation)}`}
-                   style={{
-                     fontFamily: style.fontFamily,
-                     fontSize: `${style.fontSize}px`,
-                     color: style.color,
-                     backgroundColor: style.backgroundColor,
-                     textAlign: style.textAlign,
-                     textShadow: style.textShadow,
-                     maxWidth: '80%',
-                     textTransform: style.textTransform,
-                     transform: style.randomRotation ? `rotate(${Math.sin(Date.now() * 0.001) * 5}deg)` : 'none',
-                     transition: 'all 0.3s ease-in-out',
-                     ...(style.textOutline === 'outline' ? {
-                       WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                       textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                     } : {}),
-                   }}
-                 >
+               <div className="relative w-full h-40 bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center">
+          {style.animation === 'bgFollow' ? (
+            <span className="bg-follow-container">
+              {"Sample text sentence".split(" ").map((word, index) => (
+                <span
+                  key={index}
+                  className="bg-follow-word"
+                  style={{
+                    animation: 'bgFollow 1s forwards',
+                    animationDelay: `${index * 1.5}s`, // Adjust delay as needed
+                    backgroundColor: style.color, // or any desired bg color
+                  }}
+                >
+                  {word}{' '}
+                </span>
+              ))}
+            </span>
+          ) : style.animation === 'backgroundMove' ? (
+            <p
+              className="p-4 relative"
+              style={{
+                fontFamily: style.fontFamily,
+                fontSize: `${style.fontSize}px`,
+                color: style.color,
+                backgroundColor: style.backgroundColor,
+                textAlign: style.textAlign,
+                textShadow: style.textShadow,
+                maxWidth: '80%',
+                textTransform: style.textTransform,
+                transition: 'all 0.3s ease-in-out',
+                ...(style.textOutline === 'outline' ? {
+                  WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                  textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                } : {}),
+              }}
+            >
+              {words.map((word, index) => (
+                <span
+                  key={index}
+                  className={`word ${index === currentWordIndex ? 'highlight' : ''}`}
+                  style={{
+                    transition: 'background-color 0.5s ease',
+                  }}
+                >
+                  {word}{' '}
+                </span>
+              ))}
+            </p>
+          ) : (
+            <p
+              className={`p-4 ${getAnimationClass(style.animation)}`}
+              style={{
+                fontFamily: style.fontFamily,
+                fontSize: `${style.fontSize}px`,
+                color: style.color,
+                backgroundColor: style.backgroundColor,
+                textAlign: style.textAlign,
+                textShadow: style.textShadow,
+                maxWidth: '80%',
+                textTransform: style.textTransform,
+                transform: style.randomRotation ? `rotate(${Math.sin(Date.now() * 0.001) * 5}deg)` : 'none',
+                transition: 'all 0.3s ease-in-out',
+                ...(style.textOutline === 'outline' ? {
+                  WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                  textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                } : {}),
+              }}
+            >
                    {style.animation !== 'superWave' && style.animation !== 'converge' && style.animation !== 'typewriter' && (
                      <span>Sample subtitle text</span>
                    )}
@@ -981,6 +1063,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                        ))}
                      </div>
                    )}
+
                    {style.animation === 'backgroundMove' && (
                      <div className="backgroundMove">
                        <div
@@ -998,7 +1081,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                      </div>
                    )}
                  </p>
-               </div>
+              )}    </div>
              </div>
            </div>
          </div>
@@ -1008,10 +1091,10 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 
 function getAnimationClass(animation) {
   switch (animation) {
-
+    case 'bgFollow':
+      return 'animate-bgFollow'; 
     case 'energeticBounce':
       return 'animate-energeticBounce';
-
     case 'slideIn':
       return 'animate-slideIn';
     case 'bounce':
@@ -1056,8 +1139,6 @@ function getAnimationClass(animation) {
         return 'tremble';
       case 'wiper':
         return 'wiper';
-      case 'multiline':
-        return 'multiline';
       case 'quick-erase':
         return 'quick-erase';
       case 'feather':
@@ -1146,8 +1227,7 @@ function getAnimationClass(animation) {
       return 'animate-jello';
     case 'glitch':
       return 'animate-glitch';
-    case 'typewriter':
-      return 'animate-typewriter';
+
     case 'neonPulse':
       return 'animate-neonPulse';
     case 'holographic':
@@ -1290,8 +1370,7 @@ function getAnimationClass(animation) {
       return 'flutter';
     case 'floatUp':
       return 'float-up';
-    case 'randomTypewriter':
-      return 'random-typewriter';
+
     case 'easeOutRight':
       return 'ease-out-right';
     case 'bounceOutLeft':
