@@ -9,11 +9,6 @@ import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { useDropzone } from 'react-dropzone';
 
-// Exported calculateValue function
-export const calculateValue = (durationInSeconds) => {
-  return durationInSeconds * 30;
-};
-
 const CustomArrow = ({ direction, onClick }) => {
   const isLeft = direction === 'left';
   return (
@@ -87,6 +82,8 @@ const GamePresetsSlider = ({ gamePresets, selectedPreset, handlePresetSelect }) 
   );
 };
 
+
+
 const aspectRatios = {
   '16:9': { value: 16 / 9, icon: FiMonitor, label: 'Landscape' },
   '9:16': { value: 9 / 16, icon: FiSmartphone, label: 'Portrait' },
@@ -139,7 +136,7 @@ const Dropzone = ({ onDrop, accept, position }) => {
   );
 };
 
-export default function UploadAndCrop({ setVideoData, state, setState, showPreview, onSkipTranscribe, onCalculatedValue }) {
+export default function UploadAndCrop({ setVideoData, state, setState, showPreview, onCalculatedValue, onSkipTranscribe }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
   const [joinType, setJoinType] = useState(state?.joinType || null);
@@ -155,18 +152,22 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   useEffect(() => {
     setState({
       videos,
-      videoType,
-      joinType,
-      selectedAspectRatio,
       crop,
       zoom,
       croppedAreaPixels,
       selectedPreset,
+      crops,
+      videoType,
+      joinType,
+      selectedAspectRatio,
       aspectRatio,
       step,
-      crops,
     });
-  }, [videos, videoType, joinType, selectedAspectRatio, crop, zoom, croppedAreaPixels, selectedPreset, aspectRatio, step, crops, setState]);
+  }, [videos, crop, zoom, croppedAreaPixels, selectedPreset, crops,   videoType,
+    joinType,
+    selectedAspectRatio,
+    aspectRatio,
+    step, setState]);
 
   const onCropComplete = useCallback((croppedArea, croppedAreaPixels) => {
     setCroppedAreaPixels(croppedAreaPixels);
@@ -183,6 +184,48 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     setSelectedPreset(null);
   };
 
+  const handleVideoUpload = (event, position) => {
+    const file = event.target.files[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      video.src = url;
+      video.onloadedmetadata = () => {
+        const durationInSeconds = video.duration;
+        const calculatedValue = durationInSeconds * 30;
+        console.log(`Video duration: ${durationInSeconds} seconds`);
+        console.log(`Calculated value (duration * 30): ${calculatedValue}`);
+
+        const newVideo = {
+          file,
+          url,
+          position,
+          duration: durationInSeconds,
+          width: video.videoWidth,
+          height: video.videoHeight,
+          fileName: file.name,
+          calculatedValue: calculatedValue, // Store calculatedValue
+        };
+
+        // Invoke the callback to pass calculatedValue to parent
+        if (onCalculatedValue) {
+          onCalculatedValue(position, calculatedValue);
+        }
+
+        setVideos(prevVideos => {
+          const updatedVideos = [...prevVideos];
+          const existingIndex = updatedVideos.findIndex(v => v.position === position);
+          if (existingIndex !== -1) {
+            updatedVideos[existingIndex] = newVideo;
+          } else {
+            updatedVideos.push(newVideo);
+          }
+          return updatedVideos;
+        });
+      };
+    }
+  };
+  
   const handleJoinTypeSelect = (type) => {
     setJoinType(type);
     // Clear previously uploaded videos when changing join type
@@ -207,19 +250,19 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     });
   };
 
-  // Handle uploaded video with calculateValue
-  const handleVideoUpload = (event, position) => {
-    const file = event.target.files[0];
+  // Handle uploaded video
+  const handleVideoDrop = useCallback((acceptedFiles, position) => {
+    const file = acceptedFiles[0];
     if (file) {
       const url = URL.createObjectURL(file);
       const video = document.createElement('video');
       video.src = url;
       video.onloadedmetadata = () => {
         const durationInSeconds = video.duration;
-        const calculatedValue = calculateValue(durationInSeconds);
+        const calculatedValue = durationInSeconds * 30;
         console.log(`Video duration: ${durationInSeconds} seconds`);
         console.log(`Calculated value (duration * 30): ${calculatedValue}`);
-
+  
         const newVideo = {
           file,
           url,
@@ -228,28 +271,18 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           width: video.videoWidth,
           height: video.videoHeight,
           fileName: file.name,
-          calculatedValue: calculatedValue,
+          calculatedValue: calculatedValue, // Store calculatedValue
         };
-
+  
         // Invoke the callback to pass calculatedValue to parent
         if (onCalculatedValue) {
           onCalculatedValue(position, calculatedValue);
         }
-
-        setVideos(prevVideos => {
-          const updatedVideos = [...prevVideos];
-          const existingIndex = updatedVideos.findIndex(v => v.position === position);
-          if (existingIndex !== -1) {
-            updatedVideos[existingIndex] = newVideo;
-          } else {
-            updatedVideos.push(newVideo);
-          }
-          return updatedVideos;
-        });
+  
+        addVideo(newVideo);
       };
     }
-  };
-
+  }, [onCalculatedValue]);
   // Handle preset selection
   const handlePresetSelect = (preset) => {
     const videoElement = document.createElement('video');
@@ -468,6 +501,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     </div>
   );
 
+
   const renderUploadSection = () => (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold p-2">Upload Video{videoType === 'split' ? 's' : ''}</h3>
@@ -490,7 +524,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     return (
       <div className="flex-1">
         <Dropzone
-          onDrop={(acceptedFiles) => handleVideoUpload({ target: { files: acceptedFiles } }, position)}
+          onDrop={(acceptedFiles) => handleVideoDrop(acceptedFiles, position)}
           accept={{ 'video/*': [] }}
           position={position}
         />
@@ -509,6 +543,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       </div>
     );
   };
+
 
   const renderCropSection = () => {
     const getInitialCrop = async (video, videoType, aspectRatio, joinType) => {
@@ -607,57 +642,57 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
 
   return (
     <>
-      {renderStepIndicator()}
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="rounded-lg p-4 md:p-8 custom-border">
-            {renderStep()}
-          </div>
-          <div className={`mt-4 flex justify-between ${step === 5 ? ' lg:w-[59%] md:w-[59%]' : ''}`}>
-            {step > 1 && (
-              <button
-                onClick={prevStep}
-                className="px-4 py-2 md:px-6 md:py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-200 text-sm md:text-base"
-              >
-                Back
-              </button>
-            )}
-            {step < 5 && (
-              <button
-                onClick={nextStep}
-                disabled={!isNextButtonEnabled()}
-                className="ml-auto px-4 py-2 md:px-6 md:py-3 custom-button text-white rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
-              >
-                Next <FiChevronRight className="inline ml-2" />
-              </button>
-            )}
-            {step === 5 && (
-              <>
-                <button
-                  onClick={handleNext}
-                  disabled={videos.length === 0 || (videoType === 'split' && videos.length < 2 && !selectedPreset)}
-                  id="generate-step-button"
-                  className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
-                >
-                  Generate Video &nbsp;
-                </button>
-                <button
-                  onClick={onSkipTranscribe}
-                  className="ml-4 px-4 py-2 md:px-6 md:py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm md:text-base"
-                >
-                  Skip Transcribe
-                </button>
-              </>
-            )}
-          </div>
-          <div 
-            id="step-for-preview" 
-            data-join-type={joinType} 
-            data-video-type={videoType}
-            className="hidden"
-          >
-            {JSON.stringify({joinType, videoType})}
-          </div>
+{renderStepIndicator()}
+      <div className="max-w-4xl mx-auto px-4">
+        <div className="rounded-lg p-4 md:p-8 custom-border">
+          {renderStep()}
         </div>
+        <div className={`mt-4 flex justify-between ${step === 5 ? ' lg:w-[59%] md:w-[59%]' : ''}`}>
+          {step > 1 && (
+            <button
+              onClick={prevStep}
+              className="px-4 py-2 md:px-6 md:py-3 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors duration-200 text-sm md:text-base"
+            >
+              Back
+            </button>
+          )}
+          {step < 5 && (
+            <button
+              onClick={nextStep}
+              disabled={!isNextButtonEnabled()}
+              className="ml-auto px-4 py-2 md:px-6 md:py-3 custom-button text-white rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
+            >
+              Next <FiChevronRight className="inline ml-2" />
+            </button>
+          )}
+          {step === 5 && (
+            <>
+              <button
+                onClick={handleNext}
+                disabled={videos.length === 0 || (videoType === 'split' && videos.length < 2 && !selectedPreset)}
+                id="generate-step-button"
+                className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
+              >
+                Generate Video &nbsp;
+              </button>
+              <button
+                onClick={onSkipTranscribe}
+                className="ml-4 px-4 py-2 md:px-6 md:py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm md:text-base"
+              >
+                Skip Transcribe
+              </button>
+            </>
+          )}
+        </div>
+        <div 
+          id="step-for-preview" 
+          data-join-type={joinType} 
+          data-video-type={videoType}
+          className="hidden"
+        >
+          {JSON.stringify({joinType, videoType})}
+        </div>
+      </div>
     </>
   );
 }
