@@ -7,6 +7,7 @@ import { MyComposition2 } from './MyComposition2';
 import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
+import { useDropzone } from 'react-dropzone';
 
 const CustomArrow = ({ direction, onClick }) => {
   const isLeft = direction === 'left';
@@ -105,7 +106,6 @@ const gamePresets = [
   { name: 'PUBG Mobile', aspectRatio: '9:16', url: '/presets/pubg-mobile.mp4' },
 ];
 
-export default function UploadAndCrop({ setVideoData, state, setState, showPreview, onCalculatedValue, onSkipTranscribe }) {
 const Dropzone = ({ onDrop, accept, position }) => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -136,6 +136,7 @@ const Dropzone = ({ onDrop, accept, position }) => {
   );
 };
 
+export default function UploadAndCrop({ setVideoData, state, setState, showPreview, onSkipTranscribe }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
   const [joinType, setJoinType] = useState(state?.joinType || null);
@@ -194,74 +195,59 @@ const Dropzone = ({ onDrop, accept, position }) => {
     const newAspectRatio = aspectRatios[ratio].value;
     setAspectRatio(newAspectRatio);
   };
-  const handleVideoUpload = (event, position) => {
-    const file = event.target.files[0];
+
+  // Helper function to add video
+  const addVideo = (videoData) => {
+    setVideos((prevVideos) => {
+      const updatedVideos = prevVideos.filter(
+        (v) => v.position !== videoData.position
+      );
+      return [...updatedVideos, videoData];
+    });
+  };
+
+  // Handle uploaded video
+  const handleVideoDrop = useCallback((acceptedFiles, position) => {
+    const file = acceptedFiles[0];
     if (file) {
       const url = URL.createObjectURL(file);
       const video = document.createElement('video');
       video.src = url;
       video.onloadedmetadata = () => {
-        const durationInSeconds = video.duration;
-        const calculatedValue = durationInSeconds * 30;
-        console.log(`Video duration: ${durationInSeconds} seconds`);
-        console.log(`Calculated value (duration * 30): ${calculatedValue}`);
-
-        // Create hidden input with calculatedValue
-        // const hiddenInput = document.createElement('input');
-        // hiddenInput.type = 'hidden';
-        // hiddenInput.id = 'testtestteste';
-        // hiddenInput.name = `calculatedValue_${position}`;
-        // hiddenInput.value = calculatedValue;
-        // document.body.appendChild(hiddenInput);
-
-        // console.log(hiddenInput);
-
         const newVideo = {
           file,
           url,
           position,
-          duration: durationInSeconds,
+          duration: video.duration,
           width: video.videoWidth,
           height: video.videoHeight,
           fileName: file.name,
-          calculatedValue: calculatedValue, // Store calculatedValue
         };
-
-        // Invoke the callback to pass calculatedValue to parent
-        if (onCalculatedValue) {
-          onCalculatedValue(position, calculatedValue);
-        }
-
-        setVideos(prevVideos => {
-          const updatedVideos = [...prevVideos];
-          const existingIndex = updatedVideos.findIndex(v => v.position === position);
-          if (existingIndex !== -1) {
-            updatedVideos[existingIndex] = newVideo;
-          } else {
-            updatedVideos.push(newVideo);
-          }
-          return updatedVideos;
-        });
+        addVideo(newVideo);
       };
     }
-  };
-    
-  const handleRemoveVideo = (position) => {
-    setVideos(prevVideos => prevVideos.filter(v => v.position !== position));
+  }, []);
+
+  // Handle preset selection
+  const handlePresetSelect = (preset) => {
+    const videoElement = document.createElement('video');
+    videoElement.src = preset.url;
+    videoElement.onloadedmetadata = () => {
+      const newVideo = {
+        file: null,
+        url: preset.url,
+        position: joinType === 'vertical' ? 'right' : 'bottom',
+        duration: videoElement.duration,
+        width: videoElement.videoWidth,
+        height: videoElement.videoHeight,
+        fileName: preset.name,
+      };
+      addVideo(newVideo);
+    };
   };
 
-  const handlePresetSelect = (preset) => {
-    setSelectedPreset(preset);
-    const newVideo = {
-      file: null,
-      url: preset.url,
-      position: joinType === 'vertical' ? 'right' : 'bottom',
-      crop: { unit: '%', width: 100, height: 100 },
-    };
-    setVideos(prevVideos => {
-      const updatedVideos = prevVideos.filter(v => v.position !== newVideo.position);
-      return [...updatedVideos, newVideo];
-    });
+  const handleRemoveVideo = (position) => {
+    setVideos(prevVideos => prevVideos.filter(v => v.position !== position));
   };
 
   const handleCropChange = (crop, videoPosition) => {
@@ -432,7 +418,7 @@ const Dropzone = ({ onDrop, accept, position }) => {
       <div className="space-y-4">
         <h3 className="text-lg font-semibold p-2">Upload First Video</h3>
         <div className="">
-          {renderUploadButton(joinType === 'vertical' ? 'left' : 'top')}
+          {renderDropzone(joinType === 'vertical' ? 'left' : 'top')}
         </div>
       </div>
       <div className="space-y-4">
@@ -440,8 +426,7 @@ const Dropzone = ({ onDrop, accept, position }) => {
         </h3>
         <div className="space-y-6">
           <div>
-            {/* <h4 className="text-md font-medium mb-2">Upload Second Video</h4> */}
-            {renderUploadButton(joinType === 'vertical' ? 'right' : 'bottom')}
+            {renderDropzone(joinType === 'vertical' ? 'right' : 'bottom')}
           </div>
           <div className="flex items-center">
             <div className="flex-grow border-t custom-border2"></div>
@@ -465,12 +450,12 @@ const Dropzone = ({ onDrop, accept, position }) => {
   const renderUploadSection = () => (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold p-2">Upload Video{videoType === 'split' ? 's' : ''}</h3>
-      <div >
-        {videoType === 'single' && renderUploadButton('single')}
+      <div className={videoType === 'split' ? 'grid grid-cols-2 gap-4' : ''}>
+        {videoType === 'single' && renderDropzone('single')}
         {videoType === 'split' && (
           <>
-            {renderUploadButton(joinType === 'vertical' ? 'left' : 'top')}
-            {renderUploadButton(joinType === 'vertical' ? 'right' : 'bottom')}
+            {renderDropzone(joinType === 'vertical' ? 'left' : 'top')}
+            {renderDropzone(joinType === 'vertical' ? 'right' : 'bottom')}
           </>
         )}
       </div>
@@ -478,43 +463,27 @@ const Dropzone = ({ onDrop, accept, position }) => {
     </div>
   );
 
-  const renderUploadButton = (position) => {
-    const labels = {
-      single: 'Upload Video',
-      left: 'Upload Left Video',
-      right: 'Upload Right Video',
-      top: 'Upload Top Video',
-      bottom: 'Upload Bottom Video',
-    };
+  const renderDropzone = (position) => {
     const uploadedVideo = videos.find(v => v.position === position);
 
     return (
       <div className="flex-1">
-        <div className="flex justify-center items-center border-2 border-dashed custom-border2 rounded-lg p-6">
-          <label className="cursor-pointer">
-            <input
-              type="file"
-              accept="video/*"
-              onChange={(e) => handleVideoUpload(e, position)}
-              className="hidden"
-            />
-            <div className="flex flex-col items-center text-center">
-              <FiUpload className="text-4xl custom-text-color2 mb-2" />
-              <span className="text-sm ">{labels[position]}</span>
-              {uploadedVideo && (
-                <span className="text-sm mt-2 custom-text-color2">{uploadedVideo.fileName}</span>
-              )}
-            </div>
-          </label>
-        </div>
+        <Dropzone
+          onDrop={(acceptedFiles) => handleVideoDrop(acceptedFiles, position)}
+          accept={{ 'video/*': [] }}
+          position={position}
+        />
         {uploadedVideo && (
-          <button
-            onClick={() => handleRemoveVideo(position)}
-            className="mt-2 px-4 py-2 bg-red-500 text-white rounded w-full"
-          >
-            <FiTrash2 className="inline mr-2" />
-            Remove
-          </button>
+          <div className="mt-2">
+            <p className="text-sm custom-text-color2">{uploadedVideo.fileName}</p>
+            <button
+              onClick={() => handleRemoveVideo(position)}
+              className="mt-2 px-4 py-2 bg-red-500 text-white rounded w-full"
+            >
+              <FiTrash2 className="inline mr-2" />
+              Remove
+            </button>
+          </div>
         )}
       </div>
     );
