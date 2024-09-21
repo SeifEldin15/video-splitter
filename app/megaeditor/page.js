@@ -21,6 +21,8 @@ const PREVIEW_IMAGE_SINGLE =
 
 export default function MegaEditor() {
   const [isVisible, setIsVisible] = useState(false);
+  const [calculatedValues, setCalculatedValues] = useState({});
+  const [durationInFrames, setDurationInFrames] = useState(300); // Default value
 
   useEffect(() => {
     const checkVisibility = () => {
@@ -136,7 +138,15 @@ export default function MegaEditor() {
 
   // Function to scale font size
   const scaleFontSize = (size) => size * 3;
-
+  function handleCalculatedValue(position, value) {
+    setCalculatedValues(prevValues => ({
+      ...prevValues,
+      [position]: value,
+    }));
+    console.log(`Received calculatedValue for ${position}:`, value);
+    
+    setDurationInFrames(Math.floor(value));
+  }
   const renderPreviewContent = () => {
     useEffect(() => {
       if ((showModal || showVideoInPreview) && videoData) {
@@ -158,34 +168,33 @@ export default function MegaEditor() {
       ? previewDiv.getAttribute("data-join-type")
       : null;
 
-    if ((showModal || showVideoInPreview) && videoData) {
-      return (
-        <Player
-          component={MyComposition2}
-          durationInFrames={300}
-          fps={30}
-          compositionWidth={getCompositionDimensions().width}
-          compositionHeight={getCompositionDimensions().height}
-          style={{
-            width: "100%",
-            height: "100%",
-          }}
-          inputProps={{
-            videoData,
-            subtitles,
-            subtitleStyle: {
-              ...subtitleStyle,
-              fontSize: scaleFontSize(subtitleStyle.fontSize), // Apply scaling here
-            },
-            audioSettings,
-          }}
-          controls
-          loop
-          muted={true}
-        />
-      );
-    }
-
+      if ((showModal || showVideoInPreview) && videoData) {
+        return (
+          <Player
+            component={MyComposition2}
+            durationInFrames={durationInFrames}
+            fps={durationInFrames > 60 ? 60 : 30}
+            compositionWidth={getCompositionDimensions().width}
+            compositionHeight={getCompositionDimensions().height}
+            style={{
+              width: "100%",
+              height: "100%",
+            }}
+            inputProps={{
+              videoData,
+              subtitles,
+              subtitleStyle: {
+                ...subtitleStyle,
+                fontSize: scaleFontSize(subtitleStyle.fontSize),
+              },
+              audioSettings,
+            }}
+            controls
+            loop
+            muted={true}
+          />
+        );
+      }
     if (videoType === "single") {
       return (
         <img
@@ -343,7 +352,7 @@ export default function MegaEditor() {
               </React.Fragment>
             ))}
           </nav>
-      {showModal && (
+          {showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
           <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
             <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
@@ -352,8 +361,8 @@ export default function MegaEditor() {
                 <Player
                   ref={setPlayerRefCallback}
                   component={MyComposition2}
-                  durationInFrames={300}
-                  fps={30}
+                  durationInFrames={durationInFrames}
+                  fps={durationInFrames > 60 ? 60 : 30}
                   compositionWidth={getCompositionDimensions().width}
                   compositionHeight={getCompositionDimensions().height}
                   style={{
@@ -368,7 +377,7 @@ export default function MegaEditor() {
                     subtitles,
                     subtitleStyle: {
                       ...subtitleStyle,
-                      fontSize: scaleFontSize(subtitleStyle.fontSize), // Apply scaling here
+                      fontSize: scaleFontSize(subtitleStyle.fontSize),
                     },
                     audioSettings,
                   }}
