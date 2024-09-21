@@ -1,21 +1,13 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
-import { Player, PlayerRef } from "@remotion/player";
-import { MyComposition2 } from "../../components/MyComposition2";
-import UploadAndCrop from "../../components/UploadAndCrop";
-import Transcribe from "../../components/Transcribe";
-
-import SubtitleStyling from "../../components/SubtitleStyling";
-import GenerateVideo from "../../components/GenerateVideo";
-import {
-  FiUpload,
-  FiVideo,
-  FiFileText,
-  FiCheck,
-  FiEdit2,
-  FiMic,
-} from "react-icons/fi";
+import React, { useState, useCallback, useEffect } from 'react';
+import { Player } from '@remotion/player';
+import { MyComposition2 } from '../../components/MyComposition2';
+import UploadAndCrop from '../../components/UploadAndCrop';
+import Transcribe from '../../components/Transcribe';
+import SubtitleStyling from '../../components/SubtitleStyling';
+import GenerateVideo from '../../components/GenerateVideo';
+import { FiUpload, FiVideo, FiFileText, FiCheck, FiEdit2, FiMic, FiChevronRight } from 'react-icons/fi';
 
 const steps = [
   { name: "Upload & Crop", icon: FiUpload },
@@ -26,19 +18,9 @@ const steps = [
 
 const PREVIEW_IMAGE_SINGLE =
   "https://via.assets.so/img.jpg?w=400&h=150&tc=blue&bg=%23cecece";
+
 export default function MegaEditor() {
-  const [calculatedValues, setCalculatedValues] = useState({});
   const [isVisible, setIsVisible] = useState(false);
-  const handleCalculatedValue = (position, value) => {
-    setCalculatedValues(prevValues => ({
-      ...prevValues,
-      [position]: value,
-    }));
-    console.log(`Received calculatedValue for ${position}:`, value);
-    
-    // Update durationInFrames when the position corresponds to it
-    setDurationInFrames(Math.floor(value));
-  };
 
   useEffect(() => {
     const checkVisibility = () => {
@@ -130,8 +112,8 @@ export default function MegaEditor() {
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: '64px', // Increased from the default (usually 24px)
-    verticalPosition: 50, // Add this line for the new slider
+    fontSize: 64, // Changed from '64px' to 64 (number)
+    verticalPosition: 50,
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
@@ -144,178 +126,18 @@ export default function MegaEditor() {
   const [showModal, setShowModal] = useState(false);
   const [showVideoInPreview, setShowVideoInPreview] = useState(false);
 
-  const renderStep = () => {
-    switch (currentStep) {
-      case 0:
-        return (
-          <UploadAndCrop
-            setVideoData={setVideoData}
-            state={uploadAndCropState}
-            setState={setUploadAndCropState}
-            onCalculatedValue={handleCalculatedValue}
-            showPreview={() => setShowModal(true)}
-          />
-        );
-      case 1:
-        return (
-          <Transcribe
-            videoData={videoData}
-            setSubtitles={setSubtitles}
-            prevStep={prevStep}
-            state={transcribeState}
-            setState={setTranscribeState}
-          />
-        );
-      case 2:
-        return (
-          <SubtitleStyling
-            videoData={videoData}
-            subtitles={subtitles}
-            setSubtitleStyle={setSubtitleStyle}
-            state={subtitleStylingState}
-            setState={setSubtitleStylingState}
-          />
-        );
-      case 3:
-        return (
-          <GenerateVideo
-            videoData={videoData}
-            subtitles={subtitles}
-            subtitleStyle={subtitleStyle}
-            audioSettings={audioSettings}
-          />
-        );
-      default:
-        return null;
-    }
-  };
+  const [isClient, setIsClient] = useState(false);
 
-  const setPlayerRefCallback = useCallback((ref) => {
-    setPlayerRef(ref);
+  useEffect(() => {
+    setIsClient(true);
   }, []);
 
-  const getCompositionDimensions = () => {
-    if (!videoData || !videoData.videos || videoData.videos.length === 0) {
-      return { width: 1920, height: 1080 }; // Default size
-    }
-
-    const videos = videoData.videos;
-    let totalWidth = 0;
-    let totalHeight = 0;
-
-    videos.forEach((video) => {
-      const crop = video.crop || {
-        unit: "%",
-        width: 100,
-        height: 100,
-        x: 0,
-        y: 0,
-      };
-      const cropWidth = (video.width || 1920) * (crop.width / 100);
-      const cropHeight = (video.height || 1080) * (crop.height / 100);
-
-      if (videoData.videoType === "split") {
-        if (videoData.joinType === "vertical") {
-          totalWidth += cropWidth;
-          totalHeight = Math.max(totalHeight, cropHeight);
-        } else {
-          // horizontal
-          totalWidth = Math.max(totalWidth, cropWidth);
-          totalHeight += cropHeight;
-        }
-      } else {
-        // single video
-        totalWidth = cropWidth;
-        totalHeight = cropHeight;
-      }
-    });
-
-    const minWidth = 640;
-    const minHeight = 360;
-    let aspectRatio = totalWidth / totalHeight;
-
-    if (totalWidth < minWidth || isNaN(totalWidth)) {
-      totalWidth = minWidth;
-      totalHeight = totalWidth / aspectRatio;
-    }
-
-    if (totalHeight < minHeight || isNaN(totalHeight)) {
-      totalHeight = minHeight;
-      totalWidth = totalHeight * aspectRatio;
-    }
-
-    if (videoData.videoType === "split") {
-      if (videoData.joinType === "vertical") {
-        totalHeight += -900;
-      } else {
-        // horizontal
-        if (Math.abs(aspectRatio - 9 / 16) < 0.5) {
-          totalHeight += 600;
-        } else if (Math.abs(aspectRatio - 16 / 9) < 0.01) {
-          totalHeight += 200;
-        } else if (Math.abs(aspectRatio - 1) < 0.01) {
-          totalHeight += 400;
-        }
-      }
-    }
-
-    return {
-      width: Math.round(totalWidth) || 1920,
-      height: Math.round(totalHeight) || 1080,
-    };
-  };
-
-  const getCropStyle = () => {
-    if (!videoData || !videoData.videos || videoData.videos.length === 0)
-      return {};
-
-    const video = videoData.videos[0];
-    const crop = video.crop || {
-      unit: "%",
-      width: 100,
-      height: 100,
-      x: 0,
-      y: 0,
-    };
-
-    const cropPercentage = {
-      x: crop.unit === "px" ? (crop.x / video.width) * 100 : crop.x,
-      y: crop.unit === "px" ? (crop.y / video.height) * 100 : crop.y,
-      width: crop.unit === "px" ? (crop.width / video.width) * 100 : crop.width,
-      height:
-        crop.unit === "px" ? (crop.height / video.height) * 100 : crop.height,
-    };
-
-    return {
-      clipPath: `inset(${cropPercentage.y}% ${
-        100 - cropPercentage.x - cropPercentage.width
-      }% ${100 - cropPercentage.y - cropPercentage.height}% ${
-        cropPercentage.x
-      }%)`,
-    };
-  };
   const [isGenerated, setIsGenerated] = useState(false);
-  const [isClient, setIsClient] = useState(false);
-  const [durationInFrames, setDurationInFrames] = useState(1); // Default value
 
-  // useEffect(() => {
-  //   setIsClient(true);
-  //   const hiddenInput21 = document.getElementById('testtestteste');
-  //   console.log(hiddenInput21);
-  //   if (hiddenInput21) {
-  //     const calculatedValue = parseInt(hiddenInput21.value); // Changed from ariaValueMax to value
-  //     setDurationInFrames(calculatedValue);
-  //     console.log(calculatedValue); // Log the correct value
-  //   }
-  // }, []);
+  // Function to scale font size
+  const scaleFontSize = (size) => size * 3;
 
   const renderPreviewContent = () => {
-    const [isClient, setIsClient] = useState(false);
-
-    useEffect(() => {
-      setIsClient(true);
-    }, []);
-
     useEffect(() => {
       if ((showModal || showVideoInPreview) && videoData) {
         setIsGenerated(true);
@@ -323,7 +145,6 @@ export default function MegaEditor() {
         setIsGenerated(false);
       }
     }, [showModal, showVideoInPreview, videoData]);
-
 
     if (!isClient) {
       return null;
@@ -336,11 +157,12 @@ export default function MegaEditor() {
     const joinType = previewDiv
       ? previewDiv.getAttribute("data-join-type")
       : null;
-      if ((showModal || showVideoInPreview) && videoData) {
-        return (
-          <Player
+
+    if ((showModal || showVideoInPreview) && videoData) {
+      return (
+        <Player
           component={MyComposition2}
-          durationInFrames={durationInFrames} // This now uses the updated state
+          durationInFrames={300}
           fps={30}
           compositionWidth={getCompositionDimensions().width}
           compositionHeight={getCompositionDimensions().height}
@@ -351,16 +173,18 @@ export default function MegaEditor() {
           inputProps={{
             videoData,
             subtitles,
-            subtitleStyle,
+            subtitleStyle: {
+              ...subtitleStyle,
+              fontSize: scaleFontSize(subtitleStyle.fontSize), // Apply scaling here
+            },
             audioSettings,
           }}
           controls
           loop
           muted={true}
         />
-        );
-      }
-    
+      );
+    }
 
     if (videoType === "single") {
       return (
@@ -411,12 +235,94 @@ export default function MegaEditor() {
     // Default case if no valid data is found
     return null;
   };
+
+  const skipToGenerateVideo = () => {
+    setCurrentStep(3); // Set to GenerateVideo step
+    setActiveSection(3); // Set active section to GenerateVideo
+    setSubtitles([]); // Clear subtitles
+    setSubtitleStyle({
+      color: '#FFFFFF',
+      backgroundColor: '#00000000',
+      textOutlineColor: '#000000',
+      fontSize: 64,
+      textAlign: 'center',
+      textTransform: 'none',
+      textOutline: 'outline',
+      textOutlineWidth: 2,
+      verticalPosition: 50,
+    }); // Reset subtitleStyle to default
+    window.scrollTo(0, 0);
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 0:
+        return (
+          <UploadAndCrop
+            setVideoData={setVideoData}
+            state={uploadAndCropState}
+            setState={setUploadAndCropState}
+            showPreview={() => setShowModal(true)}
+            onSkipTranscribe={skipToGenerateVideo}
+          />
+        );
+      case 1:
+        return (
+          <Transcribe
+            videoData={videoData}
+            setSubtitles={setSubtitles}
+            prevStep={prevStep}
+            state={transcribeState}
+            setState={setTranscribeState}
+          />
+        );
+      case 2:
+        return (
+          <SubtitleStyling
+            videoData={videoData}
+            subtitles={subtitles}
+            setSubtitleStyle={setSubtitleStyle}
+            state={subtitleStylingState}
+            setState={setSubtitleStylingState}
+          />
+        );
+      case 3:
+        return (
+          <GenerateVideo
+            videoData={videoData}
+            subtitles={subtitles}
+            subtitleStyle={subtitleStyle}
+            audioSettings={audioSettings}
+          />
+        );
+      default:
+        return null;
+    }
+  };
+
+  const setPlayerRefCallback = useCallback((ref) => {
+    setPlayerRef(ref);
+  }, []);
+
+  const getCompositionDimensions = () => {
+    if (!videoData || !videoData.aspectRatio) {
+      return { width: 1920, height: 1080 }; // Default size
+    }
+
+    const aspectRatio = parseAspectRatio(videoData.aspectRatio);
+    const baseWidth = 1280; // You can choose a base width
+    const baseHeight = Math.round(baseWidth / aspectRatio);
+
+    return { width: baseWidth, height: baseHeight };
+  };
+
+  const parseAspectRatio = (ratio) => {
+    const [width, height] = ratio.split(':').map(Number);
+    return width / height;
+  };
+
   return (
     <div className="main-content-container">
-      <div className="video-editor-header-container">
-        <h1 className="video-editor-header">Video Editor</h1>
-        <p>(beta)</p>
-      </div>
       <div className="min-h-screen">
         <div className="rounded-xl overflow-hidden">
           <nav className="nav-bar">
@@ -437,55 +343,59 @@ export default function MegaEditor() {
               </React.Fragment>
             ))}
           </nav>
-          {showModal && (
-    <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
-      <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
-        <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
-        {videoData ? (
-          <div className="flex-grow relative w-full">
-            <Player
-              ref={setPlayerRefCallback}
-              component={MyComposition2}
-              durationInFrames={durationInFrames}
-              fps={30}
-              compositionWidth={getCompositionDimensions().width}
-              compositionHeight={getCompositionDimensions().height}
-              style={{
-                width: "100%",
-                height: "100%",
-                position: "absolute",
-                top: 0,
-                left: 0,
+      {showModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
+          <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
+            <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
+            {videoData ? (
+              <div className="flex-grow relative w-full">
+                <Player
+                  ref={setPlayerRefCallback}
+                  component={MyComposition2}
+                  durationInFrames={300}
+                  fps={30}
+                  compositionWidth={getCompositionDimensions().width}
+                  compositionHeight={getCompositionDimensions().height}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                  }}
+                  inputProps={{
+                    videoData,
+                    subtitles,
+                    subtitleStyle: {
+                      ...subtitleStyle,
+                      fontSize: scaleFontSize(subtitleStyle.fontSize), // Apply scaling here
+                    },
+                    audioSettings,
+                  }}
+                  controls
+                  loop
+                  muted={true}
+                  allowFullscreen
+                  clickToPlay
+                  doubleClickToFullscreen
+                />
+              </div>
+            ) : (
+              <p className="text-gray-500">No video data available</p>
+            )}
+            <button
+              onClick={() => {
+                setShowModal(false);
+                setShowVideoInPreview(true);
               }}
-              inputProps={{
-                videoData,
-                subtitles,
-                subtitleStyle,
-                audioSettings,
-              }}
-              controls
-              loop
-              muted={true}
-              allowFullscreen
-              clickToPlay
-              doubleClickToFullscreen
-            />
+              className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
+            >
+              Close
+            </button>
           </div>
-        ) : (
-          <p className="text-gray-500">No video data available</p>
-        )}
-        <button
-          onClick={() => {
-            setShowModal(false);
-            setShowVideoInPreview(true);
-          }}
-          className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
-        >
-          Close
-        </button>
-      </div>
-    </div>
-  )}
+        </div>
+      )}
+
           <div className="">
             <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
               <div className="rounded-lg mt-6 w-full">
