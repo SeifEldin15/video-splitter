@@ -53,16 +53,12 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
     const xOffset = (compositionWidth - cropWidth * scale) / 2;
     const yOffset = (compositionHeight - cropHeight * scale) / 2;
 
-    // Handle cases where crop width or height is 100%
-    const finalWidth = crop.width === 100 ? '100%' : `${scaledVideoWidth}px`;
-    const finalHeight = crop.height === 100 ? '100%' : `${scaledVideoHeight}px`;
-
     return (
       <AbsoluteFill key={index} style={{ left, top, width: compositionWidth, height: compositionHeight, overflow: 'hidden' }}>
         <div style={{
           position: 'absolute',
-          width: finalWidth,
-          height: finalHeight,
+          width: `${scaledVideoWidth}px`,
+          height: `${scaledVideoHeight}px`,
           left: `${xOffset - cropX * scale}px`,
           top: `${yOffset - cropY * scale}px`,
         }}>
@@ -85,6 +81,67 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
 
   const getAnimationStyle = () => {
     switch (subtitleStyle.animation) {
+         case 'multiline':
+      return { whiteSpace: 'pre-wrap' };
+    
+    case 'quick-erase':
+      return { clipPath: `inset(0 ${frame % 20 < 10 ? 0 : 100}% 0 0)` };
+    
+    case 'feather':
+      return { opacity: 1 - (frame % 20) / 20, transform: `translateY(${(frame % 20) * -1}px)` };
+    
+    case 'slideUp':
+      return { transform: `translateY(${Math.max(0, 50 - frame * 2)}px)` };
+    
+    case 'twist':
+      return { transform: `rotate(${Math.sin(frame * 0.2) * 10}deg)` };
+    
+    case 'karaokePop':
+      return { transform: `scale(${1 + Math.sin(frame * 0.5) * 0.1})` };
+    
+    case 'lineByLine':
+      return { clipPath: `inset(0 0 ${Math.max(0, 100 - frame * 2)}% 0)` };
+    
+    case 'endColor':
+      return { color: `hsl(${frame * 5 % 360}, 100%, 50%)` };
+    
+    case 'borderPop':
+      return { boxShadow: `0 0 0 ${Math.sin(frame * 0.2) * 5}px rgba(255,255,255,0.5)` };
+    
+    case 'wordShrink':
+      return { transform: `scale(${1 - Math.sin(frame * 0.1) * 0.1})` };
+    
+    case 'slightStretch':
+      return { transform: `scaleX(${1 + Math.sin(frame * 0.2) * 0.05})` };
+    
+    case 'transparentFade':
+      return { opacity: 0.5 + Math.sin(frame * 0.1) * 0.5 };
+    
+    case 'centerZoomIn':
+      return { transform: `scale(${1 + frame * 0.01})` };
+    
+    case 'centerZoomOut':
+      return { transform: `scale(${Math.max(0.5, 2 - frame * 0.01)})` };
+    
+    case 'tiltWithBorder':
+      return { 
+        transform: `rotate(${Math.sin(frame * 0.1) * 5}deg)`,
+        boxShadow: `0 0 0 ${Math.abs(Math.sin(frame * 0.1)) * 5}px rgba(255,255,255,0.5)`
+      };
+    
+    case 'wordFrame':
+      return { 
+        boxShadow: `
+          ${Math.sin(frame * 0.2) * 5}px ${Math.cos(frame * 0.2) * 5}px 0 rgba(255,255,255,0.5),
+          ${-Math.sin(frame * 0.2) * 5}px ${-Math.cos(frame * 0.2) * 5}px 0 rgba(255,255,255,0.5)
+        `
+      };
+    
+    case 'framePop':
+      return { 
+        transform: `scale(${1 + Math.sin(frame * 0.2) * 0.05})`,
+        boxShadow: `0 0 0 ${Math.abs(Math.sin(frame * 0.2)) * 5}px rgba(255,255,255,0.5)`
+      };
       case 'fadeIn':
         return { opacity: frame < 15 ? frame / 15 : 1 };
       case 'slideIn':
@@ -229,7 +286,37 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
         return { transform: `rotateX(${frame * 2}deg) rotateY(${frame * 2}deg)` };
       case 'singularityCollapse':
         return { transform: `scale(${1 - frame * 0.01})`, filter: `brightness(${1 - frame * 0.01})` };
-      default:
+        case 'flicker':
+      return { opacity: 0.5 + Math.random() * 0.5 };
+    case 'retroBW':
+      return { filter: `grayscale(100%) contrast(120%)` };
+    case 'vhs':
+      return { 
+        transform: `translateX(${Math.sin(frame * 0.5) * 2}px)`,
+        textShadow: `${Math.sin(frame * 0.5) * 2}px 0 rgba(255,0,0,0.5), ${-Math.sin(frame * 0.5) * 2}px 0 rgba(0,255,255,0.5)`
+      };
+    case 'jump':
+      return { transform: `translateY(${Math.abs(Math.sin(frame * 0.2)) * -20}px)` };
+    case 'wave':
+      return { transform: `translateY(${Math.sin(frame * 0.2) * 10}px)` };
+    case 'swing':
+      return { transform: `rotate(${Math.sin(frame * 0.2) * 10}deg)` };
+    case 'flash':
+      return { opacity: Math.sin(frame * 0.5) > 0 ? 1 : 0 };
+    case 'superWave':
+      return { 
+        transform: `translateY(${Math.sin(frame * 0.2) * 10}px) rotate(${Math.sin(frame * 0.1) * 5}deg)`,
+        opacity: 0.5 + Math.sin(frame * 0.1) * 0.5
+      };
+    case 'enlarge':
+      return { transform: `scale(${1 + Math.sin(frame * 0.1) * 0.2})` };
+    case 'wobbleProjector':
+      return { 
+        transform: `translateX(${Math.sin(frame * 0.3) * 5}px) translateY(${Math.cos(frame * 0.2) * 5}px) rotate(${Math.sin(frame * 0.1) * 2}deg)`,
+        opacity: 0.8 + Math.sin(frame * 0.2) * 0.2
+      };
+ 
+       default:
         return {};
     }
   };
