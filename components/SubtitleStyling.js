@@ -1,29 +1,240 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChromePicker } from 'react-color';
 import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
-
-const presets = [
-  { name: 'Classic', style: { fontSize: 24, fontFamily: 'Arial', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.0)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'none', textOutline: 'none' } },
-  { name: 'Neon Glow', style: { fontSize: 28, fontFamily: 'Verdana', color: '#00ff00', backgroundColor: 'rgba(0, 0, 0, 0.3)', textAlign: 'center', verticalPosition: 50, textShadow: '0 0 5px #00ff00, 0 0 10px #00ff00, 0 0 15px #00ff00', animation: 'neonPulse', textOutline: 'none' } },
-  { name: 'Retro Wave', style: { fontSize: 32, fontFamily: 'Arial Black', color: '#ff00ff', backgroundColor: 'rgba(0, 0, 0, 0.6)', textAlign: 'center', verticalPosition: 80, textShadow: '2px 2px 0px #00ffff', animation: 'wavyText', textOutline: 'none' } },
-  { name: 'Cyberpunk', style: { fontSize: 26, fontFamily: 'Courier New', color: '#ffff00', backgroundColor: 'rgba(0, 0, 0, 0.7)', textAlign: 'left', verticalPosition: 20, textShadow: '0 0 3px #ff00ff', animation: 'glitchText', textOutline: 'none' } },
-  { name: 'Minimalist', style: { fontSize: 22, fontFamily: 'Helvetica', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.2)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'fadeIn', textOutline: 'none' } },
-  { name: 'Dramatic', style: { fontSize: 36, fontFamily: 'Georgia', color: '#ff0000', backgroundColor: 'rgba(0, 0, 0, 0.8)', textAlign: 'center', verticalPosition: 50, textShadow: '0 0 10px #ffffff', animation: 'textShadowPop', textOutline: 'none' } },
-  { name: 'Futuristic', style: { fontSize: 30, fontFamily: 'Arial', color: '#00ffff', backgroundColor: 'rgba(0, 0, 0, 0.5)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'holographic', textOutline: 'outline', textOutlineColor: '#ffffff', textOutlineWidth: 1 } },
-  { name: 'Comic Book', style: { fontSize: 28, fontFamily: 'Comic Sans MS', color: '#ffffff', backgroundColor: 'rgba(255, 255, 0, 0.8)', textAlign: 'center', verticalPosition: 50, textShadow: '2px 2px 0px #000000', animation: 'bounceLetters', textOutline: 'none' } },
-  { name: 'Elegant Script', style: { fontSize: 32, fontFamily: 'Brush Script MT', color: '#ffd700', backgroundColor: 'rgba(0, 0, 0, 0.4)', textAlign: 'center', verticalPosition: 80, textShadow: '1px 1px 2px #000000', animation: 'floatUp', textOutline: 'none' } },
-  { name: 'Sci-Fi', style: { fontSize: 26, fontFamily: 'Orbitron', color: '#0000ff', backgroundColor: 'rgba(0, 0, 0, 0.6)', textAlign: 'center', verticalPosition: 50, textShadow: '0 0 5px #00ffff', animation: 'dimensionalShift', textOutline: 'none' } },
-  { name: 'Vintage Film', style: { fontSize: 24, fontFamily: 'Courier', color: '#f0e68c', backgroundColor: 'rgba(0, 0, 0, 0.7)', textAlign: 'center', verticalPosition: 90, textShadow: 'none', animation: 'flickerText', textOutline: 'none' } },
-  { name: 'Graffiti', style: { fontSize: 34, fontFamily: 'Impact', color: '#ff4500', backgroundColor: 'rgba(255, 255, 255, 0.2)', textAlign: 'left', verticalPosition: 30, textShadow: '2px 2px 0px #000000', animation: 'splitColor', textOutline: 'none' } },
-  { name: 'Magical', style: { fontSize: 30, fontFamily: 'Papyrus', color: '#9932cc', backgroundColor: 'rgba(255, 255, 255, 0.3)', textAlign: 'center', verticalPosition: 50, textShadow: '0 0 10px #ff69b4', animation: 'magicSpell', textOutline: 'none' } },
-  { name: 'Digital', style: { fontSize: 28, fontFamily: 'VT323', color: '#00ff00', backgroundColor: 'rgba(0, 0, 0, 0.8)', textAlign: 'left', verticalPosition: 10, textShadow: 'none', animation: 'matrixRain', textOutline: 'none' } },
-  { name: 'Handwritten', style: { fontSize: 32, fontFamily: 'Indie Flower', color: '#000000', backgroundColor: 'rgba(255, 255, 255, 0.7)', textAlign: 'center', verticalPosition: 50, textShadow: 'none', animation: 'rotateLetters', textOutline: 'none' } },
-  { name: 'Noire', style: { fontSize: 26, fontFamily: 'Playfair Display', color: '#ffffff', backgroundColor: 'rgba(0, 0, 0, 0.9)', textAlign: 'right', verticalPosition: 70, textShadow: '2px 2px 4px #808080', animation: 'smokeReveal', textOutline: 'none' } },
-  { name: 'Cartoon', style: { fontSize: 30, fontFamily: 'Bangers', color: '#ffff00', backgroundColor: 'rgba(255, 0, 0, 0.6)', textAlign: 'center', verticalPosition: 50, textShadow: '2px 2px 0px #000000', animation: 'rubberBand', textOutline: 'outline', textOutlineColor: '#000000', textOutlineWidth: 2 } },
-  { name: 'Cosmic', style: { fontSize: 28, fontFamily: 'Space Mono', color: '#ffffff', backgroundColor: 'rgba(75, 0, 130, 0.6)', textAlign: 'center', verticalPosition: 50, textShadow: '0 0 20px #00ffff', animation: 'cosmicNebula', textOutline: 'none' } },
-  { name: 'Steampunk', style: { fontSize: 26, fontFamily: 'Copperplate', color: '#b8860b', backgroundColor: 'rgba(101, 67, 33, 0.7)', textAlign: 'center', verticalPosition: 50, textShadow: '1px 1px 2px #000000', animation: 'cogSpin', textOutline: 'outline', textOutlineColor: '#8b4513', textOutlineWidth: 1 } },
-  { name: 'Glitch', style: { fontSize: 30, fontFamily: 'Press Start 2P', color: '#ff00ff', backgroundColor: 'rgba(0, 255, 255, 0.3)', textAlign: 'center', verticalPosition: 50, textShadow: '2px 2px 0px #00ff00, -2px -2px 0px #ff0000', animation: 'glitchSlice', textOutline: 'none' } },
+const animationPresets = [
+  {
+    name: 'Fade In Slide Up',
+    animation: 'fadeInSlideUp',
+  },
+  {
+    name: 'Bounce and Rotate',
+    animation: 'bounceRotate',
+  },
+  {
+    name: 'Zoom In and Pulse',
+    animation: 'zoomInPulse',
+  },
+  {
+    name: 'Slide Left with Shake',
+    animation: 'slideLeftShake',
+  },
+  {
+    name: 'Flip and Fade',
+    animation: 'flipFade',
+  },
+  // Add more presets as needed
 ];
+const presets = [
+  {
+    name: 'Energetic Bounce',
+    style: {
+      fontSize: '75px',
+      fontWeight: 1000,
+      fontFamily: 'MyFont',
+      color: '#F8E71C',
+      
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: '5px 5px 2px #000000',
+      animation: 'fadeIn',
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 1.4,
+    }
+  },
+  {
+    name: 'Energetic Bounce2',
+    style: {
+      fontSize: '75px',
+      fontWeight: 1000,
+      fontFamily: 'MyFont',  
+      color: 'white',
+      
+      textTransform: 'uppercase', 
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: '5px 5px 2px #000000',
+      animation: 'bounce',
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 1.4,
+    }
+  },
+  {
+    name: 'Energetic Bounce3',
+    style: {
+    fontSize: '75px',
+    fontWeight: 1000,
+    fontFamily: 'MyFont',  
+    color: 'rgb(193, 43, 255)', 
+     
+    textTransform: 'uppercase',  
+    textAlign: 'center',
+    lineHeight: '1.076em',
+    textShadow: '5px 5px 10px #000000',
+    letterSpacing: '0em',
+    WebkitTextStroke: '6.4px rgb(255, 255, 255)', 
+    position: 'relative',
+    transformOrigin: 'center center',
+    zIndex: 4,
+    overflowWrap: 'break-word'
+  },
+},
+{
+  name: 'Energetic Bounce4',
+  style: {
+    fontSize: '50',
+    fontWeight: 1000,
+    
+    fontFamily: 'MyFont',  
+    color: 'rgb(142, 255, 212)', 
+    textTransform: 'uppercase',  
+    textAlign: 'center',
+    textShadow: '5px 5px 2px #000000', 
+    WebkitTextStroke: '8.4px rgb(0, 0, 0)', 
+    position: 'relative',
+    transformOrigin: 'center center',
+    zIndex: 4,
+    overflowWrap: 'break-word',
+},
+
+},
+{
+  name: 'Energetic Bounce5',
+  style: {
+    fontSize: '110px',
+    fontWeight: 1000, 
+    fontFamily: 'MyFont', 
+    
+    color: 'rgb(255, 0, 0)', 
+    fontStyle: 'italic',  
+    textTransform: 'uppercase',
+    textAlign: 'center',
+    textShadow: '5px 5px 10px #000000', 
+    WebkitTextStroke: '4px rgb(255, 255, 255)', 
+    position: 'relative',
+    transformOrigin: 'center center',
+    zIndex: 4,
+    overflowWrap: 'break-word',
+
+},
+},
+{
+  name: 'Energetic Bounce6',
+  style: {
+    fontSize: '75px',
+    fontWeight: 1000,
+    fontFamily: 'MyFont',  
+    color: 'white',
+    
+    textTransform: 'lowercase', 
+    textAlign: 'center',
+    verticalPosition: 50,
+    textShadow: '5px 5px 2px #000000',
+    textOutline: 'outline',
+    textOutlineColor: '#000000',
+    textOutlineWidth: 1.4,
+  }
+},
+{
+  name: 'Energetic Bounce7',
+  style: {
+    fontSize: '120px',
+    fontWeight: 800,
+    
+    fontFamily: '"bungee", sans-serif',
+    color: 'rgb(17, 0, 255)',
+    fontStyle: 'normal',  
+    textAlign: 'center',
+    textTransform: 'uppercase',  
+    textShadow: '5px 5px 10px rgb(56, 66, 146)',
+    WebkitTextStroke: '6px rgb(133, 175, 255)', 
+
+  }
+},
+{
+  name: 'Energetic Bounce8',
+  style: {
+
+    fontWeight: 1000,
+    
+    fontSize: '110px',
+    fontFamily: '"MyFont',  
+    color: 'rgb(47, 251, 0)',  
+    textAlign: 'center',
+    textShadow: '5px 5px 2px rgb(0, 0, 0)',  
+    WebkitTextStroke: '8.8px rgb(0, 0, 0)',  
+    letterSpacing: '0em', 
+    textTransform: 'uppercase',
+
+  }
+},
+{
+  name: 'Energetic Bounce9',
+  style: {
+    fontWeight: 1000,
+    fontFamily: 'tedgs', 
+    fontSize: '72px',
+    
+    color: 'rgb(0, 0, 0)',  
+    textAlign: 'center',
+    textShadow: '5px 5px 2px rgb(0, 0, 0)',  
+    WebkitTextStroke: '1.6px rgb(255, 255, 255)', 
+    letterSpacing: '0em', 
+  }
+},
+{
+  name: 'Energetic Bounce10',
+  style: {
+    fontWeight: 1000,
+    fontSize: '150px',
+    fontFamily: 'MyFont', 
+    color: 'rgb(255, 124, 0)',  
+    textAlign: 'center',
+    lineHeight: '1em', 
+    textShadow: '5px 5px 9px rgb(0, 0, 0)',  
+    WebkitTextStroke: '5.6px rgb(0, 0, 0)',  
+    letterSpacing: '0em', 
+
+  }
+},
+{
+  name: 'Energetic Bounce11',
+  style: {
+    fontSize: '75px',
+    fontWeight: 1000, animation: 'energeticBounce',
+    fontFamily: 'MyFont',  
+    color: 'white',
+    
+    textTransform: 'uppercase', 
+    textAlign: 'center',
+    verticalPosition: 50,
+    textShadow: '5px 5px 2px #000000',
+    textOutline: 'outline',
+    textOutlineColor: '#000000',
+    textOutlineWidth: 1.4,
+  }
+},
+{
+  name: 'Energetic Bounce12',
+  style: {
+    fontWeight: 1000,
+    fontFamily: 'tedgs', 
+    fontSize: '75px',
+    color: 'rgb(255, 0, 178)',  
+    textAlign: 'center',
+    fontStyle: 'italic', 
+    lineHeight: '1em',
+    textShadow: '5px 5px 10px rgb(0, 0, 0)',  
+    WebkitTextStroke: '2px rgb(255, 255, 255)', 
+    letterSpacing: '0em', 
+
+  }
+},
+
+];
+
 
 const animations = [
   { name: 'None', value: 'none' },
@@ -99,14 +310,95 @@ const animations = [
   { name: 'Holographic Projection', value: 'holographicProjection' },
   { name: 'Tesseract Unfolding', value: 'tesseractUnfolding' },
   { name: 'Singularity Collapse', value: 'singularityCollapse' },
-];
+  { name: 'Feather', value: 'feather' },
+  { name: 'Slide Up', value: 'slideUp' },
+  { name: 'Twist', value: 'twist' },
+  { name: 'Karaoke Pop', value: 'karaokePop' },
+  { name: 'Line By Line', value: 'lineByLine' },
+  { name: 'End Color', value: 'endColor' },
+  { name: 'Border Pop', value: 'borderPop' },
+  { name: 'Word Shrink', value: 'wordShrink' },
+  { name: 'Slight Stretch', value: 'slightStretch' },
+  { name: 'Transparent Fade', value: 'transparentFade' },
+  { name: 'Center Zoom In', value: 'centerZoomIn' },
+  { name: 'Center Zoom Out', value: 'centerZoomOut' },
+  { name: 'Tilt With Border', value: 'tiltWithBorder' },
+  { name: 'Word Frame', value: 'wordFrame' },
+  { name: 'Frame Pop', value: 'framePop' },
 
+  { name: 'Top Arch', value: 'topArch' },
+  { name: 'Scream', value: 'scream' },
+  { name: 'Gushing', value: 'gushing' },
+  { name: 'Fold', value: 'fold' },
+  { name: 'Converge', value: 'converge' },
+  { name: 'Flip Down', value: 'flipDown' },
+  { name: 'Ink Print', value: 'inkPrint' },
+  { name: 'Elastic Telescope', value: 'elasticTelescope' },
+  { name: 'Disband Left', value: 'disbandLeft' },
+  { name: 'Blur To Left', value: 'blurToLeft' },
+  { name: 'Rotation Verbatim', value: 'rotationVerbatim' },
+  { name: 'Flip Verbatim', value: 'flipVerbatim' },
+  { name: 'Flutter', value: 'flutter' },
+  { name: 'Ease Out Right', value: 'easeOutRight' },
+  { name: 'Bounce Out Left', value: 'bounceOutLeft' },
+  { name: 'Bounce Out Right', value: 'bounceOutRight' },
+  { name: 'Dissolve', value: 'dissolve' },
+  { name: 'Dilute', value: 'dilute' },
+  { name: 'Flyout', value: 'flyout' },
+  { name: 'Horizontal Close', value: 'horizontalClose' },
+  { name: 'Sunset', value: 'sunset' },
+  { name: 'Clock Wipe', value: 'clockWipe' },
+  { name: 'Wipe Left', value: 'wipeLeft' },
+  { name: 'Wipe Right', value: 'wipeRight' },
+  { name: 'Wipe Down', value: 'wipeDown' },
+  { name: 'Wipe Top', value: 'wipeTop' },
+  { name: 'Waveout', value: 'waveout' },
+  { name: 'Boing', value: 'boing' },
+  { name: 'Blow Away', value: 'blowAway' },
+  { name: 'Energetic Bounce', value: 'energeticBounce' },
+  { name: 'Slide Down', value: 'slideDown' },
+  { name: 'Slide Left', value: 'slideLeft' },
+  { name: 'Slide Right', value: 'slideRight' },
+  { name: 'Pop', value: 'pop' },
+  { name: 'Random Rotation', value: 'randomRotation' },
+  { name: 'Zoom', value: 'zoom' },
+  { name: 'Spin', value: 'spin' },
+  { name: 'Pulse', value: 'pulse' },
+  { name: 'Flip', value: 'flip' },
+  { name: 'Shake', value: 'shake' },
+  { name: 'Quick Erase', value: 'quick-erase' },
+  { name: 'Flicker', value: 'flicker' },
+  { name: 'Background Follow', value: 'bgFollow' }, // New animation
+  { name: 'Retro B&W', value: 'retroBW' },
+  { name: 'VHS', value: 'vhs' },
+  { name: 'Jump', value: 'jump' },
+  { name: 'Wave', value: 'wave' },
+  { name: 'Swing', value: 'swing' },
+  { name: 'Flash', value: 'flash' },
+  { name: 'Super Wave', value: 'superWave' },
+  { name: 'Enlarge', value: 'enlarge' },
+  { name: 'Wobble Projector', value: 'wobbleProjector' },
+  { name: 'Page Turn', value: 'page-turn' },
+  { name: 'Scroll', value: 'scroll' },
+  { name: 'Beat', value: 'beat' },
+  { name: 'Flare', value: 'flare' },
+  { name: 'Pixel Bounce', value: 'pixel-bounce' },
+  { name: 'backgroundMove', value: 'backgroundMove' },
+
+  { name: 'Gush', value: 'gush' },
+  { name: 'Press', value: 'press' },
+  { name: 'Tremble', value: 'tremble' },
+  { name: 'Wiper', value: 'wiper' },
+  { name: 'Slide Right', value: 'slideRight' } // Added new animation
+
+];
 
 const textCaseOptions = [
   { name: 'As-is', value: 'none' },
   { name: 'Uppercase', value: 'uppercase' },
   { name: 'Lowercase', value: 'lowercase' },
 ];
+
 
 export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle, state, setState }) {
   const [style, setStyle] = useState(state?.style || {
@@ -119,18 +411,33 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     textOutlineColor: '#000000',
     textOutlineWidth: 1,
   });
-
+  const [bgPos, setBgPos] = useState({ x: 0, y: 0 });
   const [rotation, setRotation] = useState(0);
-  const [scale, setScale] = useState(1);
+  const [currentWordIndex, setCurrentWordIndex] = useState(0);
+  
+  const words = "sample text sentence".split(" ");
+    const [scale, setScale] = useState(1);
   const [showTextColorPicker, setShowTextColorPicker] = useState(false);
   const [showBgColorPicker, setShowBgColorPicker] = useState(false);
   const [showOutlineColorPicker, setShowOutlineColorPicker] = useState(false);
   const [activeTab, setActiveTab] = useState('presets');
   const [selectedPreset, setSelectedPreset] = useState(null);
+  const [selectedAnimationPreset, setSelectedAnimationPreset] = useState(null);
 
   const textColorPickerRef = useRef(null);
   const bgColorPickerRef = useRef(null);
   const outlineColorPickerRef = useRef(null);
+  useEffect(() => {
+    let wordInterval;
+    if (style.animation === 'backgroundMove') {
+      wordInterval = setInterval(() => {
+        setCurrentWordIndex((prevIndex) => (prevIndex + 1) % words.length);
+      }, 2000); // Change word every 2 seconds
+    }
+    return () => {
+      clearInterval(wordInterval);
+    };
+  }, [style.animation, words.length]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -174,8 +481,9 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 
   useEffect(() => {
     setState({ style });
-    setSubtitleStyle(style); // Add this line to update the parent component
+    setSubtitleStyle(style);
   }, [style, setState, setSubtitleStyle]);
+
   const handleStyleChange = (property, value) => {
     setStyle(prevStyle => ({
       ...prevStyle,
@@ -188,55 +496,64 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     setSelectedPreset(preset.name);
   };
 
+  const handleAnimationPresetSelection = (preset) => {
+    setStyle((prevStyle) => ({
+      ...prevStyle,
+      animation: preset.value, // Corrected from preset.animation to preset.value
+    }));
+    setSelectedAnimationPreset(preset.name);
+  };
 
   const fontFamilies = ['Arial', 'Helvetica', 'Times New Roman', 'Courier', 'Verdana', 'Georgia', 'Palatino', 'Garamond', 'Bookman', 'Comic Sans MS', 'Trebuchet MS', 'Arial Black', 'Impact'];
-
+  const handleMouseMove = (event) => {
+    const { clientX, clientY } = event;
+    setBgPos({ x: clientX, y: clientY });
+  };
   return (
-    <div className=" rounded-lg overflow-hidden">
-      <div className="px-4 py-5 sm:px-6">
-        <h3 className="text-lg leading-6 font-medium ">Subtitle Styling</h3>
-      </div>
-      <div className="border-t custom-border2">
-        <div className="px-4 py-5 sm:p-6">
-          <div className="mb-6">
-            <div className="sm:hidden">
-              <select
-                className="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base  focus:outline-none  sm:text-sm"
-                value={activeTab}
-                onChange={(e) => setActiveTab(e.target.value)}
+    <div className="rounded-lg overflow-hidden">
+      <div className="mb-6">
+        <div className="sm:hidden">
+          <select
+            className="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:outline-none sm:text-sm"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value)}
+          >
+            <option value="custom">Custom</option>
+            <option value="presets">Presets</option>
+            <option value="animationPresets">Animation Presets</option>
+          </select>
+        </div>
+        <div className="hidden sm:block">
+          <div className="border-b custom-border2">
+            <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+              <button
+                className={`${
+                  activeTab === 'custom' ? 'custom-text-color2' : 'border-transparent text-gray-500 hover:border-gray-300'
+                } whitespace-nowrap py-4 px-1 font-medium text-sm`}
+                onClick={() => setActiveTab('custom')}
               >
-                <option value="custom">Custom</option>
-                <option value="presets">Presets</option>
-              </select>
-            </div>
-            <div className="hidden sm:block">
-              <div className="border-b custom-border2">
-                <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-                  <button
-                    className={`${
-                      activeTab === 'custom'
-                        ? ' custom-text-color2'
-                        : 'border-transparent text-gray-500 hover: hover:border-gray-300'
-                    } whitespace-nowrap py-4 px-1  font-medium text-sm`}
-                    onClick={() => setActiveTab('custom')}
-                  >
-                    <FiSliders className="mr-2 h-5 w-5 inline-block" />
-                    Custom
-                  </button>
-                  <button
-                    className={`${
-                      activeTab === 'presets'
-                        ? 'custom-text-color2'
-                        : 'border-transparent text-gray-500 hover: hover:border-gray-300'
-                    } whitespace-nowrap py-4 px-1  font-medium text-sm`}
-                    onClick={() => setActiveTab('presets')}
-                  >
-                    <FiGrid className="mr-2 h-5 w-5 inline-block" />
-                    Presets
-                  </button>
-                </nav>
-              </div>
-            </div>
+                <FiSliders className="mr-2 h-5 w-5 inline-block" />
+                Custom
+              </button>
+              <button
+                className={`${
+                  activeTab === 'presets' ? 'custom-text-color2' : 'border-transparent text-gray-500 hover:border-gray-300'
+                } whitespace-nowrap py-4 px-1 font-medium text-sm`}
+                onClick={() => setActiveTab('presets')}
+              >
+                <FiGrid className="mr-2 h-5 w-5 inline-block" />
+                Presets
+              </button>
+              <button
+                className={`${
+                  activeTab === 'animationPresets' ? 'custom-text-color2' : 'border-transparent text-gray-500 hover:border-gray-300'
+                } whitespace-nowrap py-4 px-1 font-medium text-sm`}
+                onClick={() => setActiveTab('animationPresets')}
+              >
+                <FiType className="mr-2 h-5 w-5 inline-block" />
+                Animation Presets
+              </button>
+            </nav>
           </div>
 
           {activeTab === 'custom' && (
@@ -559,90 +876,326 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
     </div>
   </div>
 )}
-  {activeTab === 'presets' && (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-      {presets.map((preset) => (
-        <div
-          key={preset.name}
-          className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
-            selectedPreset === preset.name ? 'ring-2 custom-border' : ''
-          }`}
-          onClick={() => handlePresetSelection(preset)}
-        >
-              <div
-                className="h-20 bg-gray-800 flex items-center justify-center"
-                style={{
-                  alignItems: preset.style.verticalPosition === 100 ? 'flex-end' : preset.style.verticalPosition === 50 ? 'center' : 'flex-start',
-                }}
-              >
-                <p
-                  className={`p-2 ${getAnimationClass(preset.style.animation)}`}
+             {activeTab === 'presets' && (
+               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 ">
+                 {presets.map((preset) => (
+                   <div
+                     key={preset.name}
+                     className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
+                       selectedPreset === preset.name ? 'ring-2 custom-border' : ''
+                     }`}
+                     onClick={() => handlePresetSelection(preset)}
+                   >
+                     <div
+                       className="h-20 bg-gray-800 flex items-center justify-center"
+                       style={{
+                         alignItems: preset.style.verticalPosition === 100 ? 'flex-end' : preset.style.verticalPosition === 50 ? 'center' : 'flex-start',
+                       }}
+                     >
+                       <p
+                         className={`p-2 ${getAnimationClass(preset.style.animation)}`}
+                         style={{
+                           fontFamily: preset.style.fontFamily,
+                           fontSize: `${parseInt(preset.style.fontSize) / 1.2}px`,
+                           color: preset.style.color,
+                           backgroundColor: preset.style.backgroundColor,
+                           textAlign: preset.style.textAlign,
+                           textShadow: preset.style.textShadow,
+                           maxWidth: '90%',
+                           textTransform: preset.style.textTransform,
+                         }}
+                       >
+                         Sample
+                       </p>
+                     </div>
+                     <div className="p-2">
+                       <p className={`text-sm font-medium ${selectedPreset === preset.name ? 'text-indigo-600' : ''}`}>
+                         {preset.name}
+                       </p>
+                     </div>
+                   </div>
+                 ))}
+               </div>
+             )}
+             {activeTab === 'animationPresets' && (
+               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-h-[300px] overflow-y-scroll">
+                 {animations.map((preset) => (
+                   <div
+                     key={preset.value} // Use preset.value for uniqueness
+                     className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
+                       selectedAnimationPreset === preset.name ? 'ring-2 custom-border' : ''
+                     }`}
+                     onClick={() => handleAnimationPresetSelection(preset)}
+                   >
+                     <div
+                       className="h-20 bg-gray-800 flex items-center justify-center"
+                     >
+                       <p
+                         className={`p-2 ${getAnimationClass(preset.value)}`} // Use preset.value here
+                         style={{
+                           fontFamily: style.fontFamily,
+                           fontSize: `${parseInt(style.fontSize) / 1.2}px`,
+                           color: style.color,
+                           backgroundColor: style.backgroundColor,
+                           textAlign: style.textAlign,
+                           textShadow: style.textShadow,
+                           maxWidth: '90%',
+                           textTransform: style.textTransform,
+                         }}
+                       >
+                         Sample
+                       </p>
+                     </div>
+                     <div className="p-2">
+                       <p className={`text-sm font-medium ${selectedAnimationPreset === preset.name ? 'text-indigo-600' : ''}`}>
+                         {preset.name}
+                       </p>
+                     </div>
+                   </div>
+                 ))}
+               </div>
+             )}
+             <div className="mt-8">
+               <h3 className="text-lg font-medium mb-4">Preview</h3>
+               <div className="relative w-full h-40 bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center">
+          {style.animation === 'bgFollow' ? (
+            <span className="bg-follow-container">
+              {"Sample text sentence".split(" ").map((word, index) => (
+                <span
+                  key={index}
+                  className="bg-follow-word"
                   style={{
-                    fontFamily: preset.style.fontFamily,
-                    fontSize: `${preset.style.fontSize / 1.2}px`,
-                    color: preset.style.color,
-                    backgroundColor: preset.style.backgroundColor,
-                    textAlign: preset.style.textAlign,
-                    textShadow: preset.style.textShadow,
-                    maxWidth: '90%',
-                    textTransform: style.textTransform,
+                    animation: 'bgFollow 1s forwards',
+                    animationDelay: `${index * 1.5}s`, // Adjust delay as needed
+                    backgroundColor: style.color, // or any desired bg color
                   }}
                 >
-                  Sample
-                </p>
-              </div>
-              <div className="p-2">
-                <p className={`text-sm font-medium ${selectedPreset === preset.name ? 'text-indigo-600' : ''}`}>
-                  {preset.name}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
-
-          <div className="mt-8">
-            <h3 className="text-lg font-medium mb-4">Preview</h3>
-            <div
-              className="relative w-full h-40 bg-gray-800 rounded-lg overflow-hidden"
+                  {word}{' '}
+                </span>
+              ))}
+            </span>
+          ) : style.animation === 'backgroundMove' ? (
+            <p
+              className="p-4 relative"
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: style.textAlign === 'left' ? 'flex-start' : style.textAlign === 'right' ? 'flex-end' : 'center',
+                fontFamily: style.fontFamily,
+                fontSize: `${style.fontSize}px`,
+                color: style.color,
+                backgroundColor: style.backgroundColor,
+                textAlign: style.textAlign,
+                textShadow: style.textShadow,
+                maxWidth: '80%',
+                textTransform: style.textTransform,
+                transition: 'all 0.3s ease-in-out',
+                ...(style.textOutline === 'outline' ? {
+                  WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                  textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                } : {}),
               }}
             >
-              <p
-                className={`p-4 ${getAnimationClass(style.animation)}`}
-                style={{
-                  fontFamily: style.fontFamily,
-                  fontSize: `${style.fontSize}px`,
-                  color: style.color,
-                  backgroundColor: style.backgroundColor,
-                  textAlign: style.textAlign,
-                  textShadow: style.textShadow,
-                  maxWidth: '80%',
-                  textTransform: style.textTransform,
-                  transform: style.randomRotation ? `rotate(${Math.sin(Date.now() * 0.001) * 5}deg)` : 'none',
-                  transition: 'all 0.3s ease-in-out',
-                  ...(style.textOutline === 'outline' ? {
-                    WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                    textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                  } : {}),
-                }}
-              >
-                Sample subtitle text
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+              {words.map((word, index) => (
+                <span
+                  key={index}
+                  className={`word ${index === currentWordIndex ? 'highlight' : ''}`}
+                  style={{
+                    transition: 'background-color 0.5s ease',
+                  }}
+                >
+                  {word}{' '}
+                </span>
+              ))}
+            </p>
+          ) : (
+            <p
+              className={`p-4 ${getAnimationClass(style.animation)}`}
+              style={{
+                fontFamily: style.fontFamily,
+                fontSize: `${style.fontSize}px`,
+                color: style.color,
+                backgroundColor: style.backgroundColor,
+                textAlign: style.textAlign,
+                textShadow: style.textShadow,
+                maxWidth: '80%',
+                textTransform: style.textTransform,
+                transform: style.randomRotation ? `rotate(${Math.sin(Date.now() * 0.001) * 5}deg)` : 'none',
+                transition: 'all 0.3s ease-in-out',
+                ...(style.textOutline === 'outline' ? {
+                  WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                  textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                } : {}),
+              }}
+            >
+                   {style.animation !== 'superWave' && style.animation !== 'converge' && style.animation !== 'typewriter' && (
+                     <span>Sample subtitle text</span>
+                   )}
+                   {style.animation === 'superWave' && (
+                     <div className="super-wave-text">
+                       {"Super Wave".split("").map((char, index) => (
+                         <span key={index}>{char}</span>
+                       ))}
+                     </div>
+                   )}
+                   {style.animation === 'wordFrame' && (
+                     <div className="animate-word-frame">
+                       {"Super Wave".split("").map((char, index) => (
+                         <span key={index}>{char}</span>
+                       ))}
+                     </div>
+                   )}
+                   {style.animation === 'converge' && (
+                     <div className="converge">
+                       {"Converge".split("").map((char, index) => (
+                         <span key={index}>{char}</span>
+                       ))}
+                     </div>
+                   )}
+                   {style.animation === 'typewriter' && (
+                     <div className="random-typewriter">
+                       {"Typewriter".split("").map((char, index) => (
+                         <span key={index}>{char}</span>
+                       ))}
+                     </div>
+                   )}
+                   {style.animation === 'wave-text' && (
+                     <div className="wave-text">
+                       {"wave text".split("").map((char, index) => (
+                         <span key={index}>{char}</span>
+                       ))}
+                     </div>
+                   )}
+
+                   {style.animation === 'backgroundMove' && (
+                     <div className="backgroundMove">
+                       <div
+                         className="text-container-bg-follow"
+                         onMouseMove={handleMouseMove}
+                       >
+                         <div
+                           className="background-bg-follow"
+                           style={{
+                             transform: `translate(${bgPos.x}px, ${bgPos.y}px)`,
+                           }}
+                         />
+                         <span className="text-bg-follow">Hover Over Me!</span>
+                       </div>
+                     </div>
+                   )}
+                 </p>
+              )}    </div>
+             </div>
+           </div>
+         </div>
+       </div>
+     );
+   }
 
 function getAnimationClass(animation) {
   switch (animation) {
+    case 'bgFollow':
+      return 'animate-bgFollow'; 
+    case 'energeticBounce':
+      return 'animate-energeticBounce';
+    case 'slideIn':
+      return 'animate-slideIn';
+    case 'bounce':
+      return 'animate-bounce';
+    case 'zoomIn':
+      return 'animate-zoomIn';
+    case 'rotateIn':
+      return 'animate-rotateIn';
+    case 'flipIn':
+      return 'animate-flipIn';
+    case 'wobble':
+      return 'animate-wobble';
+    case 'bounceLetters':
+      return 'animate-bounceLetters';
+    case 'shakeX':
+      return 'animate-shakeX';
+    case 'shakeY':
+      return 'animate-shakeY';
+    case 'rubberBand':
+      return 'animate-rubberBand';
+    case 'swing':
+      return 'animate-swing';
+    case 'tada':
+      return 'animate-tada';
+      case 'page-turn':
+        return 'page-turn';
+      case 'scroll':
+        return 'scroll';
+      case 'beat':
+        return 'beat';
+      case 'flare':
+        return 'flare';
+      case 'pixel-bounce':
+        return 'pixel-bounce';
+        case 'backgroundMove':
+          return 'backgroundMove';
+      case 'gush':
+        return 'gush';
+      case 'press':
+        return 'press';
+      case 'tremble':
+        return 'tremble';
+      case 'wiper':
+        return 'wiper';
+      case 'quick-erase':
+        return 'quick-erase';
+      case 'feather':
+        return 'feather';
+      case 'slideUp':
+        return 'slide-up';
+      case 'twist':
+        return 'twist';
+      case 'karaokePop':
+        return 'karaoke-pop';
+      case 'typewriter':
+        return 'typewriter';
+      case 'lineByLine':
+        return 'line-by-line';
+      case 'endColor':
+        return 'animate-end-color';
+      case 'borderPop':
+        return 'animate-border-pop';
+      case 'wordShrink':
+        return 'animate-word-shrink';
+      case 'slightStretch':
+        return 'animate-slight-stretch';
+      case 'transparentFade':
+        return 'animate-transparent-fade';
+      case 'centerZoomIn':
+        return 'animate-center-zoom-in';
+      case 'centerZoomOut':
+        return 'animate-center-zoom-out';
+      case 'tiltWithBorder':
+        return 'animate-tilt-with-border';
+      case 'wordFrame':
+        return 'animate-word-frame';
+      case 'framePop':
+        return 'animate-frame-pop';
+        case 'flicker':
+          return 'flicker-text';
+        case 'retroBW':
+          return 'retro-bw-text';
+        case 'vhs':
+          return 'vhs-text';
+        case 'jump':
+          return 'jump-text';
+        case 'wave':
+          return 'wave-text';
+        case 'swing':
+          return 'swing-text';
+        case 'flash':
+          return 'flash-text';
+        case 'superWave':
+          return 'super-wave-text';
+        case 'enlarge':
+          return 'enlarge-text';
+        case 'wobbleProjector':
+          return 'wobble-projector-text';
+
+    case 'energeticBounce':
+      return 'animate-energeticBounce';
     case 'fadeIn':
       return 'animate-fadeIn';
     case 'slideIn':
@@ -655,6 +1208,10 @@ function getAnimationClass(animation) {
       return 'animate-rotateIn';
     case 'flipIn':
       return 'animate-flipIn';
+    case 'wobble':
+      return 'animate-wobble';
+    case 'bounceLetters':
+      return 'animate-bounceLetters';
     case 'shakeX':
       return 'animate-shakeX';
     case 'shakeY':
@@ -665,14 +1222,12 @@ function getAnimationClass(animation) {
       return 'animate-swing';
     case 'tada':
       return 'animate-tada';
-    case 'wobble':
-      return 'animate-wobble';
+
     case 'jello':
       return 'animate-jello';
     case 'glitch':
       return 'animate-glitch';
-    case 'typewriter':
-      return 'animate-typewriter';
+
     case 'neonPulse':
       return 'animate-neonPulse';
     case 'holographic':
@@ -731,8 +1286,7 @@ function getAnimationClass(animation) {
       return 'animate-wavyText';
     case 'perspectiveFlip':
       return 'animate-perspectiveFlip';
-    case 'bounceLetters':
-      return 'animate-bounceLetters';
+  
     case 'rotateLetters':
       return 'animate-rotateLetters';
     case 'flickerText':
@@ -787,6 +1341,110 @@ function getAnimationClass(animation) {
       return 'animate-tesseractUnfolding';
     case 'singularityCollapse':
       return 'animate-singularityCollapse';
+      
+    case 'topArch':
+      return 'top-arch';
+    case 'scream':
+      return 'scream';
+    case 'gushing':
+      return 'gushing';
+    case 'fold':
+      return 'fold';
+    case 'converge':
+      return 'converge';
+    case 'flipDown':
+      return 'flip-down';
+    case 'inkPrint':
+      return 'ink-print';
+    case 'elasticTelescope':
+      return 'elastic-telescope';
+    case 'disbandLeft':
+      return 'disband-left';
+    case 'blurToLeft':
+      return 'blur-to-left';
+    case 'rotationVerbatim':
+      return 'rotation-verbatim';
+    case 'flipVerbatim':
+      return 'flip-verbatim';
+    case 'flutter':
+      return 'flutter';
+    case 'floatUp':
+      return 'float-up';
+
+    case 'easeOutRight':
+      return 'ease-out-right';
+    case 'bounceOutLeft':
+      return 'bounce-out-left';
+    case 'bounceOutRight':
+      return 'bounce-out-right';
+    case 'dissolve':
+      return 'dissolve';
+    case 'dilute':
+      return 'dilute';
+    case 'flyout':
+      return 'flyout';
+    case 'horizontalClose':
+      return 'horizontal-close';
+    case 'sunset':
+      return 'sunset';
+    case 'clockWipe':
+      return 'clock-wipe';
+    case 'wipeLeft':
+      return 'wipe-left';
+    case 'wipeRight':
+      return 'wipe-right';
+    case 'wipeDown':
+      return 'wipe-down';
+    case 'wipeTop':
+      return 'wipe-top';
+    case 'waveout':
+      return 'waveout';
+    case 'boing':
+      return 'boing';
+    case 'blowAway':
+      return 'blow-away';
+    case 'vhs':
+      return 'vhs-text';
+    case 'jump':
+      return 'jump-text';
+    case 'wave':
+      return 'wave-text';
+    case 'swing':
+      return 'swing-text';
+    case 'flash':
+      return 'flash-text';
+    case 'superWave':
+      return 'super-wave-text';
+    case 'enlarge':
+      return 'enlarge-text';
+    case 'wobbleProjector':
+      return 'wobble-projector-text';
+    case 'energeticBounce':
+      return 'animate-energeticBounce';
+    case 'fadeIn':
+      return 'animate-fade-in';
+    case 'slideUp':
+      return 'animate-slide-up';
+    case 'slideDown':
+      return 'animate-slide-down';
+    case 'slideLeft':
+      return 'animate-slide-left';
+    case 'slideRight':
+      return 'animate-slide-right';
+    case 'pop':
+      return 'animate-pop';
+    case 'randomRotation':
+      return 'animate-random-rotation';
+    case 'zoom':
+      return 'animate-zoom';
+    case 'spin':
+      return 'animate-spin';
+    case 'pulse':
+      return 'animate-pulse';
+    case 'flip':
+      return 'animate-flip';
+    case 'shake':
+      return 'animate-shake';
     default:
       return '';
   }
