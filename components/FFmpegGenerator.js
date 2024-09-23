@@ -153,9 +153,13 @@ export default function FFmpegGenerator({
       ffmpeg.current = createFFmpeg({
         log: true,
         corePath:
-          'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js', // Use latest version
+          'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js',
         wasmPath:
           'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
+        // Disable WebWorkers
+        coreOptions: ['-s', 'USE_PTHREADS=0'],
+        // Ensure threads are set to 1
+        arguments: ['-threads', '1'],
         worker: false,
         progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
       });
@@ -298,12 +302,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         })(),
       ]);
 
-      // Construct filter_complex
+      // Construct filter_complex for video
       let filterComplex = '';
       const inputs = videoData.videos.length;
       const cropFilters = [];
       const scaledInputs = [];
       const fixedWidth = 720;
+      const targetFps = 30; // Define target frame rate
 
       for (let i = 0; i < inputs; i++) {
         const video = videoData.videos[i];
@@ -315,11 +320,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         const croppedLabel = `cropped${i}`;
         cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
-        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`);
+        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`); // Added fps filter
       }
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
 
+      // Handle Video Stacking
       if (inputs === 1) {
         if (subtitles.length > 0) {
           filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=./fonts [v_final]`;
@@ -344,7 +350,41 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       console.log('Constructed filter_complex:', filterComplex);
 
-      const threads = navigator.hardwareConcurrency || 4;
+      // **Modified Audio Filtering Logic Starts Here**
+      let audioFilterComplex = '';
+      if (inputs > 0) {
+        if (inputs === 2) {
+          const joinType = videoData.joinType;
+          if (joinType === 'vertical') {
+            // Mute the bottom video's audio (input1)
+            audioFilterComplex = `[0:a]volume=1[a0_out]; [1:a]volume=0[a1_out]; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
+          } else if (joinType === 'horizontal') {
+            // Mute the left video's audio (input0)
+            audioFilterComplex = `[0:a]volume=0[a0_out]; [1:a]volume=1[a1_out]; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
+          } else {
+            // Default behavior: Mix all audio streams without muting
+            const audioInputs = videoData.videos.map((_, index) => `[${index}:a]`).join('');
+            audioFilterComplex = `${audioInputs}amix=inputs=${inputs}:duration=longest [a_final]`;
+          }
+        } else {
+          // Existing behavior for other number of inputs
+          const audioInputs = videoData.videos.map((_, index) => `[${index}:a]`);
+          if (audioInputs.length === 1) {
+            audioFilterComplex = `${audioInputs[0]}aformat=fltp:44100:stereo[a_final]`;
+          } else {
+            audioFilterComplex = `${audioInputs.join('')}amix=inputs=${inputs}:duration=longest [a_final]`;
+          }
+        }
+      }
+      // **Modified Audio Filtering Logic Ends Here**
+
+      // Combine video and audio filter_complex
+      let combinedFilterComplex = filterComplex;
+      if (audioFilterComplex) {
+        combinedFilterComplex += `; ${audioFilterComplex}`;
+      }
+
+      // FFmpeg Arguments
       const ffmpegArgs = [];
 
       for (let i = 0; i < inputs; i++) {
@@ -353,17 +393,25 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       ffmpegArgs.push(
         '-filter_complex',
-        filterComplex,
+        combinedFilterComplex,
         '-map',
         '[v_final]',
-        '-c:a',
-        'copy',
+        '-map',
+        '[a_final]',
+        '-r',
+        `${targetFps}`, // Set output frame rate
+        '-vsync',
+        '2', // Handle frame duplication
         '-c:v',
         'libx264',
         '-preset',
         'ultrafast',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
         '-threads',
-        `${threads}`,
+        '1', // Set threads to 1
         'output.mp4'
       );
 

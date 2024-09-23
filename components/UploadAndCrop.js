@@ -136,7 +136,7 @@ const Dropzone = ({ onDrop, accept, position }) => {
   );
 };
 
-export default function UploadAndCrop({ setVideoData, state, setState, showPreview, onSkipTranscribe }) {
+export default function UploadAndCrop({ setVideoData, state, setState, showPreview, onCalculatedValue, onSkipTranscribe }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
   const [joinType, setJoinType] = useState(state?.joinType || null);
@@ -152,18 +152,22 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   useEffect(() => {
     setState({
       videos,
-      videoType,
-      joinType,
-      selectedAspectRatio,
       crop,
       zoom,
       croppedAreaPixels,
       selectedPreset,
+      crops,
+      videoType,
+      joinType,
+      selectedAspectRatio,
       aspectRatio,
       step,
-      crops,
     });
-  }, [videos, videoType, joinType, selectedAspectRatio, crop, zoom, croppedAreaPixels, selectedPreset, aspectRatio, step, crops, setState]);
+  }, [videos, crop, zoom, croppedAreaPixels, selectedPreset, crops,   videoType,
+    joinType,
+    selectedAspectRatio,
+    aspectRatio,
+    step, setState]);
 
   const onCropComplete = useCallback((croppedArea, croppedAreaPixels) => {
     setCroppedAreaPixels(croppedAreaPixels);
@@ -180,7 +184,47 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     setSelectedPreset(null);
   };
 
+  const handleVideoUpload = (event, position) => {
+    const file = event.target.files[0];
+    if (file) {
+      const url = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      video.src = url;
+      video.onloadedmetadata = () => {
+        const durationInSeconds = video.duration;
+        const calculatedValue = durationInSeconds * 30;
+        console.log(`Video duration: ${durationInSeconds} seconds`);
+        console.log(`Calculated value (duration * 30): ${calculatedValue}`);
 
+        const newVideo = {
+          file,
+          url,
+          position,
+          duration: durationInSeconds,
+          width: video.videoWidth,
+          height: video.videoHeight,
+          fileName: file.name,
+          calculatedValue: calculatedValue, // Store calculatedValue
+        };
+
+        // Invoke the callback to pass calculatedValue to parent
+        if (onCalculatedValue) {
+          onCalculatedValue(position, calculatedValue);
+        }
+
+        setVideos(prevVideos => {
+          const updatedVideos = [...prevVideos];
+          const existingIndex = updatedVideos.findIndex(v => v.position === position);
+          if (existingIndex !== -1) {
+            updatedVideos[existingIndex] = newVideo;
+          } else {
+            updatedVideos.push(newVideo);
+          }
+          return updatedVideos;
+        });
+      };
+    }
+  };
   
   const handleJoinTypeSelect = (type) => {
     setJoinType(type);
@@ -214,20 +258,31 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       const video = document.createElement('video');
       video.src = url;
       video.onloadedmetadata = () => {
+        const durationInSeconds = video.duration;
+        const calculatedValue = durationInSeconds * 30;
+        console.log(`Video duration: ${durationInSeconds} seconds`);
+        console.log(`Calculated value (duration * 30): ${calculatedValue}`);
+  
         const newVideo = {
           file,
           url,
           position,
-          duration: video.duration,
+          duration: durationInSeconds,
           width: video.videoWidth,
           height: video.videoHeight,
           fileName: file.name,
+          calculatedValue: calculatedValue, // Store calculatedValue
         };
+  
+        // Invoke the callback to pass calculatedValue to parent
+        if (onCalculatedValue) {
+          onCalculatedValue(position, calculatedValue);
+        }
+  
         addVideo(newVideo);
       };
     }
-  }, []);
-
+  }, [onCalculatedValue]);
   // Handle preset selection
   const handlePresetSelect = (preset) => {
     const videoElement = document.createElement('video');
