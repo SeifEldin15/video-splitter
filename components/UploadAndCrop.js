@@ -33,8 +33,8 @@ const GamePresetsSlider = ({ gamePresets, selectedPreset, handlePresetSelect }) 
     dots: true,
     infinite: true,
     speed: 500,
-    slidesToShow: 3,
-    slidesToScroll: 1,
+    slidesToShow: 4,
+    slidesToScroll: 2,
     prevArrow: <CustomArrow direction="left" />,
     nextArrow: <CustomArrow direction="right" />,
     responsive: [
