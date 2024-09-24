@@ -6,6 +6,18 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
   const frame = useCurrentFrame();
   const timeInSeconds = frame / 30; // Assuming 30 fps
 
+  // Identify the primary video
+  const primaryVideo = videoData.videos.find(video => video.isPrimary) || videoData.videos[0];
+  
+  // Calculate the total frames based on the primary video's duration
+  const totalFrames = primaryVideo ? Math.floor(primaryVideo.duration * 30) : 900; // Default to 30 seconds if no primary
+
+  // Function to determine if a video should loop
+  const shouldLoop = (video) => {
+    if (!primaryVideo) return false;
+    return video.duration < primaryVideo.duration;
+  };
+
   const renderVideo = (video, index) => {
     if (!video || !video.crop) return null;
 
@@ -53,6 +65,10 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
     const xOffset = (compositionWidth - cropWidth * scale) / 2;
     const yOffset = (compositionHeight - cropHeight * scale) / 2;
 
+    const isPrimary = video.isPrimary;
+    const primaryDuration = primaryVideo.duration;
+    const loop = !isPrimary && video.duration < primaryDuration;
+
     return (
       <AbsoluteFill key={index} style={{ left, top, width: compositionWidth, height: compositionHeight, overflow: 'hidden' }}>
         <div style={{
@@ -68,6 +84,13 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles= [], subt
               width: '100%',
               height: '100%',
               objectFit: isVertical ? 'cover' : 'contain', // Use 'cover' for vertical videos
+            }}
+            muted={video.muted}
+            loop={loop}
+            autoPlay
+            playsInline
+            onLoadedMetadata={(e) => {
+              e.target.currentTime = 0;
             }}
           />
         </div>
