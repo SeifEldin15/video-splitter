@@ -9,6 +9,8 @@
 # testing
 /coverage
 
+/presets
+
 # next.js
 /.next/
 /out/
