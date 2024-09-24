@@ -82,8 +82,6 @@ const GamePresetsSlider = ({ gamePresets, selectedPreset, handlePresetSelect }) 
   );
 };
 
-
-
 const aspectRatios = {
   '16:9': { value: 16 / 9, icon: FiMonitor, label: 'Landscape' },
   '9:16': { value: 9 / 16, icon: FiSmartphone, label: 'Portrait' },
@@ -101,7 +99,6 @@ const splitTypes = [
 ];
 
 const gamePresets = [
-
   { name: 'Castle Mine 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Castle%20Mine%201.mp4', thumbnail: '/presetgifs/CastleMine1.gif' },
   { name: 'Castle Mine 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Castle%20Mine%202.mp4', thumbnail: '/presetgifs/CastleMine2.gif'  },
   { name: 'Castle Mine 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Castle%20Mine%203.mp4', thumbnail: '/presetgifs/CastleMine3.gif'  },
@@ -229,6 +226,19 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         console.log(`Video duration: ${durationInSeconds} seconds`);
         console.log(`Calculated value (duration * 30): ${calculatedValue}`);
 
+        // Determine default mute and primary based on position
+        let defaultMuted = false;
+        let defaultPrimary = false;
+
+        if (videoType === 'split') {
+          if (position === 'bottom' || position === 'left') {
+            defaultMuted = true;
+          }
+          if (position === 'top' || position === 'right') {
+            defaultPrimary = true;
+          }
+        }
+
         const newVideo = {
           file,
           url,
@@ -238,6 +248,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           height: video.videoHeight,
           fileName: file.name,
           calculatedValue: calculatedValue, // Store calculatedValue
+          muted: defaultMuted, // New property
+          isPrimary: defaultPrimary, // New property
         };
 
         // Invoke the callback to pass calculatedValue to parent
@@ -296,6 +308,19 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         console.log(`Video duration: ${durationInSeconds} seconds`);
         console.log(`Calculated value (duration * 30): ${calculatedValue}`);
   
+        // Determine default mute and primary based on position
+        let defaultMuted = false;
+        let defaultPrimary = false;
+
+        if (videoType === 'split') {
+          if (position === 'bottom' || position === 'left') {
+            defaultMuted = true;
+          }
+          if (position === 'top' || position === 'right') {
+            defaultPrimary = true;
+          }
+        }
+
         const newVideo = {
           file,
           url,
@@ -305,6 +330,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           height: video.videoHeight,
           fileName: file.name,
           calculatedValue: calculatedValue, // Store calculatedValue
+          muted: defaultMuted, // New property
+          isPrimary: defaultPrimary, // New property
         };
   
         // Invoke the callback to pass calculatedValue to parent
@@ -315,20 +342,37 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         addVideo(newVideo);
       };
     }
-  }, [onCalculatedValue]);
+  }, [onCalculatedValue, videoType]); // Added videoType to dependencies
+
   // Handle preset selection
   const handlePresetSelect = (preset) => {
     const videoElement = document.createElement('video');
     videoElement.src = preset.url;
     videoElement.onloadedmetadata = () => {
+      // Determine default mute and primary based on position
+      let position = joinType === 'vertical' ? 'right' : 'bottom';
+      let defaultMuted = false;
+      let defaultPrimary = false;
+
+      if (videoType === 'split') {
+        if (position === 'bottom' || position === 'left') {
+          defaultMuted = true;
+        }
+        if (position === 'top' || position === 'right') {
+          defaultPrimary = true;
+        }
+      }
+
       const newVideo = {
         file: null,
         url: preset.url,
-        position: joinType === 'vertical' ? 'right' : 'bottom',
+        position: position,
         duration: videoElement.duration,
         width: videoElement.videoWidth,
         height: videoElement.videoHeight,
         fileName: preset.name,
+        muted: defaultMuted, // New property
+        isPrimary: defaultPrimary, // New property
       };
       addVideo(newVideo);
     };
@@ -353,6 +397,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       width: video.width,
       height: video.height,
       crop: crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 },
+      muted: video.muted, // Include muted state
+      isPrimary: video.isPrimary, // Include primary state
     }));
 
     if (selectedPreset && !videos.find(v => v.position === (joinType === 'vertical' ? 'right' : 'bottom'))) {
@@ -363,6 +409,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         width: 1920,
         height: 1080,
         crop: { unit: '%', width: 100, height: 100, x: 0, y: 0 },
+        muted: videoType === 'split' && (joinType === 'vertical' ? 'right' : 'bottom') === 'bottom' || 'left', // Default mute
+        isPrimary: videoType === 'split' && (joinType === 'vertical' ? 'right' : 'bottom') === 'right' || 'top', // Default primary
       });
     }
 
@@ -534,7 +582,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     </div>
   );
 
-
   const renderUploadSection = () => (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold p-2">Upload Video{videoType === 'split' ? 's' : ''}</h3>
@@ -554,6 +601,12 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   const renderDropzone = (position) => {
     const uploadedVideo = videos.find(v => v.position === position);
 
+    // Determine if primary selection is needed
+    const isSplit = videoType === 'split';
+
+    // Determine available primary options
+    const primaryOptions = videos.filter(v => isSplit && (v.position === 'top' || v.position === 'right'));
+
     return (
       <div className="flex-1">
         <Dropzone
@@ -571,12 +624,60 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
               <FiTrash2 className="inline mr-2" />
               Remove
             </button>
+            {/* Added Mute Checkbox */}
+            {isSplit && (
+              <div className="mt-2 flex items-center">
+                <input
+                  type="checkbox"
+                  id={`mute-${position}`}
+                  checked={uploadedVideo.muted}
+                  onChange={() => toggleMute(position)}
+                  className="mr-2"
+                />
+                <label htmlFor={`mute-${position}`} className="text-sm custom-text-color2">Mute</label>
+              </div>
+            )}
+            {/* Added Primary Radio Button */}
+            {isSplit && (
+              <div className="mt-2 flex items-center">
+                <input
+                  type="radio"
+                  id={`primary-${position}`}
+                  name="primaryVideo"
+                  checked={uploadedVideo.isPrimary}
+                  onChange={() => setPrimary(position)}
+                  className="mr-2"
+                />
+                <label htmlFor={`primary-${position}`} className="text-sm custom-text-color2">Primary</label>
+              </div>
+            )}
           </div>
         )}
       </div>
     );
   };
 
+  // Function to toggle mute state
+  const toggleMute = (position) => {
+    setVideos(prevVideos =>
+      prevVideos.map(video =>
+        video.position === position
+          ? { ...video, muted: !video.muted }
+          : video
+      )
+    );
+  };
+
+  // Function to set primary video
+  const setPrimary = (position) => {
+    setVideos(prevVideos =>
+      prevVideos.map(video =>
+        video.position === position
+          ? { ...video, isPrimary: true }
+          : { ...video, isPrimary: false }
+      )
+    );
+  };
 
   const renderCropSection = () => {
     const getInitialCrop = async (video, videoType, aspectRatio, joinType) => {
