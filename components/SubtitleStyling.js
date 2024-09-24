@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ChromePicker } from 'react-color';
-import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
+import {FiChevronLeft, FiPlay, FiChevronRight, FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
 const animationPresets = [
   {
     name: 'Fade In Slide Up',
@@ -28,7 +28,7 @@ const presets = [
   {
     name: 'Energetic Bounce',
     style: {
-      fontSize: '75px',
+      fontSize: '24',
       fontWeight: 1000,
       fontFamily: 'MyFont',
       color: '#F8E71C',
@@ -46,7 +46,7 @@ const presets = [
   {
     name: 'Energetic Bounce2',
     style: {
-      fontSize: '75px',
+      fontSize: '24',
       fontWeight: 1000,
       fontFamily: 'MyFont',  
       color: 'white',
@@ -64,7 +64,7 @@ const presets = [
   {
     name: 'Energetic Bounce3',
     style: {
-    fontSize: '75px',
+    fontSize: '24',
     fontWeight: 1000,
     fontFamily: 'MyFont',  
     color: 'rgb(193, 43, 255)', 
@@ -84,7 +84,7 @@ const presets = [
 {
   name: 'Energetic Bounce4',
   style: {
-    fontSize: '50',
+    fontSize: '24',
     fontWeight: 1000,
     
     fontFamily: 'MyFont',  
@@ -103,7 +103,7 @@ const presets = [
 {
   name: 'Energetic Bounce5',
   style: {
-    fontSize: '110px',
+    fontSize: '24',
     fontWeight: 1000, 
     fontFamily: 'MyFont', 
     
@@ -123,7 +123,7 @@ const presets = [
 {
   name: 'Energetic Bounce6',
   style: {
-    fontSize: '75px',
+    fontSize: '24',
     fontWeight: 1000,
     fontFamily: 'MyFont',  
     color: 'white',
@@ -140,7 +140,7 @@ const presets = [
 {
   name: 'Energetic Bounce7',
   style: {
-    fontSize: '120px',
+    fontSize: '24',
     fontWeight: 800,
     
     fontFamily: '"bungee", sans-serif',
@@ -159,7 +159,7 @@ const presets = [
 
     fontWeight: 1000,
     
-    fontSize: '110px',
+    fontSize: '24',
     fontFamily: '"MyFont',  
     color: 'rgb(47, 251, 0)',  
     textAlign: 'center',
@@ -175,7 +175,7 @@ const presets = [
   style: {
     fontWeight: 1000,
     fontFamily: 'tedgs', 
-    fontSize: '72px',
+    fontSize: '24',
     
     color: 'rgb(0, 0, 0)',  
     textAlign: 'center',
@@ -188,7 +188,7 @@ const presets = [
   name: 'Energetic Bounce10',
   style: {
     fontWeight: 1000,
-    fontSize: '150px',
+    fontSize: '24',
     fontFamily: 'MyFont', 
     color: 'rgb(255, 124, 0)',  
     textAlign: 'center',
@@ -202,7 +202,7 @@ const presets = [
 {
   name: 'Energetic Bounce11',
   style: {
-    fontSize: '75px',
+    fontSize: '24',
     fontWeight: 1000, animation: 'energeticBounce',
     fontFamily: 'MyFont',  
     color: 'white',
@@ -221,7 +221,7 @@ const presets = [
   style: {
     fontWeight: 1000,
     fontFamily: 'tedgs', 
-    fontSize: '75px',
+    fontSize: '24',
     color: 'rgb(255, 0, 178)',  
     textAlign: 'center',
     fontStyle: 'italic', 
@@ -232,7 +232,6 @@ const presets = [
 
   }
 },
-
 ];
 
 
@@ -310,11 +309,11 @@ const animations = [
   { name: 'Holographic Projection', value: 'holographicProjection' },
   { name: 'Tesseract Unfolding', value: 'tesseractUnfolding' },
   { name: 'Singularity Collapse', value: 'singularityCollapse' },
+  { name: 'Multiline', value: 'multiline' },
   { name: 'Feather', value: 'feather' },
   { name: 'Slide Up', value: 'slideUp' },
   { name: 'Twist', value: 'twist' },
   { name: 'Karaoke Pop', value: 'karaokePop' },
-  { name: 'Line By Line', value: 'lineByLine' },
   { name: 'End Color', value: 'endColor' },
   { name: 'Border Pop', value: 'borderPop' },
   { name: 'Word Shrink', value: 'wordShrink' },
@@ -325,7 +324,6 @@ const animations = [
   { name: 'Tilt With Border', value: 'tiltWithBorder' },
   { name: 'Word Frame', value: 'wordFrame' },
   { name: 'Frame Pop', value: 'framePop' },
-
   { name: 'Top Arch', value: 'topArch' },
   { name: 'Scream', value: 'scream' },
   { name: 'Gushing', value: 'gushing' },
@@ -339,6 +337,7 @@ const animations = [
   { name: 'Rotation Verbatim', value: 'rotationVerbatim' },
   { name: 'Flip Verbatim', value: 'flipVerbatim' },
   { name: 'Flutter', value: 'flutter' },
+  { name: 'Random Typewriter', value: 'randomTypewriter' },
   { name: 'Ease Out Right', value: 'easeOutRight' },
   { name: 'Bounce Out Left', value: 'bounceOutLeft' },
   { name: 'Bounce Out Right', value: 'bounceOutRight' },
@@ -366,9 +365,9 @@ const animations = [
   { name: 'Pulse', value: 'pulse' },
   { name: 'Flip', value: 'flip' },
   { name: 'Shake', value: 'shake' },
-  { name: 'Quick Erase', value: 'quick-erase' },
+  { name: 'Multiline', value: 'multiline' },
+  { name: 'Quick Erase', value: 'quickErase' },
   { name: 'Flicker', value: 'flicker' },
-  { name: 'Background Follow', value: 'bgFollow' }, // New animation
   { name: 'Retro B&W', value: 'retroBW' },
   { name: 'VHS', value: 'vhs' },
   { name: 'Jump', value: 'jump' },
@@ -384,12 +383,12 @@ const animations = [
   { name: 'Flare', value: 'flare' },
   { name: 'Pixel Bounce', value: 'pixel-bounce' },
   { name: 'backgroundMove', value: 'backgroundMove' },
-
   { name: 'Gush', value: 'gush' },
   { name: 'Press', value: 'press' },
   { name: 'Tremble', value: 'tremble' },
   { name: 'Wiper', value: 'wiper' },
-  { name: 'Slide Right', value: 'slideRight' } // Added new animation
+  { name: 'Slide Right', value: 'slideRight' },
+  { name: 'Animatedbg', value: 'Animatedbg' },
 
 ];
 
@@ -401,6 +400,15 @@ const textCaseOptions = [
 
 
 export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle, state, setState }) {
+  const [currentPage, setCurrentPage] = useState(0);
+  const itemsPerPage = 8; // Adjust this number based on your layout preferences
+  const handlePrevPage = () => {
+    setCurrentPage((prev) => Math.max(0, prev - 1));
+  };
+
+  const handleNextPage = () => {
+    setCurrentPage((prev) => Math.min(Math.floor((animations.length - 1) / itemsPerPage), prev + 1));
+  };
   const [style, setStyle] = useState(state?.style || {
     ...presets[0].style,
     fontSize: 24, // Ensure fontSize is a number
@@ -917,44 +925,60 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                  ))}
                </div>
              )}
-             {activeTab === 'animationPresets' && (
-               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-h-[300px] overflow-y-scroll">
-                 {animations.map((preset) => (
-                   <div
-                     key={preset.value} // Use preset.value for uniqueness
-                     className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
-                       selectedAnimationPreset === preset.name ? 'ring-2 custom-border' : ''
-                     }`}
-                     onClick={() => handleAnimationPresetSelection(preset)}
-                   >
-                     <div
-                       className="h-20 bg-gray-800 flex items-center justify-center"
-                     >
-                       <p
-                         className={`p-2 ${getAnimationClass(preset.value)}`} // Use preset.value here
-                         style={{
-                           fontFamily: style.fontFamily,
-                           fontSize: `${parseInt(style.fontSize) / 1.2}px`,
-                           color: style.color,
-                           backgroundColor: style.backgroundColor,
-                           textAlign: style.textAlign,
-                           textShadow: style.textShadow,
-                           maxWidth: '90%',
-                           textTransform: style.textTransform,
-                         }}
-                       >
-                         Sample
-                       </p>
-                     </div>
-                     <div className="p-2">
-                       <p className={`text-sm font-medium ${selectedAnimationPreset === preset.name ? 'text-indigo-600' : ''}`}>
-                         {preset.name}
-                       </p>
-                     </div>
-                   </div>
-                 ))}
-               </div>
-             )}
+      {activeTab === 'animationPresets' && (
+        <div className="relative">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 p-4">
+            {animations.slice(currentPage * itemsPerPage, (currentPage + 1) * itemsPerPage).map((preset) => (
+              <div
+                key={preset.value}
+                className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
+                  selectedAnimationPreset === preset.name ? 'ring-2 custom-border' : ''
+                }`}
+                onClick={() => handleAnimationPresetSelection(preset)}
+              >
+                <div className="h-20 bg-gray-800 flex items-center justify-center">
+                  <p
+                    className={`p-2 ${getAnimationClass(preset.value)}`}
+                    style={{
+                      fontFamily: style.fontFamily,
+                      fontSize: `${parseInt(style.fontSize) / 1.2}px`,
+                      color: style.color,
+                      backgroundColor: style.backgroundColor,
+                      textAlign: style.textAlign,
+                      textShadow: style.textShadow,
+                      maxWidth: '90%',
+                      textTransform: style.textTransform,
+                    }}
+                  >
+                    Sample
+                  </p>
+                </div>
+                <div className="p-2">
+                  <p className={`text-sm font-medium ${selectedAnimationPreset === preset.name ? 'text-indigo-600' : ''}`}>
+                    {preset.name}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="flex justify-between mt-4">
+            <button
+              onClick={handlePrevPage}
+              disabled={currentPage === 0}
+              className="p-2 rounded-full custom-bg-2 text-white disabled:opacity-50"
+            >
+              <FiChevronLeft size={24} />
+            </button>
+            <button
+              onClick={handleNextPage}
+              disabled={currentPage === Math.floor((animations.length - 1) / itemsPerPage)}
+              className="p-2 rounded-full custom-bg-2 text-white disabled:opacity-50"
+            >
+              <FiChevronRight size={24} />
+            </button>
+          </div>
+        </div>
+      )}
              <div className="mt-8">
                <h3 className="text-lg font-medium mb-4">Preview</h3>
                <div className="relative w-full h-40 bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center">
@@ -1025,7 +1049,7 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                 } : {}),
               }}
             >
-                   {style.animation !== 'superWave' && style.animation !== 'converge' && style.animation !== 'typewriter' && (
+                   {style.animation !== 'superWave' && style.animation !== 'converge' && style.animation !== 'Animatedbg' && style.animation !== 'typewriter' && (
                      <span>Sample subtitle text</span>
                    )}
                    {style.animation === 'superWave' && (
@@ -1041,7 +1065,11 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
                          <span key={index}>{char}</span>
                        ))}
                      </div>
-                   )}
+                   )} {style.animation === 'Animatedbg' && (
+                    <div className="Animatedbg">
+                      Sup er Wave
+                    </div>
+                  )}
                    {style.animation === 'converge' && (
                      <div className="converge">
                        {"Converge".split("").map((char, index) => (
@@ -1091,10 +1119,10 @@ export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle
 
 function getAnimationClass(animation) {
   switch (animation) {
-    case 'bgFollow':
-      return 'animate-bgFollow'; 
+
     case 'energeticBounce':
       return 'animate-energeticBounce';
+
     case 'slideIn':
       return 'animate-slideIn';
     case 'bounce':
@@ -1139,6 +1167,8 @@ function getAnimationClass(animation) {
         return 'tremble';
       case 'wiper':
         return 'wiper';
+      case 'multiline':
+        return 'multiline';
       case 'quick-erase':
         return 'quick-erase';
       case 'feather':
@@ -1223,11 +1253,14 @@ function getAnimationClass(animation) {
     case 'tada':
       return 'animate-tada';
 
+      case 'Animatedbg':
+        return 'Animatedbg';
     case 'jello':
       return 'animate-jello';
     case 'glitch':
       return 'animate-glitch';
-
+    case 'typewriter':
+      return 'animate-typewriter';
     case 'neonPulse':
       return 'animate-neonPulse';
     case 'holographic':
@@ -1370,7 +1403,8 @@ function getAnimationClass(animation) {
       return 'flutter';
     case 'floatUp':
       return 'float-up';
-
+    case 'randomTypewriter':
+      return 'random-typewriter';
     case 'easeOutRight':
       return 'ease-out-right';
     case 'bounceOutLeft':
