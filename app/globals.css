@@ -26,35 +26,7 @@
 
 
 
-@keyframes bgFollow {
-  0% {
-    background-color: transparent;
-  }
-  50% {
-    background-color: rgba(255, 255, 255, 0.2);
-  }
-  100% {
-    background-color: transparent;
-  }
-}
-.word {
-  padding: 0 5px;
-}
 
-.word.highlight {
-  background-color: rgba(255, 255, 0, 0.5); /* Highlight color */
-  border-radius: 4px;
-  transition: background-color 0.5s ease;
-}
-.bg-follow-container {
-  display: inline;
-}
-
-.bg-follow-word {
-  padding: 2px 4px;
-  border-radius: 4px;
-  display: inline-block;
-}
 
 /* Multiline */
 @keyframes multiline {
@@ -63,7 +35,7 @@
 }
 .multiline {
   display: inline-block;
-  animation: multiline 1s ease forwards;
+  animation: multiline 1s ease forwards infinite;
 }
 
 /* Quick Erase */
@@ -75,7 +47,7 @@
   overflow: hidden;
   white-space: nowrap;
   display: inline-block;
-  animation: quickErase 0.5s ease forwards;
+  animation: quickErase 0.5s ease forwards infinite;
 }
 
 /* Feather */
@@ -84,7 +56,7 @@
   100% { opacity: 1; transform: translateY(0); }
 }
 .feather {
-  animation: feather 1s ease forwards;
+  animation: feather 1s ease forwards infinite;
 }
 
 /* Slide Up */
@@ -93,7 +65,7 @@
   100% { transform: translateY(0); opacity: 1; }
 }
 .slide-up {
-  animation: slideUp 1s ease forwards;
+  animation: slideUp 1s ease forwards infinite;
 }
 
 /* Twist */
@@ -102,7 +74,7 @@
   100% { transform: rotate(360deg); opacity: 1; }
 }
 .twist {
-  animation: twist 1s ease forwards;
+  animation: twist 1s ease forwards infinite;
 }
 
 /* Karaoke Pop */
@@ -111,7 +83,7 @@
   50% { transform: scale(1.2); }
 }
 .karaoke-pop {
-  animation: karaokePop 0.6s ease forwards;
+  animation: karaokePop 0.6s ease forwards infinite;
 }
 
 /* Typewriter */
@@ -124,7 +96,7 @@
   white-space: nowrap;
   overflow: hidden;
   display: inline-block;
-  animation: typewriter 2s steps(20) forwards;
+  animation: typewriter 2s steps(20) forwards infinite;
 }
 
 /* Line by Line */
@@ -135,7 +107,7 @@
 .line-by-line span {
   display: block;
   opacity: 0;
-  animation: lineByLine 1s ease forwards;
+  animation: lineByLine 1s ease forwards infinite;
   animation-delay: calc(0.5s * var(--line-index));
 }
 
@@ -144,7 +116,7 @@
   0% { color: black; }
   100% { color: red; }
 }
-.animate-end-color {  animation: endColor 2s ease forwards; }
+.animate-end-color {  animation: endColor 2s ease forwards infinite; }
 
 /* Border Pop */
 @keyframes borderPop {
@@ -152,28 +124,28 @@
   100% { border-width: 2px; }
 }
 .animate-border-pop {   border: 2px solid transparent;
-  animation: borderPop 1s ease forwards; }
+  animation: borderPop 1s ease forwards infinite; }
 
 @keyframes wordShrink {
   0% { transform: scale(1); }
   100% { transform: scale(0.8); }
 }
 .animate-word-shrink {    
-  animation: wordShrink 1s ease forwards; }
+  animation: wordShrink 1s ease forwards infinite ; }
 
 @keyframes slightStretch {
   0% { transform: scaleX(1); }
   100% { transform: scaleX(1.1); }
 }
 .animate-slight-stretch {    
-  animation: slightStretch 0.5s ease forwards; }
+  animation: slightStretch 0.5s ease forwards infinite; }
 
 @keyframes transparentFade {
   0% { opacity: 0; }
   100% { opacity: 1; }
 }
 .animate-transparent-fade {    
-  animation: transparentFade 1s ease forwards; }
+  animation: transparentFade 1s ease forwards infinite; }
 
 @keyframes centerZoomIn {
   0% { transform: scale(0); opacity: 0; }
@@ -181,7 +153,7 @@
 }
   
 .animate-center-zoom-in {    
-  animation: centerZoomIn 1s ease forwards; }
+  animation: centerZoomIn 1s ease forwards infinite; }
 
 @keyframes centerZoomOut {
   0% { transform: scale(1); opacity: 1; }
@@ -189,7 +161,7 @@
 }
 
 .animate-center-zoom-out {    
-  animation: centerZoomOut 1s ease forwards;
+  animation: centerZoomOut 1s ease forwards infinite;
 }
   
 /* Tilt with Border */
@@ -198,7 +170,7 @@
   100% { transform: rotate(10deg); border-width: 2px; }
 }
 .animate-tilt-with-border {    
-  animation: tiltWithBorder 1s ease forwards;
+  animation: tiltWithBorder 1s ease forwards infinite;
 }
 @keyframes wordFrame {
   0% { background-color: 0; }
@@ -208,7 +180,7 @@
 .animate-word-frame span{    
   display: inline-block;
   background-color: #000;
-  animation: wordFrame 1s ease forwards;
+  animation: wordFrame 1s ease forwards infinite;
 }
 
 /* Frame Pop */
@@ -219,7 +191,7 @@
 
 .animate-frame-pop {    
   display: inline-block;
-  animation: framePop 1s ease forwards;
+  animation: framePop 1s ease forwards infinite;
 }
 
 @keyframes superWave {
@@ -278,7 +250,7 @@
 }
 
 .page-turn {
-  animation: page-turn 1s forwards;
+  animation: page-turn 1s forwards infinite;
   transform-origin: left;
 }
 
@@ -469,7 +441,7 @@
 
 .disband-left {
   display: inline-block;
-  animation: disbandLeft 1s ease-in-out forwards;
+  animation: disbandLeft 1s ease-in-out forwards infinite;
 }
 @keyframes blurToLeft {
   0% { opacity: 1; transform: translateX(0); filter: blur(0); }
@@ -478,7 +450,7 @@
 
 .blur-to-left {
   display: inline-block;
-  animation: blurToLeft 1s ease-in-out forwards;
+  animation: blurToLeft 1s ease-in-out forwards infinite;
 }
 @keyframes rotationVerbatim {
   0% { transform: rotate(0deg); opacity: 0; }
@@ -487,7 +459,7 @@
 
 .rotation-verbatim {
   display: inline-block;
-  animation: rotationVerbatim 1.5s ease-in-out forwards;
+  animation: rotationVerbatim 1.5s ease-in-out forwards infinite;
 }
 @keyframes flipVerbatim {
   0% { transform: rotateY(-180deg); opacity: 0; }
@@ -497,7 +469,7 @@
 .flip-verbatim {
   display: inline-block;
   transform-origin: center;
-  animation: flipVerbatim 1s ease-in-out forwards;
+  animation: flipVerbatim 1s ease-in-out forwards infinite;
 }
 @keyframes flutter {
   0%, 100% { transform: translateY(0); }
@@ -515,11 +487,11 @@
 
 .float-up {
   display: inline-block;
-  animation: floatUp 1s ease-out forwards;
+  animation: floatUp 1s ease-out forwards infinite;
 }
 .random-typewriter span {
   opacity: 0;
-  animation: randomTypewriter 1s forwards;
+  animation: randomTypewriter 1s forwards infinite;
 }
 
 .random-typewriter span:nth-child(odd) {
@@ -541,7 +513,7 @@
 
 .ease-out-right {
   display: inline-block;
-  animation: easeOutRight 1s ease-out forwards;
+  animation: easeOutRight 1s ease-out forwards infinite;
 }
 @keyframes bounceOutLeft {
   20% { transform: translateX(-20px); }
@@ -550,7 +522,7 @@
 
 .bounce-out-left {
   display: inline-block;
-  animation: bounceOutLeft 1s ease-out forwards;
+  animation: bounceOutLeft 1s ease-out forwards infinite;
 }
 @keyframes bounceOutRight {
   20% { transform: translateX(20px); }
@@ -559,7 +531,7 @@
 
 .bounce-out-right {
   display: inline-block;
-  animation: bounceOutRight 1s ease-out forwards;
+  animation: bounceOutRight 1s ease-out forwards infinite;
 }
 
 
@@ -570,7 +542,7 @@
 
 .dissolve {
   display: inline-block;
-  animation: dissolve 1s ease-out forwards;
+  animation: dissolve 1s ease-out forwards infinite;
 }
 
 @keyframes dilute {
@@ -580,7 +552,7 @@
 
 .dilute {
   display: inline-block;
-  animation: dilute 1.5s ease-out forwards;
+  animation: dilute 1.5s ease-out forwards infinite;
 }
 @keyframes flyout {
   0% { transform: translateY(0); opacity: 1; }
@@ -589,7 +561,7 @@
 
 .flyout {
   display: inline-block;
-  animation: flyout 1.2s ease-in forwards;
+  animation: flyout 1.2s ease-in forwards infinite;
 }
 @keyframes horizontalClose {
   0% { transform: scaleX(1); }
@@ -599,7 +571,7 @@
 .horizontal-close {
   display: inline-block;
   transform-origin: center;
-  animation: horizontalClose 0.8s ease-out forwards;
+  animation: horizontalClose 0.8s ease-out forwards infinite;
 }
 @keyframes sunset {
   0% { transform: translateY(0); opacity: 1; }
@@ -608,7 +580,7 @@
 
 .sunset {
   display: inline-block;
-  animation: sunset 1s ease-out forwards;
+  animation: sunset 1s ease-out forwards infinite;
 }
 @keyframes clockWipe {
   0% { clip-path: polygon(50% 50%, 50% 50%, 50% 50%, 50% 50%); }
@@ -617,7 +589,7 @@
 
 .clock-wipe {
   display: inline-block;
-  animation: clockWipe 1s ease-in-out forwards;
+  animation: clockWipe 1s ease-in-out forwards infinite;
 }
 @keyframes wipeLeft {
   0% { clip-path: inset(0 0 0 0); }
@@ -626,7 +598,7 @@
 
 .wipe-left {
   display: inline-block;
-  animation: wipeLeft 0.8s ease-out forwards;
+  animation: wipeLeft 0.8s ease-out forwards infinite;
 }
 @keyframes wipeRight {
   0% { clip-path: inset(0 0 0 0); }
@@ -635,7 +607,7 @@
 
 .wipe-right {
   display: inline-block;
-  animation: wipeRight 0.8s ease-out forwards;
+  animation: wipeRight 0.8s ease-out forwards infinite;
 }
 @keyframes wipeDown {
   0% { clip-path: inset(0 0 0 0); }
@@ -644,7 +616,7 @@
 
 .wipe-down {
   display: inline-block;
-  animation: wipeDown 0.8s ease-out forwards;
+  animation: wipeDown 0.8s ease-out forwards infinite;
 }
 @keyframes wipeTop {
   0% { clip-path: inset(0 0 0 0); }
@@ -653,7 +625,7 @@
 
 .wipe-top {
   display: inline-block;
-  animation: wipeTop 0.8s ease-out forwards;
+  animation: wipeTop 0.8s ease-out forwards infinite;
 }
 @keyframes waveout {
   0% { transform: scale(1) rotate(0deg); opacity: 1; }
@@ -662,7 +634,7 @@
 
 .waveout {
   display: inline-block;
-  animation: waveout 0.8s ease-out forwards;
+  animation: waveout 0.8s ease-out forwards infinite;
 }
 @keyframes boing {
   0%, 100% { transform: translateY(0); }
@@ -671,7 +643,7 @@
 
 .boing {
   display: inline-block;
-  animation: boing 1s ease-in-out forwards;
+  animation: boing 1s ease-in-out forwards infinite;
 }
 @keyframes blowAway {
   0% { transform: translateX(0) rotate(0deg); opacity: 1; }
@@ -680,7 +652,7 @@
 
 .blow-away {
   display: inline-block;
-  animation: blowAway 1s ease-out forwards;
+  animation: blowAway 1s ease-out forwards infinite;
 }
 
 
@@ -765,7 +737,7 @@
 
 .enlarge-text span {
   display: inline-block;
-  animation: enlarge 0.5s ease-in-out forwards;
+  animation: enlarge 0.5s ease-in-out forwards infinite;
 }
 
 .enlarge-text span:nth-child(1) { animation-delay: 0s; }
@@ -799,53 +771,53 @@
   animation: energeticBounce 5.1s infinite;
 }
 
-.animate-slideIn { animation: slideIn 0.8s ease-out; }
-.animate-bounce { animation: bounce 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-.animate-zoomIn { animation: zoomIn 0.5s ease-out; }
-.animate-rotateIn { animation: rotateIn 0.8s ease-out; }
-.animate-flipIn { animation: flipIn 0.8s ease-out; }
-.animate-shakeX { animation: shakeX 0.8s; }
-.animate-shakeY { animation: shakeY 0.8s; }
-.animate-rubberBand { animation: rubberBand 0.8s; }
-.animate-tada { animation: tada 0.8s; }
-.animate-wobble { animation: wobble 0.8s; }
-.animate-jello { animation: jello 0.8s; }
+.animate-slideIn { animation: slideIn 0.8s ease-out infinite; }
+.animate-bounce { animation: bounce 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite; }
+.animate-zoomIn { animation: zoomIn 0.5s ease-out infinite; }
+.animate-rotateIn { animation: rotateIn 0.8s ease-out infinite; }
+.animate-flipIn { animation: flipIn 0.8s ease-out infinite  ; }
+.animate-shakeX { animation: shakeX 0.8s infinite; }
+.animate-shakeY { animation: shakeY 0.8s infinite; }
+.animate-rubberBand { animation: rubberBand 0.8s infinite; }
+.animate-tada { animation: tada 0.8s infinite; }
+.animate-wobble { animation: wobble 0.8s infinite; }
+.animate-jello { animation: jello 0.8s infinite; }
 .animate-glitch { animation: glitch 0.8s ease-in-out infinite; }
-.animate-typewriter { animation: typewriter 2s steps(20) forwards; }
+.animate-typewriter { animation: typewriter 2s steps(20) forwards infinite; }
 .animate-neonPulse { animation: neonPulse 1.5s ease-in-out infinite alternate; }
 .animate-holographic { animation: holographic 3s ease-in-out infinite; }
-.animate-liquidFill { animation: liquidFill 2s ease-in-out forwards; }
+.animate-liquidFill { animation: liquidFill 2s ease-in-out forwards infinite; }
 .animate-matrixRain { animation: matrixRain 2s linear infinite; }
-.animate-electricShock { animation: electricShock 0.5s ease-in-out; }
-.animate-origami { animation: origami 1.5s ease-in-out forwards; }
-.animate-smokeReveal { animation: smokeReveal 2s ease-in-out forwards; }
-.animate-pixelate { animation: pixelate 1s ease-in-out forwards; }
+.animate-electricShock { animation: electricShock 0.5s ease-in-out infinite; }
+.animate-origami { animation: origami 1.5s ease-in-out forwards infinite; }
+.animate-smokeReveal { animation: smokeReveal 2s ease-in-out forwards infinite; }
+.animate-pixelate { animation: pixelate 1s ease-in-out forwards infinite; }
 .animate-glitchSlice { animation: glitchSlice 1s ease-in-out infinite; }
 .animate-dimensionalShift { animation: dimensionalShift 2s ease-in-out infinite; }
 .animate-kaleidoscope { animation: kaleidoscope 3s linear infinite; }
-.animate-gravitationalPull { animation: gravitationalPull 1.5s ease-in-out forwards; }
-.animate-blackHole { animation: blackHole 2s ease-in-out forwards; }
-.animate-magicSpell { animation: magicSpell 1.5s ease-in-out forwards; }
+.animate-gravitationalPull { animation: gravitationalPull 1.5s ease-in-out forwards infinite; }
+.animate-blackHole { animation: blackHole 2s ease-in-out forwards infinite; }
+.animate-magicSpell { animation: magicSpell 1.5s ease-in-out forwards infinite; }
 .animate-timeMachine { animation: timeMachine 2s linear infinite; }
 .animate-quantumFluctuation { animation: quantumFluctuation 1s ease-in-out infinite; }
-.animate-cosmicExpansion { animation: cosmicExpansion 3s ease-in-out forwards; }
+.animate-cosmicExpansion { animation: cosmicExpansion 3s ease-in-out forwards infinite; }
 .animate-neuralNetwork { animation: neuralNetwork 2s linear infinite; }
-.animate-blurIn { animation: blurIn 1s ease-out; }
-.animate-splitColor { animation: splitColor 1.5s ease-in-out; }
-.animate-textShadowPop { animation: textShadowPop 0.6s ease-out; }
+.animate-blurIn { animation: blurIn 1s ease-out infinite; }
+.animate-splitColor { animation: splitColor 1.5s ease-in-out infinite; }
+.animate-textShadowPop { animation: textShadowPop 0.6s ease-out infinite; }
 .animate-floatUp { animation: floatUp 2s ease-in-out infinite; }
-.animate-rotateScale { animation: rotateScale 1s ease-in-out; }
-.animate-letterSpacing { animation: letterSpacing 1.5s ease-in-out; }
+.animate-rotateScale { animation: rotateScale 1s ease-in-out infinite; }
+.animate-letterSpacing { animation: letterSpacing 1.5s ease-in-out infinite; }
 .animate-textStroke { animation: textStroke 2s linear infinite; }
 .animate-rainbowText { animation: rainbowText 2s linear infinite; }
 .animate-glowPulse { animation: glowPulse 1.5s ease-in-out infinite; }
 .animate-wavyText { animation: wavyText 2s ease-in-out infinite; }
-.animate-perspectiveFlip { animation: perspectiveFlip 1.5s ease-in-out; }
-.animate-bounceLetters { animation: bounceLetters 1s ease-in-out; }
-.animate-rotateLetters { animation: rotateLetters 1.5s ease-in-out; }
+.animate-perspectiveFlip { animation: perspectiveFlip 1.5s ease-in-out infinite; }
+.animate-bounceLetters { animation: bounceLetters 1s ease-in-out infinite; }
+.animate-rotateLetters { animation: rotateLetters 1.5s ease-in-out infinite; }
 .animate-flickerText { animation: flickerText 2s linear infinite; }
-.animate-textRise { animation: textRise 1s ease-out; }
-.animate-splitLines { animation: splitLines 1.5s ease-in-out; }
+.animate-textRise { animation: textRise 1s ease-out infinite; }
+.animate-splitLines { animation: splitLines 1.5s ease-in-out infinite; }
 .animate-gradientWave { animation: gradientWave 3s ease-in-out infinite; }
 .animate-morphText { animation: morphText 2s ease-in-out infinite; }
 .animate-glitchText { animation: glitchText 0.5s ease-in-out infinite; }
@@ -872,6 +844,32 @@
 
 
 
+.Animatedbg {
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(270deg, #ff6f61, #6bffb8, #ffce7a);
+  background-size: 600% 600%;
+  animation: bgmove 10s ease infinite;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 24px;
+  color: white;
+  text-align: center;
+}
+
+/* Keyframes for the bgmove animation */
+@keyframes bgmove {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
 
 
 
@@ -908,12 +906,12 @@
   100% { transform: scale(1); opacity: 1; }
 }
 
-.animate-fade-in { animation: fadeIn 0.5s ease-out; }
-.animate-slide-up { animation: slideUp 0.5s ease-out; }
-.animate-slide-down { animation: slideDown 0.5s ease-out; }
-.animate-slide-left { animation: slideLeft 0.5s ease-out; }
-.animate-slide-right { animation: slideRight 0.5s ease-out; }
-.animate-pop { animation: pop 0.5s ease-out; }
+.animate-fade-in { animation: fadeIn 0.5s ease-out infinite; }
+.animate-slide-up { animation: slideUp 0.5s ease-out infinite; }
+.animate-slide-down { animation: slideDown 0.5s ease-out infinite; }
+.animate-slide-left { animation: slideLeft 0.5s ease-out infinite; }
+.animate-slide-right { animation: slideRight 0.5s ease-out infinite; }
+.animate-pop { animation: pop 0.5s ease-out infinite; }
 
 
 @keyframes random-rotation {
@@ -1424,53 +1422,53 @@
   50% { transform: scale(0.1); filter: brightness(0); }
 }
 
-.animate-slideIn { animation: slideIn 0.8s ease-out; }
-.animate-bounce { animation: bounce 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-.animate-zoomIn { animation: zoomIn 0.5s ease-out; }
-.animate-rotateIn { animation: rotateIn 0.8s ease-out; }
-.animate-flipIn { animation: flipIn 0.8s ease-out; }
-.animate-shakeX { animation: shakeX 0.8s; }
-.animate-shakeY { animation: shakeY 0.8s; }
-.animate-rubberBand { animation: rubberBand 0.8s; }
-.animate-tada { animation: tada 0.8s; }
-.animate-wobble { animation: wobble 0.8s; }
-.animate-jello { animation: jello 0.8s; }
+.animate-slideIn { animation: slideIn 0.8s ease-out infinite; }
+.animate-bounce { animation: bounce 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite; }
+.animate-zoomIn { animation: zoomIn 0.5s ease-out infinite; }
+.animate-rotateIn { animation: rotateIn 0.8s ease-out infinite; }
+.animate-flipIn { animation: flipIn 0.8s ease-out infinite; }
+.animate-shakeX { animation: shakeX 0.8s infinite; }
+.animate-shakeY { animation: shakeY 0.8s infinite; }
+.animate-rubberBand { animation: rubberBand 0.8s infinite; }
+.animate-tada { animation: tada 0.8s infinite; }
+.animate-wobble { animation: wobble 0.8s infinite; }
+.animate-jello { animation: jello 0.8s infinite; }
 .animate-glitch { animation: glitch 0.8s ease-in-out infinite; }
 .animate-typewriter { animation: typewriter 2s steps(20) forwards; }
 .animate-neonPulse { animation: neonPulse 1.5s ease-in-out infinite alternate; }
 .animate-holographic { animation: holographic 3s ease-in-out infinite; }
-.animate-liquidFill { animation: liquidFill 2s ease-in-out forwards; }
+.animate-liquidFill { animation: liquidFill 2s ease-in-out forwards infinite; }
 .animate-matrixRain { animation: matrixRain 2s linear infinite; }
-.animate-electricShock { animation: electricShock 0.5s ease-in-out; }
-.animate-origami { animation: origami 1.5s ease-in-out forwards; }
-.animate-smokeReveal { animation: smokeReveal 2s ease-in-out forwards; }
-.animate-pixelate { animation: pixelate 1s ease-in-out forwards; }
+.animate-electricShock { animation: electricShock 0.5s ease-in-out infinite; }
+.animate-origami { animation: origami 1.5s ease-in-out forwards infinite; }
+.animate-smokeReveal { animation: smokeReveal 2s ease-in-out forwards infinite; }
+.animate-pixelate { animation: pixelate 1s ease-in-out forwards infinite; }
 .animate-glitchSlice { animation: glitchSlice 1s ease-in-out infinite; }
 .animate-dimensionalShift { animation: dimensionalShift 2s ease-in-out infinite; }
 .animate-kaleidoscope { animation: kaleidoscope 3s linear infinite; }
-.animate-gravitationalPull { animation: gravitationalPull 1.5s ease-in-out forwards; }
-.animate-blackHole { animation: blackHole 2s ease-in-out forwards; }
-.animate-magicSpell { animation: magicSpell 1.5s ease-in-out forwards; }
+.animate-gravitationalPull { animation: gravitationalPull 1.5s ease-in-out forwards infinite; }
+.animate-blackHole { animation: blackHole 2s ease-in-out forwards infinite; }
+.animate-magicSpell { animation: magicSpell 1.5s ease-in-out forwards infinite; }
 .animate-timeMachine { animation: timeMachine 2s linear infinite; }
 .animate-quantumFluctuation { animation: quantumFluctuation 1s ease-in-out infinite; }
-.animate-cosmicExpansion { animation: cosmicExpansion 3s ease-in-out forwards; }
+.animate-cosmicExpansion { animation: cosmicExpansion 3s ease-in-out forwards infinite; }
 .animate-neuralNetwork { animation: neuralNetwork 2s linear infinite; }
-.animate-blurIn { animation: blurIn 1s ease-out; }
-.animate-splitColor { animation: splitColor 1.5s ease-in-out; }
-.animate-textShadowPop { animation: textShadowPop 0.6s ease-out; }
+.animate-blurIn { animation: blurIn 1s ease-out infinite; }
+.animate-splitColor { animation: splitColor 1.5s ease-in-out infinite; }
+.animate-textShadowPop { animation: textShadowPop 0.6s ease-out infinite; }
 .animate-floatUp { animation: floatUp 2s ease-in-out infinite; }
-.animate-rotateScale { animation: rotateScale 1s ease-in-out; }
-.animate-letterSpacing { animation: letterSpacing 1.5s ease-in-out; }
+.animate-rotateScale { animation: rotateScale 1s ease-in-out infinite; }
+.animate-letterSpacing { animation: letterSpacing 1.5s ease-in-out infinite; }
 .animate-textStroke { animation: textStroke 2s linear infinite; }
 .animate-rainbowText { animation: rainbowText 2s linear infinite; }
 .animate-glowPulse { animation: glowPulse 1.5s ease-in-out infinite; }
 .animate-wavyText { animation: wavyText 2s ease-in-out infinite; }
-.animate-perspectiveFlip { animation: perspectiveFlip 1.5s ease-in-out; }
-.animate-bounceLetters { animation: bounceLetters 1s ease-in-out; }
-.animate-rotateLetters { animation: rotateLetters 1.5s ease-in-out; }
+.animate-perspectiveFlip { animation: perspectiveFlip 1.5s ease-in-out infinite; }
+.animate-bounceLetters { animation: bounceLetters 1s ease-in-out infinite; }
+.animate-rotateLetters { animation: rotateLetters 1.5s ease-in-out infinite; }
 .animate-flickerText { animation: flickerText 2s linear infinite; }
-.animate-textRise { animation: textRise 1s ease-out; }
-.animate-splitLines { animation: splitLines 1.5s ease-in-out; }
+.animate-textRise { animation: textRise 1s ease-out infinite; }
+.animate-splitLines { animation: splitLines 1.5s ease-in-out infinite; }
 .animate-gradientWave { animation: gradientWave 3s ease-in-out infinite; }
 .animate-morphText { animation: morphText 2s ease-in-out infinite; }
 .animate-glitchText { animation: glitchText 0.5s ease-in-out infinite; }
@@ -1538,12 +1536,12 @@
     100% { transform: scale(1); opacity: 1; }
   }
   
-  .animate-fade-in { animation: fadeIn 0.5s ease-out; }
-  .animate-slide-up { animation: slideUp 0.5s ease-out; }
-  .animate-slide-down { animation: slideDown 0.5s ease-out; }
-  .animate-slide-left { animation: slideLeft 0.5s ease-out; }
-  .animate-slide-right { animation: slideRight 0.5s ease-out; }
-  .animate-pop { animation: pop 0.5s ease-out; }
+  .animate-fade-in { animation: fadeIn 0.5s ease-out infinite ; }
+  .animate-slide-up { animation: slideUp 0.5s ease-out infinite; }
+  .animate-slide-down { animation: slideDown 0.5s ease-out infinite; }
+  .animate-slide-left { animation: slideLeft 0.5s ease-out infinite; }
+  .animate-slide-right { animation: slideRight 0.5s ease-out infinite; }
+  .animate-pop { animation: pop 0.5s ease-out infinite; }
 
 
   @keyframes random-rotation {
@@ -2054,53 +2052,53 @@
     50% { transform: scale(0.1); filter: brightness(0); }
   }
 
-  .animate-slideIn { animation: slideIn 0.8s ease-out; }
-  .animate-bounce { animation: bounce 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-  .animate-zoomIn { animation: zoomIn 0.5s ease-out; }
-  .animate-rotateIn { animation: rotateIn 0.8s ease-out; }
-  .animate-flipIn { animation: flipIn 0.8s ease-out; }
-  .animate-shakeX { animation: shakeX 0.8s; }
-  .animate-shakeY { animation: shakeY 0.8s; }
-  .animate-rubberBand { animation: rubberBand 0.8s; }
-  .animate-tada { animation: tada 0.8s; }
-  .animate-wobble { animation: wobble 0.8s; }
-  .animate-jello { animation: jello 0.8s; }
+  .animate-slideIn { animation: slideIn 0.8s ease-out infinite; }
+  .animate-bounce { animation: bounce 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite; }
+  .animate-zoomIn { animation: zoomIn 0.5s ease-out infinite; }
+  .animate-rotateIn { animation: rotateIn 0.8s ease-out infinite; }
+  .animate-flipIn { animation: flipIn 0.8s ease-out infinite; }
+  .animate-shakeX { animation: shakeX 0.8s infinite; }
+  .animate-shakeY { animation: shakeY 0.8s infinite; }
+  .animate-rubberBand { animation: rubberBand 0.8s infinite; }
+  .animate-tada { animation: tada 0.8s infinite; }
+  .animate-wobble { animation: wobble 0.8s infinite; }
+  .animate-jello { animation: jello 0.8s infinite; }
   .animate-glitch { animation: glitch 0.8s ease-in-out infinite; }
   .animate-typewriter { animation: typewriter 2s steps(20) forwards; }
   .animate-neonPulse { animation: neonPulse 1.5s ease-in-out infinite alternate; }
   .animate-holographic { animation: holographic 3s ease-in-out infinite; }
-  .animate-liquidFill { animation: liquidFill 2s ease-in-out forwards; }
+  .animate-liquidFill { animation: liquidFill 2s ease-in-out infinite ; }
   .animate-matrixRain { animation: matrixRain 2s linear infinite; }
-  .animate-electricShock { animation: electricShock 0.5s ease-in-out; }
-  .animate-origami { animation: origami 1.5s ease-in-out forwards; }
-  .animate-smokeReveal { animation: smokeReveal 2s ease-in-out forwards; }
-  .animate-pixelate { animation: pixelate 1s ease-in-out forwards; }
+  .animate-electricShock { animation: electricShock 0.5s ease-in-out infinite; }
+  .animate-origami { animation: origami 1.5s ease-in-out forwards infinite; }
+  .animate-smokeReveal { animation: smokeReveal 2s ease-in-out forwards infinite; }
+  .animate-pixelate { animation: pixelate 1s ease-in-out forwards infinite; }
   .animate-glitchSlice { animation: glitchSlice 1s ease-in-out infinite; }
   .animate-dimensionalShift { animation: dimensionalShift 2s ease-in-out infinite; }
   .animate-kaleidoscope { animation: kaleidoscope 3s linear infinite; }
-  .animate-gravitationalPull { animation: gravitationalPull 1.5s ease-in-out forwards; }
-  .animate-blackHole { animation: blackHole 2s ease-in-out forwards; }
-  .animate-magicSpell { animation: magicSpell 1.5s ease-in-out forwards; }
+  .animate-gravitationalPull { animation: gravitationalPull 1.5s ease-in-out forwards infinite; }
+  .animate-blackHole { animation: blackHole 2s ease-in-out forwards infinite; }
+  .animate-magicSpell { animation: magicSpell 1.5s ease-in-out forwards infinite; }
   .animate-timeMachine { animation: timeMachine 2s linear infinite; }
   .animate-quantumFluctuation { animation: quantumFluctuation 1s ease-in-out infinite; }
-  .animate-cosmicExpansion { animation: cosmicExpansion 3s ease-in-out forwards; }
+  .animate-cosmicExpansion { animation: cosmicExpansion 3s ease-in-out forwards infinite; }
   .animate-neuralNetwork { animation: neuralNetwork 2s linear infinite; }
-  .animate-blurIn { animation: blurIn 1s ease-out; }
-  .animate-splitColor { animation: splitColor 1.5s ease-in-out; }
-  .animate-textShadowPop { animation: textShadowPop 0.6s ease-out; }
+  .animate-blurIn { animation: blurIn 1s ease-out infinite; }
+  .animate-splitColor { animation: splitColor 1.5s ease-in-out infinite; }
+  .animate-textShadowPop { animation: textShadowPop 0.6s ease-out infinite; }
   .animate-floatUp { animation: floatUp 2s ease-in-out infinite; }
-  .animate-rotateScale { animation: rotateScale 1s ease-in-out; }
-  .animate-letterSpacing { animation: letterSpacing 1.5s ease-in-out; }
+  .animate-rotateScale { animation: rotateScale 1s ease-in-out infinite; }
+  .animate-letterSpacing { animation: letterSpacing 1.5s ease-in-out infinite; }
   .animate-textStroke { animation: textStroke 2s linear infinite; }
   .animate-rainbowText { animation: rainbowText 2s linear infinite; }
   .animate-glowPulse { animation: glowPulse 1.5s ease-in-out infinite; }
   .animate-wavyText { animation: wavyText 2s ease-in-out infinite; }
-  .animate-perspectiveFlip { animation: perspectiveFlip 1.5s ease-in-out; }
-  .animate-bounceLetters { animation: bounceLetters 1s ease-in-out; }
-  .animate-rotateLetters { animation: rotateLetters 1.5s ease-in-out; }
+  .animate-perspectiveFlip { animation: perspectiveFlip 1.5s ease-in-out infinite; }
+  .animate-bounceLetters { animation: bounceLetters 1s ease-in-out infinite; }
+  .animate-rotateLetters { animation: rotateLetters 1.5s ease-in-out infinite; }
   .animate-flickerText { animation: flickerText 2s linear infinite; }
-  .animate-textRise { animation: textRise 1s ease-out; }
-  .animate-splitLines { animation: splitLines 1.5s ease-in-out; }
+  .animate-textRise { animation: textRise 1s ease-out infinite; }
+  .animate-splitLines { animation: splitLines 1.5s ease-in-out infinite; }
   .animate-gradientWave { animation: gradientWave 3s ease-in-out infinite; }
   .animate-morphText { animation: morphText 2s ease-in-out infinite; }
   .animate-glitchText { animation: glitchText 0.5s ease-in-out infinite; }
