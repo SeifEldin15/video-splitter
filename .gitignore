@@ -9,7 +9,7 @@
 # testing
 /coverage
 
-/presets
+/public/presetgifs
 
 # next.js
 /.next/
