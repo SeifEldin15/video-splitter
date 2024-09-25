@@ -90,6 +90,7 @@ export default function FFmpegGenerator({
     textOutline: 'outline',
     textOutlineWidth: 2,
     verticalPosition: 50,
+    fontFamily: 'ArialBlack', // Ensure default fontFamily is set
   },
   audioSettings,
   videoFormat,
@@ -129,26 +130,55 @@ export default function FFmpegGenerator({
   };
 
   const loadFont = async () => {
-    if (!fontLoaded.current) {
-      try {
-        // Create a 'fonts' directory
-        ffmpeg.current.FS('mkdir', 'fonts');
+    try {
+      if (!subtitleStyle.fontFamily) return;
 
-        const fontResponse = await fetch('/fonts/tahoma.ttf');
-        if (!fontResponse.ok) {
-          throw new Error('Failed to fetch font from /fonts/tahoma.ttf');
-        }
-        const fontArrayBuffer = await fontResponse.arrayBuffer();
-        const fontData = new Uint8Array(fontArrayBuffer);
+      const fontUrlMap = {
+        'Garamond': '/fonts/Garamond.ttf',
+        'Courier': '/fonts/Courier.ttf',
+        'Bungee': '/fonts/bungee.ttf',
+        'Luckiest Guy': '/fonts/luckiestguy.ttf',
+        'ArialBlack': '/fonts/ArialBlack.ttf',
+        'BookmanOldStyle': '/fonts/BookmanOldStyle.ttf',
+        'ComicSansMS': '/fonts/ComicSansMS.ttf',
+        'Georgia': '/fonts/georgia.ttf',
+        'Helvetica': '/fonts/helvetica.ttf',
+        'Impact': '/fonts/impact.ttf',
+        'Palatino': '/fonts/Palatino.ttf',
+        'Sigma': '/fonts/sigmar.ttf',
+        'Sora': '/fonts/sora.ttf',
+      };
 
-        // Write the font file into the 'fonts' directory
-        ffmpeg.current.FS('writeFile', 'fonts/tahoma.ttf', fontData);
-        fontLoaded.current = true;
-      } catch (err) {
-        console.error('Error loading font:', err);
-        setError('Failed to load the required font for video generation.');
-        throw err;
+      const fontPath = fontUrlMap[subtitleStyle.fontFamily];
+      if (!fontPath) {
+        throw new Error(`Font "${subtitleStyle.fontFamily}" not found.`);
       }
+
+      const fontResponse = await fetch(fontPath);
+      if (!fontResponse.ok) {
+        throw new Error(`Failed to fetch font from "${fontPath}".`);
+      }
+
+      const fontArrayBuffer = await fontResponse.arrayBuffer();
+      const fontData = new Uint8Array(fontArrayBuffer);
+
+      // Attempt to create the '/fonts' directory
+      try {
+        ffmpeg.current.FS('mkdir', '/fonts');
+        console.log('Created /fonts directory in FFmpeg FS.');
+      } catch (err) {
+        // Directory already exists
+        console.log('/fonts directory already exists in FFmpeg FS.');
+      }
+
+      // Write the font file into the '/fonts' directory
+      ffmpeg.current.FS('writeFile', `/fonts/${subtitleStyle.fontFamily}.ttf`, fontData);
+      console.log(`Loaded font "${subtitleStyle.fontFamily}.ttf" into FFmpeg FS.`);
+      fontLoaded.current = true;
+    } catch (err) {
+      console.error('Error loading font:', err);
+      setError('Failed to load the required font for video generation.');
+      throw err;
     }
   };
 
@@ -177,7 +207,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,Tahoma,${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutline === 'outline' ? style.textOutlineWidth : 2},2,${alignment},10,10,${marginV},1
+Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutlineWidth * 2},2,${alignment},10,10,${marginV},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -218,6 +248,15 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       // Load FFmpeg if not already loaded
       if (!ffmpeg.current) {
         await loadFFmpegInstance();
+      }
+
+      // Load the selected font
+      await loadFont();
+
+      // Load subtitles with the selected font
+      const assFile = generateASSFile(subtitles, subtitleStyle);
+      if (assFile) {
+        ffmpeg.current.FS('writeFile', 'subtitles.ass', new TextEncoder().encode(assFile));
       }
 
       // Parallel operations
