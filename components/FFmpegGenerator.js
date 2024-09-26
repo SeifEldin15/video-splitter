@@ -137,7 +137,7 @@ export default function FFmpegGenerator({
     fontFamily: 'ArialBlack', // Ensure default fontFamily is set
   },
   audioSettings,
-  videoFormat,
+  videoFormat, // Supported formats: 'mp4', 'webm', 'mov'
   videoQuality,
   onGenerate,
 }) {
@@ -429,6 +429,23 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         combinedFilterComplex += `; ${audioFilterComplex}`;
       }
 
+      // Determine output format-specific parameters
+      let outputExtension = 'mp4';
+      let outputCodec = {
+        video: 'libx264',
+        audio: 'aac',
+      };
+
+      if (videoFormat === 'webm') {
+        outputExtension = 'webm';
+        outputCodec.video = 'libvpx';
+        outputCodec.audio = 'libvorbis';
+      } else if (videoFormat === 'mov') {
+        outputExtension = 'mov';
+        outputCodec.video = 'prores_ks'; // Example codec for MOV
+        outputCodec.audio = 'aac'; // AAC is commonly supported
+      }
+
       // FFmpeg Arguments
       const ffmpegArgs = [];
 
@@ -448,23 +465,23 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         '-vsync',
         '2', // Handle frame duplication
         '-c:v',
-        'libx264',
+        outputCodec.video,
         '-preset',
         'ultrafast',
         '-c:a',
-        'aac',
+        outputCodec.audio,
         '-b:a',
         '192k',
         '-threads',
         '1', // Set threads to 1
-        'output.mp4'
+        `output.${outputExtension}`
       );
 
       console.log('FFmpeg Args:', ffmpegArgs);
 
       await ffmpeg.current.run(...ffmpegArgs);
-      const data = ffmpeg.current.FS('readFile', 'output.mp4');
-      const videoBlob = new Blob([data.buffer], { type: 'video/mp4' });
+      const data = ffmpeg.current.FS('readFile', `output.${outputExtension}`);
+      const videoBlob = new Blob([data.buffer], { type: `video/${outputExtension}` });
       const videoUrl = URL.createObjectURL(videoBlob);
       setOutputVideo(videoUrl);
       onGenerate(videoUrl);
