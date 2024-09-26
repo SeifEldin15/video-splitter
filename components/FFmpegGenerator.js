@@ -76,6 +76,50 @@ const mapTextAlignToASSAlignment = (textAlign) => {
   }
 };
 
+// Helper function to map animation to ASS override tags
+const mapAnimationToASS = (animation, duration, startTime) => {
+  switch (animation) {
+    case 'fadeIn':
+      return `\\fad(${duration},0)`;
+    case 'fadeOut':
+      return `\\fad(0,${duration})`;
+    case 'slideIn':
+      return `\\move(0,${startTime.y},1280,${startTime.y},0,${duration})`; // Slide from left
+    case 'slideOut':
+      return `\\move(1280,${startTime.y},0,${startTime.y},0,${duration})`; // Slide to left
+    case 'bounce':
+      return `\\t(0,${duration},\\frz20\\frz0)`; // Simple bounce effect
+    case 'zoomIn':
+      return `\\t(0,${duration},\\fscx0\\fscy0\\fscx100\\fscy100)`; // Zoom in from 0% to 100%
+    case 'rotateIn':
+      return `\\t(0,${duration},\\frz360\\frz0)`; // Rotate 360 degrees
+    case 'flipIn':
+      return `\\t(0,${duration},\\fscx0\\fscx100)`; // Flip horizontally
+    case 'shakeX':
+      return `\\t(0,${duration},\\fscx80\\fscx120\\fscx100)`; // Shake horizontally
+    case 'shakeY':
+      return `\\t(0,${duration},\\fscy80\\fscy120\\fscy100)`; // Shake vertically
+    case 'rubberBand':
+      return `\\t(0,${duration/2},\\fscx110\\fscy90)\\t(${duration/2},${duration},\\fscx100\\fscy100)`; // Rubber band effect
+    case 'swing':
+      return `\\t(0,${duration/4},\\frz20)\\t(${duration/4},${duration/2},\\frz-20)\\t(${duration/2},${duration},\\frz0)`; // Swing effect
+    case 'tada':
+      return `\\t(0,${duration/3},\\fscx120\\fscy120\\frz5)\\t(${duration/3},${duration*2/3},\\fscx80\\fscy80\\frz-5)\\t(${duration*2/3},${duration},\\fscx100\\fscy100\\frz0)`; // Tada effect
+    case 'wobble':
+      return `\\t(0,${duration/5},\\frz15)\\t(${duration/5},${duration*2/5},\\frz-12)\\t(${duration*2/5},${duration*3/5},\\frz9)\\t(${duration*3/5},${duration*4/5},\\frz-6)\\t(${duration*4/5},${duration},\\frz0)`; // Wobble effect
+    case 'jello':
+      return `\\t(0,${duration/6},\\fscx116\\fscy84)\\t(${duration/6},${duration/3},\\fscx92\\fscy108)\\t(${duration/3},${duration/2},\\fscx104\\fscy96)\\t(${duration/2},${duration*2/3},\\fscx98\\fscy102)\\t(${duration*2/3},${duration*5/6},\\fscx101\\fscy99)\\t(${duration*5/6},${duration},\\fscx100\\fscy100)`; // Jello effect
+    case 'glitch':
+      return `\\t(0,${duration},\\fscx100\\fscy100\\fsp10\\fsp-10\\fsp0)`; // Simple glitch effect
+    case 'typewriter':
+      return `\\k${duration}`; // Typewriter effect (requires additional processing in subtitle generation)
+    case 'neonPulse':
+      return `\\t(0,${duration/2},\\3c&HFFFFFF&\\bord5)\\t(${duration/2},${duration},\\3c&H000000&\\bord2)`; // Neon pulse effect
+    default:
+      return '';
+  }
+};
+
 export default function FFmpegGenerator({
   videoData,
   subtitles = [], // Default to empty array
@@ -89,6 +133,7 @@ export default function FFmpegGenerator({
     textOutline: 'outline',
     textOutlineWidth: 2,
     verticalPosition: 50,
+    animation: 'none', // Ensure animation is part of the style
   },
   audioSettings,
   videoFormat,
@@ -153,6 +198,7 @@ export default function FFmpegGenerator({
     }
   };
 
+  // Modify generateASSFile to include animations correctly within {}
   const generateASSFile = (subtitles, style) => {
     if (subtitles.length === 0) return null; // Skip if no subtitles
 
@@ -193,7 +239,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if (style.textTransform === 'uppercase') text = text.toUpperCase();
         else if (style.textTransform === 'lowercase') text = text.toLowerCase();
 
-        return `Dialogue: 0,${start},${end},Default,,0,0,0,,${text}`;
+        // Apply animation override tags
+        let animationTags = [];
+        if (style.animation !== 'none') {
+          // Example: Set duration to 500ms
+          const tag = mapAnimationToASS(style.animation, 500, { y: 50 }); // Adjust parameters as needed
+          if (tag) animationTags.push(tag);
+        }
+
+        // Combine all override tags within {}
+        const overrideTag = animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
+
+        return `Dialogue: 0,${start},${end},Default,,0,0,0,,${overrideTag}${text}`;
       })
       .join('\n');
 
@@ -396,7 +453,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       )}
       {error && <div className="text-red-500">{error}</div>}
       {outputVideo && (
-        <div className="mt-4">
+        <div>
           
         </div>
       )}
