@@ -9,6 +9,8 @@
 # testing
 /coverage
 
+/public/presetgifs
+
 # next.js
 /.next/
 /out/

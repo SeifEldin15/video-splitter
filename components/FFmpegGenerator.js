@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload } from 'react-icons/fi';
 
@@ -61,6 +61,7 @@ const convertColorToASS = (color) => {
     );
   }
 };
+
 
 // Helper function to map textAlign to ASS Alignment numbers
 const mapTextAlignToASSAlignment = (textAlign) => {
@@ -148,31 +149,29 @@ export default function FFmpegGenerator({
   const ffmpeg = useRef(null);
   const fontLoaded = useRef(false);
 
-  useEffect(() => {
-    const loadFFmpegInstance = async () => {
-      ffmpeg.current = createFFmpeg({
-        log: true,
-        corePath:
-          'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js',
-        wasmPath:
-          'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
-        // Disable WebWorkers
-        coreOptions: ['-s', 'USE_PTHREADS=0'],
-        // Ensure threads are set to 1
-        arguments: ['-threads', '1'],
-        worker: false,
-        progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
-      });
-      try {
-        await ffmpeg.current.load();
-        setReady(true);
-      } catch (err) {
-        console.error('Failed to load FFmpeg:', err);
-        setError('Failed to load FFmpeg');
-      }
-    };
-    loadFFmpegInstance();
-  }, []);
+  const loadFFmpegInstance = async () => {
+    ffmpeg.current = createFFmpeg({
+      log: true,
+      corePath:
+        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js',
+      wasmPath:
+        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
+      // Disable WebWorkers
+      coreOptions: ['-s', 'USE_PTHREADS=0'],
+      // Ensure threads are set to 1
+      arguments: ['-threads', '1'],
+      worker: false,
+      progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
+    });
+    try {
+      await ffmpeg.current.load();
+      setReady(true);
+    } catch (err) {
+      console.error('Failed to load FFmpeg:', err);
+      setError('Failed to load FFmpeg');
+      setIsGenerating(false);
+    }
+  };
 
   const loadFont = async () => {
     if (!fontLoaded.current) {
@@ -272,6 +271,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       setProgress(0);
       setOutputVideo(null);
       setError(null);
+
+      // Load FFmpeg if not already loaded
+      if (!ffmpeg.current) {
+        await loadFFmpegInstance();
+      }
 
       // Parallel operations
       await Promise.all([
@@ -430,8 +434,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       setIsGenerating(false);
     }
   };
-
-  if (!ready) return <div>Please wait, Loading...</div>;
 
   return (
     <div className="space-y-4">

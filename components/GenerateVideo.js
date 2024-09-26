@@ -4,10 +4,18 @@ import { blobToBase64 } from '../utils/blobUtils';
 import FFmpegGenerator from './FFmpegGenerator'; // Import FFmpegGenerator component
 
 const audioPresets = [
-  { id: 'upbeat', name: 'Upbeat', src: '/audio/upbeat.mp3' },
-  { id: 'relaxing', name: 'Relaxing', src: '/audio/relaxing.mp3' },
-  { id: 'dramatic', name: 'Dramatic', src: '/audio/dramatic.mp3' },
-  { id: 'funny', name: 'Funny', src: '/audio/funny.mp3' },
+  { id: '0923', name: '0923', src: '/music/0923.mp3' },
+  { id: 'audio5', name: 'audio5', src: '/music/audio5.mp3' },
+  { id: 'lazycow', name: 'lazycow', src: '/music/lazycow.mp3' },
+  { id: 'lofi', name: 'lofi', src: '/music/lofi.mp3' },
+  { id: 'relaxed', name: 'relaxed', src: '/music/relaxed.mp3' },
+  { id: 'smartlife', name: 'smartlife', src: '/music/smartlife.mp3' },
+  { id: 'soft', name: 'soft', src: '/music/soft.mp3' },
+  { id: 'sportstrap', name: 'sportstrap', src: '/music/sportstrap.mp3' }, 
+  { id: 'summer', name: 'summer', src: '/music/summer.mp3' }, 
+  { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' }, 
+
+
 ];
 
 export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {

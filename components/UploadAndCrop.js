@@ -34,7 +34,7 @@ const GamePresetsSlider = ({ gamePresets, selectedPreset, handlePresetSelect }) 
     infinite: true,
     speed: 500,
     slidesToShow: 4,
-    slidesToScroll: 1,
+    slidesToScroll: 2,
     prevArrow: <CustomArrow direction="left" />,
     nextArrow: <CustomArrow direction="right" />,
     responsive: [
@@ -72,7 +72,7 @@ const GamePresetsSlider = ({ gamePresets, selectedPreset, handlePresetSelect }) 
                 selectedPreset?.name === preset.name ? 'custom-border' : 'custom-border'
               }`}
             >
-              <img src={preset.thumbnail || preset.url} alt={preset.name} className="w-full h-20 object-cover rounded mb-2" />
+              <img src={preset.thumbnail} alt={preset.name} className="w-full h-20 object-cover rounded mb-2" />
               <span className="text-sm font-medium text-center">{preset.name}</span>
             </button>
           </div>
@@ -81,8 +81,6 @@ const GamePresetsSlider = ({ gamePresets, selectedPreset, handlePresetSelect }) 
     </div>
   );
 };
-
-
 
 const aspectRatios = {
   '16:9': { value: 16 / 9, icon: FiMonitor, label: 'Landscape' },
@@ -101,9 +99,41 @@ const splitTypes = [
 ];
 
 const gamePresets = [
-  { name: 'Subway Surfers', aspectRatio: '16:9', url: '/presets/subway-720x640.mp4' },
-  { name: 'Among Us', aspectRatio: '16:9', url: '/presets/among-us.mp4' },
-  { name: 'PUBG Mobile', aspectRatio: '9:16', url: '/presets/pubg-mobile.mp4' },
+  { name: 'Castle Mine 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Castle%20Mine%201.mp4', thumbnail: '/presetgifs/CastleMine1.gif' },
+  { name: 'Castle Mine 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Castle%20Mine%202.mp4', thumbnail: '/presetgifs/CastleMine2.gif'  },
+  { name: 'Castle Mine 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Castle%20Mine%203.mp4', thumbnail: '/presetgifs/CastleMine3.gif'  },
+  { name: 'Castle Mine 4', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Castle%20Mine%204.mp4', thumbnail: '/presetgifs/CastleMine4.gif'  },
+  { name: 'Edge Run Mine 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Edge%20Run%20Mine%201.mp4', thumbnail: '/presetgifs/EdgeRunMine1.gif' },
+  { name: 'Edge Run Mine 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Edge%20Run%20Mine%202.mp4', thumbnail: '/presetgifs/EdgeRunMine2.gif' },
+  { name: 'Edge Run Mine 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Edge%20Run%20Mine%203.mp4', thumbnail: '/presetgifs/EdgeRunMine3.gif' },
+  { name: 'GTA Mclaren 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/GTA%20Mclaren%201.mp4', thumbnail: '/presetgifs/GTAMclaren1.gif' },
+  { name: 'GTA Mclaren 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/GTA%20Mclaren%202.mp4', thumbnail: '/presetgifs/GTAMclaren2.gif' },
+  { name: 'GTA Mclaren 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/GTA%20Mclaren%203.mp4', thumbnail: '/presetgifs/GTAMclaren3.gif' },
+  { name: 'Garden Mine 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Garden%20Mine%201.mp4', thumbnail: '/presetgifs/GardenMine1.gif' },
+  { name: 'Graden Mine 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Graden%20Mine%202.mp4', thumbnail: '/presetgifs/GradenMine2.gif' },
+  { name: 'Graden Mine 20 sec', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Graden%20Mine%2020%20sec.mp4', thumbnail: '/presetgifs/GradenMine20sec.gif' },
+  { name: 'Graden Mine 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Graden%20Mine%203.mp4', thumbnail: '/presetgifs/GradenMine3.gif' },
+  { name: 'Lava Mine 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Lava%20Mine%201.mp4', thumbnail: '/presetgifs/LavaMine1.gif' },
+  { name: 'Lava Mine 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Lava%20Mine%202.mp4', thumbnail: '/presetgifs/LavaMine2.gif' },
+  { name: 'Lava Mine 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Lava%20Mine%203.mp4', thumbnail: '/presetgifs/LavaMine3.gif' },
+  { name: 'Lava Mine 4', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Lava%20Mine%204.mp4', thumbnail: '/presetgifs/LavaMine4.gif' },
+  { name: 'Mobile Game 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Mobile%20Game%201.mp4', thumbnail: '/presetgifs/MobileGame1.gif' },
+  { name: 'Mobile Game 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Mobile%20Game%202.mp4', thumbnail: '/presetgifs/MobileGame2.gif' },
+  { name: 'Mobile Game 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Mobile%20Game%203.mp4', thumbnail: '/presetgifs/MobileGame3.gif' },
+  { name: 'Ocean Mine 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Ocean%20Mine%201.mp4', thumbnail: '/presetgifs/OceanMine1.gif' },
+  { name: 'Ocean Mine 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Ocean%20Mine%202.mp4', thumbnail: '/presetgifs/OceanMine2.gif' },
+  { name: 'Ocean Mine 30 sec', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Ocean%20Mine%2030%20sec.mp4', thumbnail: '/presetgifs/OceanMine30sec.gif' },
+  { name: 'Ocean Mines 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Ocean%20Mines%203.mp4', thumbnail: '/presetgifs/OceanMines3.gif' },
+  { name: 'Santa Subway 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Santa%20Subway%201.mp4', thumbnail: '/presetgifs/SantaSubway1.gif' },
+  { name: 'Santa Subway 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Santa%20Subway%202.mp4', thumbnail: '/presetgifs/SantaSubway2.gif' },
+  { name: 'Santa Subway 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Santa%20Subway%203.mp4', thumbnail: '/presetgifs/SantaSubway3.gif' },
+  { name: 'Snow Subway 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Snow%20Subway%201.mp4', thumbnail: '/presetgifs/SnowSubway1.gif' },
+  { name: 'Snow Subway 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Snow%20Subway%202.mp4', thumbnail: '/presetgifs/SnowSubway2.gif' },
+  { name: 'Snow Subway 3', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Snow%20Subway%203.mp4', thumbnail: '/presetgifs/SnowSubway3.gif' },
+  { name: 'Snow Subway 30 sec', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Snow%20Subway%2030%20sec.mp4', thumbnail: '/presetgifs/SnowSubway30sec.gif' },
+  { name: 'Town Subway 1', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Town%20Subway%201.mp4', thumbnail: '/presetgifs/TownSubway1.gif' },
+  { name: 'Town Subway 2', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Town%20Subway%202.mp4', thumbnail: '/presetgifs/TownSubway2.gif' },
+  { name: 'Town Subway 20 Sec', aspectRatio: '16:9', url: 'https://assets.clippergoat.com/editor-assets/videos/Town%20Subway%2020%20Sec.mp4', thumbnail: '/presetgifs/TownSubway20Sec.gif' },
 ];
 
 const Dropzone = ({ onDrop, accept, position }) => {
@@ -196,6 +226,19 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         console.log(`Video duration: ${durationInSeconds} seconds`);
         console.log(`Calculated value (duration * 30): ${calculatedValue}`);
 
+        // Determine default mute and primary based on position
+        let defaultMuted = false;
+        let defaultPrimary = false;
+
+        if (videoType === 'split') {
+          if (position === 'bottom' || position === 'left') {
+            defaultMuted = true;
+          }
+          if (position === 'top' || position === 'right') {
+            defaultPrimary = true;
+          }
+        }
+
         const newVideo = {
           file,
           url,
@@ -205,6 +248,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           height: video.videoHeight,
           fileName: file.name,
           calculatedValue: calculatedValue, // Store calculatedValue
+          muted: defaultMuted, // New property
+          isPrimary: defaultPrimary, // New property
         };
 
         // Invoke the callback to pass calculatedValue to parent
@@ -263,6 +308,19 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         console.log(`Video duration: ${durationInSeconds} seconds`);
         console.log(`Calculated value (duration * 30): ${calculatedValue}`);
   
+        // Determine default mute and primary based on position
+        let defaultMuted = false;
+        let defaultPrimary = false;
+
+        if (videoType === 'split') {
+          if (position === 'bottom' || position === 'left') {
+            defaultMuted = true;
+          }
+          if (position === 'top' || position === 'right') {
+            defaultPrimary = true;
+          }
+        }
+
         const newVideo = {
           file,
           url,
@@ -272,6 +330,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           height: video.videoHeight,
           fileName: file.name,
           calculatedValue: calculatedValue, // Store calculatedValue
+          muted: defaultMuted, // New property
+          isPrimary: defaultPrimary, // New property
         };
   
         // Invoke the callback to pass calculatedValue to parent
@@ -282,20 +342,37 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         addVideo(newVideo);
       };
     }
-  }, [onCalculatedValue]);
+  }, [onCalculatedValue, videoType]); // Added videoType to dependencies
+
   // Handle preset selection
   const handlePresetSelect = (preset) => {
     const videoElement = document.createElement('video');
     videoElement.src = preset.url;
     videoElement.onloadedmetadata = () => {
+      // Determine default mute and primary based on position
+      let position = joinType === 'vertical' ? 'right' : 'bottom';
+      let defaultMuted = false;
+      let defaultPrimary = false;
+
+      if (videoType === 'split') {
+        if (position === 'bottom' || position === 'left') {
+          defaultMuted = true;
+        }
+        if (position === 'top' || position === 'right') {
+          defaultPrimary = true;
+        }
+      }
+
       const newVideo = {
         file: null,
         url: preset.url,
-        position: joinType === 'vertical' ? 'right' : 'bottom',
+        position: position,
         duration: videoElement.duration,
         width: videoElement.videoWidth,
         height: videoElement.videoHeight,
         fileName: preset.name,
+        muted: defaultMuted, // New property
+        isPrimary: defaultPrimary, // New property
       };
       addVideo(newVideo);
     };
@@ -320,6 +397,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       width: video.width,
       height: video.height,
       crop: crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 },
+      muted: video.muted, // Include muted state
+      isPrimary: video.isPrimary, // Include primary state
     }));
 
     if (selectedPreset && !videos.find(v => v.position === (joinType === 'vertical' ? 'right' : 'bottom'))) {
@@ -330,6 +409,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         width: 1920,
         height: 1080,
         crop: { unit: '%', width: 100, height: 100, x: 0, y: 0 },
+        muted: videoType === 'split' && (joinType === 'vertical' ? 'right' : 'bottom') === 'bottom' || 'left', // Default mute
+        isPrimary: videoType === 'split' && (joinType === 'vertical' ? 'right' : 'bottom') === 'right' || 'top', // Default primary
       });
     }
 
@@ -501,7 +582,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     </div>
   );
 
-
   const renderUploadSection = () => (
     <div className="space-y-4">
       <h3 className="text-lg font-semibold p-2">Upload Video{videoType === 'split' ? 's' : ''}</h3>
@@ -521,6 +601,12 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   const renderDropzone = (position) => {
     const uploadedVideo = videos.find(v => v.position === position);
 
+    // Determine if primary selection is needed
+    const isSplit = videoType === 'split';
+
+    // Determine available primary options
+    const primaryOptions = videos.filter(v => isSplit && (v.position === 'top' || v.position === 'right'));
+
     return (
       <div className="flex-1">
         <Dropzone
@@ -538,12 +624,60 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
               <FiTrash2 className="inline mr-2" />
               Remove
             </button>
+            {/* Added Mute Checkbox */}
+            {isSplit && (
+              <div className="mt-2 flex items-center">
+                <input
+                  type="checkbox"
+                  id={`mute-${position}`}
+                  checked={uploadedVideo.muted}
+                  onChange={() => toggleMute(position)}
+                  className="mr-2"
+                />
+                <label htmlFor={`mute-${position}`} className="text-sm custom-text-color2">Mute</label>
+              </div>
+            )}
+            {/* Added Primary Radio Button */}
+            {isSplit && (
+              <div className="mt-2 flex items-center">
+                <input
+                  type="radio"
+                  id={`primary-${position}`}
+                  name="primaryVideo"
+                  checked={uploadedVideo.isPrimary}
+                  onChange={() => setPrimary(position)}
+                  className="mr-2"
+                />
+                <label htmlFor={`primary-${position}`} className="text-sm custom-text-color2">Primary</label>
+              </div>
+            )}
           </div>
         )}
       </div>
     );
   };
 
+  // Function to toggle mute state
+  const toggleMute = (position) => {
+    setVideos(prevVideos =>
+      prevVideos.map(video =>
+        video.position === position
+          ? { ...video, muted: !video.muted }
+          : video
+      )
+    );
+  };
+
+  // Function to set primary video
+  const setPrimary = (position) => {
+    setVideos(prevVideos =>
+      prevVideos.map(video =>
+        video.position === position
+          ? { ...video, isPrimary: true }
+          : { ...video, isPrimary: false }
+      )
+    );
+  };
 
   const renderCropSection = () => {
     const getInitialCrop = async (video, videoType, aspectRatio, joinType) => {

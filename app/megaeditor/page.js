@@ -280,7 +280,7 @@ export default function MegaEditor() {
           }}
           controls
           loop
-          muted={true}
+          muted={true} // Initial mute state
         />
       );
     }
@@ -388,7 +388,7 @@ export default function MegaEditor() {
                       }}
                       controls
                       loop
-                      muted={true}
+                      muted={true} // Initial mute state
                       allowFullscreen
                       clickToPlay
                       doubleClickToFullscreen
