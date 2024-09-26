@@ -360,7 +360,7 @@ export default function MegaEditor() {
           {showModal && (
             <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
               <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
-                <h2 className="text-2xl font-bold mb-4">Video Preview</h2>
+                
                 {videoData ? (
                   <div className="flex-grow relative w-full">
                     <Player
