@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useRef } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload } from 'react-icons/fi';
 
@@ -62,6 +62,7 @@ const convertColorToASS = (color) => {
   }
 };
 
+
 // Helper function to map textAlign to ASS Alignment numbers
 const mapTextAlignToASSAlignment = (textAlign) => {
   switch (textAlign) {
@@ -73,6 +74,50 @@ const mapTextAlignToASSAlignment = (textAlign) => {
       return '3'; // Bottom Right
     default:
       return '2'; // Default to Bottom Center if undefined
+  }
+};
+
+// Helper function to map animation to ASS override tags
+const mapAnimationToASS = (animation, duration, startTime) => {
+  switch (animation) {
+    case 'fadeIn':
+      return `\\fad(${duration},0)`;
+    case 'fadeOut':
+      return `\\fad(0,${duration})`;
+    case 'slideIn':
+      return `\\move(0,${startTime.y},1280,${startTime.y},0,${duration})`; // Slide from left
+    case 'slideOut':
+      return `\\move(1280,${startTime.y},0,${startTime.y},0,${duration})`; // Slide to left
+    case 'bounce':
+      return `\\t(0,${duration},\\frz20\\frz0)`; // Simple bounce effect
+    case 'zoomIn':
+      return `\\t(0,${duration},\\fscx0\\fscy0\\fscx100\\fscy100)`; // Zoom in from 0% to 100%
+    case 'rotateIn':
+      return `\\t(0,${duration},\\frz360\\frz0)`; // Rotate 360 degrees
+    case 'flipIn':
+      return `\\t(0,${duration},\\fscx0\\fscx100)`; // Flip horizontally
+    case 'shakeX':
+      return `\\t(0,${duration},\\fscx80\\fscx120\\fscx100)`; // Shake horizontally
+    case 'shakeY':
+      return `\\t(0,${duration},\\fscy80\\fscy120\\fscy100)`; // Shake vertically
+    case 'rubberBand':
+      return `\\t(0,${duration/2},\\fscx110\\fscy90)\\t(${duration/2},${duration},\\fscx100\\fscy100)`; // Rubber band effect
+    case 'swing':
+      return `\\t(0,${duration/4},\\frz20)\\t(${duration/4},${duration/2},\\frz-20)\\t(${duration/2},${duration},\\frz0)`; // Swing effect
+    case 'tada':
+      return `\\t(0,${duration/3},\\fscx120\\fscy120\\frz5)\\t(${duration/3},${duration*2/3},\\fscx80\\fscy80\\frz-5)\\t(${duration*2/3},${duration},\\fscx100\\fscy100\\frz0)`; // Tada effect
+    case 'wobble':
+      return `\\t(0,${duration/5},\\frz15)\\t(${duration/5},${duration*2/5},\\frz-12)\\t(${duration*2/5},${duration*3/5},\\frz9)\\t(${duration*3/5},${duration*4/5},\\frz-6)\\t(${duration*4/5},${duration},\\frz0)`; // Wobble effect
+    case 'jello':
+      return `\\t(0,${duration/6},\\fscx116\\fscy84)\\t(${duration/6},${duration/3},\\fscx92\\fscy108)\\t(${duration/3},${duration/2},\\fscx104\\fscy96)\\t(${duration/2},${duration*2/3},\\fscx98\\fscy102)\\t(${duration*2/3},${duration*5/6},\\fscx101\\fscy99)\\t(${duration*5/6},${duration},\\fscx100\\fscy100)`; // Jello effect
+    case 'glitch':
+      return `\\t(0,${duration},\\fscx100\\fscy100\\fsp10\\fsp-10\\fsp0)`; // Simple glitch effect
+    case 'typewriter':
+      return `\\k${duration}`; // Typewriter effect (requires additional processing in subtitle generation)
+    case 'neonPulse':
+      return `\\t(0,${duration/2},\\3c&HFFFFFF&\\bord5)\\t(${duration/2},${duration},\\3c&H000000&\\bord2)`; // Neon pulse effect
+    default:
+      return '';
   }
 };
 
@@ -89,6 +134,7 @@ export default function FFmpegGenerator({
     textOutline: 'outline',
     textOutlineWidth: 2,
     verticalPosition: 50,
+    animation: 'none', // Ensure animation is part of the style
   },
   audioSettings,
   videoFormat,
@@ -103,27 +149,29 @@ export default function FFmpegGenerator({
   const ffmpeg = useRef(null);
   const fontLoaded = useRef(false);
 
-  useEffect(() => {
-    const loadFFmpegInstance = async () => {
-      ffmpeg.current = createFFmpeg({
-        log: true,
-        corePath:
-          'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js', // Use latest version
-        wasmPath:
-          'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
-        worker: false,
-        progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
-      });
-      try {
-        await ffmpeg.current.load();
-        setReady(true);
-      } catch (err) {
-        console.error('Failed to load FFmpeg:', err);
-        setError('Failed to load FFmpeg');
-      }
-    };
-    loadFFmpegInstance();
-  }, []);
+  const loadFFmpegInstance = async () => {
+    ffmpeg.current = createFFmpeg({
+      log: true,
+      corePath:
+        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js',
+      wasmPath:
+        'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
+      // Disable WebWorkers
+      coreOptions: ['-s', 'USE_PTHREADS=0'],
+      // Ensure threads are set to 1
+      arguments: ['-threads', '1'],
+      worker: false,
+      progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
+    });
+    try {
+      await ffmpeg.current.load();
+      setReady(true);
+    } catch (err) {
+      console.error('Failed to load FFmpeg:', err);
+      setError('Failed to load FFmpeg');
+      setIsGenerating(false);
+    }
+  };
 
   const loadFont = async () => {
     if (!fontLoaded.current) {
@@ -149,6 +197,7 @@ export default function FFmpegGenerator({
     }
   };
 
+  // Modify generateASSFile to include animations correctly within {}
   const generateASSFile = (subtitles, style) => {
     if (subtitles.length === 0) return null; // Skip if no subtitles
 
@@ -189,7 +238,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         if (style.textTransform === 'uppercase') text = text.toUpperCase();
         else if (style.textTransform === 'lowercase') text = text.toLowerCase();
 
-        return `Dialogue: 0,${start},${end},Default,,0,0,0,,${text}`;
+        // Apply animation override tags
+        let animationTags = [];
+        if (style.animation !== 'none') {
+          // Example: Set duration to 500ms
+          const tag = mapAnimationToASS(style.animation, 500, { y: 50 }); // Adjust parameters as needed
+          if (tag) animationTags.push(tag);
+        }
+
+        // Combine all override tags within {}
+        const overrideTag = animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
+
+        return `Dialogue: 0,${start},${end},Default,,0,0,0,,${overrideTag}${text}`;
       })
       .join('\n');
 
@@ -211,6 +271,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       setProgress(0);
       setOutputVideo(null);
       setError(null);
+
+      // Load FFmpeg if not already loaded
+      if (!ffmpeg.current) {
+        await loadFFmpegInstance();
+      }
 
       // Parallel operations
       await Promise.all([
@@ -241,12 +306,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         })(),
       ]);
 
-      // Construct filter_complex
+      // Construct filter_complex for video
       let filterComplex = '';
       const inputs = videoData.videos.length;
       const cropFilters = [];
       const scaledInputs = [];
       const fixedWidth = 720;
+      const targetFps = 30; // Define target frame rate
 
       for (let i = 0; i < inputs; i++) {
         const video = videoData.videos[i];
@@ -258,11 +324,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         const croppedLabel = `cropped${i}`;
         cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
-        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`);
+        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`); // Added fps filter
       }
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
 
+      // Handle Video Stacking
       if (inputs === 1) {
         if (subtitles.length > 0) {
           filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=./fonts [v_final]`;
@@ -287,7 +354,44 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       console.log('Constructed filter_complex:', filterComplex);
 
-      const threads = navigator.hardwareConcurrency || 4;
+      // **Modified Audio Filtering Logic Starts Here**
+      let audioFilterComplex = '';
+
+      if (inputs > 0) {
+        if (inputs === 2 && videoData.joinType) {
+          // For split videos, dynamically mute based on `muted` flags
+          // Example for two inputs
+          const muteMap = videoData.videos.map((video) => video.muted);
+          if (muteMap.length === 2) {
+            audioFilterComplex = videoData.videos
+              .map((video, index) =>
+                video.muted
+                  ? `[${index}:a]volume=0[a${index}_out]`
+                  : `[${index}:a]volume=1[a${index}_out]`
+              )
+              .join('; ') +
+              `; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
+          }
+        } else {
+          // Handle other cases with dynamic muting
+          const audioInputs = videoData.videos.map((video, index) => {
+            return video.muted ? `[${index}:a]volume=0[a${index}_out]` : `[${index}:a]volume=1[a${index}_out]`;
+          });
+
+          audioFilterComplex = audioInputs.join('; ') +
+            `; ${videoData.videos.length > 1 ? 
+              `[${videoData.videos.map((_, idx) => `a${idx}_out`).join('][')}]amix=inputs=${inputs}:duration=longest [a_final]` 
+              : `[a0_out]aformat=fltp:44100:stereo[a_final]`}`;
+        }
+      }
+
+      // Combine video and audio filter_complex
+      let combinedFilterComplex = filterComplex;
+      if (audioFilterComplex) {
+        combinedFilterComplex += `; ${audioFilterComplex}`;
+      }
+
+      // FFmpeg Arguments
       const ffmpegArgs = [];
 
       for (let i = 0; i < inputs; i++) {
@@ -296,17 +400,25 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       ffmpegArgs.push(
         '-filter_complex',
-        filterComplex,
+        combinedFilterComplex,
         '-map',
         '[v_final]',
-        '-c:a',
-        'copy',
+        '-map',
+        '[a_final]',
+        '-r',
+        `${targetFps}`, // Set output frame rate
+        '-vsync',
+        '2', // Handle frame duplication
         '-c:v',
         'libx264',
         '-preset',
         'ultrafast',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '192k',
         '-threads',
-        `${threads}`,
+        '1', // Set threads to 1
         'output.mp4'
       );
 
@@ -325,8 +437,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       setIsGenerating(false);
     }
   };
-
-  if (!ready) return <div>Please wait, Loading...</div>;
 
   return (
     <div className="space-y-4">
@@ -348,7 +458,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       )}
       {error && <div className="text-red-500">{error}</div>}
       {outputVideo && (
-        <div className="mt-4">
+        <div>
           
         </div>
       )}

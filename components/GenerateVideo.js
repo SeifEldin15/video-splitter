@@ -4,27 +4,36 @@ import { blobToBase64 } from '../utils/blobUtils';
 import FFmpegGenerator from './FFmpegGenerator'; // Import FFmpegGenerator component
 
 const audioPresets = [
-  { id: 'upbeat', name: 'Upbeat', src: '/audio/upbeat.mp3' },
-  { id: 'relaxing', name: 'Relaxing', src: '/audio/relaxing.mp3' },
-  { id: 'dramatic', name: 'Dramatic', src: '/audio/dramatic.mp3' },
-  { id: 'funny', name: 'Funny', src: '/audio/funny.mp3' },
+  { id: '0923', name: '0923', src: '/music/0923.mp3' },
+  { id: 'audio5', name: 'audio5', src: '/music/audio5.mp3' },
+  { id: 'lazycow', name: 'lazycow', src: '/music/lazycow.mp3' },
+  { id: 'lofi', name: 'lofi', src: '/music/lofi.mp3' },
+  { id: 'relaxed', name: 'relaxed', src: '/music/relaxed.mp3' },
+  { id: 'smartlife', name: 'smartlife', src: '/music/smartlife.mp3' },
+  { id: 'soft', name: 'soft', src: '/music/soft.mp3' },
+  { id: 'sportstrap', name: 'sportstrap', src: '/music/sportstrap.mp3' }, 
+  { id: 'summer', name: 'summer', src: '/music/summer.mp3' }, 
+  { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' }, 
+
+
 ];
 
-export default function GenerateVideo({ videoData, subtitles, subtitleStyle, audioSettings }) {
+export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
   const [videoFormat, setVideoFormat] = useState('mp4');
   const [videoQuality, setVideoQuality] = useState('high');
   const [includeSubtitles, setIncludeSubtitles] = useState(true);
   const [selectedAudio, setSelectedAudio] = useState(null);
   const [customAudio, setCustomAudio] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [audioVolume, setAudioVolume] = useState(1); // New state for audio volume
+  const [audioVolume, setAudioVolume] = useState(1); // State for audio volume
+  const [audioSettings, setAudioSettings] = useState({ type: null, src: null, volume: 1 }); // Initialize audioSettings state
   const audioRef = useRef(null);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null); // State to hold the generated video URL
 
   const handleAudioSelect = (audio) => {
     setSelectedAudio(audio);
     setCustomAudio(null);
-    setAudioSettings({ type: 'preset', src: audio.src });
+    setAudioSettings({ type: 'preset', src: audio.src, volume: audioVolume });
     if (audioRef.current) {
       audioRef.current.src = audio.src;
       audioRef.current.play();
@@ -37,9 +46,10 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
     if (file) {
       setCustomAudio(file);
       setSelectedAudio(null);
-      setAudioSettings({ type: 'custom', src: URL.createObjectURL(file) });
+      const objectURL = URL.createObjectURL(file);
+      setAudioSettings({ type: 'custom', src: objectURL, volume: audioVolume });
       if (audioRef.current) {
-        audioRef.current.src = URL.createObjectURL(file);
+        audioRef.current.src = objectURL;
         audioRef.current.play();
         setIsPlaying(true);
       }
@@ -160,23 +170,27 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
             </div>
             {customAudio && <p className="mt-2 text-sm text-gray-500">{customAudio.name}</p>}
           </div>
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Background Audio Volume
-            </label>
-            <div className="flex items-center space-x-4">
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                value={audioVolume}
-                onChange={handleVolumeChange}
-                className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-              />
-              <span className="text-sm text-gray-600">{Math.round(audioVolume * 100)}%</span>
+          
+          {/* Conditionally Rendered Background Audio Volume Slider */}
+          {(selectedAudio || customAudio) && (
+            <div>
+              <label className="block text-sm font-medium mb-2">
+                Background Audio Volume
+              </label>
+              <div className="flex items-center space-x-4">
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.01"
+                  value={audioVolume}
+                  onChange={handleVolumeChange}
+                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                />
+                <span className="text-sm text-gray-600">{Math.round(audioVolume * 100)}%</span>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 
