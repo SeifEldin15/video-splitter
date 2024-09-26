@@ -356,31 +356,34 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       // **Modified Audio Filtering Logic Starts Here**
       let audioFilterComplex = '';
+
       if (inputs > 0) {
-        if (inputs === 2) {
-          const joinType = videoData.joinType;
-          if (joinType === 'vertical') {
-            // Mute the bottom video's audio (input1)
-            audioFilterComplex = `[0:a]volume=1[a0_out]; [1:a]volume=0[a1_out]; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
-          } else if (joinType === 'horizontal') {
-            // Mute the left video's audio (input0)
-            audioFilterComplex = `[0:a]volume=0[a0_out]; [1:a]volume=1[a1_out]; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
-          } else {
-            // Default behavior: Mix all audio streams without muting
-            const audioInputs = videoData.videos.map((_, index) => `[${index}:a]`).join('');
-            audioFilterComplex = `${audioInputs}amix=inputs=${inputs}:duration=longest [a_final]`;
+        if (inputs === 2 && videoData.joinType) {
+          // For split videos, dynamically mute based on `muted` flags
+          // Example for two inputs
+          const muteMap = videoData.videos.map((video) => video.muted);
+          if (muteMap.length === 2) {
+            audioFilterComplex = videoData.videos
+              .map((video, index) =>
+                video.muted
+                  ? `[${index}:a]volume=0[a${index}_out]`
+                  : `[${index}:a]volume=1[a${index}_out]`
+              )
+              .join('; ') +
+              `; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
           }
         } else {
-          // Existing behavior for other number of inputs
-          const audioInputs = videoData.videos.map((_, index) => `[${index}:a]`);
-          if (audioInputs.length === 1) {
-            audioFilterComplex = `${audioInputs[0]}aformat=fltp:44100:stereo[a_final]`;
-          } else {
-            audioFilterComplex = `${audioInputs.join('')}amix=inputs=${inputs}:duration=longest [a_final]`;
-          }
+          // Handle other cases with dynamic muting
+          const audioInputs = videoData.videos.map((video, index) => {
+            return video.muted ? `[${index}:a]volume=0[a${index}_out]` : `[${index}:a]volume=1[a${index}_out]`;
+          });
+
+          audioFilterComplex = audioInputs.join('; ') +
+            `; ${videoData.videos.length > 1 ? 
+              `[${videoData.videos.map((_, idx) => `a${idx}_out`).join('][')}]amix=inputs=${inputs}:duration=longest [a_final]` 
+              : `[a0_out]aformat=fltp:44100:stereo[a_final]`}`;
         }
       }
-      // **Modified Audio Filtering Logic Ends Here**
 
       // Combine video and audio filter_complex
       let combinedFilterComplex = filterComplex;
