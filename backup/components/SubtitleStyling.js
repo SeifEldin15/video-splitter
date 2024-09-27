@@ -1,0 +1,1049 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { ChromePicker } from 'react-color';
+import { FiType, FiAlignLeft, FiAlignCenter, FiAlignRight, FiChevronDown, FiSliders, FiGrid, FiSquare } from 'react-icons/fi';
+
+const animationPresets = [
+  {
+    name: 'Fade In Slide Up',
+    animation: 'fadeInSlideUp',
+  },
+  {
+    name: 'Bounce and Rotate',
+    animation: 'bounceRotate',
+  },
+  {
+    name: 'Zoom In and Pulse',
+    animation: 'zoomInPulse',
+  },
+  {
+    name: 'Slide Left with Shake',
+    animation: 'slideLeftShake',
+  },
+  {
+    name: 'Flip and Fade',
+    animation: 'flipFade',
+  },
+  // Add more presets as needed
+];
+
+const presets = [
+  {
+    name: 'Energetic Bounce',
+    style: {
+      fontSize: '75px',
+      fontWeight: 1000,
+      fontFamily: 'MyFont',
+      color: '#F8E71C',
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: '5px 5px 2px #000000',
+      animation: 'fadeIn',
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 1.4,
+    }
+  },
+  {
+    name: 'Energetic Bounce2',
+    style: {
+      fontSize: '75px',
+      fontWeight: 1000,
+      fontFamily: 'MyFont',  
+      color: 'white',
+      textTransform: 'uppercase', 
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: '5px 5px 2px #000000',
+      animation: 'bounce',
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 1.4,
+    }
+  },
+  // ... (other presets remain unchanged)
+];
+
+const animations = [
+  { name: 'None', value: 'none' },
+  { name: 'Fade In', value: 'fadeIn' },
+  { name: 'Slide In', value: 'slideIn' },
+  { name: 'Bounce', value: 'bounce' },
+  { name: 'Zoom In', value: 'zoomIn' },
+  { name: 'Rotate In', value: 'rotateIn' },
+  { name: 'Flip In', value: 'flipIn' },
+  { name: 'Shake X', value: 'shakeX' },
+  { name: 'Shake Y', value: 'shakeY' },
+  { name: 'Rubber Band', value: 'rubberBand' },
+  { name: 'Swing', value: 'swing' },
+  { name: 'Tada', value: 'tada' },
+  { name: 'Wobble', value: 'wobble' },
+  { name: 'Jello', value: 'jello' },
+  { name: 'Glitch', value: 'glitch' },
+  { name: 'Typewriter', value: 'typewriter' },
+  { name: 'Neon Pulse', value: 'neonPulse' },
+  { name: 'Holographic', value: 'holographic' },
+  { name: 'Liquid Fill', value: 'liquidFill' },
+  { name: 'Matrix Rain', value: 'matrixRain' },
+  { name: 'Electric Shock', value: 'electricShock' },
+  { name: 'Origami', value: 'origami' },
+  { name: 'Smoke Reveal', value: 'smokeReveal' },
+  { name: 'Pixelate', value: 'pixelate' },
+  { name: 'Glitch Slice', value: 'glitchSlice' },
+  { name: 'Dimensional Shift', value: 'dimensionalShift' },
+  { name: 'Kaleidoscope', value: 'kaleidoscope' },
+  { name: 'Gravitational Pull', value: 'gravitationalPull' },
+  { name: 'Black Hole', value: 'blackHole' },
+  { name: 'Magic Spell', value: 'magicSpell' },
+  { name: 'Time Machine', value: 'timeMachine' },
+  { name: 'Quantum Fluctuation', value: 'quantumFluctuation' },
+  { name: 'Cosmic Expansion', value: 'cosmicExpansion' },
+  { name: 'Neural Network', value: 'neuralNetwork' },
+  { name: 'Blur In', value: 'blurIn' },
+  { name: 'Split Color', value: 'splitColor' },
+  { name: 'Text Shadow Pop', value: 'textShadowPop' },
+  { name: 'Float Up', value: 'floatUp' },
+  { name: 'Rotate Scale', value: 'rotateScale' },
+  { name: 'Letter Spacing', value: 'letterSpacing' },
+  { name: 'Text Stroke', value: 'textStroke' },
+  { name: 'Rainbow Text', value: 'rainbowText' },
+  { name: 'Glow Pulse', value: 'glowPulse' },
+  { name: 'Wavy Text', value: 'wavyText' },
+  { name: 'Perspective Flip', value: 'perspectiveFlip' },
+  { name: 'Bounce Letters', value: 'bounceLetters' },
+  { name: 'Rotate Letters', value: 'rotateLetters' },
+  { name: 'Flicker Text', value: 'flickerText' },
+  { name: 'Text Rise', value: 'textRise' },
+  { name: 'Split Lines', value: 'splitLines' },
+  { name: 'Gradient Wave', value: 'gradientWave' },
+  { name: 'Morph Text', value: 'morphText' },
+  { name: 'Glitch Text', value: 'glitchText' },
+  { name: 'Fractalize', value: 'fractalize' },
+  { name: 'Liquid Metal', value: 'liquidMetal' },
+  { name: 'Plasma Wave', value: 'plasmaWave' },
+  { name: 'Quantum Tunnel', value: 'quantumTunnel' },
+  { name: 'Chromatic Aberration', value: 'chromaticAberration' },
+  { name: 'Dimensional Rift', value: 'dimensionalRift' },
+  { name: 'Neural Pulse', value: 'neuralPulse' },
+  { name: 'Fractured Reality', value: 'fracturedReality' },
+  { name: 'Time Dilation', value: 'timeDilation' },
+  { name: 'Quantum Entanglement', value: 'quantumEntanglement' },
+  { name: 'Cosmic Nebula', value: 'cosmicNebula' },
+  { name: 'Reality Glitch', value: 'realityGlitch' },
+  { name: 'Energy Flux', value: 'energyFlux' },
+  { name: 'Gravitational Lens', value: 'gravitationalLens' },
+  { name: 'Particle Acceleration', value: 'particleAcceleration' },
+  { name: 'Wormhole Traversal', value: 'wormholeTraversal' },
+  { name: 'Quantum Superposition', value: 'quantumSuperposition' },
+  { name: 'Holographic Projection', value: 'holographicProjection' },
+  { name: 'Tesseract Unfolding', value: 'tesseractUnfolding' },
+  { name: 'Singularity Collapse', value: 'singularityCollapse' },
+  { name: 'Feather', value: 'feather' },
+  { name: 'Slide Up', value: 'slideUp' },
+  { name: 'Twist', value: 'twist' },
+  { name: 'Karaoke Pop', value: 'karaokePop' },
+  { name: 'Line By Line', value: 'lineByLine' },
+  { name: 'End Color', value: 'endColor' },
+  { name: 'Border Pop', value: 'borderPop' },
+  { name: 'Word Shrink', value: 'wordShrink' },
+  { name: 'Slight Stretch', value: 'slightStretch' },
+  { name: 'Transparent Fade', value: 'transparentFade' },
+  { name: 'Center Zoom In', value: 'centerZoomIn' },
+  { name: 'Center Zoom Out', value: 'centerZoomOut' },
+  { name: 'Tilt With Border', value: 'tiltWithBorder' },
+  { name: 'Word Frame', value: 'wordFrame' },
+  { name: 'Frame Pop', value: 'framePop' },
+  // ... (other animations remain unchanged)
+];
+
+const textCaseOptions = [
+  { name: 'As-is', value: 'none' },
+  { name: 'Uppercase', value: 'uppercase' },
+  { name: 'Lowercase', value: 'lowercase' },
+];
+
+export default function SubtitleStyling({ videoData, subtitles, setSubtitleStyle, state, setState }) {
+  const [style, setStyle] = useState(state?.style || {
+    ...presets[0].style,
+    fontSize: 24, // Ensure fontSize is a number
+    textTransform: 'none',
+    randomRotation: false,
+    zoom: false,
+    textOutline: 'none',
+    textOutlineColor: '#000000',
+    textOutlineWidth: 1,
+  });
+  const [bgPos, setBgPos] = useState({ x: 0, y: 0 });
+  const [rotation, setRotation] = useState(0);
+  const [currentWordIndex, setCurrentWordIndex] = useState(0);
+  
+  const words = "sample text sentence".split(" ");
+  const [scale, setScale] = useState(1);
+  const [showTextColorPicker, setShowTextColorPicker] = useState(false);
+  const [showBgColorPicker, setShowBgColorPicker] = useState(false);
+  const [showOutlineColorPicker, setShowOutlineColorPicker] = useState(false);
+  const [activeTab, setActiveTab] = useState('presets');
+  const [selectedPreset, setSelectedPreset] = useState(null);
+  const [selectedAnimationPreset, setSelectedAnimationPreset] = useState(null);
+
+  const textColorPickerRef = useRef(null);
+  const bgColorPickerRef = useRef(null);
+  const outlineColorPickerRef = useRef(null);
+
+  useEffect(() => {
+    let wordInterval;
+    if (style.animation === 'backgroundMove') {
+      wordInterval = setInterval(() => {
+        setCurrentWordIndex((prevIndex) => (prevIndex + 1) % words.length);
+      }, 2000); // Change word every 2 seconds
+    }
+    return () => {
+      clearInterval(wordInterval);
+    };
+  }, [style.animation, words.length]);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (textColorPickerRef.current && !textColorPickerRef.current.contains(event.target)) {
+        setShowTextColorPicker(false);
+      }
+      if (bgColorPickerRef.current && !bgColorPickerRef.current.contains(event.target)) {
+        setShowBgColorPicker(false);
+      }
+      if (outlineColorPickerRef.current && !outlineColorPickerRef.current.contains(event.target)) {
+        setShowOutlineColorPicker(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
+    let rotationInterval, zoomInterval;
+
+    if (style.randomRotation) {
+      rotationInterval = setInterval(() => {
+        setRotation(Math.random() * 10 - 5); // Random rotation between -5 and 5 degrees
+      }, 500);
+    }
+
+    if (style.zoom) {
+      zoomInterval = setInterval(() => {
+        setScale((prevScale) => (prevScale === 1 ? 1.1 : 1));
+      }, 1000);
+    }
+
+    return () => {
+      clearInterval(rotationInterval);
+      clearInterval(zoomInterval);
+    };
+  }, [style.randomRotation, style.zoom]);
+
+  useEffect(() => {
+    setState({ style });
+    setSubtitleStyle(style);
+  }, [style, setState, setSubtitleStyle]);
+
+  const handleStyleChange = (property, value) => {
+    setStyle(prevStyle => ({
+      ...prevStyle,
+      [property]: value
+    }));
+  };
+
+  const handlePresetSelection = (preset) => {
+    setStyle(preset.style);
+    setSelectedPreset(preset.name);
+  };
+
+  const handleAnimationPresetSelection = (preset) => {
+    setStyle((prevStyle) => ({
+      ...prevStyle,
+      animation: preset.value, // Corrected from preset.animation to preset.value
+    }));
+    setSelectedAnimationPreset(preset.name);
+  };
+
+  // Updated fontFamilies to include additional custom fonts
+  const fontFamilies = ['Garamond', 'Courier', 'Bungee', 'Luckiest Guy', 'ArialBlack', 'BookmanOldStyle', 'ComicSansMS', 'Georgia', 'Helvetica', 'Impact', 'Palatino', 'Sigma', 'Sora' ];
+
+  const handleMouseMove = (event) => {
+    const { clientX, clientY } = event;
+    setBgPos({ x: clientX, y: clientY });
+  };
+
+  return (
+    <div className="rounded-lg overflow-hidden">
+      {/* Define custom fonts */}
+      <style>
+        {`
+          @font-face {
+            font-family: 'Garamond';
+            src: url('/fonts/Garamond.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Courier';
+            src: url('/fonts/Courier.ttf') format('truetype');
+          } 
+          @font-face {
+            font-family: 'Bungee';
+            src: url('/fonts/bungee.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Luckiest Guy';
+            src: url('/fonts/luckiestguy.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'ArialBlack';
+            src: url('/fonts/ArialBlack.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'BookmanOldStyle';
+            src: url('/fonts/BookmanOldStyle.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'ComicSansMS';
+            src: url('/fonts/ComicSansMS.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Georgia';
+            src: url('/fonts/georgia.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Helvetica';
+            src: url('/fonts/helvetica.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Impact';
+            src: url('/fonts/impact.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Palatino';
+            src: url('/fonts/Palatino.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Sigma';
+            src: url('/fonts/sigmar.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Sora';
+            src: url('/fonts/sora.ttf') format('truetype');
+          }
+        `}
+      </style>
+
+      <div className="mb-6">
+        <div className="sm:hidden">
+          <select
+            className="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:outline-none sm:text-sm"
+            value={activeTab}
+            onChange={(e) => setActiveTab(e.target.value)}
+          >
+            <option value="custom">Custom</option>
+            <option value="presets">Presets</option>
+            <option value="animationPresets">Animation Presets</option>
+          </select>
+        </div>
+        <div className="hidden sm:block">
+          <div className="border-b custom-border2">
+            <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+              <button
+                className={`${
+                  activeTab === 'custom' ? 'custom-text-color2' : 'border-transparent text-gray-500 hover:border-gray-300'
+                } whitespace-nowrap py-4 px-1 font-medium text-sm`}
+                onClick={() => setActiveTab('custom')}
+              >
+                <FiSliders className="mr-2 h-5 w-5 inline-block" />
+                Custom
+              </button>
+              <button
+                className={`${
+                  activeTab === 'presets' ? 'custom-text-color2' : 'border-transparent text-gray-500 hover:border-gray-300'
+                } whitespace-nowrap py-4 px-1 font-medium text-sm`}
+                onClick={() => setActiveTab('presets')}
+              >
+                <FiGrid className="mr-2 h-5 w-5 inline-block" />
+                Presets
+              </button>
+              <button
+                className={`${
+                  activeTab === 'animationPresets' ? 'custom-text-color2' : 'border-transparent text-gray-500 hover:border-gray-300'
+                } whitespace-nowrap py-4 px-1 font-medium text-sm`}
+                onClick={() => setActiveTab('animationPresets')}
+              >
+                <FiType className="mr-2 h-5 w-5 inline-block" />
+                Animation Presets
+              </button>
+            </nav>
+          </div>
+
+          {activeTab === 'custom' && (
+            <div className="space-y-10">
+              <div className="custom-border p-6 rounded-lg shadow-inner">
+                <h4 className="text-xl font-semibold mb-6">Text Appearance</h4>
+                <div className="flex flex-col gap-10">
+                  <div className="space-y-2">
+                    <label htmlFor="font-size" className="block text-sm font-medium ">
+                      Font Size
+                    </label>
+                    <div className="flex items-center space-x-4">
+                      <input
+                        type="range"
+                        id="font-size"
+                        min="12"
+                        max="72"
+                        value={style.fontSize}
+                        onChange={(e) => handleStyleChange('fontSize', parseInt(e.target.value))}
+                        className="flex-grow range-slider "
+                      />
+                      <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
+                        {style.fontSize}px
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="font-family" className="block text-sm font-medium text-gray-700">
+                      Font Family
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="font-family"
+                        value={style.fontFamily}
+                        onChange={(e) => handleStyleChange('fontFamily', e.target.value)}
+                        className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none sm:text-sm rounded-md"
+                      >
+                        {fontFamilies.map((font) => (
+                          <option key={font} value={font} style={{ fontFamily: font, padding: '10px 0' }}>
+                            {font}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2">
+                        <FiChevronDown className="h-4 w-4 text-gray-400" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="text-color" className="block text-sm font-medium ">
+                      Text Color
+                    </label>
+                    <div className="relative" ref={textColorPickerRef}>
+                      <button
+                        type="button"
+                        className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
+                        onClick={() => setShowTextColorPicker(!showTextColorPicker)}
+                      >
+                        <span className="flex items-center">
+                          <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.color }}></span>
+                          <span className="block truncate">{style.color}</span>
+                        </span>
+                      </button>
+                      {showTextColorPicker && (
+                        <div className="absolute z-10 mt-2">
+                          <ChromePicker
+                            color={style.color}
+                            onChange={(color) => handleStyleChange('color', color.hex)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="text-case" className="block text-sm font-medium ">
+                      Text Case
+                    </label>
+                    <select
+                      id="text-case"
+                      value={style.textTransform}
+                      onChange={(e) => handleStyleChange('textTransform', e.target.value)}
+                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none sm:text-sm rounded-md"
+                    >
+                      {textCaseOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.name}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="custom-border p-6 rounded-lg shadow-inner">
+                <h4 className="text-xl font-semibold mb-6">Text Effects</h4>
+                <div className="flex flex-col gap-10">
+                  <div className="space-y-2">
+                    <label htmlFor="text-shadow" className="block text-sm font-medium ">
+                      Text Shadow
+                    </label>
+                    <div className="mt-1">
+                      <input
+                        type="text"
+                        id="text-shadow"
+                        value={style.textShadow || 'none'}
+                        onChange={(e) => handleStyleChange('textShadow', e.target.value)}
+                        className="pl-3 pr-10 py-2 block w-full sm:text-sm border-gray-300 rounded-md"
+                        placeholder="e.g. 2px 2px 4px #000000"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="text-outline" className="block text-sm font-medium ">
+                      Text Outline
+                    </label>
+                    <div className="mt-1">
+                      <select
+                        id="text-outline"
+                        value={style.textOutline}
+                        onChange={(e) => handleStyleChange('textOutline', e.target.value)}
+                        className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none sm:text-sm rounded-md"
+                      >
+                        <option value="none">None</option>
+                        <option value="outline">Outline</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {style.textOutline === 'outline' && (
+                    <>
+                      <div className="space-y-2">
+                        <label htmlFor="outline-color" className="block text-sm font-medium ">
+                          Outline Color
+                        </label>
+                        <div className="mt-1 relative" ref={outlineColorPickerRef}>
+                          <button
+                            type="button"
+                            className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
+                            onClick={() => setShowOutlineColorPicker(!showOutlineColorPicker)}
+                          >
+                            <span className="flex items-center">
+                              <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.textOutlineColor }}></span>
+                              <span className="block truncate">{style.textOutlineColor}</span>
+                            </span>
+                          </button>
+                          {showOutlineColorPicker && (
+                            <div className="absolute z-10 mt-2">
+                              <ChromePicker
+                                color={style.textOutlineColor}
+                                onChange={(color) => handleStyleChange('textOutlineColor', color.hex)}
+                              />
+                            </div>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <label htmlFor="outline-width" className="block text-sm font-medium ">
+                          Outline Width
+                        </label>
+                        <div className="mt-1 flex items-center space-x-4">
+                          <input
+                            type="range"
+                            id="outline-width"
+                            min="1"
+                            max="10"
+                            value={style.textOutlineWidth}
+                            onChange={(e) => handleStyleChange('textOutlineWidth', parseInt(e.target.value))}
+                            className="flex-grow range-slider custom-shadow-4"
+                          />
+                          <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
+                            {style.textOutlineWidth}px
+                          </span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <div className="custom-border p-6 rounded-lg shadow-inner">
+                <h4 className="text-xl font-semibold mb-6">Layout & Background</h4>
+                <div className="flex flex-col gap-10">
+                  <div className="space-y-2">
+                    <label className="block text-sm font-medium ">Text Alignment</label>
+                    <div className="flex rounded-md shadow-sm">
+                      <button
+                        type="button"
+                        onClick={() => handleStyleChange('textAlign', 'left')}
+                        className={`${
+                          style.textAlign === 'left'
+                            ? 'custom-bg-2 text-white'
+                            : ' '
+                        } relative flex-1 inline-flex items-center justify-center px-4 py-2 custom-border text-sm font-medium`}
+                      >
+                        <FiAlignLeft className="h-5 w-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStyleChange('textAlign', 'center')}
+                        className={`${
+                          style.textAlign === 'center'
+                            ? 'custom-bg-2 text-white'
+                            : ' '
+                        } relative flex-1 inline-flex items-center justify-center px-4 py-2 custom-border text-sm font-medium `}
+                      >
+                        <FiAlignCenter className="h-5 w-5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStyleChange('textAlign', 'right')}
+                        className={`${
+                          style.textAlign === 'right'
+                            ? 'custom-bg-2 text-white'
+                            : ' '
+                        } relative flex-1 inline-flex items-center justify-center px-4 py-2 custom-border text-sm font-medium`}
+                      >
+                        <FiAlignRight className="h-5 w-5" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="vertical-position" className="block text-sm font-medium ">
+                      Vertical Position
+                    </label>
+                    <div className="flex items-center space-x-4">
+                      <input
+                        type="range"
+                        id="vertical-position"
+                        min="0"
+                        max="100"
+                        value={style.verticalPosition}
+                        onChange={(e) => handleStyleChange('verticalPosition', parseInt(e.target.value))}
+                        className="flex-grow range-slider custom-shadow-4"
+                      />
+                      <span className="w-16 text-center custom-border rounded-md py-2 text-sm ">
+                        {style.verticalPosition}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label htmlFor="bg-color" className="block text-sm font-medium ">
+                      Background Color
+                    </label>
+                    <div className="relative" ref={bgColorPickerRef}>
+                      <button
+                        type="button"
+                        className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
+                        onClick={() => setShowBgColorPicker(!showBgColorPicker)}
+                      >
+                        <span className="flex items-center">
+                          <span className="h-6 w-6 rounded-full mr-3" style={{ backgroundColor: style.backgroundColor }}></span>
+                          <span className="block truncate">{style.backgroundColor}</span>
+                        </span>
+                      </button>
+                      {showBgColorPicker && (
+                        <div className="absolute z-10 mt-2">
+                          <ChromePicker
+                            color={style.backgroundColor}
+                            onChange={(color) => handleStyleChange('backgroundColor', `rgba(${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}, ${color.rgb.a})`)}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="custom-border p-6 rounded-lg shadow-inner">
+                <h4 className="text-xl font-semibold mb-6">Animation & Effects</h4>
+                <div className="flex justify-between flex-col md:flex-row lg:flex-row gap-10">
+                  <div className="space-y-2">
+                    <label htmlFor="animation" className="block text-sm font-medium ">
+                      Animation
+                    </label>
+                    <select
+                      id="animation"
+                      value={style.animation}
+                      onChange={(e) => handleStyleChange('animation', e.target.value)}
+                      className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none sm:text-sm rounded-md"
+                    >
+                      {animations.map((anim) => (
+                        <option key={anim.value} value={anim.value}>{anim.name}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div className="flex items-center">
+                      <input
+                        id="random-rotation"
+                        type="checkbox"
+                        checked={style.randomRotation}
+                        onChange={(e) => handleStyleChange('randomRotation', e.target.checked)}
+                        className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                      />
+                      <label htmlFor="random-rotation" className="ml-3 block text-sm ">
+                        Random Rotation Effect
+                      </label>
+                    </div>
+
+                    <div className="flex items-center">
+                      <input
+                        id="zoom"
+                        type="checkbox"
+                        checked={style.zoom}
+                        onChange={(e) => handleStyleChange('zoom', e.target.checked)}
+                        className="h-4 w-4 text-indigo-600 border-gray-300 rounded"
+                      />
+                      <label htmlFor="zoom" className="ml-3 block text-sm ">
+                        Zoom Animation Effect
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'presets' && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 ">
+              {presets.map((preset) => (
+                <div
+                  key={preset.name}
+                  className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
+                    selectedPreset === preset.name ? 'ring-2 custom-border' : ''
+                  }`}
+                  onClick={() => handlePresetSelection(preset)}
+                >
+                  <div
+                    className="h-20 bg-gray-800 flex items-center justify-center"
+                    style={{
+                      alignItems: preset.style.verticalPosition === 100 ? 'flex-end' : preset.style.verticalPosition === 50 ? 'center' : 'flex-start',
+                    }}
+                  >
+                    <p
+                      className={`p-2 ${getAnimationClass(preset.style.animation)}`}
+                      style={{
+                        fontFamily: preset.style.fontFamily,
+                        fontSize: `${parseInt(preset.style.fontSize) / 1.2}px`,
+                        color: preset.style.color,
+                        backgroundColor: preset.style.backgroundColor,
+                        textAlign: preset.style.textAlign,
+                        textShadow: preset.style.textShadow,
+                        maxWidth: '90%',
+                        textTransform: preset.style.textTransform,
+                      }}
+                    >
+                      Sample
+                    </p>
+                  </div>
+                  <div className="p-2">
+                    <p className={`text-sm font-medium ${selectedPreset === preset.name ? 'text-indigo-600' : ''}`}>
+                      {preset.name}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'animationPresets' && (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 max-h-[300px] overflow-y-scroll">
+              {animations.map((preset) => (
+                <div
+                  key={preset.value} // Use preset.value for uniqueness
+                  className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
+                    selectedAnimationPreset === preset.name ? 'ring-2 custom-border' : ''
+                  }`}
+                  onClick={() => handleAnimationPresetSelection(preset)}
+                >
+                  <div
+                    className="h-20 bg-gray-800 flex items-center justify-center"
+                  >
+                    <p
+                      className={`p-2 ${getAnimationClass(preset.value)}`} // Use preset.value here
+                      style={{
+                        fontFamily: style.fontFamily,
+                        fontSize: `${parseInt(style.fontSize) / 1.2}px`,
+                        color: style.color,
+                        backgroundColor: style.backgroundColor,
+                        textAlign: style.textAlign,
+                        textShadow: style.textShadow,
+                        maxWidth: '90%',
+                        textTransform: style.textTransform,
+                      }}
+                    >
+                      Sample
+                    </p>
+                  </div>
+                  <div className="p-2">
+                    <p className={`text-sm font-medium ${selectedAnimationPreset === preset.name ? 'text-indigo-600' : ''}`}>
+                      {preset.name}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-8">
+            <h3 className="text-lg font-medium mb-4">Preview</h3>
+            <div className="relative w-full h-40 bg-gray-800 rounded-lg overflow-hidden flex items-center justify-center">
+              {style.animation === 'bgFollow' ? (
+                <span className="bg-follow-container">
+                  {"Sample text sentence".split(" ").map((word, index) => (
+                    <span
+                      key={index}
+                      className="bg-follow-word"
+                      style={{
+                        animation: 'bgFollow 1s forwards',
+                        animationDelay: `${index * 1.5}s`, // Adjust delay as needed
+                        backgroundColor: style.color, // or any desired bg color
+                      }}
+                    >
+                      {word}{' '}
+                    </span>
+                  ))}
+                </span>
+              ) : style.animation === 'backgroundMove' ? (
+                <p
+                  className="p-4 relative"
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    color: style.color,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    transition: 'all 0.3s ease-in-out',
+                    ...(style.textOutline === 'outline' ? {
+                      WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                      textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                    } : {}),
+                  }}
+                >
+                  {words.map((word, index) => (
+                    <span
+                      key={index}
+                      className={`word ${index === currentWordIndex ? 'highlight' : ''}`}
+                      style={{
+                        transition: 'background-color 0.5s ease',
+                      }}
+                    >
+                      {word}{' '}
+                    </span>
+                  ))}
+                </p>
+              ) : (
+                <p
+                  className={`p-4 ${getAnimationClass(style.animation)}`}
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    color: style.color,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    transform: style.randomRotation ? `rotate(${Math.sin(Date.now() * 0.001) * 5}deg)` : 'none',
+                    transition: 'all 0.3s ease-in-out',
+                    ...(style.textOutline === 'outline' ? {
+                      WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                      textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                    } : {}),
+                  }}
+                >
+                  {style.animation !== 'superWave' && style.animation !== 'converge' && style.animation !== 'typewriter' && (
+                    <span>Sample subtitle text</span>
+                  )}
+                  {style.animation === 'superWave' && (
+                    <div className="super-wave-text">
+                      {"Super Wave".split("").map((char, index) => (
+                        <span key={index}>{char}</span>
+                      ))}
+                    </div>
+                  )}
+                  {style.animation === 'wordFrame' && (
+                    <div className="animate-word-frame">
+                      {"Super Wave".split("").map((char, index) => (
+                        <span key={index}>{char}</span>
+                      ))}
+                    </div>
+                  )}
+                  {style.animation === 'converge' && (
+                    <div className="converge">
+                      {"Converge".split("").map((char, index) => (
+                        <span key={index}>{char}</span>
+                      ))}
+                    </div>
+                  )}
+                  {style.animation === 'typewriter' && (
+                    <div className="random-typewriter">
+                      {"Typewriter".split("").map((char, index) => (
+                        <span key={index}>{char}</span>
+                      ))}
+                    </div>
+                  )}
+                  {style.animation === 'wave-text' && (
+                    <div className="wave-text">
+                      {"wave text".split("").map((char, index) => (
+                        <span key={index}>{char}</span>
+                      ))}
+                    </div>
+                  )}
+
+                  {style.animation === 'backgroundMove' && (
+                    <div className="backgroundMove">
+                      <div
+                        className="text-container-bg-follow"
+                        onMouseMove={handleMouseMove}
+                      >
+                        <div
+                          className="background-bg-follow"
+                          style={{
+                            transform: `translate(${bgPos.x}px, ${bgPos.y}px)`,
+                          }}
+                        />
+                        <span className="text-bg-follow">Hover Over Me!</span>
+                      </div>
+                    </div>
+                  )}
+                </p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function getAnimationClass(animation) {
+  switch (animation) {
+    case 'bgFollow':
+      return 'animate-bgFollow'; 
+    case 'energeticBounce':
+      return 'animate-energeticBounce';
+    case 'slideIn':
+      return 'animate-slideIn';
+    case 'bounce':
+      return 'animate-bounce';
+    case 'zoomIn':
+      return 'animate-zoomIn';
+    case 'rotateIn':
+      return 'animate-rotateIn';
+    case 'flipIn':
+      return 'animate-flipIn';
+    case 'wobble':
+      return 'animate-wobble';
+    case 'bounceLetters':
+      return 'animate-bounceLetters';
+    case 'shakeX':
+      return 'animate-shakeX';
+    case 'shakeY':
+      return 'animate-shakeY';
+    case 'rubberBand':
+      return 'animate-rubberBand';
+    case 'swing':
+      return 'animate-swing';
+    case 'tada':
+      return 'animate-tada';
+    case 'page-turn':
+      return 'page-turn';
+    case 'scroll':
+      return 'scroll';
+    case 'beat':
+      return 'beat';
+    case 'flare':
+      return 'flare';
+    case 'pixel-bounce':
+      return 'pixel-bounce';
+    case 'backgroundMove':
+      return 'backgroundMove';
+    case 'gush':
+      return 'gush';
+    case 'press':
+      return 'press';
+    case 'tremble':
+      return 'tremble';
+    case 'wiper':
+      return 'wiper';
+    case 'quick-erase':
+      return 'quick-erase';
+    case 'feather':
+      return 'feather';
+    case 'slideUp':
+      return 'animate-slide-up';
+    case 'twist':
+      return 'twist';
+    case 'karaokePop':
+      return 'karaoke-pop';
+    case 'typewriter':
+      return 'typewriter';
+    case 'lineByLine':
+      return 'line-by-line';
+    case 'endColor':
+      return 'animate-end-color';
+    case 'borderPop':
+      return 'animate-border-pop';
+    case 'wordShrink':
+      return 'animate-word-shrink';
+    case 'slightStretch':
+      return 'animate-slight-stretch';
+    case 'transparentFade':
+      return 'animate-transparent-fade';
+    case 'centerZoomIn':
+      return 'animate-center-zoom-in';
+    case 'centerZoomOut':
+      return 'animate-center-zoom-out';
+    case 'tiltWithBorder':
+      return 'animate-tilt-with-border';
+    case 'wordFrame':
+      return 'animate-word-frame';
+    case 'framePop':
+      return 'animate-frame-pop';
+    case 'flicker':
+      return 'flicker-text';
+    case 'retroBW':
+      return 'retro-bw-text';
+    case 'vhs':
+      return 'vhs-text';
+    case 'jump':
+      return 'jump-text';
+    case 'wave':
+      return 'wave-text';
+    case 'swing':
+      return 'swing-text';
+    case 'flash':
+      return 'flash-text';
+    case 'superWave':
+      return 'super-wave-text';
+    case 'enlarge':
+      return 'enlarge-text';
+    case 'wobbleProjector':
+      return 'wobble-projector-text';
+    case 'fadeIn':
+      return 'animate-fadeIn';
+    case 'slideDown':
+      return 'animate-slide-down';
+    case 'slideLeft':
+      return 'animate-slide-left';
+    case 'slideRight':
+      return 'animate-slide-right';
+    case 'pop':
+      return 'animate-pop';
+    case 'randomRotation':
+      return 'animate-random-rotation';
+    case 'zoom':
+      return 'animate-zoom';
+    case 'spin':
+      return 'animate-spin';
+    case 'pulse':
+      return 'animate-pulse';
+    case 'flip':
+      return 'animate-flip';
+    case 'shake':
+      return 'animate-shake';
+    default:
+      return '';
+  }
+}

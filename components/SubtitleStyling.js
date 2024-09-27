@@ -669,28 +669,74 @@ export default function SubtitleStyling({
     setSelectedAnimationPreset(preset.name);
   };
 
-  const fontFamilies = [
-    'Arial',
-    'Helvetica',
-    'Times New Roman',
-    'Courier',
-    'Verdana',
-    'Montserrat',
-    'Georgia',
-    'Palatino',
-    'Garamond',
-    'Bookman',
-    'Comic Sans MS',
-    'Trebuchet MS',
-    'Arial Black',
-    'Impact',
-  ];
+
+  const fontFamilies = ['Garamond', 'Courier', 'Bungee', 'Luckiest Guy', 'ArialBlack', 'BookmanOldStyle', 'ComicSansMS', 'Georgia', 'Helvetica', 'Impact', 'Palatino', 'Sigma', 'Sora' ];
+
   const handleMouseMove = (event) => {
     const { clientX, clientY } = event;
     setBgPos({ x: clientX, y: clientY });
   };
   return (
     <div className="rounded-lg overflow-hidden">
+
+      {/* Define custom fonts */}
+      <style>
+        {`
+          @font-face {
+            font-family: 'Garamond';
+            src: url('/fonts/Garamond.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Courier';
+            src: url('/fonts/Courier.ttf') format('truetype');
+          } 
+          @font-face {
+            font-family: 'Bungee';
+            src: url('/fonts/bungee.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Luckiest Guy';
+            src: url('/fonts/luckiestguy.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'ArialBlack';
+            src: url('/fonts/ArialBlack.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'BookmanOldStyle';
+            src: url('/fonts/BookmanOldStyle.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'ComicSansMS';
+            src: url('/fonts/ComicSansMS.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Georgia';
+            src: url('/fonts/georgia.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Helvetica';
+            src: url('/fonts/helvetica.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Impact';
+            src: url('/fonts/impact.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Palatino';
+            src: url('/fonts/Palatino.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Sigma';
+            src: url('/fonts/sigmar.ttf') format('truetype');
+          }
+          @font-face {
+            font-family: 'Sora';
+            src: url('/fonts/sora.ttf') format('truetype');
+          }
+        `}
+      </style>
+
       <div className="mb-6">
         <div className="sm:hidden">
           <select

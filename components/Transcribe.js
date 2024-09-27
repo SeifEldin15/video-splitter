@@ -31,7 +31,7 @@ const SrtDropzone = ({ onDrop }) => {
 };
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
-  const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'upload');
+  const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'transcribe');
   const [transcriptionType, setTranscriptionType] = useState(state?.transcriptionType || 'sentence');
   const [chunkLength, setChunkLength] = useState(state?.chunkLength || 4);
   const [srtFile, setSrtFile] = useState(state?.srtFile || null);
