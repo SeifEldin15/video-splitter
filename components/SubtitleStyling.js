@@ -56,7 +56,7 @@ const presets = [
     },
   },
   {
-      name: 'Fox 1',
+    name: 'Fox 1',
     displayName: 'Fox',
     style: {
       fontSize: '24',
@@ -183,7 +183,6 @@ const presets = [
       textShadow: '5px 5px 2px rgb(0, 0, 0)',
       WebkitTextStroke: '2.4px rgb(0, 0, 0)',
       letterSpacing: '0em',
-      textTransform: 'uppercase',
     },
   },
   {
@@ -252,12 +251,44 @@ const presets = [
       letterSpacing: '0em',
     },
   },
+
+  {
+    name: 'Hormozi Viral',
+    displayName: 'Hormozi Viral',
+    style: {
+      fontWeight: 1000,
+      animation: 'hormoziViral',
+      fontFamily: 'tedgs',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      fontSize: '24',
+      textAlign: 'center',
+      fontStyle: 'italic',
+      lineHeight: '1em',
+      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      WebkitTextStroke: '1px rgb(255, 255, 255)',
+      letterSpacing: '0em',
+    },
+  },  
+  {
+    name: 'iman Ads',
+    displayName: 'Iman Ads',
+    style: {
+      fontWeight: 100,
+      fontFamily: 'Montserrat, sans-serif',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      fontSize: '24',
+      animation: 'imanAds',
+      color: 'rgba(60, 82, 96, 0.133)',
+      WebkitFontSmoothing: 'antialiased',
+      textAlign: 'center',
+      fontStyle: 'normal', 
+      lineHeight: '1em',
+      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      WebkitTextStroke: '1px rgb(255, 255, 255)',
+      letterSpacing: '0em',
+      },
+  }, 
 ];
-
-
-
-
-
 
 
 
@@ -266,6 +297,7 @@ const animations = [
   { name: 'None', value: 'none' },
   { name: 'Fade In', value: 'fadeIn' },
   { name: 'Slide In', value: 'slideIn' },
+  { name: 'Changing Colors', value: 'changingColors' },
   { name: 'Bounce', value: 'bounce' },
   { name: 'Zoom In', value: 'zoomIn' },
   { name: 'Rotate In', value: 'rotateIn' },
@@ -278,34 +310,28 @@ const animations = [
   { name: 'Wobble', value: 'wobble' },
   { name: 'Jello', value: 'jello' },
   { name: 'Glitch', value: 'glitch' },
-  { name: 'Typewriter', value: 'typewriter' },
-  { name: 'Neon Pulse', value: 'neonPulse' },
+  // { name: 'Typewriter', value: 'typewriter' },
   { name: 'Holographic', value: 'holographic' },
-  { name: 'Liquid Fill', value: 'liquidFill' },
-  { name: 'Matrix Rain', value: 'matrixRain' },
+  // { name: 'Matrix Rain', value: 'matrixRain' },
   { name: 'Electric Shock', value: 'electricShock' },
   { name: 'Origami', value: 'origami' },
   { name: 'Smoke Reveal', value: 'smokeReveal' },
-  { name: 'Pixelate', value: 'pixelate' },
   { name: 'Glitch Slice', value: 'glitchSlice' },
   { name: 'Dimensional Shift', value: 'dimensionalShift' },
-  { name: 'Kaleidoscope', value: 'kaleidoscope' },
+  // { name: 'Kaleidoscope', value: 'kaleidoscope' },
   { name: 'Gravitational Pull', value: 'gravitationalPull' },
   { name: 'Black Hole', value: 'blackHole' },
   { name: 'Magic Spell', value: 'magicSpell' },
   { name: 'Time Machine', value: 'timeMachine' },
   { name: 'Quantum Fluctuation', value: 'quantumFluctuation' },
   { name: 'Cosmic Expansion', value: 'cosmicExpansion' },
-  { name: 'Neural Network', value: 'neuralNetwork' },
+  // { name: 'Neural Network', value: 'neuralNetwork' },
   { name: 'Blur In', value: 'blurIn' },
-  { name: 'Split Color', value: 'splitColor' },
-  { name: 'Text Shadow Pop', value: 'textShadowPop' },
   { name: 'Float Up', value: 'floatUp' },
   { name: 'Rotate Scale', value: 'rotateScale' },
   { name: 'Letter Spacing', value: 'letterSpacing' },
   { name: 'Text Stroke', value: 'textStroke' },
-  { name: 'Rainbow Text', value: 'rainbowText' },
-  { name: 'Glow Pulse', value: 'glowPulse' },
+  // { name: 'Rainbow Text', value: 'rainbowText' },
   { name: 'Wavy Text', value: 'wavyText' },
   { name: 'Perspective Flip', value: 'perspectiveFlip' },
   { name: 'Bounce Letters', value: 'bounceLetters' },
@@ -317,14 +343,12 @@ const animations = [
   { name: 'Glitch Text', value: 'glitchText' },
   { name: 'Fractalize', value: 'fractalize' },
   { name: 'Liquid Metal', value: 'liquidMetal' },
-  { name: 'Plasma Wave', value: 'plasmaWave' },
   { name: 'Quantum Tunnel', value: 'quantumTunnel' },
-  { name: 'Chromatic Aberration', value: 'chromaticAberration' },
   { name: 'Dimensional Rift', value: 'dimensionalRift' },
   { name: 'Time Dilation', value: 'timeDilation' },
   { name: 'Quantum Entanglement', value: 'quantumEntanglement' },
   { name: 'Reality Glitch', value: 'realityGlitch' },
-  { name: 'Energy Flux', value: 'energyFlux' },
+  // { name: 'Energy Flux', value: 'energyFlux' },
   { name: 'Gravitational Lens', value: 'gravitationalLens' },
   { name: 'Particle Acceleration', value: 'particleAcceleration' },
   { name: 'Wormhole Traversal', value: 'wormholeTraversal' },
@@ -332,7 +356,6 @@ const animations = [
   { name: 'Holographic Projection', value: 'holographicProjection' },
   { name: 'Tesseract Unfolding', value: 'tesseractUnfolding' },
   { name: 'Feather', value: 'feather' },
-  { name: 'Slide Up', value: 'slideUp' },
   { name: 'Twist', value: 'twist' },
   { name: 'Karaoke Pop', value: 'karaokePop' },
   { name: 'Border Pop', value: 'borderPop' },
@@ -345,7 +368,8 @@ const animations = [
   { name: 'Word Frame', value: 'wordFrame' },
   { name: 'Frame Pop', value: 'framePop' },
   { name: 'Top Arch', value: 'topArch' },
-  { name: 'Scream', value: 'scream' },
+  { name: 'Scream', value: 'scream' },  
+  { name: 'Hormozi Viral', value: 'hormoziViral' },
   { name: 'Gushing', value: 'gushing' },
   { name: 'Fold', value: 'fold' },
   { name: 'Converge', value: 'converge' },
@@ -383,7 +407,7 @@ const animations = [
   { name: 'Shake', value: 'shake' },
   { name: 'Quick Erase', value: 'quickErase' },
   { name: 'Flicker', value: 'flicker' },
-  { name: 'Retro B&W', value: 'retroBW' },
+  // { name: 'Retro B&W', value: 'retroBW' },
   { name: 'VHS', value: 'vhs' },
   { name: 'Jump', value: 'jump' },
   { name: 'Wave', value: 'wave' },
@@ -391,16 +415,20 @@ const animations = [
   { name: 'Super Wave', value: 'superWave' },
   { name: 'Enlarge', value: 'enlarge' },
   { name: 'Wobble Projector', value: 'wobbleProjector' },
-  { name: 'Page Turn', value: 'page-turn' },
+  { name: 'Page Turn', value: 'pageTurn' },
   { name: 'Scroll', value: 'scroll' },
   { name: 'Beat', value: 'beat' },
   { name: 'Flare', value: 'flare' },
-  { name: 'Pixel Bounce', value: 'pixel-bounce' },
-  { name: 'backgroundMove', value: 'backgroundMove' },
   { name: 'Gush', value: 'gush' },
   { name: 'Press', value: 'press' },
   { name: 'Tremble', value: 'tremble' },
+  // { name: 'Split Color', value: 'splitColor' },
+  // { name: 'Liquid Fill', value: 'liquidFill' },
+  { name: 'Text Shadow Pop', value: 'textShadowPop' },
+  // { name: 'Chromatic Aberration', value: 'chromaticAberration' },
+  // { name: 'Pixelate', value: 'pixelate' },
   { name: 'Wiper', value: 'wiper' },
+  { name: 'Iman Ads', value: 'imanAds' },
 ];
 const textCaseOptions = [
   { name: 'As-is', value: 'none' },
@@ -408,6 +436,96 @@ const textCaseOptions = [
   { name: 'Lowercase', value: 'lowercase' },
 ];
 
+
+const ImanAdsText = ({ style }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isResetting, setIsResetting] = useState(false);
+  const words = ['Sample ', 'Subtitle ', 'Text'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        if (prevIndex === words.length - 1) {
+          setIsResetting(true);
+          setTimeout(() => {
+            setActiveIndex(0);
+            setIsResetting(false);
+          }, 1000);
+          return prevIndex;
+        }
+        return prevIndex + 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 animate-imanAds`} style={style}>
+      {isResetting ? (
+        <span>&nbsp;</span>
+      ) : (
+        words.map((word, index) => (
+          <span
+            key={index}
+            className={`iman-ads-word ${index <= activeIndex ? 'active' : ''}`}
+            style={{
+              fontWeight: index === activeIndex ? '100' : '900',
+              transition: 'font-weight 0.5s ease',
+            }}
+          >
+            {word} &nbsp;
+          </span>
+        ))
+      )}
+    </p>
+  );
+};
+const HormoziViralText = ({ style }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isResetting, setIsResetting] = useState(false);
+  const words = ['Sample ', 'Subtitle ', 'Text'];
+  const colors = ['green', 'red', 'blue'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        if (prevIndex === words.length - 1) {
+          setIsResetting(true);
+          setTimeout(() => {
+            setActiveIndex(0);
+            setIsResetting(false);
+          }, 1000); // Wait for 1 second before resetting
+          return prevIndex;
+        }
+        return prevIndex + 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 animate-hormoziViral`} style={style}>
+      {isResetting ? (
+        <span>&nbsp;</span>
+      ) : (
+        words.map((word, index) => (
+          <span
+            key={index}
+            className={`hormozi-viral-word ${index <= activeIndex ? 'active' : ''}`}
+            style={{
+              color: index === activeIndex ? colors[index] : 'white',
+              transition: 'color 0.5s ease',
+            }}
+          >
+            {word } &nbsp;
+          </span>
+        ))
+      )}
+    </p>
+  );
+};
 export default function SubtitleStyling({
   videoData,
   subtitles,
@@ -469,17 +587,17 @@ export default function SubtitleStyling({
   const textColorPickerRef = useRef(null);
   const bgColorPickerRef = useRef(null);
   const outlineColorPickerRef = useRef(null);
-  useEffect(() => {
-    let wordInterval;
-    if (style.animation === 'backgroundMove') {
-      wordInterval = setInterval(() => {
-        setCurrentWordIndex((prevIndex) => (prevIndex + 1) % words.length);
-      }, 2000); // Change word every 2 seconds
-    }
-    return () => {
-      clearInterval(wordInterval);
-    };
-  }, [style.animation, words.length]);
+  // useEffect(() => {
+  //   let wordInterval;
+  //   if (style.animation === 'backgroundMove') {
+  //     wordInterval = setInterval(() => {
+  //       setCurrentWordIndex((prevIndex) => (prevIndex + 1) % words.length);
+  //     }, 2000); // Change word every 2 seconds
+  //   }
+  //   return () => {
+  //     clearInterval(wordInterval);
+  //   };
+  // }, [style.animation, words.length]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -557,6 +675,7 @@ export default function SubtitleStyling({
     'Times New Roman',
     'Courier',
     'Verdana',
+    'Montserrat',
     'Georgia',
     'Palatino',
     'Garamond',
@@ -1200,7 +1319,27 @@ export default function SubtitleStyling({
                     </span>
                   ))}
                 </span>
-              ) : style.animation === 'backgroundMove' ? (
+              )
+              : style.animation === 'hormoziViral' ? (
+                <HormoziViralText
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    ...(style.textOutline === 'outline'
+                      ? {
+                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                        }
+                      : {}),
+                  }}
+                />
+              )
+              : style.animation === 'backgroundMove' ? (
                 <p
                   className="p-4 relative"
                   style={{
@@ -1233,30 +1372,48 @@ export default function SubtitleStyling({
                     </span>
                   ))}
                 </p>
+              ) : style.animation === 'imanAds' ? (
+                <ImanAdsText
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    ...(style.textOutline === 'outline'
+                      ? {
+                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                        }
+                      : {}),
+                  }}
+                />
               ) : (
-<p
-  className={`p-4 ${getAnimationClass(style.animation)}`}
-  style={{
-    fontFamily: style.fontFamily,
-    fontSize: `${style.fontSize}px`,
-    color: style.color,
-    backgroundColor: style.backgroundColor,
-    textAlign: style.textAlign,
-    textShadow: style.textShadow,
-    maxWidth: '80%',
-    textTransform: style.textTransform,
-    transform: style.randomRotation
-      ? `rotate(${Math.sin(Date.now() * 0.001) * 5}deg)`
-      : 'none',
-    transition: 'all 0.3s ease-in-out',
-    ...(style.textOutline === 'outline'
-      ? {
-          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-        }
-      : {}),
-  }}
->
+                <p
+                  className={`p-4 ${getAnimationClass(style.animation)}`}
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    color: style.color,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    transform: style.randomRotation
+                      ? `rotate(${Math.sin(Date.now() * 0.001) * 5}deg)`
+                      : 'none',
+                    transition: 'all 0.3s ease-in-out',
+                    ...(style.textOutline === 'outline'
+                      ? {
+                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                        }
+                      : {}),
+                  }}
+                >
                   {style.animation !== 'superWave' &&
                     style.animation !== 'converge' &&
                     style.animation !== 'typewriter' && (
@@ -1276,7 +1433,6 @@ export default function SubtitleStyling({
                       ))}
                     </div>
                   )}{' '}
-       
                   {style.animation === 'typewriter' && (
                     <div className="random-typewriter">
                       {'Typewriter'.split('').map((char, index) => (
@@ -1320,10 +1476,12 @@ export default function SubtitleStyling({
 function getAnimationClass(animation) {
   switch (animation) {
 
-    case 'backgroundMove':
-      return 'backgroundMove';
+    // case 'backgroundMove':
+    //   return 'backgroundMove';
     case 'beat':
       return 'beat';
+      case 'changingColors':
+        return 'changingColors';
     case 'blackHole':
       return 'animate-blackHole';
     case 'blowAway':
@@ -1366,6 +1524,8 @@ function getAnimationClass(animation) {
       return 'disband-left';
     case 'dissolve':
       return 'dissolve';
+      case 'hormoziViral':
+        return 'animate-hormoziViral';
     case 'easeOutRight':
       return 'ease-out-right';
     case 'elasticTelescope':
@@ -1415,8 +1575,6 @@ function getAnimationClass(animation) {
       return 'animate-glitchSlice';
     case 'glitchText':
       return 'animate-glitchText';
-    case 'glowPulse':
-      return 'animate-glowPulse';
     case 'gravitationalLens':
       return 'animate-gravitationalLens';
     case 'gravitationalPull':
@@ -1444,8 +1602,8 @@ function getAnimationClass(animation) {
       return 'animate-letterSpacing';
     case 'lineByLine':
       return 'line-by-line';
-    case 'liquidFill':
-      return 'animate-liquidFill';
+    // case 'liquidFill':
+    //   return 'animate-liquidFill';
     case 'liquidMetal':
       return 'animate-liquidMetal';
     case 'magicSpell':
@@ -1455,10 +1613,10 @@ function getAnimationClass(animation) {
     case 'morphText':
       return 'animate-morphText';
 
-    case 'neonPulse':
-      return 'animate-neonPulse';
-    case 'neuralNetwork':
-      return 'animate-neuralNetwork';
+    // case 'neonPulse':
+    //   return 'animate-neonPulse';
+    // case 'neuralNetwork':
+    //   return 'animate-neuralNetwork';
 
 
       case 'pop':
@@ -1489,18 +1647,14 @@ function getAnimationClass(animation) {
             
     case 'origami':
       return 'animate-origami';
-    case 'page-turn':
-      return 'page-turn';
+    case 'pageTurn':
+      return 'pageTurn';
     case 'particleAcceleration':
       return 'animate-particleAcceleration';
     case 'perspectiveFlip':
       return 'animate-perspectiveFlip';
-    case 'pixel-bounce':
-      return 'pixel-bounce';
     case 'pixelate':
       return 'animate-pixelate';
-    case 'plasmaWave':
-      return 'animate-plasmaWave';
     case 'press':
       return 'press';
     case 'quantumEntanglement':
@@ -1611,6 +1765,8 @@ function getAnimationClass(animation) {
       return 'animate-wormholeTraversal';
     case 'zoomIn':
       return 'animate-zoomIn';
+    case 'imanAds':
+      return 'animate-imanAds';
     default:
       return '';
   }
