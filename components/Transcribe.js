@@ -478,7 +478,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
 
       {transcriptionMethod === 'upload' ? (
         <div className="rounded-lg overflow-hidden">
-          <div className="p-6">
+          <div className="px-6">
             <h3 className="text-xl font-semibold text-white mb-4">Upload SRT File</h3>
             <SrtDropzone onDrop={handleSrtDrop} />
             {srtFile && (
@@ -490,17 +490,17 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         </div>
       ) : transcriptionMethod === 'create' ? (
         <div className="rounded-lg overflow-hidden">
-          <div className="p-6">
-            <h3 className="text-xl font-semibold text-white mb-4">Create Transcript</h3>
+          <div className="px-6">
+            <h3 className="text-xl font-semibold text-white mb-2">Create Transcript</h3>
             {/* The editor is already handled below in the Edit Subtitles section */}
             {/* No additional UI needed here */}
             {/* Optionally, you can add instructions or placeholders */}
-            <p className="text-sm text-gray-400 mb-4">Start adding your subtitles below.</p>
+            <p className="text-sm text-gray-400 ">Start adding your subtitles below.</p>
           </div>
         </div>
       ) : (
         <div className=" rounded-lg overflow-hidden">
-          <div className="p-6">
+          <div className="px-6">
             <h3 className="text-xl font-semibold text-white mb-4">Transcribe Video</h3>
             <div className="mb-6">
               {videoType === 'split' && (
@@ -631,7 +631,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             </div>
             <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
               {parsedSubtitles.map((subtitle, index) => (
-                <div key={index} className="bg-gray-800 p-4 rounded-md shadow-sm">
+                <div key={index} className="bg-gray-800 px-4 py-0.5 rounded-md shadow-sm">
                   {showTiming && (
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
                       <span className="text-lg font-medium mb-2 sm:mb-0">#{index + 1}</span>
