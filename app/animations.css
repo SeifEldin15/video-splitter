@@ -1700,63 +1700,124 @@
   }
 }
 
+.animate-imanAds {
+  display: inline-block;  animation: weakGlitch 2.5s infinite;
+
+}
+
+.animate-imanAds .iman-ads-word {
+  display: inline-block;
+  visibility: hidden;
+  animation: imanAds 3s forwards; /* Reduced total duration from 5s to 3s */
+  transition: transform 0.3s ease; /* Reduced transition time */
+}
+
+/* Delay for each word */
+.animate-imanAds .iman-ads-word:nth-child(1) {
+  animation-delay: 0s;
+  font-weight: normal !important;
+}
+
+.animate-imanAds .iman-ads-word:nth-child(2) {
+  animation-delay: 0.9s; /* Adjusted delay */
+  font-weight: normal;
+}
+
+.animate-imanAds .iman-ads-word:nth-child(3) {
+  animation-delay: 1.8s; /* Adjusted delay */
+  font-weight: bold !important;
+}
+
+
+
+/* Adding another set of words */
+.animate-imanAds .new-ads-word {
+  display: inline-block;
+  visibility: hidden;
+  animation: newWordsAnimation 3s forwards; /* Reduced duration from 5s to 3s */
+  transition: transform 0.3s ease; /* Reduced transition time */
+}
+
+/* Delay for new words */
+.animate-imanAds .new-ads-word:nth-child(1) {
+  animation-delay: 2.7s; /* Adjusted delay */
+}
+
+.animate-imanAds .new-ads-word:nth-child(2) {
+  animation-delay: 3s; /* Adjusted delay */
+}
+
+@keyframes newWordsAnimation {
+  0% {
+    visibility: hidden;
+  }
+  20% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+  100% {
+    visibility: visible;
+  }
+}
 
 @keyframes imanAds {
-  0%, 20% {
-    font-weight: 100;
+  0% {
+    visibility: hidden;
+    font-weight: normal;
   }
-  30%, 50% {
-    font-weight: 900;
-            
+  20% {
+    visibility: visible;
+    font-weight: bold;
   }
-  70%, 100% {
-    font-weight: 100;
+  50% {
+    visibility: visible;
+    font-weight: normal;
+  }
+  90% {
+    font-weight: normal;
+  }
+  100% {
+    visibility: hidden;
+    font-weight: normal;
   }
 }
 
-.animate-imanAds {
-  animation: imanAds 2s cubic-bezier(0.5, 0, 0.5, 1) infinite; /* Smoother transition */
+/* Ensure third word stays normal after animation */
+.animate-imanAds .iman-ads-word:nth-child(3).active {
+  font-weight: bold !important;
 }
-
-.iman-ads-word {
-  display: inline-block;
-  transition: opacity 0.5s ease, transform 0.5s ease;
-  text-shadow: 
-  0 0 5px rgba(255, 255, 255, 0.9), /* Weak white glow */
-  0 0 10px rgba(255, 255, 255, 0.3); /* Slightly stronger glow */
-}
-
-.iman-ads-word.active {
-  opacity: 1;
-}
-
-
 
 @keyframes hormoziViralWord {
-  0%, 10% { opacity: 0; }
-  20%, 100% { opacity: 1;  }
+  0%, 5% { opacity: 0; } /* Reduced from 10% to 5% */
+  10%, 100% { opacity: 1; } /* Reduced from 20% to 10% */
 }
-@keyframes glitchHormozi {
+
+@keyframes weakGlitch {
   0% {
     transform: translate(0);
   }
   20% {
-    transform: translate(-2px, 2px);
+    transform: translate(-1px, 1px); /* Reduced from 2px to 1px */
   }
   40% {
-    transform: translate(-2px, -2px);
+    transform: translate(-1px, -1px);
   }
   60% {
-    transform: translate(2px, 2px);
+    transform: translate(1px, 1px);
   }
   80% {
-    transform: translate(2px, -2px);
+    transform: translate(1px, -1px);
   }
   100% {
     transform: translate(0);
   }
 }
+.animate-weakGlitch{
+  animation: weakGlitch 2.5s infinite;
 
+}
 
 .animate-hormoziViral .hormozi-viral-word {
   display: inline-block;
@@ -1766,32 +1827,87 @@
 .animate-hormoziViral {
   display: inline-block;
   opacity: 0;
-  animation: hormoziViralWord 3.5s forwards, glitchHormozi 2.5s infinite;
+  animation: hormoziViralWord 3.5s forwards, weakGlitch 2.5s infinite;
 }
 .animate-hormoziViral .hormozi-viral-word:nth-child(1) {
   color: green;
   animation-delay: 0s;
-  transform: scale(1.2);
+  /* transform: scale(1.2); */
   transition: color 0.5s ease, transform 0.5s ease;
 }
 
 .animate-hormoziViral .hormozi-viral-word:nth-child(2) {
   color: red;
   animation-delay: 1s;
-  transform: scale(1.2);
+  /* transform: scale(1.2); */
   transition: color 0.5s ease, transform 0.5s ease;
 }
 
 .animate-hormoziViral .hormozi-viral-word:nth-child(3) {
   color: blue;
   animation-delay: 2s;
-  transform: scale(1.2);
+  /* transform: scale(1.2); */
   transition: color 0.5s ease, transform 0.5s ease;
 }
 
 .animate-hormoziViral .hormozi-viral-word.active {
   color: white;
-  transform: scale(1);
+  /* transform: scale(1); */
+}
+
+@keyframes fadeOpacity {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-fade-opacity {
+  animation: fadeOpacity 1s ease-in-out infinite;
+}
+
+@keyframes girlbossWord {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-girlboss {
+  display: inline-block; animation: weakGlitch 2.5s infinite;
+}
+
+.animate-girlboss .girlboss-word {
+  display: inline-block;
+  opacity: 0;
+  animation: girlbossWord 2s forwards  ;
+  color: rgb(255, 255, 255); /* Default pink color */
+  transition: color 0.5s ease, transform 0.5s ease;
+}
+
+/* Delay for each word */
+.animate-girlboss .girlboss-word:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.animate-girlboss .girlboss-word:nth-child(2) {
+  animation-delay: 1s;
+}
+
+.animate-girlboss .girlboss-word:nth-child(3) {
+  animation-delay: 2s;  color: rgb(255, 143, 236); /* Default pink color */
+
+}
+
+/* Only the last word turns white when active */
+.animate-girlboss .girlboss-word:nth-child(3).active {
+  color: rgb(255, 143, 236); /* Default pink color */
 }
 
 @keyframes liquidFill {
