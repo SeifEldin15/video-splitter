@@ -1,13 +1,55 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { AbsoluteFill, Video, useVideoConfig, useCurrentFrame, interpolate } from 'remotion';
+
+const COLORS = ['green', 'red', 'yellow', 'white']; // Extend as needed
+const GirlBossTextCOLORS = ['pink', 'white']; // Extend as needed
+
+const HormoziViralText = ({ style, subtitles = [], groupColor = 'white' }) => {
+  return (
+    <div className={`p-4 flex flex-col`} style={style}>
+      {subtitles.map((subtitle, index) => (
+        <p
+          key={index}
+          className=""
+          style={{
+            color: groupColor, // Apply group color directly
+            transition: 'color 0.5s ease',
+            margin: '5px 0',
+          }}
+        >
+          {subtitle.text}
+        </p> 
+      ))}
+    </div>
+  );
+};
+const GirlBossText = ({ style, subtitles = [], groupColor = 'white' }) => {
+  return (
+    <div className={`p-4 flex flex-col`} style={style}>
+      {subtitles.map((subtitle, index) => (
+        <p
+          key={index}
+          className=""
+          style={{
+            color: groupColor, // Apply group color directly
+            transition: 'color 0.5s ease',
+            margin: '5px 0',
+          }}
+        >
+          {subtitle.text}
+        </p> 
+      ))}
+    </div>
+  );
+};
+
 export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], subtitleStyle, speed = 1 }) => {
   const { width, height, fps } = useVideoConfig();
   const frame = useCurrentFrame();
   const adjustedFrame = frame * speed;
   const getCyclicValue = (frame, duration) => (frame % duration) / duration;
 
-  console.log(`Frame: ${adjustedFrame}, FPS: ${fps}`);
-  const timeInSeconds = adjustedFrame / 30; // Adjusted for speed
+  const timeInSeconds = adjustedFrame / 30;
 
   // Identify the primary video
   const primaryVideo = videoData.videos.find(video => video.isPrimary) || videoData.videos[0];
@@ -101,11 +143,95 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
     );
   };
 
-  const currentSubtitle = subtitles.find(
-    (subtitle) => timeInSeconds >= subtitle.start && timeInSeconds <= subtitle.end
-  );
+  // Group subtitles by end time to form sentences
+  const groupedSubtitles = [];
+  let currentGroup = [];
+
+  subtitles.forEach((sub) => {
+    if (currentGroup.length === 0) {
+      currentGroup.push(sub);
+    } else {
+      if (sub.end !== currentGroup[0].end) {
+        groupedSubtitles.push([...currentGroup]);
+        currentGroup = [sub];
+      } else {
+        currentGroup.push(sub);
+      }
+    }
+  });
+
+  if (currentGroup.length > 0) {
+    groupedSubtitles.push([...currentGroup]);
+  }
+
+  // Assign index to each group for color mapping
+  const colorArray = subtitleStyle.animation === 'Girlboss' ? GirlBossTextCOLORS : COLORS;
+
+  const extendedGroupedSubtitles = groupedSubtitles.map((group, index) => ({
+    group,
+    color: colorArray[index % colorArray.length],
+  }));
+
+  // Find the current group based on time
+  const currentSubGroupObj =
+    extendedGroupedSubtitles.find((groupObj) => {
+      const subtitle = groupObj.group[0];
+      return timeInSeconds >= subtitle.start && timeInSeconds <= subtitle.end;
+    }) || { group: [], color: 'white' };
+
   const animationStyles = `
   /* Page Turn Animation */
+
+
+    // @keyframes hormoziViralWord {
+    //   0% { opacity: 1; transform: translateY(20px); }
+    //   100% { opacity: 1; transform: translateY(0); }
+    // }
+
+    // @keyframes weakGlitch {
+    //   0% { transform: translate(0) }
+    //   20% { transform: translate(-2px, 2px) }
+    //   40% { transform: translate(-2px, -2px) }
+    //   60% { transform: translate(2px, 2px) }
+    //   80% { transform: translate(2px, -2px) }
+    //   100% { transform: translate(0) }
+    // }
+
+    // .animate-hormoziViral .hormozi-viral-word {
+    //   display: inline-block;
+    //   opacity: 1;
+    //   animation: hormoziViralWord 3.5s forwards;
+    // }
+
+    // .animate-hormoziViral {
+    //   display: inline-block;
+    //   opacity: 1;
+    //   animation: hormoziViralWord 3.5s forwards, weakGlitch 2.5s infinite;
+    // }
+
+    // .animate-hormoziViral .hormozi-viral-word:nth-child(1) {
+    //   color: green;
+    //   animation-delay: 0s;
+    //   transition: color 0.5s ease, transform 0.5s ease;
+    // }
+
+    // .animate-hormoziViral .hormozi-viral-word:nth-child(2) {
+    //   color: red;
+    //   animation-delay: 1s;
+    //   transition: color 0.5s ease, transform 0.5s ease;
+    // }
+
+    // .animate-hormoziViral .hormozi-viral-word:nth-child(3) {
+    //   color: blue;
+    //   animation-delay: 2s;
+    //   transition: color 0.5s ease, transform 0.5s ease;
+    // }
+
+    // .animate-hormoziViral .hormozi-viral-word.active {
+    //   color: white;
+    // }
+
+
   @keyframes page-turn {
     0% {
       transform: rotateY(0);
@@ -171,7 +297,18 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
 `;
   const getAnimationStyle = () => {
     switch (subtitleStyle.animation) {
- 
+      case 'hormoziViral':
+        return {
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+        };
+          case 'Girlboss':
+            return {
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+            };
   
       case 'quickErase':
         return { animation: 'quickErase 0.5s ease forwards infinite' };
@@ -779,7 +916,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
   </svg>
     
       {videoData.videos.map(renderVideo)}
-      {currentSubtitle && (
+      {currentSubGroupObj.group.length > 0 && (
         <div
           style={{
             position: 'absolute',
@@ -788,24 +925,57 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
             right: 0,
             textAlign: subtitleStyle.textAlign || 'center',
             padding: '10px',
+            // Removed color from here to prevent override
             ...subtitleStyle,
             ...getAnimationStyle(),
           }}
-        >
-          <p
-            style={{
-              display: 'inline-block',
-              margin: 0,
-              padding: '0.2em 0.5em',
-              color: subtitleStyle.color || 'white',
-              fontSize: `${subtitleStyle.fontSize}px` || '24px',
-              fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-              textShadow: subtitleStyle.textShadow || 'none',
-              transition: 'none', // Remove transition for frame-perfect control
-            }}
-          >
-            {currentSubtitle.text}
-          </p>
+        > 
+          {subtitleStyle.animation === 'hormoziViral' ? (
+            <HormoziViralText
+              style={{
+                // Removed color from here
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+              subtitles={currentSubGroupObj.group} // Pass the group of subtitles
+              groupColor={currentSubGroupObj.color} // Pass the assigned color
+            />
+          ) : 
+
+          subtitleStyle.animation === 'Girlboss' ? (
+            <GirlBossText
+              style={{
+                // Removed color from here
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+              subtitles={currentSubGroupObj.group} // Pass the group of subtitles
+              groupColor={currentSubGroupObj.color} // Pass the assigned color
+            />
+          ) : 
+          
+          
+          (
+            currentSubGroupObj.group.map((subtitle, index) => (
+              <p
+                key={index}
+                style={{
+                  display: 'inline-block',
+                  margin: 0,
+                  padding: '0.2em 0.5em',
+                  color: subtitleStyle.color || 'white',
+                  fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                  fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                  textShadow: subtitleStyle.textShadow || 'none',
+                  transition: 'none',
+                }}
+              >
+                {subtitle.text}
+              </p>
+            ))
+          )}
         </div>
       )}
     </AbsoluteFill>

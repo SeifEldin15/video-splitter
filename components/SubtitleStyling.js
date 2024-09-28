@@ -37,6 +37,158 @@ const animationPresets = [
 ];
 const presets = [
   {
+      name: 'Hormozi Viral',
+      displayName: 'Hormozi Viral',
+      style: {
+        fontWeight: 1000,
+        animation: 'hormoziViral',
+        fontFamily: 'tedgs',
+        // backgroundColor: 'rgba(0, 0, 0, 0)',
+        fontSize: '24',
+        textAlign: 'center',
+        fontStyle: 'italic',
+        lineHeight: '1em',
+        textShadow: '5px 5px 10px rgb(0, 0, 0)',
+        // WebkitTextStroke: '1px rgb(255, 255, 255)',
+        letterSpacing: '0em',
+      },
+    },  
+    {
+      name: 'iman Ads',
+      displayName: 'Iman Ads',
+      style: {
+        fontWeight: 100,
+        fontFamily: 'Montserrat, sans-serif',
+        backgroundColor: 'rgba(0, 0, 0, 0)',
+        fontSize: '24',
+        animation: 'imanAds',
+        color: '#F8E71C',
+        WebkitFontSmoothing: 'antialiased',
+        textAlign: 'center',
+        fontStyle: 'normal', 
+        lineHeight: '1em',
+        textShadow: `
+        0 0 5px rgba(248, 231, 28, 0.9),  /* Weak yellow glow */
+        0 0 10px rgba(248, 231, 28, 0.3)  /* Slightly stronger yellow glow */
+      `,
+        textOutlineWidth: 0,
+        letterSpacing: '0em',
+        },
+    }, 
+    {
+      name: 'Gentlemen',
+      displayName: 'Gentlemen',
+      style: {
+        fontWeight: 200,
+        fontFamily: 'sans-serif',
+        backgroundColor: 'rgba(0, 0, 0, 0)',
+        fontSize: '24',
+        animation: 'weakGlitch',
+        color: 'rgb(255, 255, 255)',
+        WebkitFontSmoothing: 'antialiased',
+        textAlign: 'center',
+        fontStyle: 'normal',
+        lineHeight: '1em',
+        textShadow: `
+          0 0 5px rgba(255, 255, 255, 0.9),  /* Weak white glow */
+          0 0 10px rgba(255, 255, 255, 0.3)  /* Slightly stronger glow */
+        `,
+        WebkitTextStroke: '1px rgb(255, 255, 255)',
+        letterSpacing: '0em',
+      },
+    },
+    {
+      name: 'Girl Boss',
+      displayName: 'Girl Boss',
+      style: {
+        fontWeight: 1000,
+        animation: 'Girlboss',
+        fontFamily: 'MyFont',
+        backgroundColor: 'rgba(0, 0, 0, 0)',
+        color: 'rgb(255, 143, 236)',
+        fontSize: '24',
+        textAlign: 'center',
+        fontStyle: 'italic',
+        textShadow: `
+        0 0 3px rgba(255, 143, 236, 0.9),  /* Weak white glow */
+        0 0 7px rgba(255, 143, 236, 0.3)  /* Slightly stronger glow */
+      `,
+        lineHeight: '1em',
+        WebkitTextStroke: '0px rgb(255, 255, 255)',
+        letterSpacing: '0em',
+      },
+    },
+    {
+      name: 'Neon Glow',
+      displayName: 'Neon Glow',
+      style: {
+        fontSize: '24',
+        fontWeight: 1000,
+        fontFamily: 'MyFont',
+        color: 'white',
+        backgroundColor: 'rgba(0, 0, 0, 0)',
+        animation: 'weakGlitch',
+        textTransform: 'uppercase',
+        textAlign: 'center',
+        verticalPosition: 50,
+        textShadow: `
+          0 0 5px rgba(255, 255, 255, 0.9),  /* Weak white glow */
+          0 0 10px rgba(255, 255, 255, 0.3)  /* Slightly stronger glow */
+        `,
+        textOutline: 'outline',
+        textOutlineColor: '#000000',
+        textOutlineWidth: 0,
+      },
+    },  
+    {
+      name: 'Warning',
+      displayName: 'Warning',
+      style: {
+        fontSize: '24',
+        fontWeight: 1000,
+        animation: 'weakGlitch',
+        fontFamily: 'MyFont',
+        color: '#F8E71C',
+        backgroundColor: 'rgba(0, 0, 0, 0)',
+        textTransform: 'uppercase',
+        textAlign: 'center',
+        verticalPosition: 50,
+        textShadow: `
+        0 0 5px rgba(248, 231, 28, 0.9),  /* Weak yellow glow */
+        0 0 10px rgba(248, 231, 28, 0.3)  /* Slightly stronger yellow glow */
+      `,
+        textOutline: 'outline',
+        textOutlineColor: '#000000',
+        textOutlineWidth: 0,
+      },
+    },  
+    {
+      name: 'TrendingAli',
+      displayName: 'Trending Ali',
+      style: {
+        fontWeight: 100,
+        fontFamily: 'Montserrat, sans-serif',
+        backgroundColor: 'rgba(231, 229, 231, 1)',
+        width: '200px',
+        fontSize: '24',
+        animation: 'TrendingAli',
+        padding: '44px',
+        borderRadius: '25px',
+        color: 'black',
+        justifyContent: 'center',
+        WebkitFontSmoothing: 'antialiased',
+        textAlign: 'center',
+        fontStyle: 'normal', 
+        lineHeight: '1em',
+        textShadow: `
+        0 0 5px rgba(255, 255, 255, 0.9),  /* Weak yellow glow */
+        0 0 10px rgba(255, 255, 255, 0.3)  /* Slightly stronger yellow glow */
+      `,
+        textOutlineWidth: 0,
+        letterSpacing: '0em',
+        },
+    }, 
+    { 
     name: 'The Quick 1',
     displayName: 'The Quick',
     style: {
@@ -253,158 +405,7 @@ const presets = [
     },
   },
 
-  {
-    name: 'Hormozi Viral',
-    displayName: 'Hormozi Viral',
-    style: {
-      fontWeight: 1000,
-      animation: 'hormoziViral',
-      fontFamily: 'tedgs',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '24',
-      textAlign: 'center',
-      fontStyle: 'italic',
-      lineHeight: '1em',
-      textShadow: '5px 5px 10px rgb(0, 0, 0)',
-      WebkitTextStroke: '1px rgb(255, 255, 255)',
-      letterSpacing: '0em',
-    },
-  },  
-  {
-    name: 'iman Ads',
-    displayName: 'Iman Ads',
-    style: {
-      fontWeight: 100,
-      fontFamily: 'Montserrat, sans-serif',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '24',
-      animation: 'imanAds',
-      color: '#F8E71C',
-      WebkitFontSmoothing: 'antialiased',
-      textAlign: 'center',
-      fontStyle: 'normal', 
-      lineHeight: '1em',
-      textShadow: `
-      0 0 5px rgba(248, 231, 28, 0.9),  /* Weak yellow glow */
-      0 0 10px rgba(248, 231, 28, 0.3)  /* Slightly stronger yellow glow */
-    `,
-      textOutlineWidth: 0,
-      letterSpacing: '0em',
-      },
-  }, 
-  {
-    name: 'Gentlemen',
-    displayName: 'Gentlemen',
-    style: {
-      fontWeight: 200,
-      fontFamily: 'sans-serif',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '24',
-      animation: 'weakGlitch',
-      color: 'rgb(255, 255, 255)',
-      WebkitFontSmoothing: 'antialiased',
-      textAlign: 'center',
-      fontStyle: 'normal',
-      lineHeight: '1em',
-      textShadow: `
-        0 0 5px rgba(255, 255, 255, 0.9),  /* Weak white glow */
-        0 0 10px rgba(255, 255, 255, 0.3)  /* Slightly stronger glow */
-      `,
-      WebkitTextStroke: '1px rgb(255, 255, 255)',
-      letterSpacing: '0em',
-    },
-  },
-  {
-    name: 'Girl Boss',
-    displayName: 'Girl Boss',
-    style: {
-      fontWeight: 1000,
-      animation: 'Girlboss',
-      fontFamily: 'MyFont',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      color: 'rgb(255, 143, 236)',
-      fontSize: '24',
-      textAlign: 'center',
-      fontStyle: 'italic',
-      textShadow: `
-      0 0 3px rgba(255, 143, 236, 0.9),  /* Weak white glow */
-      0 0 7px rgba(255, 143, 236, 0.3)  /* Slightly stronger glow */
-    `,
-      lineHeight: '1em',
-      WebkitTextStroke: '1px rgb(255, 255, 255)',
-      letterSpacing: '0em',
-    },
-  },
-  {
-    name: 'Neon Glow',
-    displayName: 'Neon Glow',
-    style: {
-      fontSize: '24',
-      fontWeight: 1000,
-      fontFamily: 'MyFont',
-      color: 'white',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      animation: 'weakGlitch',
-      textTransform: 'uppercase',
-      textAlign: 'center',
-      verticalPosition: 50,
-      textShadow: `
-        0 0 5px rgba(255, 255, 255, 0.9),  /* Weak white glow */
-        0 0 10px rgba(255, 255, 255, 0.3)  /* Slightly stronger glow */
-      `,
-      textOutline: 'outline',
-      textOutlineColor: '#000000',
-      textOutlineWidth: 0,
-    },
-  },  
-  {
-    name: 'Warning',
-    displayName: 'Warning',
-    style: {
-      fontSize: '24',
-      fontWeight: 1000,
-      animation: 'weakGlitch',
-      fontFamily: 'MyFont',
-      color: '#F8E71C',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      textTransform: 'uppercase',
-      textAlign: 'center',
-      verticalPosition: 50,
-      textShadow: `
-      0 0 5px rgba(248, 231, 28, 0.9),  /* Weak yellow glow */
-      0 0 10px rgba(248, 231, 28, 0.3)  /* Slightly stronger yellow glow */
-    `,
-      textOutline: 'outline',
-      textOutlineColor: '#000000',
-      textOutlineWidth: 0,
-    },
-  },  
-  {
-    name: 'TrendingAli',
-    displayName: 'Trending Ali',
-    style: {
-      fontWeight: 100,
-      fontFamily: 'Montserrat, sans-serif',
-      backgroundColor: 'rgba(231, 229, 231, 1)',
-      width: '200px',
-      fontSize: '24',
-      animation: 'TrendingAli',
-      padding: '44px',
-      borderRadius: '25px',
-      color: 'black',
-      justifyContent: 'center',
-      WebkitFontSmoothing: 'antialiased',
-      textAlign: 'center',
-      fontStyle: 'normal', 
-      lineHeight: '1em',
-      textShadow: `
-      0 0 5px rgba(255, 255, 255, 0.9),  /* Weak yellow glow */
-      0 0 10px rgba(255, 255, 255, 0.3)  /* Slightly stronger yellow glow */
-    `,
-      textOutlineWidth: 0,
-      letterSpacing: '0em',
-      },
-  }, 
+
 ];
 
 
