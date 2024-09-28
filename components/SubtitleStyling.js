@@ -49,7 +49,7 @@ const presets = [
       textAlign: 'center',
       verticalPosition: 50,
       textShadow: '5px 5px 2px #000000',
-      animation: 'fadeIn',
+      animation: 'gush',
       textOutline: 'outline',
       textOutlineColor: '#000000',
       textOutlineWidth: 1.4,
@@ -83,6 +83,7 @@ const presets = [
       color: 'rgb(193, 43, 255)',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       textTransform: 'uppercase',
+      animation: 'beat',
       textAlign: 'center',
       lineHeight: '1.076em',
       textShadow: '5px 5px 10px #000000',
@@ -278,13 +279,129 @@ const presets = [
       backgroundColor: 'rgba(0, 0, 0, 0)',
       fontSize: '24',
       animation: 'imanAds',
-      color: 'rgba(60, 82, 96, 0.133)',
+      color: '#F8E71C',
       WebkitFontSmoothing: 'antialiased',
       textAlign: 'center',
       fontStyle: 'normal', 
       lineHeight: '1em',
-      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      textShadow: `
+      0 0 5px rgba(248, 231, 28, 0.9),  /* Weak yellow glow */
+      0 0 10px rgba(248, 231, 28, 0.3)  /* Slightly stronger yellow glow */
+    `,
+      textOutlineWidth: 0,
+      letterSpacing: '0em',
+      },
+  }, 
+  {
+    name: 'Gentlemen',
+    displayName: 'Gentlemen',
+    style: {
+      fontWeight: 200,
+      fontFamily: 'sans-serif',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      fontSize: '24',
+      animation: 'weakGlitch',
+      color: 'rgb(255, 255, 255)',
+      WebkitFontSmoothing: 'antialiased',
+      textAlign: 'center',
+      fontStyle: 'normal',
+      lineHeight: '1em',
+      textShadow: `
+        0 0 5px rgba(255, 255, 255, 0.9),  /* Weak white glow */
+        0 0 10px rgba(255, 255, 255, 0.3)  /* Slightly stronger glow */
+      `,
       WebkitTextStroke: '1px rgb(255, 255, 255)',
+      letterSpacing: '0em',
+    },
+  },
+  {
+    name: 'Girl Boss',
+    displayName: 'Girl Boss',
+    style: {
+      fontWeight: 1000,
+      animation: 'Girlboss',
+      fontFamily: 'MyFont',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      color: 'rgb(255, 143, 236)',
+      fontSize: '24',
+      textAlign: 'center',
+      fontStyle: 'italic',
+      textShadow: `
+      0 0 3px rgba(255, 143, 236, 0.9),  /* Weak white glow */
+      0 0 7px rgba(255, 143, 236, 0.3)  /* Slightly stronger glow */
+    `,
+      lineHeight: '1em',
+      WebkitTextStroke: '1px rgb(255, 255, 255)',
+      letterSpacing: '0em',
+    },
+  },
+  {
+    name: 'Neon Glow',
+    displayName: 'Neon Glow',
+    style: {
+      fontSize: '24',
+      fontWeight: 1000,
+      fontFamily: 'MyFont',
+      color: 'white',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      animation: 'weakGlitch',
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: `
+        0 0 5px rgba(255, 255, 255, 0.9),  /* Weak white glow */
+        0 0 10px rgba(255, 255, 255, 0.3)  /* Slightly stronger glow */
+      `,
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 0,
+    },
+  },  
+  {
+    name: 'Warning',
+    displayName: 'Warning',
+    style: {
+      fontSize: '24',
+      fontWeight: 1000,
+      animation: 'weakGlitch',
+      fontFamily: 'MyFont',
+      color: '#F8E71C',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: `
+      0 0 5px rgba(248, 231, 28, 0.9),  /* Weak yellow glow */
+      0 0 10px rgba(248, 231, 28, 0.3)  /* Slightly stronger yellow glow */
+    `,
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 0,
+    },
+  },  
+  {
+    name: 'TrendingAli',
+    displayName: 'Trending Ali',
+    style: {
+      fontWeight: 100,
+      fontFamily: 'Montserrat, sans-serif',
+      backgroundColor: 'rgba(231, 229, 231, 1)',
+      width: '200px',
+      fontSize: '24',
+      animation: 'TrendingAli',
+      padding: '44px',
+      borderRadius: '25px',
+      color: 'black',
+      justifyContent: 'center',
+      WebkitFontSmoothing: 'antialiased',
+      textAlign: 'center',
+      fontStyle: 'normal', 
+      lineHeight: '1em',
+      textShadow: `
+      0 0 5px rgba(255, 255, 255, 0.9),  /* Weak yellow glow */
+      0 0 10px rgba(255, 255, 255, 0.3)  /* Slightly stronger yellow glow */
+    `,
+      textOutlineWidth: 0,
       letterSpacing: '0em',
       },
   }, 
@@ -320,6 +437,8 @@ const animations = [
   { name: 'Dimensional Shift', value: 'dimensionalShift' },
   // { name: 'Kaleidoscope', value: 'kaleidoscope' },
   { name: 'Gravitational Pull', value: 'gravitationalPull' },
+  { name: 'Girlboss', value: 'Girlboss' },
+
   { name: 'Black Hole', value: 'blackHole' },
   { name: 'Magic Spell', value: 'magicSpell' },
   { name: 'Time Machine', value: 'timeMachine' },
@@ -407,6 +526,8 @@ const animations = [
   { name: 'Shake', value: 'shake' },
   { name: 'Quick Erase', value: 'quickErase' },
   { name: 'Flicker', value: 'flicker' },
+  { name: 'weakGlitch', value: 'weakGlitch' },
+
   // { name: 'Retro B&W', value: 'retroBW' },
   { name: 'VHS', value: 'vhs' },
   { name: 'Jump', value: 'jump' },
@@ -429,6 +550,7 @@ const animations = [
   // { name: 'Pixelate', value: 'pixelate' },
   { name: 'Wiper', value: 'wiper' },
   { name: 'Iman Ads', value: 'imanAds' },
+  { name: 'TrendingAli', value: 'TrendingAli' },
 ];
 const textCaseOptions = [
   { name: 'As-is', value: 'none' },
@@ -461,7 +583,7 @@ const ImanAdsText = ({ style }) => {
   }, []);
 
   return (
-    <p className={`p-4 animate-imanAds`} style={style}>
+    <p className={`p-4 animate-imanAds flex flex-col`} style={style}>
       {isResetting ? (
         <span>&nbsp;</span>
       ) : (
@@ -481,6 +603,55 @@ const ImanAdsText = ({ style }) => {
     </p>
   );
 };
+
+
+
+
+
+
+
+const TrendingAli = ({ style }) => {
+  const [displayText, setDisplayText] = useState('Sample');
+  const [textOpacity, setTextOpacity] = useState(0.5);
+
+  useEffect(() => {
+    const cycleText = () => {
+      if (displayText === 'Sample') {
+        setDisplayText('Subtitle');
+        setTimeout(() => {
+          setDisplayText('Subtitle Text');
+          setTextOpacity(0.5);
+          setTimeout(() => setTextOpacity(1), 650); // Half of 1300ms
+        }, 700);
+      } else {
+        setDisplayText('Sample');
+      }
+    };
+
+    const timer = setInterval(cycleText, 2000);
+    return () => clearInterval(timer);
+  }, [displayText]);
+
+  return (
+    <div className="flex items-center justify-center p-6 bg-gray-100" style={style}>
+      <p className="text-2xl text-black font-bold	">
+        {displayText.split(' ').map((word, index) => (
+          <span 
+            key={index} 
+            style={{
+              opacity: word === 'Text' ? textOpacity : 1,
+            }}
+          >
+            {word}{' '}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+};
+
+
+
 const HormoziViralText = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
@@ -506,7 +677,7 @@ const HormoziViralText = ({ style }) => {
   }, []);
 
   return (
-    <p className={`p-4 animate-hormoziViral`} style={style}>
+    <p className={`p-4 animate-hormoziViral flex flex-col`} style={style}>
       {isResetting ? (
         <span>&nbsp;</span>
       ) : (
@@ -526,6 +697,49 @@ const HormoziViralText = ({ style }) => {
     </p>
   );
 };
+
+const Girlboss = ({ style }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isResetting, setIsResetting] = useState(false);
+  const words = ['Sample', 'Subtitle', 'Text'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        if (prevIndex === words.length - 1) {
+          setIsResetting(true);
+          setTimeout(() => {
+            setActiveIndex(0);
+            setIsResetting(false);
+          }, 1000);
+          return prevIndex;
+        }
+        return prevIndex + 1;
+      });
+    }, 3500); // Match this with the CSS animation duration
+
+    return () => clearInterval(timer);
+  }, [words.length]);
+
+  return (
+    <p className="animate-girlboss flex flex-col" style={style}>
+      {isResetting ? (
+        <span>&nbsp;</span>
+      ) : (
+        words.map((word, index) => (
+          <span
+            key={index}
+            className={`girlboss-word ${index === activeIndex ? 'active' : ''}`}
+          >
+            {word}&nbsp;
+          </span>
+        ))
+      )}
+    </p>
+  );
+};
+
+
 export default function SubtitleStyling({
   videoData,
   subtitles,
@@ -669,74 +883,28 @@ export default function SubtitleStyling({
     setSelectedAnimationPreset(preset.name);
   };
 
-
-  const fontFamilies = ['Garamond', 'Courier', 'Bungee', 'Luckiest Guy', 'ArialBlack', 'BookmanOldStyle', 'ComicSansMS', 'Georgia', 'Helvetica', 'Impact', 'Palatino', 'Sigma', 'Sora' ];
-
+  const fontFamilies = [
+    'Arial',
+    'Helvetica',
+    'Times New Roman',
+    'Courier',
+    'Verdana',
+    'Montserrat',
+    'Georgia',
+    'Palatino',
+    'Garamond',
+    'Bookman',
+    'Comic Sans MS',
+    'Trebuchet MS',
+    'Arial Black',
+    'Impact',
+  ];
   const handleMouseMove = (event) => {
     const { clientX, clientY } = event;
     setBgPos({ x: clientX, y: clientY });
   };
   return (
     <div className="rounded-lg overflow-hidden">
-
-      {/* Define custom fonts */}
-      <style>
-        {`
-          @font-face {
-            font-family: 'Garamond';
-            src: url('/fonts/Garamond.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'Courier';
-            src: url('/fonts/Courier.ttf') format('truetype');
-          } 
-          @font-face {
-            font-family: 'Bungee';
-            src: url('/fonts/bungee.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'Luckiest Guy';
-            src: url('/fonts/luckiestguy.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'ArialBlack';
-            src: url('/fonts/ArialBlack.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'BookmanOldStyle';
-            src: url('/fonts/BookmanOldStyle.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'ComicSansMS';
-            src: url('/fonts/ComicSansMS.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'Georgia';
-            src: url('/fonts/georgia.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'Helvetica';
-            src: url('/fonts/helvetica.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'Impact';
-            src: url('/fonts/impact.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'Palatino';
-            src: url('/fonts/Palatino.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'Sigma';
-            src: url('/fonts/sigmar.ttf') format('truetype');
-          }
-          @font-face {
-            font-family: 'Sora';
-            src: url('/fonts/sora.ttf') format('truetype');
-          }
-        `}
-      </style>
-
       <div className="mb-6">
         <div className="sm:hidden">
           <select
@@ -1385,9 +1553,29 @@ export default function SubtitleStyling({
                   }}
                 />
               )
+
+              : style.animation === 'Girlboss' ? (
+                <Girlboss
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    ...(style.textOutline === 'outline'
+                      ? {
+                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                        }
+                      : {}),
+                  }}
+                />
+              )
               : style.animation === 'backgroundMove' ? (
                 <p
-                  className="p-4 relative"
+                  className="p-4 relative "
                   style={{
                     fontFamily: style.fontFamily,
                     fontSize: `${style.fontSize}px`,
@@ -1418,7 +1606,29 @@ export default function SubtitleStyling({
                     </span>
                   ))}
                 </p>
-              ) : style.animation === 'imanAds' ? (
+              )
+              
+              : style.animation === 'TrendingAli' ? (
+                <TrendingAli
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    ...(style.textOutline === 'outline'
+                      ? {
+                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                        }
+                      : {}),
+                  }}
+                />
+              )
+              
+              : style.animation === 'imanAds' ? (
                 <ImanAdsText
                   style={{
                     fontFamily: style.fontFamily,
@@ -1463,7 +1673,7 @@ export default function SubtitleStyling({
                   {style.animation !== 'superWave' &&
                     style.animation !== 'converge' &&
                     style.animation !== 'typewriter' && (
-                      <span>Sample subtitle text</span>
+                      <span>Sample Subtitle Text</span>
                     )}
                   {style.animation === 'superWave' && (
                     <div className="super-wave-text">
@@ -1540,6 +1750,8 @@ function getAnimationClass(animation) {
       return 'boing';
     case 'borderPop':
       return 'animate-border-pop';
+      case 'weakGlitch':
+        return 'animate-weakGlitch';
     case 'bounce':
       return 'animate-bounce';
     case 'bounceLetters':
@@ -1572,6 +1784,8 @@ function getAnimationClass(animation) {
       return 'dissolve';
       case 'hormoziViral':
         return 'animate-hormoziViral';
+        case 'Girlboss':
+          return 'animate-girlboss';
     case 'easeOutRight':
       return 'ease-out-right';
     case 'elasticTelescope':
