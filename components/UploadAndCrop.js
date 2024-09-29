@@ -397,8 +397,9 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       width: video.width,
       height: video.height,
       crop: crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 },
-      muted: video.muted, // Include muted state
-      isPrimary: video.isPrimary, // Include primary state
+      muted: video.muted,
+      isPrimary: video.isPrimary,
+      duration: video.duration, // Make sure to include duration
     }));
 
     if (selectedPreset && !videos.find(v => v.position === (joinType === 'vertical' ? 'right' : 'bottom'))) {
@@ -420,6 +421,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       joinType,
       aspectRatio: selectedAspectRatio,
       selectedPreset,
+      primaryVideo: processedVideos.find(v => v.isPrimary) || processedVideos[0], // Include primary video info
     });
 
     showPreview();
