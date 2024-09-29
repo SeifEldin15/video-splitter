@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AbsoluteFill, Video, useVideoConfig, useCurrentFrame, interpolate } from 'remotion';
 
 const COLORS = ['green', 'red', 'yellow', 'white']; // Extend as needed
-const GirlBossTextCOLORS = ['pink', 'white']; // Extend as needed
+const GirlBossTextCOLORS = ['rgb(255, 143, 236)', 'white']; // Extend as needed
 
 const HormoziViralText = ({ style, subtitles = [], groupColor = 'white' }) => {
   return (
@@ -348,9 +348,8 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
 
 
   case 'pulse':
-      const pulseScale = interpolate(adjustedFrame % 60, [0, 30, 60], [1, 1.1, 1]);
       return {
-        transform: `scale(${pulseScale})`,
+        opacity: 0.8 + Math.sin(adjustedFrame * 0.2) * 0.2,
       };
       case 'flip':
         return { animation: 'flip 2s infinite' };
@@ -414,7 +413,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
       };
     
     case 'textStroke':
-      const strokeWidth = interpolate(getCyclicValue(frame, 30), [0, 0.5, 1], [0, 2, 0]);
+      const strokeWidth = interpolate(getCyclicValue(frame, 30), [0, 0.5, 1], [0, 6, 0]);
       return {
         WebkitTextStroke: `${strokeWidth}px #000`,
         textStroke: `${strokeWidth}px #000`,
@@ -519,13 +518,13 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
             animation: 'scroll 3s linear infinite',
           };
     
-          case 'converge':
-            const convergeTranslateX = interpolate(adjustedFrame % 60, [0, 30, 60], [-50, 0, 50]);
-            const opacityConverge = interpolate(adjustedFrame % 60, [0, 30, 60], [0, 1, 0]);
-            return {
-              transform: `translateX(${convergeTranslateX}px)`,
-              opacity: opacityConverge,
-            };
+          // case 'converge':
+          //   const convergeTranslateX = interpolate(adjustedFrame % 60, [0, 30, 60], [-50, 0, 50]);
+          //   const opacityConverge = interpolate(adjustedFrame % 60, [0, 30, 60], [0, 1, 0]);
+          //   return {
+          //     transform: `translateX(${convergeTranslateX}px)`,
+          //     opacity: opacityConverge,
+          //   };
           return { animation: 'jump 0.3s ease infinite' };
     
         case 'press':
@@ -676,7 +675,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
         };
       
       case 'gush':
-        const scaleGush = 0.5 + 0.5 * Math.sin(adjustedFrame * 0.14);
+        const scaleGush = 1.5 + 0.5 * Math.sin(adjustedFrame * 0.14);
         return {
           transform: `scale(${scaleGush})`,
         };
@@ -740,15 +739,15 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
       case 'shakeY':
         return { transform: `translateY(${Math.sin(adjustedFrame * 0.5) * 10}px)` };
       case 'rubberBand':
-        return { transform: `scale(${1 + Math.sin(adjustedFrame * 0.2) * 0.3})` };
-      case 'swing':
-        return { transform: `rotate(${Math.sin(adjustedFrame * 0.2) * 15}deg)` };
+        return { transform: `scale(${1 + Math.sin(adjustedFrame * 0.3) * 0.3})` };
+      // case 'swing':
+      //   return { transform: `rotate(${Math.sin(adjustedFrame * 0.2) * 15}deg)` };
       case 'tada':
-        return { transform: `scale(${1 + Math.sin(adjustedFrame * 0.2) * 0.1}) rotate(${Math.sin(adjustedFrame * 0.2) * 3}deg)` };
+        return { transform: `scale(${1 + Math.sin(adjustedFrame * 0.8) * 0.1}) rotate(${Math.sin(adjustedFrame * 0.2) * 3}deg)` };
       case 'wobble':
         return { transform: `translateX(${Math.sin(adjustedFrame * 1) * 15}px) rotate(${Math.sin(adjustedFrame * 0.1) * 3}deg)` };
       case 'jello':
-        return { transform: `skew(${Math.sin(adjustedFrame * 0.2) * 15}deg, ${Math.sin(adjustedFrame * 0.2) * 15}deg)` };
+        return { transform: `skew(${Math.sin(adjustedFrame * 0.3) * 15}deg, ${Math.sin(adjustedFrame * 0.2) * 15}deg)` };
       case 'glitch':
         return { transform: `translate(${Math.random() * 10 - 5}px, ${Math.random() * 10 - 5}px)` };
       case 'typewriter':
@@ -763,9 +762,9 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
       case 'smokeReveal':
         return { filter: `blur(${20 - adjustedFrame}px)`, opacity: adjustedFrame / 20 };
       case 'glitchSlice':
-        return { clipPath: `inset(${Math.random() * 100}% 0 ${Math.random() * 100}% 0)` };
+        return { clipPath: `inset(${Math.random() * 50}% 0 ${Math.random() * 50}% 0)` };
       case 'dimensionalShift':
-        return { transform: `perspective(500px) rotateX(${Math.sin(adjustedFrame * 0.05) * 45}deg) rotateY(${Math.cos(adjustedFrame * 0.05) * 45}deg)` };
+        return { transform: `perspective(500px) rotateX(${Math.sin(adjustedFrame * 0.1) * 45}deg) rotateY(${Math.cos(adjustedFrame * 0.1) * 45}deg)` };
       case 'kaleidoscope':
         return { filter: `hue-rotate(${adjustedFrame * 10}deg)` };
       case 'gravitationalPull':
@@ -801,7 +800,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
       case 'perspectiveFlip':
         return { transform: `perspective(400px) rotateY(${adjustedFrame * 5}deg)` };
       case 'bounceLetters':
-        return { transform: `translateY(${Math.abs(Math.sin(adjustedFrame * 0.2)) * 10}px)` };
+        return { transform: `translateY(${Math.abs(Math.sin(adjustedFrame * 0.2)) * 20}px)` };
       case 'rotateLetters':
         return { transform: `rotateY(${adjustedFrame * 5}deg)` };
       case 'flickerText':
@@ -857,8 +856,8 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
         return { opacity: 0.5 + Math.sin(adjustedFrame * 0.2) * 0.5, transform: `translateY(${Math.sin(adjustedFrame * 0.1) * 10}px)` };
       case 'holographicProjection':
         return { filter: `brightness(${1 + Math.sin(adjustedFrame * 0.1) * 0.2}) contrast(${1 + Math.sin(adjustedFrame * 0.1) * 0.5}) saturate(${1 + Math.sin(adjustedFrame * 0.1) * 0.5})`, transform: `scale(${1 + Math.sin(adjustedFrame * 0.1) * 0.05})` };
-      case 'tesseractUnfolding':
-        return { transform: `rotateX(${adjustedFrame * 2}deg) rotateY(${adjustedFrame * 2}deg)` };
+      // case 'tesseractUnfolding':
+      //   return { transform: `rotateX(${adjustedFrame * 2}deg) rotateY(${adjustedFrame * 2}deg)` };
       case 'singularityCollapse':
         return { transform: `scale(${1 - adjustedFrame * 0.01})`, filter: `brightness(${1 - adjustedFrame * 0.01})` };
         case 'flicker':
@@ -875,7 +874,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
     case 'wave':
       return { transform: `translateY(${Math.sin(adjustedFrame * 0.2) * 10}px)` };
     case 'swing':
-      return { transform: `rotate(${Math.sin(adjustedFrame * 0.2) * 10}deg)` };
+      return { transform: `rotate(${Math.sin(adjustedFrame * 0.3) * 10}deg)` };
     case 'flash':
       return { opacity: Math.sin(adjustedFrame * 0.5) > 0 ? 1 : 0.5 };
     case 'superWave':
@@ -888,7 +887,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
     case 'wobbleProjector':
       return { 
         opacity: 0.8 + Math.sin(adjustedFrame * 0.2) * 0.2,
-        transform: `translateX(${Math.sin(adjustedFrame * 0.3) * 15}px) translateY(${Math.cos(adjustedFrame * 0.3) * 15}px) rotate(${Math.sin(adjustedFrame * 1) * 2}deg)`,
+        transform: `translateX(${Math.sin(adjustedFrame * 0.4) * 15}px) translateY(${Math.cos(adjustedFrame * 0.4) * 15}px) rotate(${Math.sin(adjustedFrame * 1) * 2}deg)`,
       };
  
        default:
