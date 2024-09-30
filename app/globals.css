@@ -1076,13 +1076,6 @@ input:hover {
   transition: 0.3s;
 }
 
-.btn,
-/* .nav-button,
-.nav-button-active,
-.cursor-pointer, */
-.selection:hover {
-  /* cursor: pointer; */
-}
 /* Navigation */
 .nav-button,
 .nav-button-active {
