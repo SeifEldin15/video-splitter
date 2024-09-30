@@ -344,6 +344,26 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         })(),
       ]);
 
+      // Determine duration based on primary video or single video
+      let durationSeconds;
+      let primaryVideoIndex = 0;
+      if (videoData.videoType === 'single') {
+        durationSeconds = videoData.videos[0].duration;
+      } else {
+        const primaryVideo = videoData.videos.find(video => video.isPrimary);
+        if (!primaryVideo) {
+          throw new Error('No primary video selected for split video.');
+        }
+        durationSeconds = primaryVideo.duration;
+        primaryVideoIndex = videoData.videos.indexOf(primaryVideo);
+      }
+
+  //     const primaryVideo = videoData.videos.find(video => video.isPrimary);
+  //  if (!primaryVideo) {
+  //    throw new Error('No primary video selected.');
+  //  }
+  //  const durationSeconds = primaryVideo.duration;
+
       // Construct filter_complex for video
       let filterComplex = '';
       const inputs = videoData.videos.length;
@@ -362,7 +382,13 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         const croppedLabel = `cropped${i}`;
         cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
-        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`); // Added fps filter
+        
+        // Add loop filter for non-primary video in split mode
+        if (videoData.videoType === 'split' && i !== primaryVideoIndex) {
+          scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps},loop=loop=-1:size=${Math.ceil(durationSeconds * targetFps)}:start=0[scaled${i}]`);
+        } else {
+          scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`);
+        }
       }
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
@@ -398,7 +424,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       if (inputs > 0) {
         if (inputs === 2 && videoData.joinType) {
           // For split videos, dynamically mute based on `muted` flags
-          // Example for two inputs
           const muteMap = videoData.videos.map((video) => video.muted);
           if (muteMap.length === 2) {
             audioFilterComplex = videoData.videos
@@ -474,6 +499,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         '192k',
         '-threads',
         '1', // Set threads to 1
+        '-t', durationSeconds.toString(), // Set the output duration
         `output.${outputExtension}`
       );
 
