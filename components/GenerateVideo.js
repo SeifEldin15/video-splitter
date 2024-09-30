@@ -30,6 +30,14 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
   const audioRef = useRef(null);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null); // State to hold the generated video URL
 
+  // New states for progress and generation status
+  const [ffmpegProgress, setFfmpegProgress] = useState(0);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [ffmpegError, setFfmpegError] = useState(null);
+
+  // Ref to interact with FFmpegGenerator
+  const ffmpegRef = useRef(null);
+
   const handleAudioSelect = (audio) => {
     setSelectedAudio(audio);
     setCustomAudio(null);
@@ -74,6 +82,21 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
       audioRef.current.volume = newVolume;
     }
     setAudioSettings(prevSettings => ({ ...prevSettings, volume: newVolume }));
+  };
+
+  const handleGenerateVideo = async () => {
+    setIsGenerating(true);
+    setFfmpegProgress(0);
+    setFfmpegError(null);
+    setGeneratedVideoUrl(null);
+    if (ffmpegRef.current) {
+      try {
+        await ffmpegRef.current.generateVideo();
+      } catch (err) {
+        setFfmpegError(err.message);
+        setIsGenerating(false);
+      }
+    }
   };
 
   return (
@@ -196,18 +219,41 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
 
       <audio ref={audioRef} className="hidden" />
 
-      {/* FFmpeg Generator Component */}
-      <div className="flex justify-center">
-        <FFmpegGenerator
-          videoData={videoData}
-          subtitles={subtitles}
-          subtitleStyle={subtitleStyle}
-          audioSettings={audioSettings}
-          videoFormat={videoFormat}
-          videoQuality={videoQuality}
-          onGenerate={(videoUrl) => setGeneratedVideoUrl(videoUrl)}
-        />
+      {/* Generate Video Button and Progress Bar */}
+      <div className="flex flex-col items-center">
+        {/* <button
+          onClick={handleGenerateVideo}
+          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 mb-4"
+          disabled={isGenerating}
+        >
+          {isGenerating ? 'Generating...' : 'Generate Video with FFmpeg'}
+        </button> */}
+        {isGenerating && (
+          <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+            <div
+              className="bg-blue-600 h-2.5 rounded-full"
+              style={{ width: `${ffmpegProgress}%` }}
+            ></div>
+          </div>
+        )}
+        {ffmpegError && <div className="text-red-500 mt-2">{ffmpegError}</div>}
       </div>
+
+      {/* FFmpegGenerator Component */}
+      <FFmpegGenerator
+        ref={ffmpegRef}
+        videoData={videoData}
+        subtitles={subtitles}
+        subtitleStyle={subtitleStyle}
+        audioSettings={audioSettings}
+        videoFormat={videoFormat}
+        videoQuality={videoQuality}
+        onGenerate={(videoUrl) => {
+          setGeneratedVideoUrl(videoUrl);
+          setIsGenerating(false);
+        }}
+        onProgress={(progress) => setFfmpegProgress(progress)}
+      />
 
       {/* Display Generated Video */}
       {generatedVideoUrl && (
