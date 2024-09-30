@@ -51,8 +51,22 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       const parsed = parseSRT(srtContent);
       setParsedSubtitles(parsed);
       setSubtitles(parsed);
+    } else if (transcriptionMethod === 'create') {
+      // Initialize with one empty subtitle if creating manually
+      if (parsedSubtitles.length === 0) {
+        setParsedSubtitles([{
+          start: 0,
+          end: 5,
+          text: ''
+        }]);
+        setSubtitles([{
+          start: 0,
+          end: 5,
+          text: ''
+        }]);
+      }
     }
-  }, [srtContent, setSubtitles]);
+  }, [srtContent, setSubtitles, transcriptionMethod]);
 
   useEffect(() => {
     setState({
@@ -181,6 +195,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       updateSubtitles();
     }
   };
+
   const updateSubtitles = () => {
     if (!rawTranscript) return;
 
@@ -221,7 +236,6 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
     }
     return chunks;
   }
-  
 
   const handleSubtitleChange = (index, newText) => {
     const updatedSubtitles = [...parsedSubtitles];
@@ -271,16 +285,28 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
   };
 
   const handleAddSubtitle = (index) => {
+    const updatedSubtitles = [...parsedSubtitles];
+    let newStart, newEnd;
+
+    if (index >= 0 && index < updatedSubtitles.length) {
+      const lastSubtitle = updatedSubtitles[index];
+      newStart = lastSubtitle.end + 1; // 1 second after previous end
+    } else if (updatedSubtitles.length > 0) {
+      const lastSubtitle = updatedSubtitles[updatedSubtitles.length - 1];
+      newStart = lastSubtitle.end + 1;
+    } else {
+      newStart = 0;
+    }
+
+    newEnd = newStart + 5; // 5 seconds duration
+
     const newSubtitle = {
-      start: parsedSubtitles[index].end,
-      end: parsedSubtitles[index].end + 2,
+      start: newStart,
+      end: newEnd,
       text: ''
     };
-    const updatedSubtitles = [
-      ...parsedSubtitles.slice(0, index + 1),
-      newSubtitle,
-      ...parsedSubtitles.slice(index + 1)
-    ];
+
+    updatedSubtitles.splice(index + 1, 0, newSubtitle);
     setParsedSubtitles(updatedSubtitles);
     setSubtitles(updatedSubtitles);
     setSrtContent(generateSRT(updatedSubtitles));
@@ -300,45 +326,46 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
 
   const renderTimeInput = (timeType, index) => (
     <div className="flex items-center space-x-1 flex-wrap">
-      <span className="text-sm	 whitespace-nowrap">{timeType === 'start' ? 'From' : 'To'}:</span>
+      <span className="text-sm whitespace-nowrap">{timeType === 'start' ? 'From' : 'To'}:</span>
       <div className="flex items-center space-x-1">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'hours')}
           onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'hours', e.target.value)}
-          className="flex justify-center w-7  py-0.5 text-sm	 border rounded bg-gray-700 text-white border-gray-600"
+          className="flex justify-center w-7 py-0.5 text-sm border rounded bg-gray-700 text-white border-gray-600"
         />
-        <span className="text-sm	">h</span>
+        <span className="text-sm">h</span>
       </div>
       <div className="flex items-center space-x-1">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'minutes')}
           onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'minutes', e.target.value)}
-          className="flex justify-center w-7  py-0.5 text-sm	 border rounded bg-gray-700 text-white border-gray-600"
+          className="flex justify-center w-7 py-0.5 text-sm border rounded bg-gray-700 text-white border-gray-600"
         />
-        <span className="text-sm	">m</span>
+        <span className="text-sm">m</span>
       </div>
       <div className="flex items-center space-x-1">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'seconds')}
           onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'seconds', e.target.value)}
-          className="flex justify-center w-7  py-0.5 text-sm	 border rounded bg-gray-700 text-white border-gray-600"
+          className="flex justify-center w-7 py-0.5 text-sm border rounded bg-gray-700 text-white border-gray-600"
         />
-        <span className="text-sm	">s</span>
+        <span className="text-sm">s</span>
       </div>
       <div className="flex items-center space-x-1">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'milliseconds')}
           onChange={(e) => handleTimecodeChange(index, timeType === 'start', 'milliseconds', e.target.value)}
-          className="max-w-9 flex justify-center  text-sm	 border rounded bg-gray-700 text-white border-gray-600"
+          className="max-w-9 flex justify-center text-sm border rounded bg-gray-700 text-white border-gray-600"
         />
-        <span className="text-sm	">ms</span>
+        <span className="text-sm">ms</span>
       </div>
     </div>
   );
+
   const renderVideoSelection = () => {
     if (videoType === 'single') {
       return (
@@ -393,7 +420,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         <div className="p-6 custom-border rounded-lg">
           <h3 className="text-xl font-semibold text-white mb-4">Transcription Method</h3>
           <div className="flex justify-around flex-col gap-10 lg:flex-row md:flex-row place-items-center	">
-          <button
+            <button
               onClick={() => setTranscriptionMethod('transcribe')}
               className={`box-custom-shadow flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3 ${
                 transcriptionMethod === 'transcribe'
@@ -401,11 +428,11 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                   : 'bg-gray-800 text-white hover:bg-gray-700'
               }`}
             >
-              <FiMic  className={`text-3xl mb-2   h-12 w-12 ${
+              <FiMic className={`text-3xl mb-2 h-12 w-12 ${
                 transcriptionMethod === 'transcribe'
                   ? 'text-white'
                   : ' custom-text-color2 '
-              }`}/>
+              }`} />
               <span className="text-sm font-medium">Transcribe Video</span>
             </button>
 
@@ -417,38 +444,41 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                   : 'bg-gray-800 text-white hover:bg-gray-700'
               }`}
             >
-              <FiUpload           className={`text-3xl mb-2   h-12 w-12 ${
+              <FiUpload className={`text-3xl mb-2 h-12 w-12 ${
                 transcriptionMethod === 'upload'
                   ? 'text-white'
                   : ' custom-text-color2 '
-              }`}/>
-              <span className="text-sm font-medium ">Upload SRT file</span>
+              }`} />
+              <span className="text-sm font-medium">Upload SRT file</span>
             </button>
 
-
+            {/* Renamed button from "Crate Trancsript" to "Create Transcript" */}
             <button
-              onClick={() => setTranscriptionMethod('create')}
+              onClick={() => {
+                setTranscriptionMethod('create');
+                setParsedSubtitles([]); // Initialize empty subtitles
+                setSrtContent(''); // Clear existing SRT content
+              }}
               className={`box-custom-shadow flex flex-col items-center justify-center p-6 border-2 rounded-lg custom-border duration-200 max-w-[250px] w-full h-[100vh] max-h-[200px] mt-3 ${
                 transcriptionMethod === 'create'
                   ? 'bg-blue-500 text-white'
                   : 'bg-gray-800 text-white hover:bg-gray-700'
               }`}
             >
-              <FiEdit  className={`text-3xl mb-2   h-12 w-12 ${
+              <FiEdit className={`text-3xl mb-2 h-12 w-12 ${
                 transcriptionMethod === 'create'
                   ? 'text-white'
                   : ' custom-text-color2 '
-              }`}/>
-              <span className="text-sm font-medium">Crate Trancsript</span>
+              }`} />
+              <span className="text-sm font-medium">Create Transcript</span>
             </button>
           </div>
         </div>
       </div>
 
-
       {transcriptionMethod === 'upload' ? (
         <div className="rounded-lg overflow-hidden">
-          <div className="p-6">
+          <div className="px-6">
             <h3 className="text-xl font-semibold text-white mb-4">Upload SRT File</h3>
             <SrtDropzone onDrop={handleSrtDrop} />
             {srtFile && (
@@ -458,9 +488,19 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             )}
           </div>
         </div>
+      ) : transcriptionMethod === 'create' ? (
+        <div className="rounded-lg overflow-hidden">
+          <div className="px-6">
+            <h3 className="text-xl font-semibold text-white mb-2">Create Transcript</h3>
+            {/* The editor is already handled below in the Edit Subtitles section */}
+            {/* No additional UI needed here */}
+            {/* Optionally, you can add instructions or placeholders */}
+            <p className="text-sm text-gray-400 ">Start adding your subtitles below.</p>
+          </div>
+        </div>
       ) : (
         <div className=" rounded-lg overflow-hidden">
-          <div className="p-6">
+          <div className="px-6">
             <h3 className="text-xl font-semibold text-white mb-4">Transcribe Video</h3>
             <div className="mb-6">
               {videoType === 'split' && (
@@ -499,7 +539,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         </div>
       )}
 
-{transcriptionMethod === 'transcribe' && (
+      {transcriptionMethod === 'transcribe' && (
         <div className="rounded-lg overflow-hidden">
           <div className="p-6">
             <h3 className="text-xl font-semibold text-white mb-4">Transcription Type</h3>
@@ -557,7 +597,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         </div>
       )}
 
-{parsedSubtitles.length > 0 && (
+      {parsedSubtitles.length > 0 && (
         <div className="rounded-lg overflow-hidden">
           <div className="p-6">
             <div className="flex justify-between items-center mb-4">
@@ -591,7 +631,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
             </div>
             <div className="space-y-4 max-h-96 overflow-y-auto pr-2">
               {parsedSubtitles.map((subtitle, index) => (
-                <div key={index} className="bg-gray-800 p-4 rounded-md shadow-sm">
+                <div key={index} className="bg-gray-800 px-4 py-0.5 rounded-md shadow-sm">
                   {showTiming && (
                     <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
                       <span className="text-lg font-medium mb-2 sm:mb-0">#{index + 1}</span>
@@ -606,6 +646,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
                     className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white text-lg"
                     value={subtitle.text}
                     onChange={(e) => handleSubtitleChange(index, e.target.value)}
+                    placeholder="Enter subtitle text..."
                   ></textarea>
                   {showTiming && (
                     <div className="flex justify-end mt-2 space-x-2">
@@ -716,6 +757,7 @@ function formatTimecodeField(seconds, field) {
     case 'minutes': return minutes;
     case 'seconds': return secs;
     case 'milliseconds': return ms;
+    default: return '';
   }
 }
 
