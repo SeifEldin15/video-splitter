@@ -40,3 +40,5 @@ next-env.d.ts
 # Ignore the temp folder inside public
 /public/temp/
 /public/generated/
+
+/tests/mp4

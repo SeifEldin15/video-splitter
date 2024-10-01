@@ -1,26 +1,65 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 @import url('./animations.css');
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap');
+
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+
 @font-face {
-  font-family: 'MyFont';
-  src: url('test2.woff2') format('woff2');
-  font-weight: normal;
-  font-style: normal;
+  font-family: 'Garamond';
+  src: url('../public/fonts/Garamond.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'testingthisnfon';
-  src: url('bungee.woff') format('woff');
-  font-weight: 1000;
-  font-style: normal;
+  font-family: 'Courier';
+  src: url('../public/fonts/Courier.ttf') format('truetype');
+} 
+@font-face {
+  font-family: 'Bungee';
+  src: url('../public/fonts/bungee.woff2') format('truetype');
 }
 @font-face {
-  font-family: 'tedgs';
-  src: url('_gP_1RrxsjcxVyin9l9n_j2hTd52 (1).woff2') format('woff2');
-  font-weight: normal;
-  font-style: normal;
+  font-family: 'Luckiest Guy';
+  src: url('../public/fonts/luckiestguy.ttf') format('truetype');
 }
+@font-face {
+  font-family: 'ArialBlack';
+  src: url('../public/fonts/ArialBlack.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'BookmanOldStyle';
+  src: url('../public/fonts/BookmanOldStyle.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'ComicSansMS';
+  src: url('../public/fonts/ComicSansMS.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Georgia';
+  src: url('../public/fonts/georgia.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Helvetica';
+  src: url('../public/fonts/helvetica.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Impact';
+  src: url('../public/fonts/impact.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Palatino';
+  src: url('../public/fonts/Palatino.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Sigma';
+  src: url('../public/fonts/sigmar.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Sora';
+  src: url('../public/fonts/sora.ttf') format('truetype');
+}
+
 
 * {
   margin: 0;
@@ -1037,13 +1076,6 @@ input:hover {
   transition: 0.3s;
 }
 
-.btn,
-.nav-button,
-.nav-button-active,
-.cursor-pointer,
-.selection:hover {
-  cursor: pointer;
-}
 /* Navigation */
 .nav-button,
 .nav-button-active {
@@ -1066,7 +1098,7 @@ input:hover {
   color: #fff;
   font-size: 0.75rem;
   border: 1px solid #959595;
-  cursor: pointer;
+  /* cursor: pointer; */
   transition: background-color 0.3s;
   margin: 0.5rem 0;
 }
@@ -1178,7 +1210,7 @@ input[type='checkbox'] {
 .screen {
   position: absolute;
 }
-
+ 
 .screen {
   width: 12.75rem;
   height: 25.25rem;

@@ -216,21 +216,6 @@
   animation: wordFrame 1s ease forwards infinite;
 }
 
-/* Frame Pop */
-@keyframes framePop {
-  0% {
-    border: none;
-  }
-  100% {
-    border: 2px solid;
-  }
-}
-
-.animate-frame-pop {
-  display: inline-block;
-  animation: framePop 1s ease forwards infinite;
-}
-
 @keyframes superWave {
   0%,
   100% {
@@ -436,12 +421,6 @@
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
 }
-
-@keyframes pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-}
-/* Buttons and Icons */
 
 .animate-spin {
   animation: spin 2s linear infinite;
@@ -1062,23 +1041,8 @@
 .enlarge-text span:nth-child(3) {
   animation-delay: 0.4s;
 }
-/* Add more delays for more letters */
-@keyframes wobble {
-  0%,
-  100% {
-    transform: skew(0deg);
-  }
-  25% {
-    transform: skew(-5deg);
-  }
-  75% {
-    transform: skew(5deg);
-  }
-}
 
-.wobble-projector-text {
-  animation: wobble 1.5s infinite;
-}
+
 
 @keyframes energeticBounce {
   0%,
@@ -1113,9 +1077,6 @@
 .animate-tada {
   animation: tada 0.8s infinite;
 }
-.animate-wobble {
-  animation: wobble 0.8s infinite;
-}
 .animate-jello {
   animation: jello 0.8s infinite;
 }
@@ -1125,9 +1086,7 @@
 .animate-typewriter {
   animation: typewriter 2s steps(20) forwards infinite;
 }
-.animate-neonPulse {
-  animation: neonPulse 1.5s ease-in-out infinite alternate;
-}
+
 .animate-holographic {
   animation: holographic 3s ease-in-out infinite;
 }
@@ -1353,24 +1312,9 @@
   animation: zoom 2s ease-in-out infinite;
 }
 
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
 
-@keyframes pulse {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.1);
-  }
-}
+
+
 
 @keyframes flip {
   from {
@@ -1513,6 +1457,9 @@
   }
 }
 
+.wobble-projector-text {
+  animation: wobble 1.5s infinite;
+}
 @keyframes jello {
   0%,
   11.1%,
@@ -1542,15 +1489,6 @@
   }
 }
 
-@keyframes floatUp {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-20px);
-  }
-}
 
 @keyframes fadeIn {
   from {
@@ -1594,33 +1532,7 @@
   }
 }
 
-@keyframes pop {
-  0% {
-    transform: scale(0.8);
-    opacity: 0;
-  }
-  50% {
-    transform: scale(1.1);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-/* Slide Up */
-@keyframes slideUp {
-  0% {
-    transform: translateY(100%);
-    opacity: 0;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-.animate-slide-up {
-  animation: slideUp 0.5s ease-out infinite;
-}
+
 
 .animate-fade-in {
   animation: fadeIn 0.5s ease-out infinite;
@@ -1634,9 +1546,7 @@
 .animate-slide-right {
   animation: slideRight 0.5s ease-out infinite;
 }
-.animate-pop {
-  animation: pop 0.5s ease-out infinite;
-}
+
 
 @keyframes spin {
   from {
@@ -1657,13 +1567,7 @@
   }
 }
 
-.animate-spin {
-  animation: spin 2s linear infinite;
-}
 
-.animate-pulse {
-  animation: pulse 2s infinite;
-}
 
 .animate-flip {
   animation: flip 2s infinite;
@@ -1783,30 +1687,6 @@
   }
 }
 
-@keyframes neonPulse {
-  from {
-    text-shadow:
-      0 0 5px #fff,
-      0 0 10px #fff,
-      0 0 15px #fff,
-      0 0 20px #ff00de,
-      0 0 35px #ff00de,
-      0 0 40px #ff00de,
-      0 0 50px #ff00de,
-      0 0 75px #ff00de;
-  }
-  to {
-    text-shadow:
-      0 0 2.5px #fff,
-      0 0 5px #fff,
-      0 0 7.5px #fff,
-      0 0 10px #ff00de,
-      0 0 17.5px #ff00de,
-      0 0 20px #ff00de,
-      0 0 25px #ff00de,
-      0 0 37.5px #ff00de;
-  }
-}
 
 @keyframes holographic {
   0%,
@@ -1818,6 +1698,203 @@
     transform: perspective(1000px) rotateY(180deg);
     filter: hue-rotate(180deg);
   }
+}
+
+.animate-imanAds {
+  display: inline-block;  animation: weakGlitch 2.5s infinite;
+
+}
+
+.animate-imanAds .iman-ads-word {
+  display: inline-block;
+  visibility: hidden;
+  animation: imanAds 3s forwards;
+  transition: transform 0.3s ease; 
+}
+
+
+.animate-imanAds .iman-ads-word:nth-child(1) {
+  animation-delay: 0s;
+  font-weight: normal !important;
+}
+
+.animate-imanAds .iman-ads-word:nth-child(2) {
+  animation-delay: 0.9s;
+  font-weight: normal;
+}
+
+.animate-imanAds .iman-ads-word:nth-child(3) {
+  animation-delay: 1.8s; 
+  font-weight: bold !important;
+}
+
+
+
+.animate-imanAds .new-ads-word {
+  display: inline-block;
+  visibility: hidden;
+  animation: newWordsAnimation 3s forwards; 
+  transition: transform 0.3s ease; 
+}
+
+.animate-imanAds .new-ads-word:nth-child(1) {
+  animation-delay: 2.7s;
+}
+
+.animate-imanAds .new-ads-word:nth-child(2) {
+  animation-delay: 3s;
+}
+
+@keyframes newWordsAnimation {
+  0% {
+    visibility: hidden;
+  }
+  20% {
+    visibility: hidden;
+  }
+  50% {
+    visibility: visible;
+  }
+  100% {
+    visibility: visible;
+  }
+}
+
+@keyframes imanAds {
+  0% {
+    visibility: hidden;
+    font-weight: normal;
+  }
+  20% {
+    visibility: visible;
+    font-weight: bold;
+  }
+  50% {
+    visibility: visible;
+    font-weight: normal;
+  }
+  90% {
+    font-weight: normal;
+  }
+  100% {
+    visibility: hidden;
+    font-weight: normal;
+  }
+}
+
+.animate-imanAds .iman-ads-word:nth-child(3).active {
+  font-weight: bold !important;
+}
+
+@keyframes hormoziViralWord {
+  0%, 5% { opacity: 0; }
+  10%, 100% { opacity: 1; } 
+}
+
+@keyframes weakGlitch {
+  0% {
+    transform: translate(0);
+  }
+  20% {
+    transform: translate(-1px, 1px); 
+  }
+  40% {
+    transform: translate(-1px, -1px);
+  }
+  60% {
+    transform: translate(1px, 1px);
+  }
+  80% {
+    transform: translate(1px, -1px);
+  }
+  100% {
+    transform: translate(0);
+  }
+}
+.animate-weakGlitch{
+  animation: weakGlitch 2.5s infinite;
+
+}
+
+.animate-hormoziViral .hormozi-viral-word {
+  display: inline-block;
+  opacity: 0;
+  animation: hormoziViralWord 3.5s forwards;
+}
+.animate-hormoziViral {
+  display: inline-block;
+  opacity: 0;
+  animation: hormoziViralWord 3.5s forwards, weakGlitch 2.5s infinite;
+}
+.animate-hormoziViral .hormozi-viral-word:nth-child(1) {
+  color: green;
+  animation-delay: 0s;
+  transition: color 0.5s ease, transform 0.5s ease;
+}
+
+.animate-hormoziViral .hormozi-viral-word:nth-child(2) {
+  color: red;
+  animation-delay: 1s;
+  transition: color 0.5s ease, transform 0.5s ease;
+}
+
+.animate-hormoziViral .hormozi-viral-word:nth-child(3) {
+  color: blue;
+  animation-delay: 2s;
+  transition: color 0.5s ease, transform 0.5s ease;
+}
+
+.animate-hormoziViral .hormozi-viral-word.active {
+  color: white;
+}
+
+@keyframes fadeOpacity {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-fade-opacity {
+  animation: fadeOpacity 1s ease-in-out infinite;
+}
+
+@keyframes girlbossWord {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-girlboss {
+  display: inline-block; animation: weakGlitch 2.5s infinite;
+}
+
+.animate-girlboss .girlboss-word {
+  display: inline-block;
+  opacity: 0;
+  animation: girlbossWord 2s forwards  ;
+  color: rgb(255, 255, 255);
+  transition: color 0.5s ease ;
+}
+
+.animate-girlboss .girlboss-word:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.animate-girlboss .girlboss-word:nth-child(2) {
+  animation-delay: 2s;  color: rgb(255, 143, 236); /* Default pink color */
+}
+
+
+.animate-girlboss .girlboss-word:nth-child(3).active {
+  color: rgb(255, 143, 236); /* Default pink color */
 }
 
 @keyframes liquidFill {

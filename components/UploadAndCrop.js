@@ -177,6 +177,7 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   const [selectedPreset, setSelectedPreset] = useState(state?.selectedPreset || null);
   const [aspectRatio, setAspectRatio] = useState(state?.aspectRatio || 16 / 9);
   const [step, setStep] = useState(state?.step || 1);
+  const [maxStep, setMaxStep] = useState(state?.maxStep || 1);
   const [crops, setCrops] = useState(state?.crops || {});
 
   useEffect(() => {
@@ -192,12 +193,23 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       selectedAspectRatio,
       aspectRatio,
       step,
+      maxStep, 
     });
-  }, [videos, crop, zoom, croppedAreaPixels, selectedPreset, crops,   videoType,
+  }, [
+    videos,
+    crop,
+    zoom,
+    croppedAreaPixels,
+    selectedPreset,
+    crops,
+    videoType,
     joinType,
     selectedAspectRatio,
     aspectRatio,
-    step, setState]);
+    step,
+    maxStep, 
+    setState
+  ]);
 
   const onCropComplete = useCallback((croppedArea, croppedAreaPixels) => {
     setCroppedAreaPixels(croppedAreaPixels);
@@ -208,7 +220,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     if (type === 'single') {
       setJoinType(null);
     }
-    // Clear previously uploaded videos when changing video type
     setVideos([]);
     setCrops({});
     setSelectedPreset(null);
@@ -226,7 +237,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         console.log(`Video duration: ${durationInSeconds} seconds`);
         console.log(`Calculated value (duration * 30): ${calculatedValue}`);
 
-        // Determine default mute and primary based on position
         let defaultMuted = false;
         let defaultPrimary = false;
 
@@ -247,12 +257,11 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           width: video.videoWidth,
           height: video.videoHeight,
           fileName: file.name,
-          calculatedValue: calculatedValue, // Store calculatedValue
-          muted: defaultMuted, // New property
-          isPrimary: defaultPrimary, // New property
+          calculatedValue: calculatedValue, 
+          muted: defaultMuted,
+          isPrimary: defaultPrimary, 
         };
 
-        // Invoke the callback to pass calculatedValue to parent
         if (onCalculatedValue) {
           onCalculatedValue(position, calculatedValue);
         }
@@ -273,7 +282,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   
   const handleJoinTypeSelect = (type) => {
     setJoinType(type);
-    // Clear previously uploaded videos when changing join type
     setVideos([]);
     setCrops({});
     setSelectedPreset(null);
@@ -285,7 +293,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     setAspectRatio(newAspectRatio);
   };
 
-  // Helper function to add video
   const addVideo = (videoData) => {
     setVideos((prevVideos) => {
       const updatedVideos = prevVideos.filter(
@@ -295,7 +302,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     });
   };
 
-  // Handle uploaded video
   const handleVideoDrop = useCallback((acceptedFiles, position) => {
     const file = acceptedFiles[0];
     if (file) {
@@ -308,7 +314,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         console.log(`Video duration: ${durationInSeconds} seconds`);
         console.log(`Calculated value (duration * 30): ${calculatedValue}`);
   
-        // Determine default mute and primary based on position
         let defaultMuted = false;
         let defaultPrimary = false;
 
@@ -329,12 +334,11 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           width: video.videoWidth,
           height: video.videoHeight,
           fileName: file.name,
-          calculatedValue: calculatedValue, // Store calculatedValue
-          muted: defaultMuted, // New property
-          isPrimary: defaultPrimary, // New property
+          calculatedValue: calculatedValue, 
+          muted: defaultMuted,
+          isPrimary: defaultPrimary, 
         };
   
-        // Invoke the callback to pass calculatedValue to parent
         if (onCalculatedValue) {
           onCalculatedValue(position, calculatedValue);
         }
@@ -342,14 +346,12 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         addVideo(newVideo);
       };
     }
-  }, [onCalculatedValue, videoType]); // Added videoType to dependencies
+  }, [onCalculatedValue, videoType]); 
 
-  // Handle preset selection
   const handlePresetSelect = (preset) => {
     const videoElement = document.createElement('video');
     videoElement.src = preset.url;
     videoElement.onloadedmetadata = () => {
-      // Determine default mute and primary based on position
       let position = joinType === 'vertical' ? 'right' : 'bottom';
       let defaultMuted = false;
       let defaultPrimary = false;
@@ -371,8 +373,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         width: videoElement.videoWidth,
         height: videoElement.videoHeight,
         fileName: preset.name,
-        muted: defaultMuted, // New property
-        isPrimary: defaultPrimary, // New property
+        muted: defaultMuted,
+        isPrimary: defaultPrimary, 
       };
       addVideo(newVideo);
     };
@@ -397,8 +399,9 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       width: video.width,
       height: video.height,
       crop: crops[video.position] || { unit: '%', width: 100, height: 100, x: 0, y: 0 },
-      muted: video.muted, // Include muted state
-      isPrimary: video.isPrimary, // Include primary state
+      muted: video.muted,
+      isPrimary: video.isPrimary,
+      duration: video.duration,
     }));
 
     if (selectedPreset && !videos.find(v => v.position === (joinType === 'vertical' ? 'right' : 'bottom'))) {
@@ -409,8 +412,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
         width: 1920,
         height: 1080,
         crop: { unit: '%', width: 100, height: 100, x: 0, y: 0 },
-        muted: videoType === 'split' && (joinType === 'vertical' ? 'right' : 'bottom') === 'bottom' || 'left', // Default mute
-        isPrimary: videoType === 'split' && (joinType === 'vertical' ? 'right' : 'bottom') === 'right' || 'top', // Default primary
+        muted: videoType === 'split' && (joinType === 'vertical' ? 'right' : 'bottom') === 'bottom' || 'left',
+        isPrimary: videoType === 'split' && (joinType === 'vertical' ? 'right' : 'bottom') === 'right' || 'top',
       });
     }
 
@@ -420,29 +423,68 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
       joinType,
       aspectRatio: selectedAspectRatio,
       selectedPreset,
+      primaryVideo: processedVideos.find(v => v.isPrimary) || processedVideos[0], // Include primary video info
     });
 
     showPreview();
   };
 
-  const nextStep = () => setStep(step + 1);
+  const nextStep = () => {
+    setStep((prevStep) => {
+      const newStep = prevStep + 1;
+      setMaxStep((prevMax) => Math.max(prevMax, newStep));
+      return newStep;
+    });
+  };
+
   const prevStep = () => {
-    setStep(step - 1);
-    
-    // Clear videos and related data if going back to step 2 or earlier
+    setStep((prevStep) => {
+      const newStep = prevStep - 1;
+      return newStep;
+    });
+
     if (step <= 3) {
       setVideos([]);
       setCrops({});
       setSelectedPreset(null);
     }
-    
+
     window.scrollTo(0, 0);
-    
+
     const scrollableContainers = document.querySelectorAll('.custom-scroll');
     scrollableContainers.forEach(container => {
       container.scrollTop = 0;
     });
   };
+
+  const handleStepClick = (stepNumber) => {
+    if (stepNumber <= maxStep) {
+      setStep(stepNumber);
+      window.scrollTo(0, 0); 
+    }
+  };
+
+  const renderStepIndicator = () => (
+    <div className="flex justify-between items-center mb-8 lg:max-w-[88%] md:max-w-[88%] mx-auto gap-1 w-full">
+      {[1, 2, 3, 4, 5].map((s) => (
+        <div key={s} className="flex flex-col items-center text-center w-1/2 ">
+          <button
+            onClick={() => handleStepClick(s)}
+            disabled={s > maxStep}
+            className={`lg:w-9 md:w-9 lg:h-9 md:h-9 w-6 h-6 rounded-full flex items-center justify-center ${
+              s === step
+                ? 'bg-blue-500 text-white cursor-pointer'
+                : 'bg-gray-300 text-gray-600 cursor-pointer'
+            }`}
+            aria-label={`Go to step ${s}`}
+          >
+            {s}
+          </button>
+          <span className="text-xs mt-1">{stepLabels[s]}</span>
+        </div>
+      ))}
+    </div>
+  );
 
   const isNextButtonEnabled = () => {
     if (step === 4) {
@@ -454,19 +496,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     }
     return true;
   };
-
-  const renderStepIndicator = () => (
-    <div className="flex justify-between items-center mb-8 lg:max-w-[88%] md:max-w-[88%] mx-auto gap-1 w-full">
-      {[1, 2, 3, 4, 5].map((s) => (
-        <div key={s} className="flex flex-col items-center text-center w-1/2 ">
-          <div className={`lg:w-9 md:w-9 lg:h-9 md:h-9 w-6 h-6 rounded-full flex items-center justify-center ${s <= step ? 'custom-bg-color-2 text-white' : 'bg-gray-500 '}`}>
-            {s}
-          </div>
-          <span className="text-xs mt-1">{stepLabels[s]}</span>
-        </div>
-      ))}
-    </div>
-  );
 
   const renderStep = () => {
     switch (step) {
@@ -601,10 +630,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   const renderDropzone = (position) => {
     const uploadedVideo = videos.find(v => v.position === position);
 
-    // Determine if primary selection is needed
     const isSplit = videoType === 'split';
 
-    // Determine available primary options
     const primaryOptions = videos.filter(v => isSplit && (v.position === 'top' || v.position === 'right'));
 
     return (
@@ -624,7 +651,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
               <FiTrash2 className="inline mr-2" />
               Remove
             </button>
-            {/* Added Mute Checkbox */}
             {isSplit && (
               <div className="mt-2 flex items-center">
                 <input
@@ -637,7 +663,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
                 <label htmlFor={`mute-${position}`} className="text-sm custom-text-color2">Mute</label>
               </div>
             )}
-            {/* Added Primary Radio Button */}
             {isSplit && (
               <div className="mt-2 flex items-center">
                 <input
@@ -657,7 +682,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     );
   };
 
-  // Function to toggle mute state
   const toggleMute = (position) => {
     setVideos(prevVideos =>
       prevVideos.map(video =>
@@ -668,7 +692,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     );
   };
 
-  // Function to set primary video
   const setPrimary = (position) => {
     setVideos(prevVideos =>
       prevVideos.map(video =>
@@ -706,21 +729,18 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
             let splitTargetAspect;
             if (joinType === 'vertical') {
               splitTargetAspect = targetAspect / 2; 
-            } else { // horizontal
+            } else { 
               splitTargetAspect = targetAspect * 2; 
             }
 
             if (videoAspect > splitTargetAspect) {
-              // Video is wider than the split target aspect ratio
               const cropWidth = (splitTargetAspect / videoAspect) * 100;
               crop = { unit: '%', width: cropWidth, height: 100, x: (100 - cropWidth) / 2, y: 0 };
             } else {
-              // Video is taller than the split target aspect ratio
               const cropHeight = (videoAspect / splitTargetAspect) * 100;
               crop = { unit: '%', width: 100, height: cropHeight, x: 0, y: (100 - cropHeight) / 2 };
             }
           } else {
-            // For single videos
             if (videoAspect > targetAspect) {
               const cropWidth = (targetAspect / videoAspect) * 100;
               crop = { unit: '%', width: cropWidth, height: 100, x: (100 - cropWidth) / 2, y: 0 };
@@ -729,8 +749,6 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
               crop = { unit: '%', width: 100, height: cropHeight, x: 0, y: (100 - cropHeight) / 2 };
             }
           }
-
-          // Ensure crop values are valid numbers
           crop.width = isNaN(crop.width) ? 100 : crop.width;
           crop.height = isNaN(crop.height) ? 100 : crop.height;
           crop.x = isNaN(crop.x) ? 0 : crop.x;
@@ -807,13 +825,13 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
                 id="generate-step-button"
                 className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
               >
-                Generate Video &nbsp;
+                Preview Video &nbsp;
               </button>
               <button
                 onClick={onSkipTranscribe}
-                className="ml-4 px-4 py-2 md:px-6 md:py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 text-sm md:text-base"
+                className="ml-4 px-4 py-2 md:px-6 md:py-3 bg-red-400 text-white rounded-lg hover:bg-red-600 transition-colors duration-200 text-sm md:text-base"
               >
-                Skip Transcribe
+                Direct Generate
               </button>
             </>
           )}

@@ -45,6 +45,12 @@ export default function MegaEditor() {
   const [isClient, setIsClient] = useState(false);
   const [isGenerated, setIsGenerated] = useState(false);
 
+  // New state to track completed steps
+  const [completedSteps, setCompletedSteps] = useState([false, false, false, false]);
+
+  // New state to track visited steps
+  const [visitedSteps, setVisitedSteps] = useState([true, false, false, false]);
+
   // Function to scale font size
   const scaleFontSize = (size) => size * 3;
 
@@ -104,13 +110,26 @@ export default function MegaEditor() {
 
   const sections = [
     "Uploads & Crop",
-    "Transcribe & edit captions",
-    "Edit Caption & effects and animations",
-    "Generate & Download video",
+    "Transcribe & Edit Captions",
+    "Edit Caption & Effects and Animations",
+    "Generate & Download Video",
   ];
 
   const nextStep = () => {
-    setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
+    setCurrentStep((prev) => {
+      const newStep = Math.min(prev + 1, steps.length - 1);
+      // Mark current step as completed
+      const updatedCompleted = [...completedSteps];
+      updatedCompleted[prev] = true;
+      setCompletedSteps(updatedCompleted);
+
+      // Mark the new step as visited
+      const updatedVisited = [...visitedSteps];
+      updatedVisited[newStep] = true;
+      setVisitedSteps(updatedVisited);
+
+      return newStep;
+    });
     setActiveSection((prev) => Math.min(prev + 1, sections.length - 1));
 
     window.scrollTo(0, 0);
@@ -153,6 +172,18 @@ export default function MegaEditor() {
     }, 0);
   };
 
+  // New function to handle step completion
+  const handleStepCompletion = (stepIndex) => {
+    const updatedCompleted = [...completedSteps];
+    updatedCompleted[stepIndex] = true;
+    setCompletedSteps(updatedCompleted);
+
+    // Also mark the step as visited
+    const updatedVisited = [...visitedSteps];
+    updatedVisited[stepIndex] = true;
+    setVisitedSteps(updatedVisited);
+  };
+
   // Set client-side rendering
   useEffect(() => {
     setIsClient(true);
@@ -187,6 +218,7 @@ export default function MegaEditor() {
             onCalculatedValue={handleCalculatedValue}
             showPreview={() => setShowModal(true)}
             onSkipTranscribe={skipToGenerateVideo}
+            onComplete={() => handleStepCompletion(0)} // Mark step 0 as complete
           />
         );
       case 1:
@@ -197,6 +229,7 @@ export default function MegaEditor() {
             prevStep={prevStep}
             state={transcribeState}
             setState={setTranscribeState}
+            onComplete={() => handleStepCompletion(1)} // Mark step 1 as complete
           />
         );
       case 2:
@@ -207,6 +240,7 @@ export default function MegaEditor() {
             setSubtitleStyle={setSubtitleStyle}
             state={subtitleStylingState}
             setState={setSubtitleStylingState}
+            onComplete={() => handleStepCompletion(2)} // Mark step 2 as complete
           />
         );
       case 3:
@@ -216,6 +250,7 @@ export default function MegaEditor() {
             subtitles={subtitles}
             subtitleStyle={subtitleStyle}
             audioSettings={audioSettings}
+            onComplete={() => handleStepCompletion(3)} // Mark step 3 as complete
           />
         );
       default:
@@ -335,6 +370,20 @@ export default function MegaEditor() {
     return null;
   };
 
+  const handleSectionClick = (index) => {
+    // Allow navigation only to visited steps or the next immediate step
+    if (visitedSteps[index] || (index === 0 || (index > 0 && completedSteps[index - 1]))) {
+      setCurrentStep(index);
+      setActiveSection(index);
+      window.scrollTo(0, 0);
+
+      const scrollableContainers = document.querySelectorAll(".custom-scroll");
+      scrollableContainers.forEach((container) => {
+        container.scrollTop = 0;
+      });
+    }
+  };
+
   return (
     <div className="main-content-container">
       <div className="min-h-screen">
@@ -343,11 +392,17 @@ export default function MegaEditor() {
             {sections.map((section, index) => (
               <React.Fragment key={index}>
                 <button
+                  onClick={() => handleSectionClick(index)}
                   className={`px-4 py-2 rounded ${
-                    index <= activeSection ? "nav-button-active" : "nav-button"
+                    (visitedSteps[index] || index === currentStep) ? "nav-button-active" : "nav-button cursor-not-allowed opacity-50"
                   }`}
+                  disabled={!visitedSteps[index] && index !== currentStep && !(index === 0 || (index > 0 && completedSteps[index - 1]))}
                 >
-                  {section}
+                  {completedSteps[index] ? (
+                    <span>{section}</span>
+                  ) : (
+                    <span className="text-gray-100">{section}</span>
+                  )}
                 </button>
                 {index < sections.length - 1 && (
                   <div
