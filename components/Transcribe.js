@@ -31,7 +31,7 @@ const SrtDropzone = ({ onDrop }) => {
 };
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
-  const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'upload');
+  const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'transcribe');
   const [transcriptionType, setTranscriptionType] = useState(state?.transcriptionType || 'sentence');
   const [chunkLength, setChunkLength] = useState(state?.chunkLength || 4);
   const [srtFile, setSrtFile] = useState(state?.srtFile || null);
@@ -238,45 +238,43 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
   }
 
   const handleSubtitleChange = (index, newText) => {
-    setParsedSubtitles(prevSubtitles => {
-      const updatedSubtitles = [...prevSubtitles];
-      updatedSubtitles[index] = { ...updatedSubtitles[index], text: newText };
-      return updatedSubtitles;
-    });
+    const updatedSubtitles = [...parsedSubtitles];
+    updatedSubtitles[index].text = newText;
+    setParsedSubtitles(updatedSubtitles);
+    setSubtitles(updatedSubtitles);
+    setSrtContent(generateSRT(updatedSubtitles));
   };
 
   const handleTimecodeChange = (index, isStart, field, value) => {
-    setParsedSubtitles(prevSubtitles => {
-      const updatedSubtitles = [...prevSubtitles];
-      const timeKey = isStart ? 'start' : 'end';
-      const currentTime = updatedSubtitles[index][timeKey];
-      
-      const [hours, minutes, seconds, milliseconds] = formatTimecode(currentTime).split(/[:.,]/);
-      
-      let updatedTime;
-      switch (field) {
-        case 'hours':
-          updatedTime = `${value.padStart(2, '0')}:${minutes}:${seconds},${milliseconds}`;
-          break;
-        case 'minutes':
-          updatedTime = `${hours}:${value.padStart(2, '0')}:${seconds},${milliseconds}`;
-          break;
-        case 'seconds':
-          updatedTime = `${hours}:${minutes}:${value.padStart(2, '0')},${milliseconds}`;
-          break;
-        case 'milliseconds':
-          updatedTime = `${hours}:${minutes}:${seconds},${value.padStart(3, '0')}`;
-          break;
-        default:
-          updatedTime = formatTimecode(currentTime);
-      }
-      
-      updatedSubtitles[index] = {
-        ...updatedSubtitles[index],
-        [timeKey]: parseTimecode(updatedTime)
-      };
-      return updatedSubtitles;
-    });
+    const updatedSubtitles = [...parsedSubtitles];
+    const timeKey = isStart ? 'start' : 'end';
+    const currentTime = updatedSubtitles[index][timeKey];
+    
+    // Use formatTimecode to convert the numerical time back to a string
+    const [hours, minutes, seconds, milliseconds] = formatTimecode(currentTime).split(/[:.,]/);
+    
+    let updatedTime;
+    switch (field) {
+      case 'hours':
+        updatedTime = `${value.padStart(2, '0')}:${minutes}:${seconds},${milliseconds}`;
+        break;
+      case 'minutes':
+        updatedTime = `${hours}:${value.padStart(2, '0')}:${seconds},${milliseconds}`;
+        break;
+      case 'seconds':
+        updatedTime = `${hours}:${minutes}:${value.padStart(2, '0')},${milliseconds}`;
+        break;
+      case 'milliseconds':
+        updatedTime = `${hours}:${minutes}:${seconds},${value.padStart(3, '0')}`;
+        break;
+      default:
+        updatedTime = formatTimecode(currentTime); // Fallback to original time if field is unrecognized
+    }
+    
+    updatedSubtitles[index][timeKey] = parseTimecode(updatedTime);
+    setParsedSubtitles(updatedSubtitles);
+    setSubtitles(updatedSubtitles);
+    setSrtContent(generateSRT(updatedSubtitles));
   };
 
   const handleDeleteSubtitle = (index) => {
