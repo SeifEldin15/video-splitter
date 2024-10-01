@@ -278,38 +278,26 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
   };
 
   const handleDeleteSubtitle = (index) => {
-    const updatedSubtitles = parsedSubtitles.filter((_, i) => i !== index);
-    setParsedSubtitles(updatedSubtitles);
-    setSubtitles(updatedSubtitles);
-    setSrtContent(generateSRT(updatedSubtitles));
+    setParsedSubtitles(prevSubtitles => {
+      const updatedSubtitles = prevSubtitles.filter((_, i) => i !== index);
+      return updatedSubtitles;
+    });
   };
 
   const handleAddSubtitle = (index) => {
-    const updatedSubtitles = [...parsedSubtitles];
-    let newStart, newEnd;
-
-    if (index >= 0 && index < updatedSubtitles.length) {
-      const lastSubtitle = updatedSubtitles[index];
-      newStart = lastSubtitle.end + 1; // 1 second after previous end
-    } else if (updatedSubtitles.length > 0) {
-      const lastSubtitle = updatedSubtitles[updatedSubtitles.length - 1];
-      newStart = lastSubtitle.end + 1;
-    } else {
-      newStart = 0;
-    }
-
-    newEnd = newStart + 5; // 5 seconds duration
-
-    const newSubtitle = {
-      start: newStart,
-      end: newEnd,
-      text: ''
-    };
-
-    updatedSubtitles.splice(index + 1, 0, newSubtitle);
-    setParsedSubtitles(updatedSubtitles);
-    setSubtitles(updatedSubtitles);
-    setSrtContent(generateSRT(updatedSubtitles));
+    setParsedSubtitles(prevSubtitles => {
+      const newSubtitle = {
+        start: prevSubtitles[index].end,
+        end: prevSubtitles[index].end + 2,
+        text: ''
+      };
+      const updatedSubtitles = [
+        ...prevSubtitles.slice(0, index + 1),
+        newSubtitle,
+        ...prevSubtitles.slice(index + 1)
+      ];
+      return updatedSubtitles;
+    });
   };
 
   const handleCreateTranscriptionFile = () => {
