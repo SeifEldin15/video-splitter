@@ -57,12 +57,14 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         setParsedSubtitles([{
           start: 0,
           end: 5,
-          text: ''
+          text: '',
+          type: 'sentence'
         }]);
         setSubtitles([{
           start: 0,
           end: 5,
-          text: ''
+          text: '',
+          type: 'sentence'
         }]);
       }
     }
@@ -204,7 +206,8 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       newSubtitles = rawTranscript.words.map((word) => ({
         start: word.start / 1000,
         end: word.end / 1000,
-        text: word.text
+        text: word.text,
+        type: 'word'
       }));
     } else if (transcriptionType === 'chunk') {
       newSubtitles = createChunkedSubtitles(rawTranscript.words, chunkLength);
@@ -213,7 +216,8 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       newSubtitles = rawTranscript.utterances.map((utterance) => ({
         start: utterance.start / 1000,
         end: utterance.end / 1000,
-        text: utterance.text
+        text: utterance.text,
+        type: 'sentence'
       }));
     }
 
@@ -230,7 +234,8 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         chunks.push({
           start: chunk[0].start / 1000,
           end: chunk[chunk.length - 1].end / 1000,
-          text: chunk.map(word => word.text).join(' ')
+          text: chunk.map(word => word.text).join(' '),
+          type: 'chunk'
         });
       }
     }
@@ -289,7 +294,8 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
       const newSubtitle = {
         start: prevSubtitles[index].end,
         end: prevSubtitles[index].end + 2,
-        text: ''
+        text: '',
+        type: prevSubtitles[index].type // Inherit type from previous subtitle
       };
       const updatedSubtitles = [
         ...prevSubtitles.slice(0, index + 1),
@@ -697,7 +703,8 @@ function parseSRT(srtContent) {
       subtitles.push({
         start,
         end,
-        text: textLines.join('\n')
+        text: textLines.join('\n'),
+        type: 'sentence' // Default to sentence when parsing SRT
       });
     } catch (error) {
       console.error('Error parsing timecode:', error);
