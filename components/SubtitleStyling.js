@@ -177,16 +177,18 @@ const presets = [
         fontSize: '20',
         animation: 'TrendingAli',
         maxWidth: '80%',
-        padding: '44px',
+        padding: '14px',
         verticalPosition: 50,
-        borderRadius: '25px',
+        borderRadius: '3px',
+        marginTop: '19px',
+        display: 'flex',
+        alignItems: 'center',
         color: 'black',
         WebkitFontSmoothing: 'antialiased',
         textAlign: 'center',
         marginLeft: 'auto',
         marginRight: 'auto',
         fontStyle: 'normal', 
-        lineHeight: '1em',
         textShadow: `
         0 0 5px rgba(255, 255, 255, 0.9),  
         0 0 10px rgba(255, 255, 255, 0.3)
@@ -636,7 +638,7 @@ const TrendingAli = ({ style }) => {
 
   return (
     <div className="flex items-center justify-center p-6 bg-gray-100" style={style}>
-      <p className="text-2xl text-black font-bold	">
+      <p className="text-lg text-black font-bold">
         {displayText.split(' ').map((word, index) => (
           <span 
             key={index} 
@@ -657,7 +659,7 @@ const TrendingAli = ({ style }) => {
 const HormoziViralText = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
-  const words = ['Sample ', 'Subtitle ', 'Text'];
+  const words = ['Hormozi', 'Viral', 'Text'];
   const colors = ['green', 'red', 'blue'];
 
   useEffect(() => {
@@ -703,7 +705,7 @@ const HormoziViralText = ({ style }) => {
 const Girlboss = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
-  const words = ['Sample', 'Subtitle Text'];
+  const words = ['Girl', 'Boss'];
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -893,21 +895,13 @@ export default function SubtitleStyling({
 
   const renderPresetName = (preset) => {
     if (preset.name === 'Hormozi Viral') {
-      return (
-        <>
-          <span style={{ color: '' }}>Hormozi </span>
-          <span style={{ color: 'green' }}>Viral</span>
-        </>
-      );
+      return <HormoziViralText style={preset.style} />;
     } else if (preset.name === 'Girlboss') {
-      return (
-        <>
-          <span style={{ color: '' }}>Girl </span>
-          <span style={{ color: 'rgb(255, 143, 236)' }}>boss</span>
-        </>
-      );
+      return <Girlboss style={preset.style} />;
+    } else if (preset.name === 'TrendingAli') {
+      return <TrendingAli style={preset.style} />;
     }
-    return preset.displayName;
+    return <span style={preset.style}>{preset.displayName}</span>;
   };
 
   return (
@@ -1389,7 +1383,7 @@ export default function SubtitleStyling({
                   .map((preset) => (
                     <div
                       key={preset.name}
-                      className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
+                      className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 text-xl ${
                         selectedPreset === preset.name ? 'ring-2 custom-border' : ''
                       }`}
                       onClick={() => handlePresetSelection(preset)}
@@ -1405,25 +1399,7 @@ export default function SubtitleStyling({
                               : 'flex-start',
                         }}
                       >
-                        <p
-                          className={`p-2 ${getAnimationClass(preset.style.animation)}`}
-                          style={{
-                            fontFamily: preset.style.fontFamily,
-                            fontSize: `${parseInt(preset.style.fontSize) / 1.2}px`,
-                            color:
-                              preset.name !== 'Hormozi Viral' &&
-                              preset.name !== 'Girlboss'
-                                ? preset.style.color
-                                : 'inherit', // Allow <span> to set color
-                            backgroundColor: preset.style.backgroundColor,
-                            textAlign: preset.style.textAlign,
-                            textShadow: preset.style.textShadow,
-                            maxWidth: '90%',
-                            textTransform: preset.style.textTransform,
-                          }}
-                        >
-                          {renderPresetName(preset)}
-                        </p>
+                        {renderPresetName(preset)}
                       </div>
                       <div className="p-2">
                         <p
