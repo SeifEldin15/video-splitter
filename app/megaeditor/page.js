@@ -1,5 +1,5 @@
 "use client";
-
+import Image from 'next/image'
 import React, { useState, useCallback, useEffect } from 'react';
 import { Player } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
@@ -9,6 +9,106 @@ import SubtitleStyling from '../../components/SubtitleStyling';
 import GenerateVideo from '../../components/GenerateVideo';
 import { FiUpload, FiVideo, FiFileText, FiCheck, FiEdit2, FiMic, FiChevronRight } from 'react-icons/fi';
 
+const PlaceHolderImage = () => {
+  return (
+    <Image 
+      src="/assets/cellPhonePlaceHolder.png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
+const Img1By1SideBySide = () => {
+  return (
+    <Image 
+      src="/assets/1_1 side by side .png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
+const Img1By1Single = () => {
+  return (
+    <Image 
+      src="/assets/1_1 single .png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
+const Img1By1TopBottom = () => {
+  return (
+    <Image 
+      src="/assets/1_1 top and bottonm .png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
+const Img916SideBySide = () => {
+  return (
+    <Image 
+      src="/assets/9_16 side by side.png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
+const Img916Single = () => {
+  return (
+    <Image 
+      src="/assets/9_16 single .png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
+const Img916TopBottom = () => {
+  return (
+    <Image 
+      src="/assets/9_16 top and bottom.png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
+const Img169SideBySide = () => {
+  return (
+    <Image 
+      src="/assets/16_9 side by side .png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
+const Img169Single = () => {
+  return (
+    <Image 
+      src="/assets/16_9 single png.png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
+const Img169TopBottom = () => {
+  return (
+    <Image 
+      src="/assets/16_9 top and bottom .png"
+      width={300}
+      height={600}
+      alt="Placeholder for cell phone"
+    />
+  );
+};
 const steps = [
   { name: "Upload & Crop", icon: FiUpload },
   { name: "Transcribe", icon: FiMic },
@@ -16,8 +116,6 @@ const steps = [
   { name: "Generate", icon: FiVideo },
 ];
 
-const PREVIEW_IMAGE_SINGLE =
-  "https://via.assets.so/img.jpg?w=400&h=150&tc=blue&bg=%23cecece";
 
 export default function MegaEditor() {
   const [calculatedValues, setCalculatedValues] = useState({});
@@ -291,6 +389,9 @@ export default function MegaEditor() {
     const joinType = previewDiv
       ? previewDiv.getAttribute("data-join-type")
       : null;
+    const selectedAspectRatio = previewDiv
+      ? previewDiv.getAttribute("data-video-ratio")
+      : null;
 
     if ((showModal || showVideoInPreview) && videoData) {
       return (
@@ -320,54 +421,49 @@ export default function MegaEditor() {
       );
     }
 
+    // Handle single video type
     if (videoType === "single") {
-      return (
-        <img
-          src={PREVIEW_IMAGE_SINGLE}
-          alt="Single video preview"
-          className="w-full h-full object-cover"
-        />
-      );
+      switch (selectedAspectRatio) {
+        case "1:1":
+          return <Img1By1Single />;
+        case "9:16":
+          return <Img916Single />;
+        case "16:9":
+          return <Img169Single />;
+        default:
+          return <PlaceHolderImage />;
+      }
     }
 
+    // Handle split video type
     if (videoType === "split") {
-      if (joinType === "vertical") {
-        return (
-          <div className="flex h-full">
-            <img
-              src={PREVIEW_IMAGE_SINGLE}
-              alt="Split video preview 1"
-              className="w-1/2 h-full object-cover"
-            />
-            <img
-              src={PREVIEW_IMAGE_SINGLE}
-              alt="Split video preview 2"
-              className="w-1/2 h-full object-cover"
-            />
-          </div>
-        );
-      }
-
-      if (joinType === "horizontal") {
-        return (
-          <div className="flex flex-col h-full w-full">
-            <img
-              src={PREVIEW_IMAGE_SINGLE}
-              alt="Split video preview 1"
-              className="h-full object-cover"
-            />
-            <img
-              src={PREVIEW_IMAGE_SINGLE}
-              alt="Split video preview 2"
-              className="h-full object-cover"
-            />
-          </div>
-        );
+      if (joinType === "vertical") { // Side by side
+        switch (selectedAspectRatio) {
+          case "1:1":
+            return <Img1By1SideBySide />;
+          case "9:16":
+            return <Img916SideBySide />;
+          case "16:9":
+            return <Img169SideBySide />;
+          default:
+            return <PlaceHolderImage />;
+        }
+      } else if (joinType === "horizontal") { // Top and bottom
+        switch (selectedAspectRatio) {
+          case "1:1":
+            return <Img1By1TopBottom />;
+          case "9:16":
+            return <Img916TopBottom />;
+          case "16:9":
+            return <Img169TopBottom />;
+          default:
+            return <PlaceHolderImage />;
+        }
       }
     }
 
     // Default case if no valid data is found
-    return null;
+    return <PlaceHolderImage />;
   };
 
   const handleSectionClick = (index) => {

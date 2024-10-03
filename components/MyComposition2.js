@@ -5,40 +5,118 @@ const COLORS = ['green', 'red', 'yellow', 'white']; // Extend as needed
 const GirlBossTextCOLORS = ['rgb(255, 143, 236)', 'white']; // Extend as needed
 
 const HormoziViralText = ({ style, subtitles = [], groupColor = 'white' }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
   return (
     <div className={`p-4 flex flex-col`} style={style}>
-      {subtitles.map((subtitle, index) => (
-        <p
-          key={index}
-          className=""
-          style={{
-            color: groupColor, // Apply group color directly
-            transition: 'color 0.5s ease',
-            margin: '5px 0',
-          }}
-        >
-          {subtitle.text}
-        </p> 
-      ))}
+      {subtitles.map((subtitle, index) => {
+        if (subtitle.type === 'sentence') {
+          const words = subtitle.text.split(' ');
+          const wordsPerSecond = 2; // Adjust this value to control the speed of word appearance
+          const startFrame = subtitle.start * fps;
+          
+          return (
+            <p key={index} className="" style={{ margin: '5px 0' }}>
+              {words.map((word, wordIndex) => {
+                const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
+                const isVisible = frame >= wordStartFrame;
+                const wordColor = COLORS[wordIndex % COLORS.length]; // Assign color to each word
+                
+                return (
+                  <span
+                    key={wordIndex}
+                    className="hormozi-viral-word"
+                    style={{
+                      color: isVisible ? wordColor : 'transparent',
+                      display: 'inline-block',
+                      margin: '0 4px',
+                      opacity: isVisible ? 1 : 0,
+                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                      transition: 'opacity 0.3s, transform 0.3s, color 0.5s ease',
+                    }}
+                  >
+                    {word}
+                  </span>
+                );
+              })}
+            </p>
+          );
+        } else {
+          // For non-sentence types, render as before
+          return (
+            <p
+              key={index}
+              className=""
+              style={{
+                color: groupColor,
+                transition: 'color 0.5s ease',
+                margin: '5px 0',
+              }}
+            >
+              {subtitle.text}
+            </p> 
+          );
+        }
+      })}
     </div>
   );
 };
 const GirlBossText = ({ style, subtitles = [], groupColor = 'white' }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
   return (
     <div className={`p-4 flex flex-col`} style={style}>
-      {subtitles.map((subtitle, index) => (
-        <p
-          key={index}
-          className=""
-          style={{
-            color: groupColor, // Apply group color directly
-            transition: 'color 0.5s ease',
-            margin: '5px 0',
-          }}
-        >
-          {subtitle.text}
-        </p> 
-      ))}
+      {subtitles.map((subtitle, index) => {
+        if (subtitle.type === 'sentence') {
+          const words = subtitle.text.split(' ');
+          const wordsPerSecond = 2; // Adjust this value to control the speed of word appearance
+          const startFrame = subtitle.start * fps;
+          
+          return (
+            <p key={index} className="" style={{ margin: '5px 0' }}>
+              {words.map((word, wordIndex) => {
+                const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
+                const isVisible = frame >= wordStartFrame;
+                const wordColor = GirlBossTextCOLORS[wordIndex % GirlBossTextCOLORS.length]; // Assign color to each word
+                
+                return (
+                  <span
+                    key={wordIndex}
+                    className="girlboss-word"
+                    style={{
+                      color: isVisible ? wordColor : 'transparent',
+                      display: 'inline-block',
+                      margin: '0 4px',
+                      opacity: isVisible ? 1 : 0,
+                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                      transition: 'opacity 0.3s, transform 0.3s, color 0.5s ease',
+                    }}
+                  >
+                    {word}
+                  </span>
+                );
+              })}
+            </p>
+          );
+        } else {
+          // For non-sentence types, render as before
+          return (
+            <p
+              key={index}
+              className=""
+              style={{
+                color: groupColor,
+                transition: 'color 0.5s ease',
+                margin: '5px 0',
+              }}
+            >
+              {subtitle.text}
+            </p> 
+          );
+        }
+      })}
     </div>
   );
 };
@@ -49,7 +127,8 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
   const adjustedFrame = frame * speed;
   const getCyclicValue = (frame, duration) => (frame % duration) / duration;
 
-  const timeInSeconds = adjustedFrame / 30;
+  const timeInSeconds = adjustedFrame / fps;
+  console.log('Subtitles array:', subtitles);
 
   // Identify the primary video
   const primaryVideo = videoData.videos.find(video => video.isPrimary) || videoData.videos[0];
@@ -241,6 +320,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
     }
   }
  
+
 
   /* Quick Erase Animation */
   @keyframes quickErase {
@@ -695,7 +775,6 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
           transform: `scaleX(${scaleXClose})`,
           transformOrigin: 'center',
         };
-      
      
     case 'centerZoomIn':
       return { transform: `scale(${0.1 + adjustedFrame * 0.03})` };
@@ -895,25 +974,80 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
     }
   };
 
+  const renderSubtitles = (subtitles) => {
+    return subtitles.map((subtitle, index) => {
+      if (subtitle.type === 'chunked' || subtitle.type === 'sentence') {
+        const words = subtitle.text.split(' ');
+        const wordsPerSecond = 2; // Adjust this value to control the speed of word appearance
+        const startFrame = subtitle.start * fps;
+        
+        return words.map((word, wordIndex) => {
+          const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
+          const isVisible = adjustedFrame >= wordStartFrame;
+          
+          return (
+            <span
+              key={`${index}-${wordIndex}`}
+              style={{
+                display: 'inline-block',
+                margin: '0 0.2em',
+                padding: '0.2em 0.5em',
+                color: subtitleStyle.color || 'white',
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+                transition: 'none',
+                opacity: isVisible ? 1 : 0,
+                transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                transition: 'opacity 0.3s, transform 0.3s',
+              }}
+            >
+              {word}
+            </span>
+          );
+        });
+      } else {
+        // Render as before for other types
+        return (
+          <p
+            key={index}
+            style={{
+              display: 'inline-block',
+              margin: 0,
+              padding: '0.2em 0.5em',
+              color: subtitleStyle.color || 'white',
+              fontSize: `${subtitleStyle.fontSize}px` || '24px',
+              fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+              textShadow: subtitleStyle.textShadow || 'none',
+              transition: 'none',
+            }}
+          >
+            {subtitle.text}
+          </p>
+        );
+      }
+    });
+  };
+
   return (
-<AbsoluteFill>
-<style>
+    <AbsoluteFill>
+      <style>
         {animationStyles}
       </style>
-  <svg width="0" height="0">
-    <defs>
-      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(size => (
-        <filter key={size} id={`pixelate-${size}`}>
-          <feFlood x="4" y="4" height="2" width="2"/>
-          <feComposite width={size} height={size}/>
-          <feTile result="a"/>
-          <feComposite in="SourceGraphic" in2="a" operator="in"/>
-          <feMorphology operator="dilate" radius={size/2}/>
-        </filter>
-      ))}
-    </defs>
-  </svg>
-    
+      <svg width="0" height="0">
+        <defs>
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(size => (
+            <filter key={size} id={`pixelate-${size}`}>
+              <feFlood x="4" y="4" height="2" width="2"/>
+              <feComposite width={size} height={size}/>
+              <feTile result="a"/>
+              <feComposite in="SourceGraphic" in2="a" operator="in"/>
+              <feMorphology operator="dilate" radius={size/2}/>
+            </filter>
+          ))}
+        </defs>
+      </svg>
+      
       {videoData.videos.map(renderVideo)}
       {currentSubGroupObj.group.length > 0 && (
         <div
@@ -940,9 +1074,7 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
               subtitles={currentSubGroupObj.group} // Pass the group of subtitles
               groupColor={currentSubGroupObj.color} // Pass the assigned color
             />
-          ) : 
-
-          subtitleStyle.animation === 'Girlboss' ? (
+          ) : subtitleStyle.animation === 'Girlboss' ? (
             <GirlBossText
               style={{
                 // Removed color from here
@@ -953,27 +1085,8 @@ export const MyComposition2 = ({ videoData = { videos: [] }, subtitles = [], sub
               subtitles={currentSubGroupObj.group} // Pass the group of subtitles
               groupColor={currentSubGroupObj.color} // Pass the assigned color
             />
-          ) : 
-          
-          
-          (
-            currentSubGroupObj.group.map((subtitle, index) => (
-              <p
-                key={index}
-                style={{
-                  display: 'inline-block',
-                  margin: 0,
-                  padding: '0.2em 0.5em',
-                  color: subtitleStyle.color || 'white',
-                  fontSize: `${subtitleStyle.fontSize}px` || '24px',
-                  fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-                  textShadow: subtitleStyle.textShadow || 'none',
-                  transition: 'none',
-                }}
-              >
-                {subtitle.text}
-              </p>
-            ))
+          ) : (
+            renderSubtitles(currentSubGroupObj.group)
           )}
         </div>
       )}

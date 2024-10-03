@@ -170,7 +170,8 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
   const [joinType, setJoinType] = useState(state?.joinType || null);
-  const [selectedAspectRatio, setSelectedAspectRatio] = useState(state?.selectedAspectRatio || '16:9');
+  
+  const [selectedAspectRatio, setSelectedAspectRatio] = useState(state?.selectedAspectRatio || 'null');
   const [crop, setCrop] = useState(state?.crop || { x: 0, y: 0 });
   const [zoom, setZoom] = useState(state?.zoom || 1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState(state?.croppedAreaPixels || null);
@@ -224,6 +225,9 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
     setCrops({});
     setSelectedPreset(null);
   };
+  console.log("joinType" ,joinType);
+  console.log("videoType" ,videoType);
+  console.log("selectedAspectRatio" ,selectedAspectRatio);
 
   const handleVideoUpload = (event, position) => {
     const file = event.target.files[0];
@@ -840,9 +844,11 @@ export default function UploadAndCrop({ setVideoData, state, setState, showPrevi
           id="step-for-preview" 
           data-join-type={joinType} 
           data-video-type={videoType}
+          data-video-ratio={selectedAspectRatio}
           className="hidden"
         >
-          {JSON.stringify({joinType, videoType})}
+          {JSON.stringify({joinType, videoType, selectedAspectRatio})
+          }
         </div>
       </div>
     </>
