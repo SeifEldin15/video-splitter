@@ -17,7 +17,7 @@
 } 
 @font-face {
   font-family: 'Bungee';
-  src: url('../public/fonts/bungee.woff2') format('truetype');
+  src: url('../public/fonts/bungee.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Luckiest Guy';

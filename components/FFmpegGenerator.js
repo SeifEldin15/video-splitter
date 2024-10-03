@@ -301,6 +301,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       setOutputVideo(null);
       setError(null);
 
+      // Log the props
+      console.log('FFmpegGenerator props:', {
+        videoData,
+        subtitles,
+        subtitleStyle,
+        audioSettings,
+        videoFormat,
+        videoQuality
+      });
+
       // Load FFmpeg if not already loaded
       if (!ffmpeg.current) {
         await loadFFmpegInstance();
