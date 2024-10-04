@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { FiFileText, FiMic, FiUpload, FiEdit3, FiVideo, FiTrash2, FiPlus, FiDownload, FiAlignLeft, FiList, FiEye, FiEyeOff, FiEdit, FiRotateCcw } from 'react-icons/fi';
 import axios from 'axios';
+import { useTranscription } from '../contexts/TranscriptionContext';
 
 const SrtDropzone = ({ onDrop }) => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -31,9 +32,9 @@ const SrtDropzone = ({ onDrop }) => {
 };
 
 export default function Transcribe({ videoData, setSubtitles, prevStep, state, setState }) {
+  const { transcriptionType, setTranscriptionType, chunkLength, setChunkLength } = useTranscription();
+
   const [transcriptionMethod, setTranscriptionMethod] = useState(state?.transcriptionMethod || 'transcribe');
-  const [transcriptionType, setTranscriptionType] = useState(state?.transcriptionType || 'sentence');
-  const [chunkLength, setChunkLength] = useState(state?.chunkLength || 4);
   const [srtFile, setSrtFile] = useState(state?.srtFile || null);
   const [srtContent, setSrtContent] = useState(state?.srtContent || '');
   const [isTranscribing, setIsTranscribing] = useState(state?.isTranscribing || false);
@@ -295,7 +296,7 @@ export default function Transcribe({ videoData, setSubtitles, prevStep, state, s
         start: prevSubtitles[index].end,
         end: prevSubtitles[index].end + 2,
         text: '',
-        type: prevSubtitles[index].type // Inherit type from previous subtitle
+        type: prevSubtitles[index].type 
       };
       const updatedSubtitles = [
         ...prevSubtitles.slice(0, index + 1),
