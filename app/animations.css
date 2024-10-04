@@ -1785,7 +1785,6 @@
 .animate-imanAds .iman-ads-word:nth-child(3).active {
   font-weight: bold !important;
 }
-
 @keyframes hormoziViralWord {
   0%, 5% { opacity: 0; }
   10%, 100% { opacity: 1; } 
@@ -1811,9 +1810,14 @@
     transform: translate(0);
   }
 }
-.animate-weakGlitch{
-  animation: weakGlitch 2.5s infinite;
 
+.animate-weakGlitch {
+  animation: weakGlitch 2.5s infinite;
+}
+
+.animate-hormoziViral {
+  display: inline-block;
+  opacity: 1; /* Ensure the container is visible */
 }
 
 .animate-hormoziViral .hormozi-viral-word {
@@ -1821,11 +1825,7 @@
   opacity: 0;
   animation: hormoziViralWord 3.5s forwards;
 }
-.animate-hormoziViral {
-  display: inline-block;
-  opacity: 0;
-  animation: hormoziViralWord 3.5s forwards, weakGlitch 2.5s infinite;
-}
+
 .animate-hormoziViral .hormozi-viral-word:nth-child(1) {
   color: green;
   animation-delay: 0s;
@@ -1847,7 +1847,6 @@
 .animate-hormoziViral .hormozi-viral-word.active {
   color: white;
 }
-
 @keyframes fadeOpacity {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.5; }
