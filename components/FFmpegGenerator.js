@@ -301,6 +301,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       setOutputVideo(null);
       setError(null);
 
+      // Log the props
+      console.log('FFmpegGenerator props:', {
+        videoData,
+        subtitles,
+        subtitleStyle,
+        audioSettings,
+        videoFormat,
+        videoQuality
+      });
+
       // Load FFmpeg if not already loaded
       if (!ffmpeg.current) {
         await loadFFmpegInstance();
@@ -315,15 +325,51 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         ffmpeg.current.FS('writeFile', 'subtitles.ass', new TextEncoder().encode(assFile));
       }
 
+      // Determine duration based on primary video or single video
+      let durationSeconds;
+      let primaryVideoIndex = 0;
+      if (videoData.videoType === 'single') {
+        durationSeconds = videoData.videos[0].duration;
+      } else {
+        const primaryVideo = videoData.videos.find(video => video.isPrimary);
+        if (!primaryVideo) {
+          throw new Error('No primary video selected for split video.');
+        }
+        durationSeconds = primaryVideo.duration;
+        primaryVideoIndex = videoData.videos.indexOf(primaryVideo);
+      }
+
+      // Calculate loop counts for secondary videos
+      const loopCounts = videoData.videos.map(video => {
+        if (videoData.videoType === 'split') {
+          if (video.isPrimary) {
+            return 0; // No loop for primary video
+          } else {
+            // Calculate how many times to loop the secondary video
+            const loops = Math.ceil(durationSeconds / video.duration) - 1;
+            return loops > 0 ? loops : 0;
+          }
+        }
+        return 0; // No loop for single video type
+      });
+
+      // FFmpeg Arguments
+      const ffmpegArgs = [];
+
+      // Add stream_loop options before each input
+      videoData.videos.forEach((video, index) => {
+        if (videoData.videoType === 'split' && !video.isPrimary) {
+          ffmpegArgs.push('-stream_loop', `${loopCounts[index]}`, '-i', `input${index + 1}.mp4`);
+        } else {
+          ffmpegArgs.push('-i', `input${index + 1}.mp4`);
+        }
+      });
+
       // Parallel operations
       await Promise.all([
-        loadFont(),
         (async () => {
           if (subtitles.length > 0) {
-            const subtitleContent = generateASSFile(subtitles, subtitleStyle);
-            const encoder = new TextEncoder();
-            const subtitleData = encoder.encode(subtitleContent);
-            ffmpeg.current.FS('writeFile', 'subtitles.ass', subtitleData);
+            ffmpeg.current.FS('writeFile', 'subtitles.ass', new TextEncoder().encode(assFile));
           }
         })(),
         (async () => {
@@ -344,26 +390,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         })(),
       ]);
 
-      // Determine duration based on primary video or single video
-      let durationSeconds;
-      let primaryVideoIndex = 0;
-      if (videoData.videoType === 'single') {
-        durationSeconds = videoData.videos[0].duration;
-      } else {
-        const primaryVideo = videoData.videos.find(video => video.isPrimary);
-        if (!primaryVideo) {
-          throw new Error('No primary video selected for split video.');
-        }
-        durationSeconds = primaryVideo.duration;
-        primaryVideoIndex = videoData.videos.indexOf(primaryVideo);
-      }
-
-  //     const primaryVideo = videoData.videos.find(video => video.isPrimary);
-  //  if (!primaryVideo) {
-  //    throw new Error('No primary video selected.');
-  //  }
-  //  const durationSeconds = primaryVideo.duration;
-
       // Construct filter_complex for video
       let filterComplex = '';
       const inputs = videoData.videos.length;
@@ -382,13 +408,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
         const croppedLabel = `cropped${i}`;
         cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
-        
-        // Add loop filter for non-primary video in split mode
-        if (videoData.videoType === 'split' && i !== primaryVideoIndex) {
-          scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps},loop=loop=-1:size=${Math.ceil(durationSeconds * targetFps)}:start=0[scaled${i}]`);
-        } else {
-          scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`);
-        }
+
+        // Apply stream_loop via -stream_loop, so no need for loop filter here
+        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`);
       }
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
@@ -471,13 +493,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         outputCodec.audio = 'aac'; // AAC is commonly supported
       }
 
-      // FFmpeg Arguments
-      const ffmpegArgs = [];
-
-      for (let i = 0; i < inputs; i++) {
-        ffmpegArgs.push('-i', `input${i + 1}.mp4`);
-      }
-
+      // FFmpeg Arguments (Already populated with -stream_loop and -i options)
       ffmpegArgs.push(
         '-filter_complex',
         combinedFilterComplex,
@@ -499,7 +515,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         '192k',
         '-threads',
         '1', // Set threads to 1
-        '-t', durationSeconds.toString(), // Set the output duration
+        '-t',
+        durationSeconds.toString(), // Set the output duration
         `output.${outputExtension}`
       );
 
