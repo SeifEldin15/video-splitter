@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import MegaEditor2 from '../megaeditor3/page';
+import MegaEditor2 from '../megaeditorold/page';
 import { TranscriptionProvider } from '../../contexts/TranscriptionContext';
 
 const page = () => {
