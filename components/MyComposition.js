@@ -1,9 +1,27 @@
-import { AbsoluteFill, Sequence, Video, Audio, useCurrentFrame, useVideoConfig, spring, interpolate } from 'remotion';
+import {
+  AbsoluteFill,
+  Sequence,
+  Video,
+  Audio,
+  useCurrentFrame,
+  useVideoConfig,
+  spring,
+  interpolate,
+} from 'remotion';
 
-export const MyComposition = ({ font, fontSize, color, video, subtitles, position, music, musicVolume = 0.2 }) => {
+export const MyComposition = ({
+  font,
+  fontSize,
+  color,
+  video,
+  subtitles,
+  position,
+  music,
+  musicVolume = 0.2,
+}) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
-  
+
   const currentTime = frame / fps;
   const currentSubtitle = subtitles.find(
     (subtitle) => currentTime >= subtitle.start && currentTime <= subtitle.end
@@ -37,7 +55,9 @@ export const MyComposition = ({ font, fontSize, color, video, subtitles, positio
     width: '100%',
     padding: '20px',
     position: 'absolute',
-    ...(position === 'bottom' ? { bottom: 200 } : { top: '50%', transform: 'translateY(-50%)' }),
+    ...(position === 'bottom'
+      ? { bottom: 200 }
+      : { top: '50%', transform: 'translateY(-50%)' }),
     opacity: opacity,
   };
 

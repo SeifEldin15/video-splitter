@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
-import { FiUpload, FiTrash2 } from "react-icons/fi";
-import bottomVideoOptions from "./bottomVideoOptions";
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { FiUpload, FiTrash2 } from 'react-icons/fi';
+import bottomVideoOptions from './bottomVideoOptions';
 
 const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
-  console.log("UploadAndCropCleaner rendered", { state, setState });
+  console.log('UploadAndCropCleaner rendered', { state, setState });
 
   const [videos, setVideos] = useState(state?.videos || []);
   const [selectedBottomVideo, setSelectedBottomVideo] = useState(
@@ -12,40 +12,40 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
 
   // Log initial state of selectedBottomVideo
   useEffect(() => {
-    console.log("Initial selectedBottomVideo:", selectedBottomVideo);
+    console.log('Initial selectedBottomVideo:', selectedBottomVideo);
   }, []);
 
   const updateState = useCallback(() => {
-    console.log("updateState called");
+    console.log('updateState called');
     const newState = {
       videos,
       selectedBottomVideo,
     };
-    console.log("New state to be set:", newState);
-    if (typeof setState !== "function") {
-      console.error("setState is not a function", setState);
+    console.log('New state to be set:', newState);
+    if (typeof setState !== 'function') {
+      console.error('setState is not a function', setState);
       return;
     }
     try {
       setState(newState);
       setVideoData(newState);
-      console.log("State updated successfully");
+      console.log('State updated successfully');
     } catch (error) {
-      console.error("Error updating state:", error);
+      console.error('Error updating state:', error);
     }
   }, [videos, selectedBottomVideo, setState, setVideoData]);
 
   useEffect(() => {
-    console.log("UploadAndCropCleaner useEffect triggered");
+    console.log('UploadAndCropCleaner useEffect triggered');
     updateState();
   }, [videos, selectedBottomVideo, updateState]);
 
   const handleVideoUpload = useCallback((event) => {
-    console.log("handleVideoUpload called");
+    console.log('handleVideoUpload called');
     const file = event.target.files[0];
     if (file) {
       const url = URL.createObjectURL(file);
-      const video = document.createElement("video");
+      const video = document.createElement('video');
       video.src = url;
       video.onloadedmetadata = () => {
         const newVideo = {
@@ -56,18 +56,18 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
           height: video.videoHeight,
         };
         setVideos([newVideo]);
-        console.log("New video set:", newVideo);
+        console.log('New video set:', newVideo);
       };
     }
   }, []);
 
   const handleRemoveVideo = useCallback(() => {
-    console.log("handleRemoveVideo called");
+    console.log('handleRemoveVideo called');
     setVideos([]);
   }, []);
 
   const handleBottomVideoSelect = useCallback((option) => {
-    console.log("handleBottomVideoSelect called", option);
+    console.log('handleBottomVideoSelect called', option);
     setSelectedBottomVideo(option);
   }, []);
 
@@ -85,7 +85,7 @@ const UploadAndCropCleaner = React.memo(({ setVideoData, state, setState }) => {
                 const newOption = memoizedBottomVideoOptions.find(
                   (option) => option.category === e.target.value
                 );
-                console.log("New bottom video selected:", newOption);
+                console.log('New bottom video selected:', newOption);
                 handleBottomVideoSelect(newOption);
               }}
               className="block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500"

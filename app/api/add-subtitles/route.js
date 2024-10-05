@@ -11,7 +11,10 @@ export async function POST(req) {
     const srtContent = formData.get('srtContent');
 
     if (!video || !srtContent) {
-      return NextResponse.json({ error: 'Missing video or subtitle content' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Missing video or subtitle content' },
+        { status: 400 }
+      );
     }
 
     const uploadDir = path.join(process.cwd(), 'public', 'uploads');
@@ -29,12 +32,17 @@ export async function POST(req) {
 
     const ffmpegArgs = [
       '-y',
-      '-i', videoPath,
-      '-vf', `subtitles='${srtPath.replace(/\\/g, '/').replace(/:/g, '\\:')}'`,
-      '-c:a', 'copy',
-      '-preset', 'ultrafast',
-      '-crf', '23',
-      outputPath
+      '-i',
+      videoPath,
+      '-vf',
+      `subtitles='${srtPath.replace(/\\/g, '/').replace(/:/g, '\\:')}'`,
+      '-c:a',
+      'copy',
+      '-preset',
+      'ultrafast',
+      '-crf',
+      '23',
+      outputPath,
     ];
 
     await new Promise((resolve, reject) => {
@@ -52,9 +60,12 @@ export async function POST(req) {
     return NextResponse.json({ outputUrl });
   } catch (error) {
     console.error('Error:', error);
-    return NextResponse.json({ 
-      error: 'Internal server error', 
-      details: error.message
-    }, { status: 500 });
+    return NextResponse.json(
+      {
+        error: 'Internal server error',
+        details: error.message,
+      },
+      { status: 500 }
+    );
   }
 }

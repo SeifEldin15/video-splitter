@@ -16,9 +16,7 @@ import {
   FiSliders,
   FiGrid,
   FiSquare,
-}
- 
-from 'react-icons/fi';
+} from 'react-icons/fi';
 const animationPresets = [
   {
     name: 'Fade In Slide Up',
@@ -48,7 +46,6 @@ const textCaseOptions = [
   { name: 'Lowercase', value: 'lowercase' },
 ];
 
-
 const ImanAdsText = ({ style }) => {
   const [displayText, setDisplayText] = useState('Sample');
   const [textOpacity, setTextOpacity] = useState(0.5);
@@ -75,8 +72,8 @@ const ImanAdsText = ({ style }) => {
     <div className="" style={style}>
       <p className="	" style={style}>
         {displayText.split(' ').map((word, index) => (
-          <span 
-            key={index} 
+          <span
+            key={index}
             style={{
               opacity: word === 'Text' ? textOpacity : 1,
             }}
@@ -88,10 +85,6 @@ const ImanAdsText = ({ style }) => {
     </div>
   );
 };
-
-
-
-
 
 const TrendingAli = ({ style }) => {
   const [displayText, setDisplayText] = useState('Sample');
@@ -115,11 +108,14 @@ const TrendingAli = ({ style }) => {
   }, [displayText]);
 
   return (
-    <div className="flex items-center justify-center p-6 bg-gray-100" style={style}>
+    <div
+      className="flex items-center justify-center p-6 bg-gray-100"
+      style={style}
+    >
       <p className="text-lg text-black font-bold">
         {displayText.split(' ').map((word, index) => (
-          <span 
-            key={index} 
+          <span
+            key={index}
             style={{
               opacity: word === 'Text' ? textOpacity : 1,
             }}
@@ -170,7 +166,7 @@ const HormoziViralText = ({ style }) => {
               transition: 'color 0.5s ease',
             }}
           >
-            {word } &nbsp;
+            {word} &nbsp;
           </span>
         ))
       )}
@@ -215,7 +211,7 @@ const WordByWord = ({ style }) => {
               transition: 'color 0.5s ease',
             }}
           >
-            {word } &nbsp;
+            {word} &nbsp;
           </span>
         ))
       )}
@@ -263,7 +259,6 @@ const Girlboss = ({ style }) => {
   );
 };
 
-
 export default function SubtitleStyling({
   videoData,
   subtitles,
@@ -299,7 +294,7 @@ export default function SubtitleStyling({
   const [style, setStyle] = useState(
     state?.style || {
       ...presets[0].style,
-      fontSize: 24, 
+      fontSize: 24,
       textTransform: 'none',
       randomRotation: false,
       zoom: false,
@@ -367,8 +362,6 @@ export default function SubtitleStyling({
   useEffect(() => {
     let rotationInterval, zoomInterval;
 
-
-
     if (style.zoom) {
       zoomInterval = setInterval(() => {
         setScale((prevScale) => (prevScale === 1 ? 1.1 : 1));
@@ -405,7 +398,21 @@ export default function SubtitleStyling({
     }));
     setSelectedAnimationPreset(preset.name);
   };
-   const fontFamilies = ['Garamond', 'Courier', 'Bungee', 'Luckiest Guy', 'ArialBlack', 'BookmanOldStyle', 'ComicSansMS', 'Georgia', 'Helvetica', 'Impact', 'Palatino', 'Sigma', 'Sora' ];
+  const fontFamilies = [
+    'Garamond',
+    'Courier',
+    'Bungee',
+    'Luckiest Guy',
+    'ArialBlack',
+    'BookmanOldStyle',
+    'ComicSansMS',
+    'Georgia',
+    'Helvetica',
+    'Impact',
+    'Palatino',
+    'Sigma',
+    'Sora',
+  ];
 
   const handleMouseMove = (event) => {
     const { clientX, clientY } = event;
@@ -419,10 +426,9 @@ export default function SubtitleStyling({
       return <Girlboss style={preset.style} />;
     } else if (preset.name === 'TrendingAli') {
       return <TrendingAli style={preset.style} />;
+    } else if (preset.name === 'WordByWord') {
+      return <WordByWord style={preset.style} />;
     }
-  else if (preset.name === 'WordByWord') {
-    return <WordByWord style={preset.style} />;
-  }
     return <span style={preset.style}>{preset.displayName}</span>;
   };
 
@@ -745,9 +751,7 @@ export default function SubtitleStyling({
                         type="button"
                         onClick={() => handleStyleChange('textAlign', 'left')}
                         className={`${
-                          style.textAlign === 'left'
-                            ? 'custom-bg-2 text-'
-                            : ' '
+                          style.textAlign === 'left' ? 'custom-bg-2 text-' : ' '
                         } relative flex-1 inline-flex items-center justify-center px-4 py-2  custom-border text-sm font-medium`}
                       >
                         <FiAlignLeft className="h-5 w-5" />
@@ -906,7 +910,9 @@ export default function SubtitleStyling({
                     <div
                       key={preset.name}
                       className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 text-xl ${
-                        selectedPreset === preset.name ? 'ring-2 custom-border' : ''
+                        selectedPreset === preset.name
+                          ? 'ring-2 custom-border'
+                          : ''
                       }`}
                       onClick={() => handlePresetSelection(preset)}
                     >
@@ -917,8 +923,8 @@ export default function SubtitleStyling({
                             preset.style.verticalPosition === 100
                               ? 'flex-end'
                               : preset.style.verticalPosition === 50
-                              ? 'center'
-                              : 'flex-start',
+                                ? 'center'
+                                : 'flex-start',
                         }}
                       >
                         {renderPresetName(preset)}
@@ -926,7 +932,9 @@ export default function SubtitleStyling({
                       <div className="p-2">
                         <p
                           className={`text-sm font-medium ${
-                            selectedPreset === preset.name ? 'text-indigo-600' : ''
+                            selectedPreset === preset.name
+                              ? 'text-indigo-600'
+                              : ''
                           }`}
                         >
                           {preset.displayName}
@@ -1042,8 +1050,7 @@ export default function SubtitleStyling({
                     </span>
                   ))}
                 </span>
-              )
-              : style.animation === 'hormoziViral' ? (
+              ) : style.animation === 'hormoziViral' ? (
                 <HormoziViralText
                   style={{
                     fontFamily: style.fontFamily,
@@ -1061,9 +1068,7 @@ export default function SubtitleStyling({
                       : {}),
                   }}
                 />
-              )
-
-              : style.animation === 'Girlboss' ? (
+              ) : style.animation === 'Girlboss' ? (
                 <Girlboss
                   style={{
                     fontFamily: style.fontFamily,
@@ -1081,9 +1086,7 @@ export default function SubtitleStyling({
                       : {}),
                   }}
                 />
-              )
-              
-              : style.animation === 'WordByWord' ? (
+              ) : style.animation === 'WordByWord' ? (
                 <WordByWord
                   style={{
                     fontFamily: style.fontFamily,
@@ -1101,10 +1104,7 @@ export default function SubtitleStyling({
                       : {}),
                   }}
                 />
-              )
-              :
-              
-              style.animation === 'backgroundMove' ? (
+              ) : style.animation === 'backgroundMove' ? (
                 <p
                   className="p-4 relative "
                   style={{
@@ -1137,9 +1137,7 @@ export default function SubtitleStyling({
                     </span>
                   ))}
                 </p>
-              )
-              
-              : style.animation === 'TrendingAli' ? (
+              ) : style.animation === 'TrendingAli' ? (
                 <TrendingAli
                   style={{
                     fontFamily: style.fontFamily,
@@ -1157,9 +1155,7 @@ export default function SubtitleStyling({
                       : {}),
                   }}
                 />
-              )
-              
-              : style.animation === 'imanAds' ? (
+              ) : style.animation === 'imanAds' ? (
                 <ImanAdsText
                   style={{
                     fontFamily: style.fontFamily,

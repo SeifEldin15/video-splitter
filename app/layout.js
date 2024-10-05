@@ -1,12 +1,12 @@
-import { Inter } from "next/font/google";
-import "./globals.css";
-import "../utils/cryptoPolyfill";
+import { Inter } from 'next/font/google';
+import './globals.css';
+import '../utils/cryptoPolyfill';
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ['latin'] });
 
 export const metadata = {
-  title: "Video Editor",
-  description: "Developed by Bizinify",
+  title: 'Video Editor',
+  description: 'Developed by Bizinify',
 };
 
 export default function RootLayout({ children }) {

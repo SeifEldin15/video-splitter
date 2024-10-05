@@ -1,5 +1,3 @@
-
-
 export const animations = [
   { name: 'None', value: 'none' },
   { name: 'Fade In', value: 'fadeIn' },
@@ -76,7 +74,7 @@ export const animations = [
   { name: 'Word Frame', value: 'wordFrame' },
   { name: 'Frame Pop', value: 'framePop' },
   { name: 'Top Arch', value: 'topArch' },
-  { name: 'Scream', value: 'scream' },  
+  { name: 'Scream', value: 'scream' },
   // { name: 'Hormozi Viral', value: 'hormoziViral' },
   { name: 'Gushing', value: 'gushing' },
   { name: 'Fold', value: 'fold' },
@@ -142,5 +140,3 @@ const textCaseOptions = [
   { name: 'Uppercase', value: 'uppercase' },
   { name: 'Lowercase', value: 'lowercase' },
 ];
-
-

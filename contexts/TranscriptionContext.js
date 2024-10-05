@@ -7,12 +7,14 @@ export const TranscriptionProvider = ({ children }) => {
   const [chunkLength, setChunkLength] = useState(4);
 
   return (
-    <TranscriptionContext.Provider value={{
-      transcriptionType,
-      setTranscriptionType,
-      chunkLength,
-      setChunkLength
-    }}>
+    <TranscriptionContext.Provider
+      value={{
+        transcriptionType,
+        setTranscriptionType,
+        chunkLength,
+        setChunkLength,
+      }}
+    >
       {children}
     </TranscriptionContext.Provider>
   );

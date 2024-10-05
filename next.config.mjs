@@ -7,7 +7,7 @@ const nextConfig = {
     };
 
     if (isServer) {
-      config.externals.push("ffmpeg-static");
+      config.externals.push('ffmpeg-static');
     }
 
     config.resolve.fallback = {
@@ -24,37 +24,37 @@ const nextConfig = {
   async headers() {
     return [
       {
-        source: "/(.*)",
+        source: '/(.*)',
         headers: [
           {
-            key: "Access-Control-Allow-Origin",
-            value: "*",
+            key: 'Access-Control-Allow-Origin',
+            value: '*',
           },
           {
-            key: "Access-Control-Allow-Methods",
-            value: "GET,OPTIONS,PATCH,DELETE,POST,PUT",
+            key: 'Access-Control-Allow-Methods',
+            value: 'GET,OPTIONS,PATCH,DELETE,POST,PUT',
           },
           {
-            key: "Access-Control-Allow-Headers",
+            key: 'Access-Control-Allow-Headers',
             value:
-              "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version",
+              'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version',
           },
           {
-            key: "Cross-Origin-Opener-Policy",
-            value: "same-origin",
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin',
           },
           {
-            key: "Cross-Origin-Embedder-Policy",
-            value: "credentialless",
+            key: 'Cross-Origin-Embedder-Policy',
+            value: 'credentialless',
           },
         ],
       },
       {
-        source: "/output/:path*",
+        source: '/output/:path*',
         headers: [
           {
-            key: "Content-Type",
-            value: "video/mp4",
+            key: 'Content-Type',
+            value: 'video/mp4',
           },
         ],
       },
@@ -62,7 +62,7 @@ const nextConfig = {
   },
 
   experimental: {
-    serverComponentsExternalPackages: ["openai", "ffmpeg-static"],
+    serverComponentsExternalPackages: ['openai', 'ffmpeg-static'],
   },
 
   serverRuntimeConfig: {
@@ -77,12 +77,12 @@ const nextConfig = {
 };
 
 // Development-specific configuration
-if (process.env.NODE_ENV === "development") {
+if (process.env.NODE_ENV === 'development') {
   nextConfig.reactStrictMode = false;
 } else {
   // Production-specific configuration
   nextConfig.reactStrictMode = true;
-  nextConfig.output = "standalone";
+  nextConfig.output = 'standalone';
   nextConfig.experimental.largePageDataBytes = 128 * 1024 * 1024; // 128MB
 }
 

@@ -4,14 +4,14 @@ import React, {
   useCallback,
   useState,
   useMemo,
-} from "react";
+} from 'react';
 import {
   Composition,
   VideoSource,
   VideoClip,
   VideoTrack,
-} from "@diffusionstudio/core";
-import debounce from "lodash/debounce";
+} from '@diffusionstudio/core';
+import debounce from 'lodash/debounce';
 
 const CompositionPreview = React.memo(
   ({
@@ -66,9 +66,9 @@ const CompositionPreview = React.memo(
     }, []);
 
     const updateComposition = useCallback(async () => {
-      console.log("Updating composition...");
+      console.log('Updating composition...');
       if (!playerRef.current) {
-        console.log("Player not ready");
+        console.log('Player not ready');
         return;
       }
 
@@ -80,15 +80,15 @@ const CompositionPreview = React.memo(
           videoSourcesRef.current.top = await VideoSource.from(
             memoizedVideoData.topVideo.url
           );
-          console.log("Top video source loaded");
+          console.log('Top video source loaded');
         } catch (error) {
-          console.error("Error loading top video source:", error);
+          console.error('Error loading top video source:', error);
           return;
         }
       }
 
       if (!videoSourcesRef.current.top) {
-        console.log("Top video source not available");
+        console.log('Top video source not available');
         return;
       }
 
@@ -98,9 +98,9 @@ const CompositionPreview = React.memo(
           videoSourcesRef.current.bottom = await VideoSource.from(
             memoizedVideoData.bottomVideo.url
           );
-          console.log("Bottom video source loaded");
+          console.log('Bottom video source loaded');
         } catch (error) {
-          console.error("Error loading bottom video source:", error);
+          console.error('Error loading bottom video source:', error);
           // Continue with top video only
         }
       }
@@ -111,11 +111,11 @@ const CompositionPreview = React.memo(
           height: 1920,
         });
         compositionRef.current.attachPlayer(playerRef.current);
-        console.log("New composition created and attached to player");
+        console.log('New composition created and attached to player');
       } else {
         // Remove all existing video tracks from the composition
         compositionRef.current.removeTracks(VideoTrack);
-        console.log("All existing video tracks removed from composition");
+        console.log('All existing video tracks removed from composition');
       }
 
       const composition = compositionRef.current;
@@ -125,7 +125,7 @@ const CompositionPreview = React.memo(
         position: { x: 0, y: 0 },
         height: videoSourcesRef.current.bottom ? 1920 * heightRatio : 1920,
         width: 1080,
-        objectFit: "cover",
+        objectFit: 'cover',
       });
 
       await composition.add(topVideo);
@@ -143,7 +143,7 @@ const CompositionPreview = React.memo(
           position: { x: 0, y: 1920 * heightRatio },
           height: 1920 * (1 - heightRatio),
           width: 1080,
-          objectFit: "cover",
+          objectFit: 'cover',
           volume: 0,
           //offset: 30 * 5, fps 30, 5 seconds
           scaleX: mirrorBottom ? -1 : 1,
@@ -155,7 +155,7 @@ const CompositionPreview = React.memo(
           `Bottom video clip added to composition. Clip count: ${clipCount}`
         );
       } else {
-        console.log("No bottom video available, using top video only");
+        console.log('No bottom video available, using top video only');
       }
 
       // Set the composition duration to the top video duration
@@ -190,32 +190,32 @@ const CompositionPreview = React.memo(
       if (!timelineRef.current) return;
       const duration = composition.time().duration;
       timelineRef.current.style.width = `${duration * 0.05}px`;
-      console.log("Timeline setup complete");
+      console.log('Timeline setup complete');
     }, []);
 
     const handlePlay = useCallback(() => {
       if (!isCompositionReady) {
-        console.log("Composition not ready for playback");
+        console.log('Composition not ready for playback');
         return;
       }
       compositionRef.current?.play();
       setIsPlaying(true);
-      console.log("Playback started");
+      console.log('Playback started');
     }, [isCompositionReady]);
 
     const handlePause = useCallback(() => {
       if (!isCompositionReady) {
-        console.log("Composition not ready for pause");
+        console.log('Composition not ready for pause');
         return;
       }
       compositionRef.current?.pause();
       setIsPlaying(false);
-      console.log("Playback paused");
+      console.log('Playback paused');
     }, [isCompositionReady]);
 
     const handleRepeat = useCallback(() => {
       if (!isCompositionReady) {
-        console.log("Composition not ready for repeat");
+        console.log('Composition not ready for repeat');
         return;
       }
       compositionRef.current?.seek(0);
@@ -224,10 +224,10 @@ const CompositionPreview = React.memo(
 
       // Reset the timeline cursor position
       if (cursorRef.current) {
-        cursorRef.current.style.left = "0%";
+        cursorRef.current.style.left = '0%';
       }
 
-      console.log("Playback repeated");
+      console.log('Playback repeated');
     }, [isCompositionReady]);
 
     const seekAndPlay = useCallback(
@@ -251,7 +251,7 @@ const CompositionPreview = React.memo(
 
     const handleForward = useCallback(() => {
       if (!isCompositionReady || !compositionRef.current) {
-        console.log("Composition not ready for forward seek");
+        console.log('Composition not ready for forward seek');
         return;
       }
       try {
@@ -265,13 +265,13 @@ const CompositionPreview = React.memo(
 
         seekAndPlay(newFrame);
       } catch (error) {
-        console.error("Error during forward seek:", error);
+        console.error('Error during forward seek:', error);
       }
     }, [isCompositionReady, seekAndPlay]);
 
     const handleBackward = useCallback(() => {
       if (!isCompositionReady || !compositionRef.current) {
-        console.log("Composition not ready for backward seek");
+        console.log('Composition not ready for backward seek');
         return;
       }
       try {
@@ -284,7 +284,7 @@ const CompositionPreview = React.memo(
 
         seekAndPlay(newFrame);
       } catch (error) {
-        console.error("Error during backward seek:", error);
+        console.error('Error during backward seek:', error);
       }
     }, [isCompositionReady, seekAndPlay]);
 
@@ -322,7 +322,7 @@ const CompositionPreview = React.memo(
           !compositionRef.current ||
           !timelineRef.current
         ) {
-          console.log("Composition not ready for seek");
+          console.log('Composition not ready for seek');
           return;
         }
         try {
@@ -334,10 +334,10 @@ const CompositionPreview = React.memo(
             console.log(`Seeking to frame: ${seekFrame}`);
             seekAndPlay(seekFrame);
           } else {
-            console.log("Invalid duration, cannot seek");
+            console.log('Invalid duration, cannot seek');
           }
         } catch (error) {
-          console.error("Error during seek:", error);
+          console.error('Error during seek:', error);
         }
       },
       [isCompositionReady, seekAndPlay]
@@ -385,7 +385,7 @@ const CompositionPreview = React.memo(
           <button
             onClick={toggleMirrorTop}
             className={`px-4 py-2 ${
-              mirrorTop ? "bg-blue-500" : "bg-gray-500"
+              mirrorTop ? 'bg-blue-500' : 'bg-gray-500'
             } text-white rounded mr-2`}
           >
             Mirror Top
@@ -393,7 +393,7 @@ const CompositionPreview = React.memo(
           <button
             onClick={toggleMirrorBottom}
             className={`px-4 py-2 ${
-              mirrorBottom ? "bg-blue-500" : "bg-gray-500"
+              mirrorBottom ? 'bg-blue-500' : 'bg-gray-500'
             } text-white rounded`}
           >
             Mirror Bottom
@@ -402,22 +402,22 @@ const CompositionPreview = React.memo(
         <div
           id="player-container"
           style={{
-            position: "relative",
+            position: 'relative',
             width: `${1080 * scale}px`,
             height: `${1920 * scale}px`,
-            backgroundColor: "#f3f4f6",
-            overflow: "hidden",
+            backgroundColor: '#f3f4f6',
+            overflow: 'hidden',
           }}
         >
           <div
             id="player"
             ref={playerRef}
             style={{
-              width: "1080px",
-              height: "1920px",
-              position: "absolute",
-              top: "50%",
-              left: "50%",
+              width: '1080px',
+              height: '1920px',
+              position: 'absolute',
+              top: '50%',
+              left: '50%',
               transform: `translate(-50%, -50%) scale(${scale})`,
             }}
           ></div>
@@ -426,26 +426,26 @@ const CompositionPreview = React.memo(
           id="timeline"
           ref={timelineRef}
           style={{
-            width: "100%",
-            height: "10px",
-            backgroundColor: "#e5e7eb",
-            position: "relative",
-            marginTop: "10px",
-            cursor: "pointer",
+            width: '100%',
+            height: '10px',
+            backgroundColor: '#e5e7eb',
+            position: 'relative',
+            marginTop: '10px',
+            cursor: 'pointer',
           }}
           onClick={handleSeek}
         >
           <div
             ref={cursorRef}
             style={{
-              width: "10px",
-              height: "10px",
-              backgroundColor: "#3b82f6",
-              borderRadius: "50%",
-              position: "absolute",
-              top: "0",
-              left: "0",
-              transform: "translateX(-50%)",
+              width: '10px',
+              height: '10px',
+              backgroundColor: '#3b82f6',
+              borderRadius: '50%',
+              position: 'absolute',
+              top: '0',
+              left: '0',
+              transform: 'translateX(-50%)',
             }}
           ></div>
         </div>

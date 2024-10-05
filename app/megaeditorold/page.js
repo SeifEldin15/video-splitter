@@ -1,5 +1,5 @@
-"use client";
-import Image from 'next/image'
+'use client';
+import Image from 'next/image';
 import React, { useState, useCallback, useEffect } from 'react';
 import { Player } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
@@ -7,11 +7,19 @@ import UploadAndCrop from '../../components/UploadAndCrop';
 import Transcribe from '../../components/Transcribe';
 import SubtitleStyling from '../../components/SubtitleStyling';
 import GenerateVideo from '../../components/GenerateVideo';
-import { FiUpload, FiVideo, FiFileText, FiCheck, FiEdit2, FiMic, FiChevronRight } from 'react-icons/fi';
+import {
+  FiUpload,
+  FiVideo,
+  FiFileText,
+  FiCheck,
+  FiEdit2,
+  FiMic,
+  FiChevronRight,
+} from 'react-icons/fi';
 
 const PlaceHolderImage = () => {
   return (
-    <Image 
+    <Image
       src="/assets/cellPhonePlaceHolder.png"
       width={300}
       height={600}
@@ -21,7 +29,7 @@ const PlaceHolderImage = () => {
 };
 const Img1By1SideBySide = () => {
   return (
-    <Image 
+    <Image
       src="/assets/1_1 side by side .png"
       width={300}
       height={600}
@@ -31,7 +39,7 @@ const Img1By1SideBySide = () => {
 };
 const Img1By1Single = () => {
   return (
-    <Image 
+    <Image
       src="/assets/1_1 single .png"
       width={300}
       height={600}
@@ -41,7 +49,7 @@ const Img1By1Single = () => {
 };
 const Img1By1TopBottom = () => {
   return (
-    <Image 
+    <Image
       src="/assets/1_1 top and bottonm .png"
       width={300}
       height={600}
@@ -51,7 +59,7 @@ const Img1By1TopBottom = () => {
 };
 const Img916SideBySide = () => {
   return (
-    <Image 
+    <Image
       src="/assets/9_16 side by side.png"
       width={300}
       height={600}
@@ -61,7 +69,7 @@ const Img916SideBySide = () => {
 };
 const Img916Single = () => {
   return (
-    <Image 
+    <Image
       src="/assets/9_16 single .png"
       width={300}
       height={600}
@@ -71,7 +79,7 @@ const Img916Single = () => {
 };
 const Img916TopBottom = () => {
   return (
-    <Image 
+    <Image
       src="/assets/9_16 top and bottom.png"
       width={300}
       height={600}
@@ -81,7 +89,7 @@ const Img916TopBottom = () => {
 };
 const Img169SideBySide = () => {
   return (
-    <Image 
+    <Image
       src="/assets/16_9 side by side .png"
       width={300}
       height={600}
@@ -91,7 +99,7 @@ const Img169SideBySide = () => {
 };
 const Img169Single = () => {
   return (
-    <Image 
+    <Image
       src="/assets/16_9 single png.png"
       width={300}
       height={600}
@@ -101,7 +109,7 @@ const Img169Single = () => {
 };
 const Img169TopBottom = () => {
   return (
-    <Image 
+    <Image
       src="/assets/16_9 top and bottom .png"
       width={300}
       height={600}
@@ -110,10 +118,10 @@ const Img169TopBottom = () => {
   );
 };
 const steps = [
-  { name: "Upload & Crop", icon: FiUpload },
-  { name: "Transcribe", icon: FiMic },
-  { name: "Subtitle Styling", icon: FiEdit2 },
-  { name: "Generate", icon: FiVideo },
+  { name: 'Upload & Crop', icon: FiUpload },
+  { name: 'Transcribe', icon: FiMic },
+  { name: 'Subtitle Styling', icon: FiEdit2 },
+  { name: 'Generate', icon: FiVideo },
 ];
 
 export default function MegaEditor() {
@@ -143,7 +151,12 @@ export default function MegaEditor() {
   const [isGenerated, setIsGenerated] = useState(false);
 
   // New state to track completed steps
-  const [completedSteps, setCompletedSteps] = useState([false, false, false, false]);
+  const [completedSteps, setCompletedSteps] = useState([
+    false,
+    false,
+    false,
+    false,
+  ]);
 
   // New state to track visited steps
   const [visitedSteps, setVisitedSteps] = useState([true, false, false, false]);
@@ -153,46 +166,48 @@ export default function MegaEditor() {
 
   // Handle calculated values
   const handleCalculatedValue = (position, value) => {
-    setCalculatedValues(prevValues => ({
+    setCalculatedValues((prevValues) => ({
       ...prevValues,
       [position]: value,
     }));
     console.log(`Received calculatedValue for ${position}:`, value);
-    
+
     setDurationInFrames(Math.floor(value));
   };
 
   // Check visibility effect moved to top level
   useEffect(() => {
     const checkVisibility = () => {
-      if (typeof window === "undefined" || typeof document === "undefined") {
+      if (typeof window === 'undefined' || typeof document === 'undefined') {
         return;
       }
-    
-      const generateStepButton = document.getElementById("generate-step-button");
-    
+
+      const generateStepButton = document.getElementById(
+        'generate-step-button'
+      );
+
       if (!generateStepButton) {
         setIsVisible(false);
         return;
       }
-    
+
       // Check if the element is visible on the page
       const isVisible = generateStepButton.offsetParent !== null;
       setIsVisible(isVisible);
     };
-    
+
     checkVisibility();
 
     const observer = new MutationObserver(checkVisibility);
     observer.observe(document.body, { childList: true, subtree: true });
 
-    window.addEventListener("scroll", checkVisibility);
-    window.addEventListener("resize", checkVisibility);
+    window.addEventListener('scroll', checkVisibility);
+    window.addEventListener('resize', checkVisibility);
 
     return () => {
       observer.disconnect();
-      window.removeEventListener("scroll", checkVisibility);
-      window.removeEventListener("resize", checkVisibility);
+      window.removeEventListener('scroll', checkVisibility);
+      window.removeEventListener('resize', checkVisibility);
     };
   }, []);
 
@@ -206,10 +221,10 @@ export default function MegaEditor() {
   }, [showModal, showVideoInPreview, videoData]);
 
   const sections = [
-    "Uploads & Crop",
-    "Transcribe & Edit Captions",
-    "Edit Caption & Effects and Animations",
-    "Generate & Download Video",
+    'Uploads & Crop',
+    'Transcribe & Edit Captions',
+    'Edit Caption & Effects and Animations',
+    'Generate & Download Video',
   ];
 
   const nextStep = () => {
@@ -231,7 +246,7 @@ export default function MegaEditor() {
 
     window.scrollTo(0, 0);
 
-    const scrollableContainers = document.querySelectorAll(".custom-scroll");
+    const scrollableContainers = document.querySelectorAll('.custom-scroll');
     scrollableContainers.forEach((container) => {
       container.scrollTop = 0;
     });
@@ -244,21 +259,21 @@ export default function MegaEditor() {
     window.scrollTo(0, 0);
 
     setTimeout(() => {
-      const scrollableContainers = document.querySelectorAll(".custom-scroll");
+      const scrollableContainers = document.querySelectorAll('.custom-scroll');
       scrollableContainers.forEach((container) => {
         container.scrollTop = 0;
       });
 
       const mainContentContainer = document.querySelector(
-        ".main-content-container"
+        '.main-content-container'
       );
       if (mainContentContainer) {
         mainContentContainer.scrollTop = 0;
       }
 
       const otherContainers = [
-        document.querySelector(".video-editor-header-container"),
-        document.querySelector(".preview-side"),
+        document.querySelector('.video-editor-header-container'),
+        document.querySelector('.preview-side'),
       ];
 
       otherContainers.forEach((container) => {
@@ -381,15 +396,15 @@ export default function MegaEditor() {
       return null;
     }
 
-    const previewDiv = document.getElementById("step-for-preview");
+    const previewDiv = document.getElementById('step-for-preview');
     const videoType = previewDiv
-      ? previewDiv.getAttribute("data-video-type")
-      : "single";
+      ? previewDiv.getAttribute('data-video-type')
+      : 'single';
     const joinType = previewDiv
-      ? previewDiv.getAttribute("data-join-type")
+      ? previewDiv.getAttribute('data-join-type')
       : null;
     const selectedAspectRatio = previewDiv
-      ? previewDiv.getAttribute("data-video-ratio")
+      ? previewDiv.getAttribute('data-video-ratio')
       : null;
 
     if ((showModal || showVideoInPreview) && videoData) {
@@ -401,8 +416,8 @@ export default function MegaEditor() {
           compositionWidth={getCompositionDimensions().width}
           compositionHeight={getCompositionDimensions().height}
           style={{
-            width: "100%",
-            height: "100%",
+            width: '100%',
+            height: '100%',
           }}
           inputProps={{
             videoData,
@@ -421,13 +436,13 @@ export default function MegaEditor() {
     }
 
     // Handle single video type
-    if (videoType === "single") {
+    if (videoType === 'single') {
       switch (selectedAspectRatio) {
-        case "1:1":
+        case '1:1':
           return <Img1By1Single />;
-        case "9:16":
+        case '9:16':
           return <Img916Single />;
-        case "16:9":
+        case '16:9':
           return <Img169Single />;
         default:
           return <PlaceHolderImage />;
@@ -435,25 +450,27 @@ export default function MegaEditor() {
     }
 
     // Handle split video type
-    if (videoType === "split") {
-      if (joinType === "vertical") { // Side by side
+    if (videoType === 'split') {
+      if (joinType === 'vertical') {
+        // Side by side
         switch (selectedAspectRatio) {
-          case "1:1":
+          case '1:1':
             return <Img1By1SideBySide />;
-          case "9:16":
+          case '9:16':
             return <Img916SideBySide />;
-          case "16:9":
+          case '16:9':
             return <Img169SideBySide />;
           default:
             return <PlaceHolderImage />;
         }
-      } else if (joinType === "horizontal") { // Top and bottom
+      } else if (joinType === 'horizontal') {
+        // Top and bottom
         switch (selectedAspectRatio) {
-          case "1:1":
+          case '1:1':
             return <Img1By1TopBottom />;
-          case "9:16":
+          case '9:16':
             return <Img916TopBottom />;
-          case "16:9":
+          case '16:9':
             return <Img169TopBottom />;
           default:
             return <PlaceHolderImage />;
@@ -467,12 +484,16 @@ export default function MegaEditor() {
 
   const handleSectionClick = (index) => {
     // Allow navigation only to visited steps or the next immediate step
-    if (visitedSteps[index] || (index === 0 || (index > 0 && completedSteps[index - 1]))) {
+    if (
+      visitedSteps[index] ||
+      index === 0 ||
+      (index > 0 && completedSteps[index - 1])
+    ) {
       setCurrentStep(index);
       setActiveSection(index);
       window.scrollTo(0, 0);
 
-      const scrollableContainers = document.querySelectorAll(".custom-scroll");
+      const scrollableContainers = document.querySelectorAll('.custom-scroll');
       scrollableContainers.forEach((container) => {
         container.scrollTop = 0;
       });
@@ -480,160 +501,167 @@ export default function MegaEditor() {
   };
 
   return (
-      <div className="main-content-container">
-        <div className="min-h-screen">
-          <div className="rounded-xl overflow-hidden">
-            <nav className="nav-bar">
-              {sections.map((section, index) => (
-                <React.Fragment key={index}>
-                  <button
-                    onClick={() => handleSectionClick(index)}
-                    className={`px-4 py-2 rounded ${
-                      (visitedSteps[index] || index === currentStep) ? "nav-button-active" : "nav-button cursor-not-allowed opacity-50"
-                    }`}
-                    disabled={!visitedSteps[index] && index !== currentStep && !(index === 0 || (index > 0 && completedSteps[index - 1]))}
-                  >
-                    {completedSteps[index] ? (
-                      <span>{section}</span>
-                    ) : (
-                      <span className="text-gray-100">{section}</span>
-                    )}
-                  </button>
-                  {index < sections.length - 1 && (
-                    <div
-                      className={index < activeSection ? "line" : "line2"}
-                    ></div>
-                  )}
-                </React.Fragment>
-              ))}
-            </nav>
-            {showModal && (
-              <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
-                <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
-                  
-                  {videoData ? (
-                    <div className="flex-grow relative w-full">
-                      <Player
-                        ref={setPlayerRefCallback}
-                        component={MyComposition2}
-                        durationInFrames={durationInFrames}
-                        fps={30}
-                        compositionWidth={getCompositionDimensions().width}
-                        compositionHeight={getCompositionDimensions().height}
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          position: "absolute",
-                          top: 0,
-                          left: 0,
-                        }}
-                        inputProps={{
-                          videoData,
-                          subtitles,
-                          subtitleStyle: {
-                            ...subtitleStyle,
-                            fontSize: scaleFontSize(subtitleStyle.fontSize),
-                          },
-                          audioSettings,
-                        }}
-                        controls
-                        loop
-                        muted={true} // Initial mute state
-                        allowFullscreen
-                        clickToPlay
-                        doubleClickToFullscreen
-                      />
-                    </div>
+    <div className="main-content-container">
+      <div className="min-h-screen">
+        <div className="rounded-xl overflow-hidden">
+          <nav className="nav-bar">
+            {sections.map((section, index) => (
+              <React.Fragment key={index}>
+                <button
+                  onClick={() => handleSectionClick(index)}
+                  className={`px-4 py-2 rounded ${
+                    visitedSteps[index] || index === currentStep
+                      ? 'nav-button-active'
+                      : 'nav-button cursor-not-allowed opacity-50'
+                  }`}
+                  disabled={
+                    !visitedSteps[index] &&
+                    index !== currentStep &&
+                    !(index === 0 || (index > 0 && completedSteps[index - 1]))
+                  }
+                >
+                  {completedSteps[index] ? (
+                    <span>{section}</span>
                   ) : (
-                    <p className="text-gray-500">No video data available</p>
+                    <span className="text-gray-100">{section}</span>
                   )}
-                  <button
-                    onClick={() => {
-                      setShowModal(false);
-                      setShowVideoInPreview(true);
-                    }}
-                    className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="">
-              <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
-                <div className="rounded-lg mt-6 w-full">
+                </button>
+                {index < sections.length - 1 && (
                   <div
-                    className={`lg:pl-4 md:pl-4 ${
-                      currentStep === 0 ? "" : "pb-9"
-                    }  relative w-full custom-color box-custom-shadow rounded-lg lg:h-[670px]  overflow-scroll overflow-x-hidden custom-scroll`}
-                  >
-                    <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">
-                      Create Your Video
-                    </h2>
-                    <div className="p-6 rounded-lg mt-2">
-                      {renderStep()}
-                      <div
-                        className={`flex justify-end    ${
-                          currentStep === 0 ? "lg:top-[-68px] md:top-[-68px]" : ""
-                        } w-[95%] relative pb-4 mt-5 max-w-4xl mx-auto w-full lg:flex-row md:flex-row flex-col `}
-                      >
-                        {currentStep > 0 && (
-                          <button
-                            onClick={prevStep}
-                            className="absolute left-0 px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white focus:outline-none transition-colors duration-200"
-                          >
-                            Back
-                          </button>
-                        )}
+                    className={index < activeSection ? 'line' : 'line2'}
+                  ></div>
+                )}
+              </React.Fragment>
+            ))}
+          </nav>
+          {showModal && (
+            <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
+              <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
+                {videoData ? (
+                  <div className="flex-grow relative w-full">
+                    <Player
+                      ref={setPlayerRefCallback}
+                      component={MyComposition2}
+                      durationInFrames={durationInFrames}
+                      fps={30}
+                      compositionWidth={getCompositionDimensions().width}
+                      compositionHeight={getCompositionDimensions().height}
+                      style={{
+                        width: '100%',
+                        height: '100%',
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                      }}
+                      inputProps={{
+                        videoData,
+                        subtitles,
+                        subtitleStyle: {
+                          ...subtitleStyle,
+                          fontSize: scaleFontSize(subtitleStyle.fontSize),
+                        },
+                        audioSettings,
+                      }}
+                      controls
+                      loop
+                      muted={true} // Initial mute state
+                      allowFullscreen
+                      clickToPlay
+                      doubleClickToFullscreen
+                    />
+                  </div>
+                ) : (
+                  <p className="text-gray-500">No video data available</p>
+                )}
+                <button
+                  onClick={() => {
+                    setShowModal(false);
+                    setShowVideoInPreview(true);
+                  }}
+                  className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
+
+          <div className="">
+            <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
+              <div className="rounded-lg mt-6 w-full">
+                <div
+                  className={`lg:pl-4 md:pl-4 ${
+                    currentStep === 0 ? '' : 'pb-9'
+                  }  relative w-full custom-color box-custom-shadow rounded-lg lg:h-[670px]  overflow-scroll overflow-x-hidden custom-scroll`}
+                >
+                  <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">
+                    Create Your Video
+                  </h2>
+                  <div className="p-6 rounded-lg mt-2">
+                    {renderStep()}
+                    <div
+                      className={`flex justify-end    ${
+                        currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px]' : ''
+                      } w-[95%] relative pb-4 mt-5 max-w-4xl mx-auto w-full lg:flex-row md:flex-row flex-col `}
+                    >
+                      {currentStep > 0 && (
                         <button
-                          onClick={nextStep}
-                          disabled={currentStep === 0 && !isGenerated}
-                          className={`
-                            ${currentStep === 0 ? (isVisible ? "block" : "hidden") : "block"}
+                          onClick={prevStep}
+                          className="absolute left-0 px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white focus:outline-none transition-colors duration-200"
+                        >
+                          Back
+                        </button>
+                      )}
+                      <button
+                        onClick={nextStep}
+                        disabled={currentStep === 0 && !isGenerated}
+                        className={`
+                            ${currentStep === 0 ? (isVisible ? 'block' : 'hidden') : 'block'}
                             lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium 
                             rounded-md text-white custom-button focus:outline-none
-                            ${currentStep === 0 && !isGenerated ? "opacity-50 cursor-not-allowed bg-gray-400" : ""}
+                            ${currentStep === 0 && !isGenerated ? 'opacity-50 cursor-not-allowed bg-gray-400' : ''}
                             transition-colors duration-200
                           `}
-                        >
-                          {currentStep === steps.length - 1 ? (
-                            <span className="flex items-center">
-                              <FiCheck className="mr-2" />
-                              Finish
-                            </span>
-                          ) : (
-                            <span className="flex items-center">
-                              {steps[currentStep + 1].icon({ className: "mr-2" })}
-                              Next: {steps[currentStep + 1].name}
-                            </span>
-                          )}
-                        </button>
-                      </div>
+                      >
+                        {currentStep === steps.length - 1 ? (
+                          <span className="flex items-center">
+                            <FiCheck className="mr-2" />
+                            Finish
+                          </span>
+                        ) : (
+                          <span className="flex items-center">
+                            {steps[currentStep + 1].icon({ className: 'mr-2' })}
+                            Next: {steps[currentStep + 1].name}
+                          </span>
+                        )}
+                      </button>
                     </div>
                   </div>
                 </div>
-                <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6 pt-4">
-                  <section className="preview-side h-[650px]">
-                    <h2 className="text-xl font-semibold mb-4 text-center">
-                      Preview
-                    </h2>
-                    <div className="phone-frame">
-                      <div className="screen">
-                        <div className="content custom-color2">{renderPreviewContent()}</div>
+              </div>
+              <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6 pt-4">
+                <section className="preview-side h-[650px]">
+                  <h2 className="text-xl font-semibold mb-4 text-center">
+                    Preview
+                  </h2>
+                  <div className="phone-frame">
+                    <div className="screen">
+                      <div className="content custom-color2">
+                        {renderPreviewContent()}
                       </div>
                     </div>
-                    <div className="credit-info custom-border">
-                      <span>Your Credits: 3910</span>
-                      <span className="credits-needed">Credits Needed: 1</span>
-                      <span>Remaining Credits: 3909</span>
-                    </div>
-                  </section>
-                </div>
+                  </div>
+                  <div className="credit-info custom-border">
+                    <span>Your Credits: 3910</span>
+                    <span className="credits-needed">Credits Needed: 1</span>
+                    <span>Remaining Credits: 3909</span>
+                  </div>
+                </section>
               </div>
             </div>
           </div>
         </div>
       </div>
+    </div>
   );
 }
