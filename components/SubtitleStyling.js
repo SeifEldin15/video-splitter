@@ -173,6 +173,189 @@ const HormoziViralText = ({ style }) => {
     </p>
   );
 };
+const HormoziViralWord = ({ style }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isResetting, setIsResetting] = useState(false);
+  const words = ['Hormozi', 'Viral', 'Text'];
+  const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1']; // You can adjust these colors as needed
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        if (prevIndex === words.length - 1) {
+          setIsResetting(true);
+          setTimeout(() => {
+            setActiveIndex(0);
+            setIsResetting(false);
+          }, 1000); // Wait for 1 second before resetting
+          return prevIndex;
+        }
+        return prevIndex + 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 animate-hormoziViral`} style={style}>
+      {isResetting ? (
+        <span>&nbsp;</span>
+      ) : (
+        <span
+          style={{
+            color: colors[activeIndex],
+            transition: 'color 0.5s ease',
+          }}
+        >
+          {words[activeIndex]}
+        </span>
+      )}
+    </p>
+  );
+};
+
+const HormoziViralText3 = ({ style }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isResetting, setIsResetting] = useState(false);
+  const words = ['Hormozi', 'Viral', 'Text'];
+  const colors = ['green', 'red', 'blue'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        if (prevIndex === words.length - 1) {
+          setIsResetting(true);
+          setTimeout(() => {
+            setActiveIndex(0);
+            setIsResetting(false);
+          }, 1000); // Wait for 1 second before resetting
+          return prevIndex;
+        }
+        return prevIndex + 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 animate-hormoziViral3 `} style={style}>
+      {isResetting ? (
+        <span>&nbsp;</span>
+      ) : (
+        words.map((word, index) => (
+          <span
+            key={index}
+            className={`hormozi-viral-word ${index <= activeIndex ? 'active' : ''}`}
+            style={{
+              color: index === activeIndex ? colors[index] : '',
+              transition: 'color 0.5s ease',
+            }}
+          >
+            {word} &nbsp;
+          </span>
+        ))
+      )}
+    </p>
+  );
+};
+
+
+const QuickFox1 = ({ style }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isResetting, setIsResetting] = useState(false);
+  const words = ['Hormozi', 'Viral', 'Text'];
+  const colors = ['yellow', 'yellow', 'yellow'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        if (prevIndex === words.length - 1) {
+          setIsResetting(true);
+          setTimeout(() => {
+            setActiveIndex(0);
+            setIsResetting(false);
+          }, 1000); // Wait for 1 second before resetting
+          return prevIndex;
+        }
+        return prevIndex + 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4  `} style={style}>
+      {isResetting ? (
+        <span>&nbsp;</span>
+      ) : (
+        words.map((word, index) => (
+          <span
+            key={index}
+            className={`hormozi-viral-word ${index <= activeIndex ? 'active' : ''}`}
+            style={{
+              color: index === activeIndex ? colors[index] : '',
+              transition: 'color 0.5s ease',
+            }}
+          >
+            {word} &nbsp;
+          </span>
+        ))
+      )}
+    </p>
+  );
+};
+
+
+const QuickFox2 = ({ style }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isResetting, setIsResetting] = useState(false);
+  const words = ['Trending', 'Ali', 'Bold'];
+  const bgcolors = ['white', 'white', 'white'];
+  const colors = ['black', 'black', 'black'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        if (prevIndex === words.length - 1) {
+          setIsResetting(true);
+          setTimeout(() => {
+            setActiveIndex(0);
+            setIsResetting(false);
+          }, 1000); // Wait for 1 second before resetting
+          return prevIndex;
+        }
+        return prevIndex + 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 text-white`} style={style}>
+      {isResetting ? (
+        <span>&nbsp;</span>
+      ) : (
+        words.map((word, index) => (
+          <span
+            key={index}
+            className={` ${index <= activeIndex ? 'active' : ''}`}
+            style={{
+              backgroundColor: index === activeIndex ? bgcolors[index] : '',
+              color: index === activeIndex ? colors[index] : '',
+              transition: 'color 0.5s ease',
+            }}
+          >
+            {word} &nbsp;
+          </span>
+        ))
+      )}
+    </p>
+  );
+};
 const WordByWord = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
@@ -422,12 +605,26 @@ export default function SubtitleStyling({
   const renderPresetName = (preset) => {
     if (preset.name === 'Hormozi Viral') {
       return <HormoziViralText style={preset.style} />;
-    } else if (preset.name === 'Girlboss') {
+    }
+    if (preset.name === 'HormoziViralText3') {
+      return <HormoziViralText3 style={preset.style} />;
+    } 
+    else if (preset.name === 'Girlboss') {
       return <Girlboss style={preset.style} />;
-    } else if (preset.name === 'TrendingAli') {
+    } 
+    else if (preset.name === 'quickfox') {
+      return <QuickFox1 style={preset.style} />;
+    }
+    else if (preset.name === 'quickfox2') {
+      return <QuickFox2 style={preset.style} />;
+    }
+    else if (preset.name === 'TrendingAli') {
       return <TrendingAli style={preset.style} />;
     } else if (preset.name === 'WordByWord') {
       return <WordByWord style={preset.style} />;
+    }
+   else if (preset.name === 'HormoziViralWord') {
+      return <HormoziViralWord style={preset.style} />;
     }
     return <span style={preset.style}>{preset.displayName}</span>;
   };
@@ -1052,6 +1249,81 @@ export default function SubtitleStyling({
                 </span>
               ) : style.animation === 'hormoziViral' ? (
                 <HormoziViralText
+                className={`p-4 ${getAnimationClass(style.animation)}`}
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    ...(style.textOutline === 'outline'
+                      ? {
+                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                        }
+                      : {}),
+                  }}
+                />
+              ) : style.animation === 'hormoziViral' ? (
+                <HormoziViralText3
+                className={`p-4 ${getAnimationClass(style.animation)}`}
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    ...(style.textOutline === 'outline'
+                      ? {
+                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                        }
+                      : {}),
+                  }}
+                />
+              ) : style.animation === 'quickfox' ? (
+                <QuickFox1
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    ...(style.textOutline === 'outline'
+                      ? {
+                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                        }
+                      : {}),
+                  }}
+                />
+              ) : style.animation === 'quickfox' ? (
+                <QuickFox2
+                  style={{
+                    fontFamily: style.fontFamily,
+                    fontSize: `${style.fontSize}px`,
+                    backgroundColor: style.backgroundColor,
+                    textAlign: style.textAlign,
+                    textShadow: style.textShadow,
+                    maxWidth: '80%',
+                    textTransform: style.textTransform,
+                    ...(style.textOutline === 'outline'
+                      ? {
+                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
+                        }
+                      : {}),
+                  }}
+                />
+              ) : style.animation === 'HormoziViralWord' ? (
+                <HormoziViralWord
+                className={`p-4 ${getAnimationClass(style.animation)}`}
                   style={{
                     fontFamily: style.fontFamily,
                     fontSize: `${style.fontSize}px`,
