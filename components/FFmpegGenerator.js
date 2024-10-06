@@ -118,6 +118,67 @@ const mapAnimationToASS = (animation, duration, startTime) => {
   }
 };
 
+const formatTime = (seconds) => {
+  const pad = (num) => num.toString().padStart(2, '0');
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+  const ms = Math.floor((seconds % 1) * 100);
+  return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(ms)}`;
+};
+
+// New function to split subtitle text into words
+const splitSubtitleIntoWords = (subtitle, start, end) => {
+  const words = subtitle.text.split(' ');
+  const duration = end - start;
+  const timePerWord = duration / words.length;
+  
+  return words.map((word, index) => ({
+    word,
+    start: start + index * timePerWord,
+    end: start + (index + 1) * timePerWord
+  }));
+};
+const revealWords = (subtitle, start, end, style) => {
+  const words = subtitle.text.split(' ');
+  const totalDuration = end - start;
+  const timePerWord = totalDuration / words.length;
+  
+  return words.map((word, index) => {
+    const wordStart = start + index * timePerWord;
+    const wordEnd = start + (index + 1) * timePerWord;
+    
+    const visibleWords = words.slice(0, index).join(' ');
+    let newWord;
+    
+    if (style && style.animation === 'HormoziViralText2') {
+      console.log('Animation style "HormoziViralText2" detected in revealWords');
+      const randomColor = generateRandomColor();
+      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
+    } else {
+      console.log('Default animation style detected in revealWords');
+      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
+    }
+    
+    return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${visibleWords}${visibleWords ? ' ' : ''}${newWord}`;
+  }).join('\n');
+};
+// New function to display words one by one without opacity
+const displayWords = (subtitle, start, end) => {
+  const words = subtitle.text.split(' ');
+  const totalDuration = end - start;
+  const timePerWord = totalDuration / words.length;
+  
+  return words.map((_, index) => {
+    const sentenceUpToNow = words.slice(0, index + 1).join(' ');
+    const wordStart = start + index * timePerWord;
+    const wordEnd = start + (index + 1) * timePerWord;
+    
+    // Use \t tag to instantly change from invisible to visible
+    return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,{\\alpha&HFF&\\t(0,1,\\alpha&H00&)}${sentenceUpToNow}`;
+  }).join('\n');
+};
+
 export default function FFmpegGenerator({
   videoData,
   subtitles = [], // Default to empty array
@@ -265,30 +326,40 @@ Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 `;
 
-    const events = subtitles
-      .map((sub) => {
-        const start = formatTime(sub.start);
-        const end = formatTime(sub.end);
-        let text = sub.text;
+    const events = subtitles.flatMap((sub) => {
+      const start = sub.start;
+      const end = sub.end;
+      let text = sub.text;
+      
+      if (style.textTransform === 'uppercase') text = text.toUpperCase();
+      else if (style.textTransform === 'lowercase') text = text.toLowerCase();
 
-        if (style.textTransform === 'uppercase') text = text.toUpperCase();
-        else if (style.textTransform === 'lowercase') text = text.toLowerCase();
-
+      if (style.animation === 'hormoziViral') {
+        const words = splitSubtitleIntoWords(sub, start, end);
+        
+        return words.map(({ word, start: wordStart, end: wordEnd }) => {
+          const randomColor = generateRandomColor();
+          const coloredWord = `{\\c&H${randomColor}&}${word}`;
+          
+          return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWord}`;
+        });
+      } else if (style.animation === 'HormoziViralText2') {
+        return revealWords({ ...sub, text }, start, end, style);
+      } else if (style.animation === 'wq') {
+        return displayWords({ ...sub, text }, start, end);
+      } else {
         // Apply animation override tags
         let animationTags = [];
         if (style.animation !== 'none') {
-          // Example: Set duration to 500ms
-          const tag = mapAnimationToASS(style.animation, 500, { y: 50 }); // Adjust parameters as needed
+          const tag = mapAnimationToASS(style.animation, 500, { y: 50 });
           if (tag) animationTags.push(tag);
         }
 
-        // Combine all override tags within {}
-        const overrideTag =
-          animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
+        const overrideTag = animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
 
-        return `Dialogue: 0,${start},${end},Default,,0,0,0,,${overrideTag}${text}`;
-      })
-      .join('\n');
+        return [`Dialogue: 0,${formatTime(start)},${formatTime(end)},Default,,0,0,0,,${overrideTag}${text}`];
+      }
+    }).join('\n');
 
     return header + events;
   };
@@ -593,3 +664,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     </div>
   );
 }
+
+const generateRandomColor = () => {
+  const r = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+  const g = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+  const b = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+  return `${b}${g}${r}`; // ASS format is BGR
+};
