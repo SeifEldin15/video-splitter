@@ -1,14 +1,14 @@
 'use client';
 import React from 'react';
-import MegaEditor2 from '../megaeditorold/page';
-import { TranscriptionProvider } from '../../contexts/TranscriptionContext';
+import MegaEditorOld from '../megaeditorold/page';
+import { SrtProvider } from '../../contexts/SrtContext';
 
 const page = () => {
   return (
     <>
-      <TranscriptionProvider>
-        <MegaEditor2 />
-      </TranscriptionProvider>
+      <SrtProvider>
+        <MegaEditorOld />
+      </SrtProvider>
     </>
   );
 };
