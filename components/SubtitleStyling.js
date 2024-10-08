@@ -3,6 +3,7 @@ import { ChromePicker } from 'react-color';
 import { getAnimationClass } from '../utils/animationUtils';
 import { animations } from '../utils/animations';
 import { presets } from '../utils/presets';
+import SubtitleEditor from './SubtitleEditor';
 
 import {
   FiChevronLeft,
@@ -85,48 +86,7 @@ const ImanAdsText = ({ style }) => {
     </div>
   );
 };
-
-const TrendingAli = ({ style }) => {
-  const [displayText, setDisplayText] = useState('Sample');
-  const [textOpacity, setTextOpacity] = useState(0.5);
-
-  useEffect(() => {
-    const cycleText = () => {
-      if (displayText === 'Sample') {
-        setDisplayText('Subtitle');
-        setTimeout(() => {
-          setDisplayText('Subtitle Text');
-          setTextOpacity(0.5);
-          setTimeout(() => setTextOpacity(1), 650);
-        }, 700);
-      } else {
-        setDisplayText('Sample');
-      }
-    };
-    const timer = setInterval(cycleText, 2000);
-    return () => clearInterval(timer);
-  }, [displayText]);
-
-  return (
-    <div
-      className="flex items-center justify-center p-6 bg-gray-100"
-      style={style}
-    >
-      <p className="text-lg text-black font-bold">
-        {displayText.split(' ').map((word, index) => (
-          <span
-            key={index}
-            style={{
-              opacity: word === 'Text' ? textOpacity : 1,
-            }}
-          >
-            {word}{' '}
-          </span>
-        ))}
-      </p>
-    </div>
-  );
-};
+ 
 
 const HormoziViralText = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -142,12 +102,12 @@ const HormoziViralText = ({ style }) => {
           setTimeout(() => {
             setActiveIndex(0);
             setIsResetting(false);
-          }, 1000); // Wait for 1 second before resetting
+          }, 750); // Reduced from 1000ms to 750ms
           return prevIndex;
         }
         return prevIndex + 1;
       });
-    }, 1000);
+    }, 750); // Reduced from 1000ms to 750ms
 
     return () => clearInterval(timer);
   }, []);
@@ -177,7 +137,7 @@ const HormoziViralWord = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
   const words = ['Hormozi', 'Viral', 'Text'];
-  const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1']; // You can adjust these colors as needed
+  const colors = ['red', 'green', 'blue']; // You can adjust these colors as needed
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -187,12 +147,12 @@ const HormoziViralWord = ({ style }) => {
           setTimeout(() => {
             setActiveIndex(0);
             setIsResetting(false);
-          }, 1000); // Wait for 1 second before resetting
+          }, 750); // Reduced from 1000ms to 750ms
           return prevIndex;
         }
         return prevIndex + 1;
       });
-    }, 1000);
+    }, 750); // Reduced from 1000ms to 750ms
 
     return () => clearInterval(timer);
   }, []);
@@ -229,12 +189,12 @@ const HormoziViralText3 = ({ style }) => {
           setTimeout(() => {
             setActiveIndex(0);
             setIsResetting(false);
-          }, 1000); // Wait for 1 second before resetting
+          }, 750); // Reduced from 1000ms to 750ms
           return prevIndex;
         }
         return prevIndex + 1;
       });
-    }, 1000);
+    }, 750); // Reduced from 1000ms to 750ms
 
     return () => clearInterval(timer);
   }, []);
@@ -276,12 +236,12 @@ const QuickFox1 = ({ style }) => {
           setTimeout(() => {
             setActiveIndex(0);
             setIsResetting(false);
-          }, 1000); // Wait for 1 second before resetting
+          }, 750); // Reduced from 1000ms to 750ms
           return prevIndex;
         }
         return prevIndex + 1;
       });
-    }, 1000);
+    }, 750); // Reduced from 1000ms to 750ms
 
     return () => clearInterval(timer);
   }, []);
@@ -324,12 +284,12 @@ const QuickFox2 = ({ style }) => {
           setTimeout(() => {
             setActiveIndex(0);
             setIsResetting(false);
-          }, 1000); // Wait for 1 second before resetting
+          }, 750); // Reduced from 1000ms to 750ms
           return prevIndex;
         }
         return prevIndex + 1;
       });
-    }, 1000);
+    }, 750); // Reduced from 1000ms to 750ms
 
     return () => clearInterval(timer);
   }, []);
@@ -356,11 +316,13 @@ const QuickFox2 = ({ style }) => {
     </p>
   );
 };
-const WordByWord = ({ style }) => {
+
+const TrendingAli = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
-  const words = ['Hormozi', 'Viral', 'Sentence'];
-  const colors = ['green', 'red', 'blue'];
+  const words = ['Trending', 'Ali', 'Bold'];
+  const bgcolors = ['white', 'white', 'white'];
+  const colors = ['black', 'black', 'black'];
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -370,26 +332,27 @@ const WordByWord = ({ style }) => {
           setTimeout(() => {
             setActiveIndex(0);
             setIsResetting(false);
-          }, 1000); // Wait for 1 second before resetting
+          }, 750); // Reduced from 1000ms to 750ms
           return prevIndex;
         }
         return prevIndex + 1;
       });
-    }, 1000);
+    }, 750); // Reduced from 1000ms to 750ms
 
     return () => clearInterval(timer);
   }, []);
 
   return (
-    <p className={`p-4 animate-hormoziViral `} style={style}>
+    <p className={`p-4 text-white`} style={style}>
       {isResetting ? (
         <span>&nbsp;</span>
       ) : (
         words.map((word, index) => (
           <span
             key={index}
-            className={`hormozi-viral-word ${index <= activeIndex ? 'active' : ''}`}
+            className={` ${index <= activeIndex ? 'active' : ''}`}
             style={{
+              backgroundColor: index === activeIndex ? bgcolors[index] : bgcolors[index],
               color: index === activeIndex ? colors[index] : '',
               transition: 'color 0.5s ease',
             }}
@@ -401,6 +364,7 @@ const WordByWord = ({ style }) => {
     </p>
   );
 };
+
 const Girlboss = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isResetting, setIsResetting] = useState(false);
@@ -419,7 +383,7 @@ const Girlboss = ({ style }) => {
         }
         return prevIndex + 1;
       });
-    }, 3500); // Match this with the CSS animation duration
+    }, 3750); // Match this with the CSS animation duration
 
     return () => clearInterval(timer);
   }, [words.length]);
@@ -445,7 +409,8 @@ const Girlboss = ({ style }) => {
 export default function SubtitleStyling({
   videoData,
   subtitles,
-  setSubtitleStyle,
+  setSubtitleStyle,  setSubtitles,
+
   state,
   setState,
 }) {
@@ -601,7 +566,8 @@ export default function SubtitleStyling({
     const { clientX, clientY } = event;
     setBgPos({ x: clientX, y: clientY });
   };
-
+  const [srtContent, setSrtContent] = useState('');
+  const [isModalOpen, setIsModalOpen] = useState(false); // State for modal
   const renderPresetName = (preset) => {
     if (preset.name === 'Hormozi Viral') {
       return <HormoziViralText style={preset.style} />;
@@ -620,9 +586,7 @@ export default function SubtitleStyling({
     }
     else if (preset.name === 'TrendingAli') {
       return <TrendingAli style={preset.style} />;
-    } else if (preset.name === 'WordByWord') {
-      return <WordByWord style={preset.style} />;
-    }
+    } 
    else if (preset.name === 'HormoziViralWord') {
       return <HormoziViralWord style={preset.style} />;
     }
@@ -685,7 +649,51 @@ export default function SubtitleStyling({
           {activeTab === 'custom' && (
             <div className="space-y-10">
               <div className="custom-border p-6 rounded-lg shadow-inner">
-                <h4 className="text-xl font-semibold  mb-6">Text Appearance</h4>
+                <h4 className="text-xl font-semibold mb-6">Text Appearance</h4>
+                {/* Button to open the modal */}
+                <button
+                  type="button"
+                  onClick={() => setIsModalOpen(true)}
+                  className="mb-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+                >
+                  Edit Subtitles
+                </button>
+
+                {/* Modal Implementation */}
+                {isModalOpen && (
+                  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+                    <div className="bg-gray-800 rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2 p-6 relative max-h-screen overflow-y-auto">
+                      {/* Close button */}
+                      <button
+                        onClick={() => setIsModalOpen(false)}
+                        className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M6 18L18 6M6 6l12 12"
+                          />
+                        </svg>
+                      </button>
+
+                      <h2 className="text-2xl font-semibold mb-4">Edit Subtitles</h2>
+                      <SubtitleEditor
+                        subtitles={subtitles}
+                        setSubtitles={setSubtitles}
+                        setSrtContent={setSrtContent}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex flex-col gap-10">
                   <div className="space-y-2">
                     <label
@@ -1358,25 +1366,7 @@ export default function SubtitleStyling({
                       : {}),
                   }}
                 />
-              ) : style.animation === 'WordByWord' ? (
-                <WordByWord
-                  style={{
-                    fontFamily: style.fontFamily,
-                    fontSize: `${style.fontSize}px`,
-                    backgroundColor: style.backgroundColor,
-                    textAlign: style.textAlign,
-                    textShadow: style.textShadow,
-                    maxWidth: '80%',
-                    textTransform: style.textTransform,
-                    ...(style.textOutline === 'outline'
-                      ? {
-                          WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                          textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                        }
-                      : {}),
-                  }}
-                />
-              ) : style.animation === 'backgroundMove' ? (
+              )  : style.animation === 'backgroundMove' ? (
                 <p
                   className="p-4 relative "
                   style={{

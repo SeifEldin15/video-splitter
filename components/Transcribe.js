@@ -17,7 +17,6 @@ import {
   FiRotateCcw,
 } from 'react-icons/fi';
 import axios from 'axios';
-import { useTranscription } from '../contexts/TranscriptionContext';
 
 const SrtDropzone = ({ onDrop }) => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -66,12 +65,8 @@ export default function Transcribe({
   state,
   setState,
 }) {
-  const {
-    transcriptionType,
-    setTranscriptionType,
-    chunkLength,
-    setChunkLength,
-  } = useTranscription();
+  const [transcriptionType, setTranscriptionType] = useState('sentence');
+  const [chunkLength, setChunkLength] = useState(10);
 
   const [transcriptionMethod, setTranscriptionMethod] = useState(
     state?.transcriptionMethod || 'transcribe'
