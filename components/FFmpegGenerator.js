@@ -380,6 +380,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       setOutputVideo(null);
       setError(null);
 
+      // Log the subtitles
+      console.log('Subtsfasfsaitles:', subtitles);
+
       // Log the props
       console.log('FFmpegGenerator props:', {
         videoData,
@@ -666,7 +669,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 }
 
 const generateRandomColor = () => {
-  const r = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
+  const r = 'red';
   const g = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
   const b = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
   return `${b}${g}${r}`; // ASS format is BGR
