@@ -50,6 +50,8 @@ export function getAnimationClass(animation) {
       return 'dissolve';
     case 'hormoziViral':
       return 'animate-hormoziViral';
+      case 'HormoziViralWord':
+        return 'HormoziViralWord';
     case 'Girlboss':
       return 'animate-girlboss';
     case 'quickfox':
