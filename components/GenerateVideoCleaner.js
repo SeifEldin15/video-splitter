@@ -4,33 +4,33 @@ import React, {
   useCallback,
   useMemo,
   useEffect,
-} from "react";
-import { FiDownload, FiShare2, FiSettings, FiX } from "react-icons/fi";
-import { Encoder } from "@diffusionstudio/core";
+} from 'react';
+import { FiDownload, FiShare2, FiSettings, FiX } from 'react-icons/fi';
+import { Encoder } from '@diffusionstudio/core';
 
 const GenerateVideoCleaner = React.memo(
   ({ generateState, setGenerateState, fps, setFps }) => {
     const [isGenerating, setIsGenerating] = useState(false);
     const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null);
-    const [videoQuality, setVideoQuality] = useState("normal");
+    const [videoQuality, setVideoQuality] = useState('normal');
     const [progress, setProgress] = useState(0);
     const [error, setError] = useState(null);
     const encoderRef = useRef(null);
 
     useEffect(() => {
-      console.log("GenerateVideoCleaner: generateState updated", generateState);
+      console.log('GenerateVideoCleaner: generateState updated', generateState);
     }, [generateState]);
 
     const qualitySettings = useMemo(
       () => ({
         normal: { resolution: 1, videoBitrate: 10e6 },
-        "4k": { resolution: 2, videoBitrate: 20e6 },
+        '4k': { resolution: 2, videoBitrate: 20e6 },
       }),
       []
     );
 
     const handleGenerateVideo = useCallback(async () => {
-      console.log("handleGenerateVideo called");
+      console.log('handleGenerateVideo called');
       setIsGenerating(true);
       setProgress(0);
       setError(null);
@@ -39,29 +39,29 @@ const GenerateVideoCleaner = React.memo(
 
         if (!composition) {
           throw new Error(
-            "Composition not found. Please ensure the preview is loaded."
+            'Composition not found. Please ensure the preview is loaded.'
           );
         }
 
         // Log the FPS value before starting the rendering process
-        console.log("Starting video rendering with FPS:", fps);
+        console.log('Starting video rendering with FPS:', fps);
 
         encoderRef.current = new Encoder(composition, {
           ...qualitySettings[videoQuality],
           fps: fps,
         });
 
-        encoderRef.current.on("render", (event) => {
+        encoderRef.current.on('render', (event) => {
           const { progress, total } = event.detail;
           setProgress((progress / total) * 100);
         });
 
         const fileHandle = await window.showSaveFilePicker({
-          suggestedName: "untitled_video.mp4",
+          suggestedName: 'untitled_video.mp4',
           types: [
             {
-              description: "Video File",
-              accept: { "video/mp4": [".mp4"] },
+              description: 'Video File',
+              accept: { 'video/mp4': ['.mp4'] },
             },
           ],
         });
@@ -71,11 +71,11 @@ const GenerateVideoCleaner = React.memo(
         setProgress(100);
         setGeneratedVideoUrl(URL.createObjectURL(await fileHandle.getFile()));
       } catch (error) {
-        console.error("Error generating video:", error);
+        console.error('Error generating video:', error);
         setIsGenerating(false);
         setProgress(0);
         setError(
-          error.message || "An error occurred while generating the video"
+          error.message || 'An error occurred while generating the video'
         );
       } finally {
         encoderRef.current = null;
@@ -83,7 +83,7 @@ const GenerateVideoCleaner = React.memo(
     }, [generateState, videoQuality, fps, qualitySettings]);
 
     const handleCancelGeneration = useCallback(() => {
-      console.log("handleCancelGeneration called");
+      console.log('handleCancelGeneration called');
       if (encoderRef.current) {
         encoderRef.current.cancel();
       }
@@ -106,12 +106,12 @@ const GenerateVideoCleaner = React.memo(
     const handleShareVideo = useCallback(() => {
       if (navigator.share) {
         navigator.share({
-          title: "Generated Video",
-          text: "Check out this video I generated!",
+          title: 'Generated Video',
+          text: 'Check out this video I generated!',
           url: window.location.origin + generatedVideoUrl,
         });
       } else {
-        alert("Sharing is not supported on this browser.");
+        alert('Sharing is not supported on this browser.');
       }
     }, [generatedVideoUrl]);
 

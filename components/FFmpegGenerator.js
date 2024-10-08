@@ -27,9 +27,7 @@ const convertColorToASS = (color) => {
     );
 
     if (!rgbaMatch) {
-      throw new Error(
-        'Invalid RGBA color format. Expected rgba(r, g, b, a).'
-      );
+      throw new Error('Invalid RGBA color format. Expected rgba(r, g, b, a).');
     }
 
     const r = parseInt(rgbaMatch[1], 10);
@@ -61,7 +59,6 @@ const convertColorToASS = (color) => {
     );
   }
 };
-
 
 // Helper function to map textAlign to ASS Alignment numbers
 const mapTextAlignToASSAlignment = (textAlign) => {
@@ -101,21 +98,21 @@ const mapAnimationToASS = (animation, duration, startTime) => {
     case 'shakeY':
       return `\\t(0,${duration},\\fscy80\\fscy120\\fscy100)`; // Shake vertically
     case 'rubberBand':
-      return `\\t(0,${duration/2},\\fscx110\\fscy90)\\t(${duration/2},${duration},\\fscx100\\fscy100)`; // Rubber band effect
+      return `\\t(0,${duration / 2},\\fscx110\\fscy90)\\t(${duration / 2},${duration},\\fscx100\\fscy100)`; // Rubber band effect
     case 'swing':
-      return `\\t(0,${duration/4},\\frz20)\\t(${duration/4},${duration/2},\\frz-20)\\t(${duration/2},${duration},\\frz0)`; // Swing effect
+      return `\\t(0,${duration / 4},\\frz20)\\t(${duration / 4},${duration / 2},\\frz-20)\\t(${duration / 2},${duration},\\frz0)`; // Swing effect
     case 'tada':
-      return `\\t(0,${duration/3},\\fscx120\\fscy120\\frz5)\\t(${duration/3},${duration*2/3},\\fscx80\\fscy80\\frz-5)\\t(${duration*2/3},${duration},\\fscx100\\fscy100\\frz0)`; // Tada effect
+      return `\\t(0,${duration / 3},\\fscx120\\fscy120\\frz5)\\t(${duration / 3},${(duration * 2) / 3},\\fscx80\\fscy80\\frz-5)\\t(${(duration * 2) / 3},${duration},\\fscx100\\fscy100\\frz0)`; // Tada effect
     case 'wobble':
-      return `\\t(0,${duration/5},\\frz15)\\t(${duration/5},${duration*2/5},\\frz-12)\\t(${duration*2/5},${duration*3/5},\\frz9)\\t(${duration*3/5},${duration*4/5},\\frz-6)\\t(${duration*4/5},${duration},\\frz0)`; // Wobble effect
+      return `\\t(0,${duration / 5},\\frz15)\\t(${duration / 5},${(duration * 2) / 5},\\frz-12)\\t(${(duration * 2) / 5},${(duration * 3) / 5},\\frz9)\\t(${(duration * 3) / 5},${(duration * 4) / 5},\\frz-6)\\t(${(duration * 4) / 5},${duration},\\frz0)`; // Wobble effect
     case 'jello':
-      return `\\t(0,${duration/6},\\fscx116\\fscy84)\\t(${duration/6},${duration/3},\\fscx92\\fscy108)\\t(${duration/3},${duration/2},\\fscx104\\fscy96)\\t(${duration/2},${duration*2/3},\\fscx98\\fscy102)\\t(${duration*2/3},${duration*5/6},\\fscx101\\fscy99)\\t(${duration*5/6},${duration},\\fscx100\\fscy100)`; // Jello effect
+      return `\\t(0,${duration / 6},\\fscx116\\fscy84)\\t(${duration / 6},${duration / 3},\\fscx92\\fscy108)\\t(${duration / 3},${duration / 2},\\fscx104\\fscy96)\\t(${duration / 2},${(duration * 2) / 3},\\fscx98\\fscy102)\\t(${(duration * 2) / 3},${(duration * 5) / 6},\\fscx101\\fscy99)\\t(${(duration * 5) / 6},${duration},\\fscx100\\fscy100)`; // Jello effect
     case 'glitch':
       return `\\t(0,${duration},\\fscx100\\fscy100\\fsp10\\fsp-10\\fsp0)`; // Simple glitch effect
     case 'typewriter':
       return `\\k${duration}`; // Typewriter effect (requires additional processing in subtitle generation)
     case 'neonPulse':
-      return `\\t(0,${duration/2},\\3c&HFFFFFF&\\bord5)\\t(${duration/2},${duration},\\3c&H000000&\\bord2)`; // Neon pulse effect
+      return `\\t(0,${duration / 2},\\3c&HFFFFFF&\\bord5)\\t(${duration / 2},${duration},\\3c&H000000&\\bord2)`; // Neon pulse effect
     default:
       return '';
   }
@@ -178,19 +175,19 @@ export default function FFmpegGenerator({
       if (!subtitleStyle.fontFamily) return;
 
       const fontUrlMap = {
-        'Garamond': '/fonts/Garamond.ttf',
-        'Courier': '/fonts/Courier.ttf',
-        'Bungee': '/fonts/bungee.ttf',
+        Garamond: '/fonts/Garamond.ttf',
+        Courier: '/fonts/Courier.ttf',
+        Bungee: '/fonts/bungee.ttf',
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
-        'ArialBlack': '/fonts/ArialBlack.ttf',
-        'BookmanOldStyle': '/fonts/BookmanOldStyle.ttf',
-        'ComicSansMS': '/fonts/ComicSansMS.ttf',
-        'Georgia': '/fonts/georgia.ttf',
-        'Helvetica': '/fonts/helvetica.ttf',
-        'Impact': '/fonts/impact.ttf',
-        'Palatino': '/fonts/Palatino.ttf',
-        'Sigma': '/fonts/sigmar.ttf',
-        'Sora': '/fonts/sora.ttf',
+        ArialBlack: '/fonts/ArialBlack.ttf',
+        BookmanOldStyle: '/fonts/BookmanOldStyle.ttf',
+        ComicSansMS: '/fonts/ComicSansMS.ttf',
+        Georgia: '/fonts/georgia.ttf',
+        Helvetica: '/fonts/helvetica.ttf',
+        Impact: '/fonts/impact.ttf',
+        Palatino: '/fonts/Palatino.ttf',
+        Sigma: '/fonts/sigmar.ttf',
+        Sora: '/fonts/sora.ttf',
       };
 
       const fontPath = fontUrlMap[subtitleStyle.fontFamily];
@@ -216,8 +213,14 @@ export default function FFmpegGenerator({
       }
 
       // Write the font file into the '/fonts' directory
-      ffmpeg.current.FS('writeFile', `/fonts/${subtitleStyle.fontFamily}.ttf`, fontData);
-      console.log(`Loaded font "${subtitleStyle.fontFamily}.ttf" into FFmpeg FS.`);
+      ffmpeg.current.FS(
+        'writeFile',
+        `/fonts/${subtitleStyle.fontFamily}.ttf`,
+        fontData
+      );
+      console.log(
+        `Loaded font "${subtitleStyle.fontFamily}.ttf" into FFmpeg FS.`
+      );
       fontLoaded.current = true;
     } catch (err) {
       console.error('Error loading font:', err);
@@ -234,8 +237,12 @@ export default function FFmpegGenerator({
 
     try {
       fontColorASS = convertColorToASS(style.color);
-      bgColorASS = style.backgroundColor ? convertColorToASS(style.backgroundColor) : '&H00000000&';
-      outlineColorASS = style.textOutlineColor ? convertColorToASS(style.textOutlineColor) : '&H00000000&';
+      bgColorASS = style.backgroundColor
+        ? convertColorToASS(style.backgroundColor)
+        : '&H00000000&';
+      outlineColorASS = style.textOutlineColor
+        ? convertColorToASS(style.textOutlineColor)
+        : '&H00000000&';
     } catch (err) {
       setError(`Color conversion error: ${err.message}`);
       throw err;
@@ -276,7 +283,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         }
 
         // Combine all override tags within {}
-        const overrideTag = animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
+        const overrideTag =
+          animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
 
         return `Dialogue: 0,${start},${end},Default,,0,0,0,,${overrideTag}${text}`;
       })
@@ -308,7 +316,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         subtitleStyle,
         audioSettings,
         videoFormat,
-        videoQuality
+        videoQuality,
       });
 
       // Load FFmpeg if not already loaded
@@ -322,7 +330,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       // Load subtitles with the selected font
       const assFile = generateASSFile(subtitles, subtitleStyle);
       if (assFile) {
-        ffmpeg.current.FS('writeFile', 'subtitles.ass', new TextEncoder().encode(assFile));
+        ffmpeg.current.FS(
+          'writeFile',
+          'subtitles.ass',
+          new TextEncoder().encode(assFile)
+        );
       }
 
       // Determine duration based on primary video or single video
@@ -331,7 +343,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       if (videoData.videoType === 'single') {
         durationSeconds = videoData.videos[0].duration;
       } else {
-        const primaryVideo = videoData.videos.find(video => video.isPrimary);
+        const primaryVideo = videoData.videos.find((video) => video.isPrimary);
         if (!primaryVideo) {
           throw new Error('No primary video selected for split video.');
         }
@@ -340,7 +352,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       }
 
       // Calculate loop counts for secondary videos
-      const loopCounts = videoData.videos.map(video => {
+      const loopCounts = videoData.videos.map((video) => {
         if (videoData.videoType === 'split') {
           if (video.isPrimary) {
             return 0; // No loop for primary video
@@ -359,7 +371,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       // Add stream_loop options before each input
       videoData.videos.forEach((video, index) => {
         if (videoData.videoType === 'split' && !video.isPrimary) {
-          ffmpegArgs.push('-stream_loop', `${loopCounts[index]}`, '-i', `input${index + 1}.mp4`);
+          ffmpegArgs.push(
+            '-stream_loop',
+            `${loopCounts[index]}`,
+            '-i',
+            `input${index + 1}.mp4`
+          );
         } else {
           ffmpegArgs.push('-i', `input${index + 1}.mp4`);
         }
@@ -369,7 +386,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
       await Promise.all([
         (async () => {
           if (subtitles.length > 0) {
-            ffmpeg.current.FS('writeFile', 'subtitles.ass', new TextEncoder().encode(assFile));
+            ffmpeg.current.FS(
+              'writeFile',
+              'subtitles.ass',
+              new TextEncoder().encode(assFile)
+            );
           }
         })(),
         (async () => {
@@ -380,7 +401,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
               ffmpeg.current.FS('writeFile', inputFileName, data);
             } else if (video.url) {
               const response = await fetch(video.url);
-              if (!response.ok) throw new Error(`Failed to fetch video from ${video.url}`);
+              if (!response.ok)
+                throw new Error(`Failed to fetch video from ${video.url}`);
               const arrayBuffer = await response.arrayBuffer();
               const binaryData = new Uint8Array(arrayBuffer);
               ffmpeg.current.FS('writeFile', inputFileName, binaryData);
@@ -407,10 +429,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         const cropY = Math.round((video.height * crop.y) / 100);
 
         const croppedLabel = `cropped${i}`;
-        cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
+        cropFilters.push(
+          `[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`
+        );
 
         // Apply stream_loop via -stream_loop, so no need for loop filter here
-        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`);
+        scaledInputs.push(
+          `[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`
+        );
       }
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
@@ -448,25 +474,31 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
           // For split videos, dynamically mute based on `muted` flags
           const muteMap = videoData.videos.map((video) => video.muted);
           if (muteMap.length === 2) {
-            audioFilterComplex = videoData.videos
-              .map((video, index) =>
-                video.muted
-                  ? `[${index}:a]volume=0[a${index}_out]`
-                  : `[${index}:a]volume=1[a${index}_out]`
-              )
-              .join('; ') +
+            audioFilterComplex =
+              videoData.videos
+                .map((video, index) =>
+                  video.muted
+                    ? `[${index}:a]volume=0[a${index}_out]`
+                    : `[${index}:a]volume=1[a${index}_out]`
+                )
+                .join('; ') +
               `; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
           }
         } else {
           // Handle other cases with dynamic muting
           const audioInputs = videoData.videos.map((video, index) => {
-            return video.muted ? `[${index}:a]volume=0[a${index}_out]` : `[${index}:a]volume=1[a${index}_out]`;
+            return video.muted
+              ? `[${index}:a]volume=0[a${index}_out]`
+              : `[${index}:a]volume=1[a${index}_out]`;
           });
 
-          audioFilterComplex = audioInputs.join('; ') +
-            `; ${videoData.videos.length > 1 ? 
-              `[${videoData.videos.map((_, idx) => `a${idx}_out`).join('][')}]amix=inputs=${inputs}:duration=longest [a_final]` 
-              : `[a0_out]aformat=fltp:44100:stereo[a_final]`}`;
+          audioFilterComplex =
+            audioInputs.join('; ') +
+            `; ${
+              videoData.videos.length > 1
+                ? `[${videoData.videos.map((_, idx) => `a${idx}_out`).join('][')}]amix=inputs=${inputs}:duration=longest [a_final]`
+                : `[a0_out]aformat=fltp:44100:stereo[a_final]`
+            }`;
         }
       }
 
@@ -524,7 +556,9 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
       await ffmpeg.current.run(...ffmpegArgs);
       const data = ffmpeg.current.FS('readFile', `output.${outputExtension}`);
-      const videoBlob = new Blob([data.buffer], { type: `video/${outputExtension}` });
+      const videoBlob = new Blob([data.buffer], {
+        type: `video/${outputExtension}`,
+      });
       const videoUrl = URL.createObjectURL(videoBlob);
       setOutputVideo(videoUrl);
       onGenerate(videoUrl);
@@ -555,11 +589,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         </div>
       )}
       {error && <div className="text-red-500">{error}</div>}
-      {outputVideo && (
-        <div>
-          
-        </div>
-      )}
+      {outputVideo && <div></div>}
     </div>
   );
 }

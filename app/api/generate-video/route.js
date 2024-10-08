@@ -10,7 +10,15 @@ const execAsync = promisify(exec);
 
 export async function POST(req) {
   try {
-    const { videoData, subtitles, subtitleStyle, audioSettings, videoFormat, videoQuality, includeSubtitles } = await req.json();
+    const {
+      videoData,
+      subtitles,
+      subtitleStyle,
+      audioSettings,
+      videoFormat,
+      videoQuality,
+      includeSubtitles,
+    } = await req.json();
 
     console.log('Received videoQuality:', videoQuality);
     console.log('FFmpeg path:', ffmpegStatic);
@@ -23,7 +31,12 @@ export async function POST(req) {
     const tempDir = os.tmpdir();
     const inputPath = path.join(tempDir, inputFilename);
     const srtPath = path.join(tempDir, srtFilename);
-    const outputPath = path.join(process.cwd(), 'public', 'generated', outputFilename);
+    const outputPath = path.join(
+      process.cwd(),
+      'public',
+      'generated',
+      outputFilename
+    );
 
     // Ensure the output directory exists
     await fs.mkdir(path.dirname(outputPath), { recursive: true });
@@ -83,7 +96,10 @@ export async function POST(req) {
     return NextResponse.json({ videoUrl });
   } catch (error) {
     console.error('Error generating video:', error);
-    return NextResponse.json({ error: 'Failed to generate video', details: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to generate video', details: error.message },
+      { status: 500 }
+    );
   }
 }
 
@@ -113,7 +129,7 @@ function getVideoQualityDimensions(quality) {
     low: '854:480',
     medium: '1280:720',
     high: '1920:1080',
-    ultra: '3840:2160'
+    ultra: '3840:2160',
   };
   return dimensions[quality] || dimensions.medium;
 }
@@ -123,7 +139,7 @@ function getVideoCRF(quality) {
     low: 28,
     medium: 23,
     high: 18,
-    ultra: 15
+    ultra: 15,
   };
   return crfValues[quality] || crfValues.medium;
 }
