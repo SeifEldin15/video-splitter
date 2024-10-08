@@ -199,6 +199,8 @@ const Quickfox = ({ style, subtitles = [], groupColor = 'white' }) => {
   );
 };
 
+
+
 const Quickfox2 = ({ style, subtitles = [], groupColor = 'white' }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -219,18 +221,23 @@ const Quickfox2 = ({ style, subtitles = [], groupColor = 'white' }) => {
               const wordEndFrame =
                 startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
               const isVisible = frame >= wordStartFrame && frame < wordEndFrame;
+              // console.log("wordsdsdadasdasdsa", isVisible);
 
               return (
                 <span
                   key={wordIndex}
                   className=""
                   style={{
-                    color: isVisible ? 'yellow' : 'white',
+                    // Use COLORS array to color each word
                     display: 'inline-block',
                     margin: '0 4px',
-                    opacity: isVisible ? 1 : 0,
+                    // color: isVisible ? 'yellow' : 'white',
+                    // color: isVisible ? 'white' : COLORS[wordIndex % COLORS.length],
+                    // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
+                    display: isVisible ? 'flex' : 'none',
+                    color:   'yellow' ,
                     transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
-                    transition: 'transform 0.3s',
+                    transition: 'opacity 0.3s, transform 0.3s',
                   }}
                 >
                   {word}
@@ -242,8 +249,7 @@ const Quickfox2 = ({ style, subtitles = [], groupColor = 'white' }) => {
       })}
     </div>
   );
-};
-const Quickfox3 = ({ style, subtitles = [], groupColor = 'white' }) => {
+};const Quickfox3 = ({ style, subtitles = [], groupColor = 'white' }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -277,6 +283,48 @@ const Quickfox3 = ({ style, subtitles = [], groupColor = 'white' }) => {
                     margin: '5px',
                     transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                     transition: 'transform 0.3s',
+                  }}
+                >
+                  {word}
+                </span>
+              );
+            })}
+          </p>
+        );
+      })}
+    </div>
+  );
+};
+const Quickfox4 = ({ style, subtitles = [], groupColor = 'white' }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  return (
+    <div className={`p-4 flex flex-col`} style={style}>
+      {subtitles.map((subtitle, index) => {
+        const words = subtitle.text.split(' ');
+        const subtitleDuration = subtitle.end - subtitle.start;
+        const wordsPerSecond = words.length / subtitleDuration;
+        const startFrame = subtitle.start * fps;
+
+        return (
+          <p key={index} className="" style={{ margin: '5px 0' }}>
+            {words.map((word, wordIndex) => {
+              const wordStartFrame =
+                startFrame + (wordIndex / wordsPerSecond) * fps;
+              const isVisible = frame >= wordStartFrame;
+
+              return (
+                <span
+                  key={wordIndex}
+                  className=""
+                  style={{
+                    color: isVisible ? 'black' : 'white',
+                    opacity: isVisible ? 1 : 0,
+                    backgroundColor: isVisible ? 'white' : 'transparent',
+                    display: 'inline-block',
+                    marginLeft:'-1px',
+                    padding: '25px',
                   }}
                 >
                   {word}
@@ -346,6 +394,7 @@ export const MyComposition2 = ({
   subtitleStyle,
   speed = 1,
 }) => {
+  
   const { width, height, fps } = useVideoConfig();
   const frame = useCurrentFrame();
   const adjustedFrame = frame * speed;
@@ -610,7 +659,19 @@ export const MyComposition2 = ({
               subtitles={currentSubGroupObj.group}
               groupColor={currentSubGroupObj.color}
             />
-          ) : subtitleStyle.animation === 'Girlboss' ? (
+          )
+          : subtitleStyle.animation === 'Quickfox4' ? (
+            <Quickfox4
+              style={{
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+              subtitles={currentSubGroupObj.group}
+              groupColor={currentSubGroupObj.color}
+            />
+          )
+          : subtitleStyle.animation === 'Girlboss' ? (
             <Girlboss
               style={{
                 fontSize: `${subtitleStyle.fontSize}px` || '24px',
