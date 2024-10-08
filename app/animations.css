@@ -1822,6 +1822,10 @@
   display: inline-block;
   opacity: 1; /* Ensure the container is visible */
 }
+.animate-hormoziViral3 {
+  transition: 0.3s;
+ margin-top: -2px;
+}
 
 .animate-hormoziViral .hormozi-viral-word {
   display: inline-block;
