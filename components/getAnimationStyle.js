@@ -45,6 +45,12 @@ export const AnimationStyleWrapper = ({
           flexDirection: 'column',
           alignItems: 'center',
         };
+        case 'GreenToRedPair':
+          return {
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+          };
       case 'quickfox':
         return {
           display: 'flex',

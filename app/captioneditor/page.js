@@ -90,13 +90,15 @@ export default function CaptionEditor() {
     'Helvetica',
     'Times New Roman',
     'Courier',
+    'Seguiemj',
+    'Bungee',
     'Georgia',
     'Palatino',
     'Garamond',
     'Bookman',
     'Comic Sans MS',
     'Trebuchet MS',
-    'Arial Black',
+    'ArialBlack',
   ];
 
   const fontSizeScalingFactor = 3;

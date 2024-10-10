@@ -1,44 +1,75 @@
-import React, { useEffect } from 'react';
-import emojiData from '../data/emojiData.json'; // Make sure to adjust the path as needed
+import React, { useEffect, useState } from 'react';
+import EmojiSearch from './EmojiSearch';
+import fullEmojiList from '../data/full-emoji-list.json';
 
-const SubtitleEditor = ({ subtitles, setSubtitles, setSrtContent }) => {
+const SubtitleEditor = ({ subtitles, setSubtitles, parsedSubtitles, setParsedSubtitles, setSrtContent }) => {
+  const [localSubtitles, setLocalSubtitles] = useState(subtitles);
+
   useEffect(() => {
-    // Initialize emojis for subtitles only if they don't already exist
-    const updatedSubtitles = subtitles.map(subtitle => {
-      if (!subtitle.text.startsWith(subtitle.emojis)) {
-        const emojis = subtitle.emojis || getEmojisForText(subtitle.text).join(' ');
-        return {
-          ...subtitle,
-          emojis,
-          text: `${emojis}\n${subtitle.text}`
-        };
-      }
-      return subtitle;
-    });
-    setSubtitles(updatedSubtitles);
-    setSrtContent(generateSRT(updatedSubtitles));
-  }, []);
+    if (Array.isArray(parsedSubtitles) && parsedSubtitles.length > 0) {
+      setLocalSubtitles(parsedSubtitles);
+      setSubtitles(parsedSubtitles);
+      const newSrtContent = generateSRT(parsedSubtitles);
+      setSrtContent(newSrtContent);
+      console.log('Updated SRT content:', newSrtContent);
+    }
+  }, [parsedSubtitles]);
 
   const handleSubtitleChange = (index, newText) => {
-    const updatedSubtitles = [...subtitles];
-    const [newEmojis, ...newTextParts] = newText.split('\n');
-    const newTextContent = newTextParts.join('\n');
+    const updatedSubtitles = [...localSubtitles];
     updatedSubtitles[index] = {
       ...updatedSubtitles[index],
-      emojis: newEmojis,
       text: newText
     };
-    setSubtitles(updatedSubtitles);
-    setSrtContent(generateSRT(updatedSubtitles));
+    setLocalSubtitles(updatedSubtitles);
   };
 
-  // Remove the separate handleEmojiChange function as it's no longer needed
+  const handleApproveEmojis = (index, emojis) => {
+    const updatedSubtitles = [...localSubtitles];
+    let unicodes = [];
+
+    if (Array.isArray(emojis)) {
+      unicodes = emojis.map(emoji => {
+        const emojiData = Object.values(fullEmojiList)
+          .flat()
+          .find(e => e.emoji === emoji);
+        return emojiData ? emojiData.code : '';
+      }).filter(Boolean);
+    } else if (typeof emojis === 'string') {
+      const emojiData = Object.values(fullEmojiList)
+        .flat()
+        .find(e => e.emoji === emojis);
+      if (emojiData) {
+        unicodes = [emojiData.code];
+      }
+    }
+
+    updatedSubtitles[index] = {
+      ...updatedSubtitles[index],
+      text: updatedSubtitles[index].text + ' ' + unicodes.join(' ')
+    };
+    setLocalSubtitles(updatedSubtitles);
+    updateSrtContent(updatedSubtitles);
+  };
+
+  const updateSrtContent = (subtitles) => {
+    const newSrtContent = generateSRT(subtitles);
+    setSrtContent(newSrtContent);
+    console.log('Updated SRT content:', newSrtContent);
+  };
+
+  const handleBlur = () => {
+    if (typeof setParsedSubtitles === 'function') {
+      setParsedSubtitles(localSubtitles);
+    }
+    setSubtitles(localSubtitles);
+    updateSrtContent(localSubtitles);
+  };
 
   const generateSRT = (subtitles) => {
     return subtitles
       .map((subtitle, index) => {
-        const textWithoutEmojis = subtitle.text.split('\n').slice(1).join('\n');
-        return `${index + 1}\n${formatTimecode(subtitle.start)} --> ${formatTimecode(subtitle.end)}\n${textWithoutEmojis}`;
+        return `${index + 1}\n${formatTimecode(subtitle.start)} --> ${formatTimecode(subtitle.end)}\n${subtitle.text}`;
       })
       .join('\n\n');
   };
@@ -52,27 +83,22 @@ const SubtitleEditor = ({ subtitles, setSubtitles, setSrtContent }) => {
     return `${pad(hours)}:${pad(minutes)}:${pad(secs)},${ms.toString().padStart(3, '0')}`;
   };
 
-  const getEmojisForText = (text) => {
-    const words = text.split(/\s+/);
-    return words.map(word => {
-      const matchingEmoji = emojiData.find(emojiObj => 
-        emojiObj.tags.some(tag => tag.toLowerCase() === word.toLowerCase())
-      );
-      return matchingEmoji ? matchingEmoji.emoji : null;
-    }).filter(emoji => emoji !== null);
-  };
-
   return (
-    <div className="space-y-4 bg-gray-800 ">
-      {subtitles.map((subtitle, index) => (
+    <div className="space-y-4 bg-gray-800">
+      {Array.isArray(localSubtitles) && localSubtitles.map((subtitle, index) => (
         <div key={index} className="bg-gray-800 px-4 rounded-md shadow-sm">
           <textarea
             rows="2"
             className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white text-lg"
             value={subtitle.text}
             onChange={(e) => handleSubtitleChange(index, e.target.value)}
-            placeholder="Emojis\nEnter subtitle text..."
+            onBlur={handleBlur}
+            placeholder="Enter subtitle text..."
           ></textarea>
+          <EmojiSearch 
+            text={subtitle.text} 
+            onApproveEmojis={(emojis) => handleApproveEmojis(index, emojis)}
+          />
         </div>
       ))}
     </div>

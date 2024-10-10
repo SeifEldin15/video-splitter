@@ -4,6 +4,8 @@ export function getAnimationClass(animation) {
     //   return 'backgroundMove';
     case 'beat':
       return 'beat';
+      case 'GreenToRedPair':
+        return 'GreenToRedPair';
     case 'blackHole':
       return 'animate-blackHole';
     case 'blowAway':
