@@ -12,8 +12,16 @@
   src: url('../public/fonts/Garamond.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'Seguiemj';
-  src: url('../public/fonts/Seguiemj.ttf') format('truetype');
+  font-family: 'Segoe UI Emoji';
+  src: url('../public/fonts/Segoe UI Emoji.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'OpenSansEmoji';
+  src: url('../public/fonts/OpenSansEmoji.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Noto Color Emoji';
+  src: url('../public/fonts/NotoColorEmoji.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Courier';
