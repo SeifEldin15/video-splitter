@@ -987,7 +987,13 @@ export default function UploadAndCrop({
             return;
           }
 
-          const targetAspect = targetRatioObj.value;
+          // **Start of Modification**
+          // Override targetAspect to 1 when aspectRatio is '9:16' and split type is 'vertical'
+          let targetAspect = targetRatioObj.value;
+          if (aspectRatio === '9:16' && isSplit && joinType === 'vertical') {
+            targetAspect = 1; // Set overall aspect ratio to 1:1
+          }
+          // **End of Modification**
 
           let crop;
           if (isSplit) {
