@@ -584,12 +584,20 @@ export const MyComposition2 = ({
         compositionHeight = height;
         left = position === 'right' ? '50%' : 0;
         top = 0;
-      } else {
-        compositionWidth = width;
-        compositionHeight = height / 2;
-        left = 0;
-        top = position === 'bottom' ? '50%' : 0;
+
+      // Adjust for 9:16 aspect ratio in vertical split
+      if (videoData.aspectRatio === '9:16') {
+        const adjustedHeight = (compositionWidth * 16) / 9;
+        const yOffset = (compositionHeight - adjustedHeight) / 2;
+        compositionHeight = adjustedHeight;
+        top = `${yOffset}px`;
       }
+    } else { // horizontal
+      compositionWidth = width;
+      compositionHeight = height / 2;
+      left = 0;
+      top = position === 'bottom' ? '50%' : 0;
+    }
     } else {
       compositionWidth = width;
       compositionHeight = height;

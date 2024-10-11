@@ -220,6 +220,15 @@ export default function MegaEditor() {
     }
   }, [showModal, showVideoInPreview, videoData]);
 
+  useEffect(() => {
+    if (videoData && videoData.videos.length > 0) {
+      const primaryVideo = videoData.videos.find(video => video.isPrimary) || videoData.videos[0];
+      if (primaryVideo) {
+        setDurationInFrames(Math.floor(primaryVideo.duration * 30)); // Assuming FPS is 30
+      }
+    }
+  }, [videoData]);
+
   const sections = [
     'Uploads & Crop',
     'Transcribe & Edit Captions',
