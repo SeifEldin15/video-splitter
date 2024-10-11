@@ -642,26 +642,34 @@ export default function FFmpegGenerator({
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
 
-      // Handle Video Stacking
-      if (inputs === 1) {
+      // Modify the filter_complex construction
+      if (inputs === 2 && videoData.joinType === 'vertical' && videoData.aspectRatio === '9:16' && videoData.videoType === 'split') {
+        filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
+
+        // Calculate padding
+        filterComplex += `; [v_stack]pad=iw:ih+1082:0:541:black[v_padded]`;
+
         if (subtitles.length > 0) {
-          filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=./fonts[v_with_subs]`;
+          filterComplex += `; [v_padded]ass=subtitles.ass:fontsdir=./fonts [v_with_subs]`;
         } else {
-          filterComplex += `; [scaled0]format=yuv420p[v_with_subs]`;
+          filterComplex += `; [v_padded]format=yuv420p [v_with_subs]`;
         }
-      } else if (inputs === 2) {
-        const joinType = videoData.joinType;
-        if (joinType === 'vertical') {
-          filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
-        } else if (joinType === 'horizontal') {
-          filterComplex += `; [scaled0][scaled1]vstack=inputs=2[v_stack]`;
-        } else {
-          filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
-        }
-        if (subtitles.length > 0) {
-          filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=./fonts[v_with_subs]`;
-        } else {
-          filterComplex += `; [v_stack]format=yuv420p[v_with_subs]`;
+      } else {
+        // Existing logic for other cases
+        if (inputs === 2) {
+          const joinType = videoData.joinType;
+          if (joinType === 'vertical') {
+            filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
+          } else if (joinType === 'horizontal') {
+            filterComplex += `; [scaled0][scaled1]vstack=inputs=2[v_stack]`;
+          } else {
+            filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
+          }
+          if (subtitles.length > 0) {
+            filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=./fonts[v_with_subs]`;
+          } else {
+            filterComplex += `; [v_stack]format=yuv420p[v_with_subs]`;
+          }
         }
       }
 
