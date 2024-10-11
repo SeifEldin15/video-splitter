@@ -12,6 +12,12 @@ export const animations = [
   { name: 'Swing', value: 'swing' },
   { name: 'Tada', value: 'tada' },
   { name: 'Wobble', value: 'wobble' },
+
+
+  { name: 'HormoziViralText2', value: 'HormoziViralText3' },
+
+
+
   { name: 'Jello', value: 'jello' },
   { name: 'Glitch', value: 'glitch' },
   // { name: 'Typewriter', value: 'typewriter' },

@@ -12,6 +12,10 @@
   src: url('../public/fonts/Garamond.ttf') format('truetype');
 }
 @font-face {
+  font-family: 'Seguiemj';
+  src: url('../public/fonts/Seguiemj.ttf') format('truetype');
+}
+@font-face {
   font-family: 'Courier';
   src: url('../public/fonts/Courier.ttf') format('truetype');
 }

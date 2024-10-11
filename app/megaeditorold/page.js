@@ -337,6 +337,7 @@ export default function MegaEditor() {
         return (
           <Transcribe
             videoData={videoData}
+            subtitles={subtitles} // Pass subtitles here
             setSubtitles={setSubtitles}
             prevStep={prevStep}
             state={transcribeState}
@@ -349,6 +350,7 @@ export default function MegaEditor() {
           <SubtitleStyling
             videoData={videoData}
             subtitles={subtitles}
+            setSubtitles={setSubtitles} // Pass setSubtitles here
             setSubtitleStyle={setSubtitleStyle}
             state={subtitleStylingState}
             setState={setSubtitleStylingState}

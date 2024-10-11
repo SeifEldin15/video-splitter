@@ -4,6 +4,8 @@ export function getAnimationClass(animation) {
     //   return 'backgroundMove';
     case 'beat':
       return 'beat';
+      case 'GreenToRedPair':
+        return 'GreenToRedPair';
     case 'blackHole':
       return 'animate-blackHole';
     case 'blowAway':
@@ -50,6 +52,8 @@ export function getAnimationClass(animation) {
       return 'dissolve';
     case 'hormoziViral':
       return 'animate-hormoziViral';
+      case 'HormoziViralWord':
+        return 'HormoziViralWord';
     case 'Girlboss':
       return 'animate-girlboss';
     case 'quickfox':

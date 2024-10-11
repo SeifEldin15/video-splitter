@@ -10,10 +10,61 @@ import { AnimationStyleWrapper } from './getAnimationStyle';
 
 const COLORS = ['green', 'red', 'yellow'];
 const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
+const COLORSREDGREEN = ['green', 'red'];
 
 const COLORS2 = ['green', 'red', 'yellow', 'white'];
 
-const HormoziViralText2 = ({ style, subtitles = [], groupColor = 'white' }) => {
+const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'white' }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  return (
+    <div className={`p-4 flex flex-col`} style={style}>
+      {subtitles.map((subtitle, index) => {
+        const words = subtitle.text.split(' ');
+        const subtitleDuration = subtitle.end - subtitle.start;
+        const wordsPerSecond = words.length / subtitleDuration;
+        const startFrame = subtitle.start * fps;
+
+        return (
+          <p key={index} className="" style={{ margin: '5px 0' }}>
+            {words.map((word, wordIndex) => {
+              const wordStartFrame =
+                startFrame + (wordIndex / wordsPerSecond) * fps;
+              const wordEndFrame =
+                startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
+              const isVisible = frame >= wordStartFrame ;
+              const isVisibleColor = frame >= wordStartFrame && frame < wordEndFrame;
+
+              return (
+                <span
+                  key={wordIndex}
+                  className=""
+                  style={{
+                    color: isVisibleColor
+                    ? COLORS[wordIndex % COLORS.length]
+                    : 'white',
+                    display: 'inline-block',
+                    margin: '0 4px',
+                    opacity: isVisible ? 1 : 0,
+                    transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                    transition: 'opacity 0.3s, transform 0.3s',
+                  }}
+                >
+                  {word}
+                </span>
+              );
+            })}
+          </p>
+        );
+      })}
+    </div>
+  );
+};
+
+
+
+const Girlboss = ({ style, subtitles = [], groupColor = 'white' }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -39,12 +90,12 @@ const HormoziViralText2 = ({ style, subtitles = [], groupColor = 'white' }) => {
                   key={wordIndex}
                   className=""
                   style={{
-                    color: COLORS[wordIndex % COLORS.length], // Use COLORS array to color each word
+                    color: isVisible ? 'rgb(255, 143, 236)' : 'white',
                     display: 'inline-block',
                     margin: '0 4px',
-                    opacity: isVisible ? 1 : 0,
+                    // opacity: isVisible ? 1 : 0,
                     transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
-                    transition: 'opacity 0.3s, transform 0.3s',
+                    transition: 'transform 0.3s',
                   }}
                 >
                   {word}
@@ -57,7 +108,8 @@ const HormoziViralText2 = ({ style, subtitles = [], groupColor = 'white' }) => {
     </div>
   );
 };
-const HormoziViralText3 = ({ style, subtitles = [], groupColor = 'white' }) => {
+
+const HormoziViralSentence2 = ({ style, subtitles = [], groupColor = 'white' }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -147,7 +199,10 @@ const Quickfox = ({ style, subtitles = [], groupColor = 'white' }) => {
     </div>
   );
 };
-const Quickfox2 = ({ style, subtitles = [], groupColor = 'white' }) => {
+
+
+
+const Quickfox4 = ({ style, subtitles = [], groupColor = 'white' }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -167,18 +222,23 @@ const Quickfox2 = ({ style, subtitles = [], groupColor = 'white' }) => {
               const wordEndFrame =
                 startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
               const isVisible = frame >= wordStartFrame && frame < wordEndFrame;
+              // console.log("wordsdsdadasdasdsa", isVisible);
 
               return (
                 <span
                   key={wordIndex}
                   className=""
                   style={{
-                    color: isVisible ? 'yellow' : 'white',
+                    // Use COLORS array to color each word
                     display: 'inline-block',
                     margin: '0 4px',
-                    opacity: isVisible ? 1 : 0,
+                    // color: isVisible ? 'yellow' : 'white',
+                    // color: isVisible ? 'white' : COLORS[wordIndex % COLORS.length],
+                    // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
+                    display: isVisible ? 'flex' : 'none',
+                    color:   'yellow' ,
                     transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
-                    transition: 'transform 0.3s',
+                    transition: 'opacity 0.3s, transform 0.3s',
                   }}
                 >
                   {word}
@@ -190,8 +250,7 @@ const Quickfox2 = ({ style, subtitles = [], groupColor = 'white' }) => {
       })}
     </div>
   );
-};
-const Quickfox3 = ({ style, subtitles = [], groupColor = 'white' }) => {
+};const Quickfox3 = ({ style, subtitles = [], groupColor = 'white' }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -237,8 +296,151 @@ const Quickfox3 = ({ style, subtitles = [], groupColor = 'white' }) => {
     </div>
   );
 };
+const GreenToRed = ({ style, subtitles = [], groupColor = 'white' }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
 
-const HormoziViralText = ({ style, subtitles = [], groupColor = 'white' }) => {
+  return (
+    <div className={`p-4 flex flex-col`} style={style}>
+      {subtitles.map((subtitle, index) => {
+        // Split the text into pairs of words
+        const wordPairs = subtitle.text.match(/(\S+\s+\S+|\S+)\s*/g) || [];
+        const subtitleDuration = subtitle.end - subtitle.start;
+        const pairsPerSecond = wordPairs.length / subtitleDuration;
+        const startFrame = subtitle.start * fps;
+
+        return (
+          <p key={index} className="" style={{ margin: '5px 0' }}>
+            {wordPairs.map((pair, pairIndex) => {
+              const pairStartFrame =
+                startFrame + (pairIndex / pairsPerSecond) * fps;
+              const pairEndFrame =
+                startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
+              const isVisible = frame >= pairStartFrame && frame < pairEndFrame;
+
+              return (
+                <span
+                  key={pairIndex}
+                  className=""
+                  style={{
+                    color: isVisible ? COLORSREDGREEN[pairIndex % COLORSREDGREEN.length] : 'white',
+                    backgroundColor: 'transparent',
+                    display: 'inline-block',
+                    margin: '0 4px',
+                    padding: '25px',
+                    transform: isVisible ? 'scale(1.1)' : 'scale(1)',
+                    transition: 'transform 0.3s',
+                  }}
+                >
+                  {pair}
+                </span>
+              );
+            })}
+          </p>
+        );
+      })}
+    </div>
+  );
+};
+const GreenToRedPair = ({ style, subtitles = [], groupColor = 'white' }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  // Helper function to get text shadow based on color
+  const getTextShadow = (color) => {
+    const shadowColor = color.toLowerCase().includes('red') ? 'red' : 'green';
+    return `0 0 10px ${shadowColor}, 0 0 20px ${shadowColor}, 0 0 30px ${shadowColor}`;
+  };
+
+  return (
+    <div className={`p-4 flex flex-col`} style={style}>
+      {subtitles.map((subtitle, index) => {
+        // Split the text into pairs of words
+        const wordPairs = subtitle.text.match(/(\S+\s+\S+|\S+)\s*/g) || [];
+        const subtitleDuration = subtitle.end - subtitle.start;
+        const pairsPerSecond = wordPairs.length / subtitleDuration;
+        const startFrame = subtitle.start * fps;
+
+        return (
+          <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
+            {wordPairs.map((pair, pairIndex) => {
+              const pairStartFrame =
+                startFrame + (pairIndex / pairsPerSecond) * fps;
+              const pairEndFrame =
+                startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
+              const isVisible = frame >= pairStartFrame && frame < pairEndFrame;
+              const color = isVisible ? COLORSREDGREEN[pairIndex % COLORSREDGREEN.length] : 'white';
+
+              return (
+                <span
+                  key={pairIndex}
+                  className=""
+                  style={{
+                    color: color,
+                    backgroundColor: 'transparent',
+                    display: 'block',
+                    margin: '4px 0',
+                    padding: '25px',
+                    transform: isVisible ? 'scale(1)' : 'scale(1.1)',
+                    transition: 'transform 0.3s, text-shadow 0.3s',
+                    textShadow: isVisible ? getTextShadow(color) : 'none',
+                  }}
+                >
+                  {pair}
+                </span>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+const TrendingAli = ({ style, subtitles = [], groupColor = 'white' }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  return (
+    <div className={`p-4 flex flex-col`} style={style}>
+      {subtitles.map((subtitle, index) => {
+        const words = subtitle.text.split(' ');
+        const subtitleDuration = subtitle.end - subtitle.start;
+        const wordsPerSecond = words.length / subtitleDuration;
+        const startFrame = subtitle.start * fps;
+
+        return (
+          <p key={index} className="" style={{ margin: '5px 0' }}>
+            {words.map((word, wordIndex) => {
+              const wordStartFrame =
+                startFrame + (wordIndex / wordsPerSecond) * fps;
+              const isVisible = frame >= wordStartFrame;
+
+              return (
+                <span
+                  key={wordIndex}
+                  className=""
+                  style={{
+                    color: isVisible ? 'black' : 'white',
+                    backgroundColor: 'white',
+                    display: 'inline-block',
+                    marginLeft: '-4px',
+                    padding: '25px',
+                    opacity: isVisible ? 1 : 0,
+                    transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                  }}
+                >
+                  {word}
+                </span>
+              );
+            })}
+          </p>
+        );
+      })}
+    </div>
+  );
+};
+
+const HormoziViralWord = ({ style, subtitles = [], groupColor = 'white' }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
 
@@ -287,6 +489,60 @@ const HormoziViralText = ({ style, subtitles = [], groupColor = 'white' }) => {
     </div>
   );
 };
+const Wavycolors = ({ style, subtitles = [], groupColor = 'white' }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+
+  const splitTextIntoChars = (text) => {
+    return text.split(' ').map((word, wordIndex) => (
+      <span key={`word-${wordIndex}`} style={{ display: 'inline-block', marginRight: '0.25em' }}>
+        {word.split('').map((char, charIndex) => (
+          <span key={`char-${wordIndex}-${charIndex}`} style={{ display: 'inline-block' }}>
+            {char}
+          </span>
+        ))}
+      </span>
+    ));
+  };
+
+
+
+  return (
+    <div className={`p-4 flex flex-col`} style={style}>
+      {subtitles.map((subtitle, index) => {
+        const startFrame = subtitle.start * fps;
+        const endFrame = subtitle.end * fps;
+
+        const isVisible = frame >= startFrame && frame < endFrame;
+        const isExiting = frame >= endFrame * 0.9;
+        const isEntering = frame >= startFrame * 0.1;
+
+        return (
+          <p 
+            key={index} 
+            style={{ margin: '5px 0', display: isVisible ? 'block' : 'none' }}
+            className={
+              isExiting ? 'animate-wave-mix' : 
+              isEntering ? 'animate-wave-mix' : 
+              'default-class'
+            }
+          >
+            <span
+              className="char-wave"
+              style={{
+                color: groupColor,
+                transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                transition: 'opacity 0.3s, transform 0.3s',
+              }}
+            >
+              {splitTextIntoChars(subtitle.text)}
+            </span>
+          </p>
+        );
+      })}
+    </div>
+  );
+};
 
 export const MyComposition2 = ({
   videoData = { videos: [] },
@@ -294,6 +550,7 @@ export const MyComposition2 = ({
   subtitleStyle,
   speed = 1,
 }) => {
+  
   const { width, height, fps } = useVideoConfig();
   const frame = useCurrentFrame();
   const adjustedFrame = frame * speed;
@@ -438,7 +695,24 @@ export const MyComposition2 = ({
 
   const renderSubtitles = (subtitles) => {
     return subtitles.map((subtitle, index) => {
-      if (subtitle.type === 'chunked' || subtitle.type === 'sentence') {
+      if (subtitleStyle.animation === 'Wavycolors') {
+        // For wavycolors, display the entire subtitle text without splitting
+        return (
+          <span
+            key={index}
+            style={{
+              display: 'inline-block',
+              color: subtitleStyle.color || 'white',
+              fontSize: `${subtitleStyle.fontSize}px` || '24px',
+              fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+              textShadow: subtitleStyle.textShadow || 'none',
+            }}
+          >
+            {subtitle.text}
+          </span>
+        );
+      } else if (subtitle.type === 'chunked' || subtitle.type === 'sentence') {
+        // Existing code for other animation types
         const words = subtitle.text.split(' ');
         const subtitleDuration = subtitle.end - subtitle.start;
         const wordsPerSecond = words.length / subtitleDuration;
@@ -463,7 +737,7 @@ export const MyComposition2 = ({
                     color: subtitleStyle.color || 'white',
                     fontSize: `${subtitleStyle.fontSize}px` || '24px',
                     fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-                    textShadow: subtitleStyle.textShadow || 'none',
+                    textShadow: subtitleStyle.textShadow  || 'none',
                     opacity: isVisible ? 1 : 0,
                     transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                   }}
@@ -509,8 +783,8 @@ export const MyComposition2 = ({
           }}
           speed={speed}
         >
-          {subtitleStyle.animation === 'hormoziViral' ? (
-            <HormoziViralText
+          {subtitleStyle.animation === 'HormoziViralWord' ? (
+            <HormoziViralWord
               style={{
                 fontSize: `${subtitleStyle.fontSize}px` || '24px',
                 fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
@@ -528,8 +802,9 @@ export const MyComposition2 = ({
               subtitles={currentSubGroupObj.group}
               groupColor={currentSubGroupObj.color}
             />
-          ) : subtitleStyle.animation === 'HormoziViralText2' ? (
-            <HormoziViralText2
+          ) 
+          : subtitleStyle.animation === 'Wavycolors' ? (
+            <Wavycolors
               style={{
                 fontSize: `${subtitleStyle.fontSize}px` || '24px',
                 fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
@@ -538,8 +813,9 @@ export const MyComposition2 = ({
               subtitles={currentSubGroupObj.group}
               groupColor={currentSubGroupObj.color}
             />
-          ) : subtitleStyle.animation === 'quickfox2' ? (
-            <Quickfox2
+          )
+          : subtitleStyle.animation === 'HormoziViralSentence' ? (
+            <HormoziViralSentence
               style={{
                 fontSize: `${subtitleStyle.fontSize}px` || '24px',
                 fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
@@ -548,8 +824,8 @@ export const MyComposition2 = ({
               subtitles={currentSubGroupObj.group}
               groupColor={currentSubGroupObj.color}
             />
-          ) : subtitleStyle.animation === 'HormoziViralText3' ? (
-            <HormoziViralText3
+          ) : subtitleStyle.animation === 'quickfox4' ? (
+            <Quickfox4
               style={{
                 fontSize: `${subtitleStyle.fontSize}px` || '24px',
                 fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
@@ -558,7 +834,52 @@ export const MyComposition2 = ({
               subtitles={currentSubGroupObj.group}
               groupColor={currentSubGroupObj.color}
             />
-          ) : subtitleStyle.animation === 'Quickfox3' ? (
+          ) 
+          : subtitleStyle.animation === 'TrendingAli' ? (
+            <TrendingAli
+              style={{
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+              subtitles={currentSubGroupObj.group}
+              groupColor={currentSubGroupObj.color}
+            />
+          ) 
+          
+          : subtitleStyle.animation === 'HormoziViralSentence2' ? (
+            <HormoziViralSentence2
+              style={{
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+              subtitles={currentSubGroupObj.group}
+              groupColor={currentSubGroupObj.color}
+            />
+          )
+          : subtitleStyle.animation === 'Quickfox4' ? (
+            <Quickfox4
+              style={{
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+              subtitles={currentSubGroupObj.group}
+              groupColor={currentSubGroupObj.color}
+            />
+          )
+          : subtitleStyle.animation === 'Girlboss' ? (
+            <Girlboss
+              style={{
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+              subtitles={currentSubGroupObj.group}
+              groupColor={currentSubGroupObj.color}
+            />
+          ) :  subtitleStyle.animation === 'Quickfox3' ? (
             <Quickfox3
               style={{
                 fontSize: `${subtitleStyle.fontSize}px` || '24px',
@@ -568,7 +889,33 @@ export const MyComposition2 = ({
               subtitles={currentSubGroupObj.group}
               groupColor={currentSubGroupObj.color}
             />
-          ) : (
+          )
+          
+          :  subtitleStyle.animation === 'GreenToRedPair' ? (
+            <GreenToRedPair
+              style={{
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+              subtitles={currentSubGroupObj.group}
+              groupColor={currentSubGroupObj.color}
+            />
+          )
+               
+          :  subtitleStyle.animation === 'GreenToRed' ? (
+            <GreenToRed
+              style={{
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+              subtitles={currentSubGroupObj.group}
+              groupColor={currentSubGroupObj.color}
+            />
+          )
+          :
+           (
             renderSubtitles(currentSubGroupObj.group)
           )}
         </AnimationStyleWrapper>

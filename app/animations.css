@@ -1,3 +1,41 @@
+@keyframes charWave {
+  0% {
+    transform: translateY(-8px);
+  }
+  100% {
+    transform: translateY(8px);
+  }
+}
+
+.char-wave {
+  display: inline-block;
+}
+
+.char-wave span {
+  display: inline-block;
+  animation: charWave 1s ease-in-out infinite alternate;
+}
+
+.char-wave span:nth-child(2) {
+  animation-duration: 1.1s;
+}
+
+.char-wave span:nth-child(3) {
+  animation-duration: 1.2s;
+}
+
+.char-wave span:nth-child(4) {
+  animation-duration: 1.3s;
+}
+
+.char-wave span:nth-child(5) {
+  animation-duration: 1.4s;
+}
+
+
+
+
+
 /* Quick Erase */
 @keyframes quickErase {
   0% {
@@ -1070,9 +1108,7 @@
   animation: energeticBounce 5.1s infinite;
 }
 
-.animate-slideIn {
-  animation: slideIn 0.8s ease-out infinite;
-}
+
 .animate-bounce {
   animation: bounce 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite;
 }
@@ -1149,9 +1185,7 @@
 .animate-neuralNetwork {
   animation: neuralNetwork 2s linear infinite;
 }
-.animate-blurIn {
-  animation: blurIn 1s ease-out infinite;
-}
+
 .animate-splitColor {
   animation: splitColor 1.5s ease-in-out infinite;
 }
@@ -1354,16 +1388,7 @@
   animation: shake 0.5s infinite;
 }
 
-@keyframes slideIn {
-  from {
-    transform: translateX(-100px);
-    opacity: 0;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
+
 
 @keyframes bounce {
   0%,
@@ -1496,6 +1521,37 @@
   }
 }
 
+@keyframes shakeStretch {
+  0% {
+    opacity: 0;
+    transform: translateX(-50px) scaleX(1);
+    filter: blur(0);
+  }
+  25% {
+    opacity: 0.5;
+    transform: translateX(-25px) scaleX(1.2);
+    filter: blur(4px);
+  }
+  50% {
+    opacity: 0.7;
+    transform: translateX(10px) scaleX(0.9);
+    filter: blur(2px);
+  }
+  75% {
+    opacity: 0.9;
+    transform: translateX(-5px) scaleX(1.1);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scaleX(1);
+    filter: blur(0);
+  }
+}
+
+.animate-wave-mix {
+  animation: shakeStretch 0.4s ease-in-out;
+}
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -1503,6 +1559,35 @@
   to {
     opacity: 1;
   }
+}
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out infinite;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(-50px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* New keyframes */
+@keyframes blurIn {
+  0% {
+    filter: blur(20px);
+    opacity: 0;
+  }
+  100% {
+    filter: blur(0);
+    opacity: 1;
+  }
+}
+.animate-blurIn {
+  animation: blurIn  ease-out infinite;
 }
 
 @keyframes slideDown {
@@ -1538,9 +1623,7 @@
   }
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.5s ease-out infinite;
-}
+
 .animate-slide-down {
   animation: slideDown 0.5s ease-out infinite;
 }
@@ -1821,6 +1904,10 @@
 .animate-hormoziViral {
   display: inline-block;
   opacity: 1; /* Ensure the container is visible */
+}
+.animate-hormoziViral3 {
+  transition: 0.3s;
+ margin-top: -2px;
 }
 
 .animate-hormoziViral .hormozi-viral-word {
@@ -2141,17 +2228,6 @@
   }
 }
 
-/* New keyframes */
-@keyframes blurIn {
-  0% {
-    filter: blur(10px);
-    opacity: 0;
-  }
-  100% {
-    filter: blur(0);
-    opacity: 1;
-  }
-}
 
 @keyframes splitColor {
   0%,

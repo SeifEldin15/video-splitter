@@ -299,6 +299,7 @@ export default function SubtitleStyling({
     'Courier',
     'Bungee',
     'Luckiest Guy',
+    'Seguiemj',
     'ArialBlack',
     'BookmanOldStyle',
     'ComicSansMS',
@@ -327,6 +328,10 @@ export default function SubtitleStyling({
           @font-face {
             font-family: 'Courier';
             src: url('/fonts/Courier.ttf') format('truetype');
+          } 
+             @font-face {
+            font-family: 'Seguiemj';
+            src: url('/fonts/Seguiemj.ttf') format('truetype');
           } 
           @font-face {
             font-family: 'Bungee';
