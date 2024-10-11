@@ -300,35 +300,9 @@ const alternatingColorsPairAnimation = (subtitle, start, end) => {
   return events.join('\n'); // Return the events formatted as a string for the ASS file
 };
 
-// Function to convert Unicode to emoji
-const unicodeToEmoji = (unicode) => {
-  const codePoint = parseInt(unicode.replace('U+', ''), 16);
-  const emoji = String.fromCodePoint(codePoint);
-  console.log(`Converting Unicode ${unicode} to emoji: ${emoji}`);
-  return emoji;
-};
-
-// Function to process SRT content and replace Unicode with emojis
-const processSRTContent = (srtContent) => {
-  return srtContent.split('\n').map(line => {
-    const processedLine = line.replace(/U\+[0-9A-F]{4,6}/g, match => {
-      console.log(`Processing line: "${line}"`);
-      return unicodeToEmoji(match);
-    });
-    console.log(`Processed line: "${processedLine}"`);
-    return processedLine;
-  }).join('\n');
-};
-
-// Modify the generateASSFile function to include emoji conversion
+// Modify the generateASSFile function to remove emoji conversion
 const generateASSFile = (subtitles, style) => {
   if (subtitles.length === 0) return null; // Skip if no subtitles
-
-  // Process subtitles to replace Unicode with emojis
-  const processedSubtitles = subtitles.map(sub => ({
-    ...sub,
-    text: processSRTContent(sub.text)
-  }));
 
   let fontColorASS, bgColorASS, outlineColorASS;
 
@@ -362,7 +336,7 @@ Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 `;
 
-  const events = processedSubtitles.flatMap((sub) => {
+  const events = subtitles.flatMap((sub) => {
     const start = sub.start;
     const end = sub.end;
     let text = sub.text;
@@ -408,6 +382,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   }).join('\n');
 
   return header + events;
+};
+const loadArtImage = async (ffmpeg) => {
+  try {
+    const response = await fetch('/assets/art.png'); // Adjust the path if necessary
+    if (!response.ok) {
+      console.log('Failed to fetch art.png');
+      throw new Error('Failed to fetch art.png');
+    }
+    const arrayBuffer = await response.arrayBuffer();
+    const artData = new Uint8Array(arrayBuffer);
+    ffmpeg.FS('writeFile', 'art.png', artData);
+  } catch (err) {
+    console.error('Error loading art.png:', err);
+    throw err;
+  }
 };
 
 export default function FFmpegGenerator({
@@ -469,8 +458,11 @@ export default function FFmpegGenerator({
       const fontUrlMap = {
         'Garamond': '/fonts/Garamond.ttf',
         'Courier': '/fonts/Courier.ttf',
-        'Seguiemj': '/fonts/Seguiemj.ttf',
+        'Segoe UI Emoji': '/fonts/Segoe UI Emoji.ttf',
         'Bungee': '/fonts/bungee.ttf',
+        'OpenSansEmoji': '/fonts/OpenSansEmoji.ttf',
+        'Noto Color Emoji': '/fonts/NotoColorEmoji.ttf',
+
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
         'ArialBlack': '/fonts/ArialBlack.ttf',
         'BookmanOldStyle': '/fonts/BookmanOldStyle.ttf',
@@ -524,7 +516,6 @@ export default function FFmpegGenerator({
       setProgress(0);
       setOutputVideo(null);
       setError(null);
-
   
 
       // Load FFmpeg if not already loaded
@@ -534,7 +525,7 @@ export default function FFmpegGenerator({
 
       // Load the selected font
       await loadFont();
-
+      await loadArtImage(ffmpeg.current);
       // Load subtitles with the selected font
       const assFile = generateASSFile(subtitles, subtitleStyle);
       if (assFile) {
@@ -544,7 +535,6 @@ export default function FFmpegGenerator({
           new TextEncoder().encode(assFile)
         );
       }
-
       // Determine duration based on primary video or single video
       let durationSeconds;
       let primaryVideoIndex = 0;
@@ -576,7 +566,7 @@ export default function FFmpegGenerator({
       // FFmpeg Arguments
       const ffmpegArgs = [];
 
-      // Add stream_loop options before each input
+      // Add video inputs
       videoData.videos.forEach((video, index) => {
         if (videoData.videoType === 'split' && !video.isPrimary) {
           ffmpegArgs.push(
@@ -589,6 +579,9 @@ export default function FFmpegGenerator({
           ffmpegArgs.push('-i', `input${index + 1}.mp4`);
         }
       });
+
+      // Add image input
+      ffmpegArgs.push('-i', 'art.png');
 
       // Parallel operations
       await Promise.all([
@@ -652,9 +645,9 @@ export default function FFmpegGenerator({
       // Handle Video Stacking
       if (inputs === 1) {
         if (subtitles.length > 0) {
-          filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=./fonts [v_final]`;
+          filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=./fonts[v_with_subs]`;
         } else {
-          filterComplex += `; [scaled0]format=yuv420p [v_final]`;
+          filterComplex += `; [scaled0]format=yuv420p[v_with_subs]`;
         }
       } else if (inputs === 2) {
         const joinType = videoData.joinType;
@@ -666,12 +659,15 @@ export default function FFmpegGenerator({
           filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
         }
         if (subtitles.length > 0) {
-          filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=./fonts [v_final]`;
+          filterComplex += `; [v_stack]ass=subtitles.ass:fontsdir=./fonts[v_with_subs]`;
         } else {
-          filterComplex += `; [v_stack]format=yuv420p [v_final]`;
+          filterComplex += `; [v_stack]format=yuv420p[v_with_subs]`;
         }
       }
 
+      // Add image overlay after subtitles
+      filterComplex += `; [v_with_subs][${inputs}:v]overlay=110:110:format=auto,
+      format=yuv420p[v_final]`;
 
       // **Modified Audio Filtering Logic Starts Here**
       let audioFilterComplex = '';
@@ -732,7 +728,6 @@ export default function FFmpegGenerator({
         outputCodec.audio = 'aac'; // AAC is commonly supported
       }
 
-      // FFmpeg Arguments (Already populated with -stream_loop and -i options)
       ffmpegArgs.push(
         '-filter_complex',
         combinedFilterComplex,
@@ -741,9 +736,9 @@ export default function FFmpegGenerator({
         '-map',
         '[a_final]',
         '-r',
-        `${targetFps}`, // Set output frame rate
+        `${targetFps}`,
         '-vsync',
-        '2', // Handle frame duplication
+        '2',
         '-c:v',
         outputCodec.video,
         '-preset',
@@ -753,12 +748,11 @@ export default function FFmpegGenerator({
         '-b:a',
         '192k',
         '-threads',
-        '1', // Set threads to 1
+        '1',
         '-t',
-        durationSeconds.toString(), // Set the output duration
+        durationSeconds.toString(),
         `output.${outputExtension}`
       );
-
 
       await ffmpeg.current.run(...ffmpegArgs);
       const data = ffmpeg.current.FS('readFile', `output.${outputExtension}`);
@@ -775,6 +769,8 @@ export default function FFmpegGenerator({
       setIsGenerating(false);
     }
   };
+
+
 
   return (
     <div className="space-y-4">

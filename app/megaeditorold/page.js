@@ -364,6 +364,7 @@ export default function MegaEditor() {
             subtitles={subtitles}
             subtitleStyle={subtitleStyle}
             audioSettings={audioSettings}
+            overlayImage="art.png"
             onComplete={() => handleStepCompletion(3)} // Mark step 3 as complete
           />
         );

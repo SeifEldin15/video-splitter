@@ -110,7 +110,7 @@ export const presets = [
     style: {
       fontSize: '28',
       fontWeight: 1000,
-      fontFamily: 'Seguiemj',
+      fontFamily: 'Noto Color Emoji',
       color: 'rgba(255, 255, 255, 1)',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       textTransform: 'uppercase',

@@ -299,7 +299,9 @@ export default function SubtitleStyling({
     'Courier',
     'Bungee',
     'Luckiest Guy',
-    'Seguiemj',
+    'Segoe UI Emoji',
+    'Noto Color Emoji',
+    'OpenSansEmoji',
     'ArialBlack',
     'BookmanOldStyle',
     'ComicSansMS',
@@ -330,8 +332,16 @@ export default function SubtitleStyling({
             src: url('/fonts/Courier.ttf') format('truetype');
           } 
              @font-face {
-            font-family: 'Seguiemj';
-            src: url('/fonts/Seguiemj.ttf') format('truetype');
+            font-family: 'Segoe UI Emoji';
+            src: url('/fonts/Segoe UI Emoji.ttf') format('truetype');
+          } 
+          @font-face {
+            font-family: 'OpenSansEmoji';
+            src: url('/fonts/OpenSansEmoji.ttf') format('truetype');
+          } 
+                         @font-face {
+            font-family: 'Noto Color Emoji';
+            src: url('/fonts/NotoColorEmoji.ttf') format('truetype');
           } 
           @font-face {
             font-family: 'Bungee';
