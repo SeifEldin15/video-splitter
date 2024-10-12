@@ -24,7 +24,8 @@ const audioPresets = [
   { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' },
 ];
 
-export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
+export default function GenerateVideo({ videoData, subtitles, subtitleStyle,   audioStatus
+}) {
   const [videoFormat, setVideoFormat] = useState('mp4');
   const [videoQuality, setVideoQuality] = useState('high');
   const [includeSubtitles, setIncludeSubtitles] = useState(true);
@@ -273,6 +274,7 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
         subtitleStyle={subtitleStyle}
         audioSettings={audioSettings}
         videoFormat={videoFormat}
+        audioStatus={audioStatus}
         videoQuality={videoQuality}
         onGenerate={(videoUrl) => {
           setGeneratedVideoUrl(videoUrl);

@@ -418,6 +418,7 @@ export default function FFmpegGenerator({
   videoFormat, // Supported formats: 'mp4', 'webm', 'mov'
   videoQuality,
   onGenerate,
+  audioStatus,
 }) {
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -426,6 +427,8 @@ export default function FFmpegGenerator({
   const [isGenerating, setIsGenerating] = useState(false);
   const ffmpeg = useRef(null);
   const fontLoaded = useRef(false);
+
+  // console.log("FFmpeg audio status:", audioStatus);
 
   const loadFFmpegInstance = async () => {
     ffmpeg.current = createFFmpeg({
@@ -509,6 +512,7 @@ export default function FFmpegGenerator({
       throw err;
     }
   };
+
 
   const generateVideo = async () => {
     try {
@@ -668,40 +672,39 @@ export default function FFmpegGenerator({
       // Add image overlay after subtitles
       filterComplex += `; [v_with_subs][${inputs}:v]overlay=-210:-210:format=auto,
       format=yuv420p[v_final]`;
-
       // **Modified Audio Filtering Logic Starts Here**
       let audioFilterComplex = '';
+      let containsAudio = false;
+      let audioInputs = [];
 
-      if (inputs > 0) {
-        if (inputs === 2 && videoData.joinType) {
-          // For split videos, dynamically mute based on `muted` flags
-          const muteMap = videoData.videos.map((video) => video.muted);
-          if (muteMap.length === 2) {
-            audioFilterComplex =
-              videoData.videos
-                .map((video, index) =>
-                  video.muted
-                    ? `[${index}:a]volume=0[a${index}_out]`
-                    : `[${index}:a]volume=1[a${index}_out]`
-                )
-                .join('; ') +
-              `; [a0_out][a1_out]amix=inputs=2:duration=longest [a_final]`;
+      // Check if at least one video has audio and is not muted
+      videoData.videos.forEach((video, index) => {
+        const hasAudio = audioStatus[index] || false;
+        const isMuted = video.muted || false;
+        
+        console.log(`Video ${index + 1}: Has Audio: ${hasAudio}, Is Muted: ${isMuted}`);
+        
+        if (hasAudio) {
+          if (!isMuted) {
+            containsAudio = true;
           }
-        } else {
-          // Handle other cases with dynamic muting
-          const audioInputs = videoData.videos.map((video, index) => {
-            return video.muted
-              ? `[${index}:a]volume=0[a${index}_out]`
-              : `[${index}:a]volume=1[a${index}_out]`;
-          });
+          audioInputs.push(index);
+        }
+      });
 
-          audioFilterComplex =
-            audioInputs.join('; ') +
-            `; ${
-              videoData.videos.length > 1
-                ? `[${videoData.videos.map((_, idx) => `a${idx}_out`).join('][')}]amix=inputs=${inputs}:duration=longest [a_final]`
-                : `[a0_out]aformat=fltp:44100:stereo[a_final]`
-            }`;
+      console.log('containsAudio:', containsAudio);
+      console.log('Audio Inputs:', audioInputs);
+
+      if (audioInputs.length > 0) {
+        audioFilterComplex = audioInputs.map((index) => {
+          const isMuted = videoData.videos[index].muted || false;
+          return `[${index}:a]${isMuted ? 'volume=0' : 'volume=1'}[a${index}_out]`;
+        }).join('; ');
+
+        if (audioInputs.length > 1) {
+          audioFilterComplex += `; ${audioInputs.map(index => `[a${index}_out]`).join('')}amix=inputs=${audioInputs.length}:duration=longest[a_final]`;
+        } else {
+          audioFilterComplex += `; [a${audioInputs[0]}_out]aformat=fltp:44100:stereo[a_final]`;
         }
       }
 
@@ -727,14 +730,23 @@ export default function FFmpegGenerator({
         outputCodec.video = 'prores_ks'; // Example codec for MOV
         outputCodec.audio = 'aac'; // AAC is commonly supported
       }
+      console.log('containsAudio:', containsAudio);
 
       ffmpegArgs.push(
         '-filter_complex',
         combinedFilterComplex,
         '-map',
-        '[v_final]',
-        '-map',
-        '[a_final]',
+        '[v_final]'
+      );
+
+      if (audioInputs.length > 0) {
+        ffmpegArgs.push('-map', '[a_final]');
+        ffmpegArgs.push('-c:a', outputCodec.audio, '-b:a', '192k');
+      } else {
+        ffmpegArgs.push('-an'); // No audio
+      }
+
+      ffmpegArgs.push(
         '-r',
         `${targetFps}`,
         '-vsync',
@@ -743,10 +755,6 @@ export default function FFmpegGenerator({
         outputCodec.video,
         '-preset',
         'ultrafast',
-        '-c:a',
-        outputCodec.audio,
-        '-b:a',
-        '192k',
         '-threads',
         '1',
         '-t',

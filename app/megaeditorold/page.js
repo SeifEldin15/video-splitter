@@ -319,6 +319,8 @@ export default function MegaEditor() {
     window.scrollTo(0, 0);
   };
 
+  const [audioStatus, setAudioStatus] = useState(null);
+
   const renderStep = () => {
     switch (currentStep) {
       case 0:
@@ -330,19 +332,21 @@ export default function MegaEditor() {
             onCalculatedValue={handleCalculatedValue}
             showPreview={() => setShowModal(true)}
             onSkipTranscribe={skipToGenerateVideo}
-            onComplete={() => handleStepCompletion(0)} // Mark step 0 as complete
+            onComplete={() => handleStepCompletion(0)}
+            audioStatus={audioStatus}
+            setAudioStatus={setAudioStatus}
           />
         );
       case 1:
         return (
           <Transcribe
             videoData={videoData}
-            subtitles={subtitles} // Pass subtitles here
+            subtitles={subtitles}
             setSubtitles={setSubtitles}
             prevStep={prevStep}
             state={transcribeState}
             setState={setTranscribeState}
-            onComplete={() => handleStepCompletion(1)} // Mark step 1 as complete
+            onComplete={() => handleStepCompletion(1)}
           />
         );
       case 2:
@@ -350,11 +354,11 @@ export default function MegaEditor() {
           <SubtitleStyling
             videoData={videoData}
             subtitles={subtitles}
-            setSubtitles={setSubtitles} // Pass setSubtitles here
+            setSubtitles={setSubtitles}
             setSubtitleStyle={setSubtitleStyle}
             state={subtitleStylingState}
             setState={setSubtitleStylingState}
-            onComplete={() => handleStepCompletion(2)} // Mark step 2 as complete
+            onComplete={() => handleStepCompletion(2)}
           />
         );
       case 3:
@@ -365,13 +369,15 @@ export default function MegaEditor() {
             subtitleStyle={subtitleStyle}
             audioSettings={audioSettings}
             overlayImage="art.png"
-            onComplete={() => handleStepCompletion(3)} // Mark step 3 as complete
+            onComplete={() => handleStepCompletion(3)}
+            audioStatus={audioStatus}
           />
         );
       default:
         return null;
     }
   };
+  console.log('UploadAnsafsafdCrop audio sta222222tus:', audioStatus);
 
   const setPlayerRefCallback = useCallback((ref) => {
     setPlayerRef(ref);
