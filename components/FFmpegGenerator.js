@@ -666,7 +666,7 @@ export default function FFmpegGenerator({
       }
 
       // Add image overlay after subtitles
-      filterComplex += `; [v_with_subs][${inputs}:v]overlay=110:110:format=auto,
+      filterComplex += `; [v_with_subs][${inputs}:v]overlay=-210:-210:format=auto,
       format=yuv420p[v_final]`;
 
       // **Modified Audio Filtering Logic Starts Here**
