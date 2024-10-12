@@ -15,7 +15,12 @@ export default async function handler(req, res) {
 
     // Generate a unique filename for the output
     const outputFilename = `output_${Date.now()}.mp4`;
-    const outputPath = path.join(process.cwd(), 'public', 'generated', outputFilename);
+    const outputPath = path.join(
+      process.cwd(),
+      'public',
+      'generated',
+      outputFilename
+    );
 
     // Create a temporary SRT file
     const srtFilename = `subtitles_${Date.now()}.srt`;
@@ -42,11 +47,13 @@ export default async function handler(req, res) {
 }
 
 function generateSRTContent(subtitles) {
-  return subtitles.map((sub, index) => {
-    const startTime = formatTime(sub.start);
-    const endTime = formatTime(sub.end);
-    return `${index + 1}\n${startTime} --> ${endTime}\n${sub.text}\n\n`;
-  }).join('');
+  return subtitles
+    .map((sub, index) => {
+      const startTime = formatTime(sub.start);
+      const endTime = formatTime(sub.end);
+      return `${index + 1}\n${startTime} --> ${endTime}\n${sub.text}\n\n`;
+    })
+    .join('');
 }
 
 function formatTime(seconds) {

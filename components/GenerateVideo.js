@@ -1,5 +1,13 @@
 import React, { useState, useRef } from 'react';
-import { FiDownload, FiShare2, FiSettings, FiMusic, FiUpload, FiPlay, FiPause } from 'react-icons/fi';
+import {
+  FiDownload,
+  FiShare2,
+  FiSettings,
+  FiMusic,
+  FiUpload,
+  FiPlay,
+  FiPause,
+} from 'react-icons/fi';
 import { blobToBase64 } from '../utils/blobUtils';
 import FFmpegGenerator from './FFmpegGenerator'; // Import FFmpegGenerator component
 
@@ -11,11 +19,9 @@ const audioPresets = [
   { id: 'relaxed', name: 'relaxed', src: '/music/relaxed.mp3' },
   { id: 'smartlife', name: 'smartlife', src: '/music/smartlife.mp3' },
   { id: 'soft', name: 'soft', src: '/music/soft.mp3' },
-  { id: 'sportstrap', name: 'sportstrap', src: '/music/sportstrap.mp3' }, 
-  { id: 'summer', name: 'summer', src: '/music/summer.mp3' }, 
-  { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' }, 
-
-
+  { id: 'sportstrap', name: 'sportstrap', src: '/music/sportstrap.mp3' },
+  { id: 'summer', name: 'summer', src: '/music/summer.mp3' },
+  { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' },
 ];
 
 export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
@@ -26,7 +32,11 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
   const [customAudio, setCustomAudio] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioVolume, setAudioVolume] = useState(1); // State for audio volume
-  const [audioSettings, setAudioSettings] = useState({ type: null, src: null, volume: 1 }); // Initialize audioSettings state
+  const [audioSettings, setAudioSettings] = useState({
+    type: null,
+    src: null,
+    volume: 1,
+  }); // Initialize audioSettings state
   const audioRef = useRef(null);
   const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null); // State to hold the generated video URL
 
@@ -81,7 +91,10 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
     if (audioRef.current) {
       audioRef.current.volume = newVolume;
     }
-    setAudioSettings(prevSettings => ({ ...prevSettings, volume: newVolume }));
+    setAudioSettings((prevSettings) => ({
+      ...prevSettings,
+      volume: newVolume,
+    }));
   };
 
   const handleGenerateVideo = async () => {
@@ -179,21 +192,32 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
               <label className="flex items-center px-4 py-2 rounded-md text-white text-sm font-medium focus-within:ring-2 focus-within:ring-offset-2 custom-button">
                 <FiUpload className="mr-2 h-5 w-5" />
                 <span>Upload Audio</span>
-                <input type="file" className="sr-only" accept="audio/*" onChange={handleCustomAudioUpload} />
+                <input
+                  type="file"
+                  className="sr-only"
+                  accept="audio/*"
+                  onChange={handleCustomAudioUpload}
+                />
               </label>
               {(selectedAudio || customAudio) && (
                 <button
                   onClick={toggleAudioPlayback}
                   className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-black bg-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
                 >
-                  {isPlaying ? <FiPause className="mr-2" /> : <FiPlay className="mr-2" />}
+                  {isPlaying ? (
+                    <FiPause className="mr-2" />
+                  ) : (
+                    <FiPlay className="mr-2" />
+                  )}
                   {isPlaying ? 'Pause' : 'Play'} Preview
                 </button>
               )}
             </div>
-            {customAudio && <p className="mt-2 text-sm text-gray-500">{customAudio.name}</p>}
+            {customAudio && (
+              <p className="mt-2 text-sm text-gray-500">{customAudio.name}</p>
+            )}
           </div>
-          
+
           {/* Conditionally Rendered Background Audio Volume Slider */}
           {(selectedAudio || customAudio) && (
             <div>
@@ -210,7 +234,9 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
                   onChange={handleVolumeChange}
                   className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
                 />
-                <span className="text-sm text-gray-600">{Math.round(audioVolume * 100)}%</span>
+                <span className="text-sm text-gray-600">
+                  {Math.round(audioVolume * 100)}%
+                </span>
               </div>
             </div>
           )}
@@ -260,7 +286,11 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Generated Video</h3>
           <div className="aspect-w-16 aspect-h-9 mb-4">
-            <video src={generatedVideoUrl} controls className="rounded-lg w-full h-full object-cover" />
+            <video
+              src={generatedVideoUrl}
+              controls
+              className="rounded-lg w-full h-full object-cover"
+            />
           </div>
           <div className="flex justify-center space-x-4">
             <a
@@ -272,7 +302,9 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle }) {
               Download Video
             </a>
             <button
-              onClick={() => {/* Implement share functionality */}}
+              onClick={() => {
+                /* Implement share functionality */
+              }}
               className="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
               <FiShare2 className="mr-2" />

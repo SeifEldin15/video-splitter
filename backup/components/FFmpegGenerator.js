@@ -27,9 +27,7 @@ const convertColorToASS = (color) => {
     );
 
     if (!rgbaMatch) {
-      throw new Error(
-        'Invalid RGBA color format. Expected rgba(r, g, b, a).'
-      );
+      throw new Error('Invalid RGBA color format. Expected rgba(r, g, b, a).');
     }
 
     const r = parseInt(rgbaMatch[1], 10);
@@ -156,8 +154,12 @@ export default function FFmpegGenerator({
 
     try {
       fontColorASS = convertColorToASS(style.color);
-      bgColorASS = style.backgroundColor ? convertColorToASS(style.backgroundColor) : '&H00000000&';
-      outlineColorASS = style.textOutlineColor ? convertColorToASS(style.textOutlineColor) : '&H00000000&';
+      bgColorASS = style.backgroundColor
+        ? convertColorToASS(style.backgroundColor)
+        : '&H00000000&';
+      outlineColorASS = style.textOutlineColor
+        ? convertColorToASS(style.textOutlineColor)
+        : '&H00000000&';
     } catch (err) {
       setError(`Color conversion error: ${err.message}`);
       throw err;
@@ -231,7 +233,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
               ffmpeg.current.FS('writeFile', inputFileName, data);
             } else if (video.url) {
               const response = await fetch(video.url);
-              if (!response.ok) throw new Error(`Failed to fetch video from ${video.url}`);
+              if (!response.ok)
+                throw new Error(`Failed to fetch video from ${video.url}`);
               const arrayBuffer = await response.arrayBuffer();
               const binaryData = new Uint8Array(arrayBuffer);
               ffmpeg.current.FS('writeFile', inputFileName, binaryData);
@@ -257,8 +260,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         const cropY = Math.round((video.height * crop.y) / 100);
 
         const croppedLabel = `cropped${i}`;
-        cropFilters.push(`[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`);
-        scaledInputs.push(`[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`);
+        cropFilters.push(
+          `[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`
+        );
+        scaledInputs.push(
+          `[${croppedLabel}]scale=${fixedWidth}:-2[scaled${i}]`
+        );
       }
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
@@ -347,11 +354,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         </div>
       )}
       {error && <div className="text-red-500">{error}</div>}
-      {outputVideo && (
-        <div className="mt-4">
-          
-        </div>
-      )}
+      {outputVideo && <div className="mt-4"></div>}
     </div>
   );
 }

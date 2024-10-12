@@ -12,12 +12,24 @@
   src: url('../public/fonts/Garamond.ttf') format('truetype');
 }
 @font-face {
+  font-family: 'Segoe UI Emoji';
+  src: url('../public/fonts/Segoe UI Emoji.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'OpenSansEmoji';
+  src: url('../public/fonts/OpenSansEmoji.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Noto Color Emoji';
+  src: url('../public/fonts/NotoColorEmoji.ttf') format('truetype');
+}
+@font-face {
   font-family: 'Courier';
   src: url('../public/fonts/Courier.ttf') format('truetype');
-} 
+}
 @font-face {
   font-family: 'Bungee';
-  src: url('../public/fonts/bungee.woff2') format('truetype');
+  src: url('../public/fonts/bungee.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Luckiest Guy';
@@ -59,7 +71,6 @@
   font-family: 'Sora';
   src: url('../public/fonts/sora.ttf') format('truetype');
 }
-
 
 * {
   margin: 0;
@@ -114,7 +125,6 @@ ul {
   margin-right: 3.75rem;
 }
 
-
 .download-btn,
 .tab {
   display: flex;
@@ -124,8 +134,12 @@ ul {
   animation: flip 2s infinite;
 }
 @keyframes flip {
-  from { transform: rotateY(0); }
-  to { transform: rotateY(360deg); }
+  from {
+    transform: rotateY(0);
+  }
+  to {
+    transform: rotateY(360deg);
+  }
 }
 .download-btn {
   background-color: #3b82f6;
@@ -1210,7 +1224,7 @@ input[type='checkbox'] {
 .screen {
   position: absolute;
 }
- 
+
 .screen {
   width: 12.75rem;
   height: 25.25rem;

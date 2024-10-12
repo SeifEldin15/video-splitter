@@ -1,19 +1,19 @@
-"use client";
+'use client';
 
-import React, { useState, useCallback, useEffect, useMemo } from "react";
-import UploadAndCropCleaner from "../../components/UploadAndCropCleaner";
-import GenerateVideoCleaner from "../../components/GenerateVideoCleaner";
-import CompositionPreview from "../../components/CompositionPreview";
-import { FiUpload, FiEye } from "react-icons/fi";
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import UploadAndCropCleaner from '../../components/UploadAndCropCleaner';
+import GenerateVideoCleaner from '../../components/GenerateVideoCleaner';
+import CompositionPreview from '../../components/CompositionPreview';
+import { FiUpload, FiEye } from 'react-icons/fi';
 
-const steps = [{ name: "Upload & Crop", icon: FiUpload }];
+const steps = [{ name: 'Upload & Crop', icon: FiUpload }];
 
 const MemoizedUploadAndCropCleaner = React.memo(UploadAndCropCleaner);
 const MemoizedGenerateVideoCleaner = React.memo(GenerateVideoCleaner);
 const MemoizedCompositionPreview = React.memo(CompositionPreview);
 
 export default function CleanerEditor() {
-  console.log("CleanerEditor rendered");
+  console.log('CleanerEditor rendered');
 
   const [videoData, setVideoData] = useState(null);
   const [generateState, setGenerateState] = useState({
@@ -28,7 +28,7 @@ export default function CleanerEditor() {
   const [fps, setFps] = useState(30);
 
   useEffect(() => {
-    console.log("CleanerEditor initial render", {
+    console.log('CleanerEditor initial render', {
       videoData,
       generateState,
       heightRatio,
@@ -41,13 +41,13 @@ export default function CleanerEditor() {
   }, []);
 
   const handlePreviewUpdate = useCallback(() => {
-    console.log("handlePreviewUpdate called");
+    console.log('handlePreviewUpdate called');
     setPreviewTrigger((prev) => prev + 1);
   }, []);
 
   const handleVideoDataUpdate = useCallback(
     (data) => {
-      console.log("handleVideoDataUpdate called", data);
+      console.log('handleVideoDataUpdate called', data);
       setVideoData((prevData) => {
         const newData = {
           ...prevData,
@@ -57,7 +57,7 @@ export default function CleanerEditor() {
           zoomTop: data.zoomTop,
           zoomBottom: data.zoomBottom,
         };
-        console.log("New videoData", newData);
+        console.log('New videoData', newData);
         return newData;
       });
       handlePreviewUpdate(); // Automatically trigger preview update
@@ -66,12 +66,12 @@ export default function CleanerEditor() {
   );
 
   const handleHeightRatioChange = useCallback((newRatio) => {
-    console.log("handleHeightRatioChange called", newRatio);
+    console.log('handleHeightRatioChange called', newRatio);
     setHeightRatio(newRatio);
   }, []);
 
   const handleCompositionUpdate = useCallback((newComposition) => {
-    console.log("handleCompositionUpdate called", newComposition);
+    console.log('handleCompositionUpdate called', newComposition);
     setComposition(newComposition);
     setGenerateState((prevState) => ({
       ...prevState,
@@ -82,14 +82,14 @@ export default function CleanerEditor() {
   // Automatically trigger preview update when videoData changes
   useEffect(() => {
     if (videoData) {
-      console.log("videoData changed, triggering preview update", videoData);
+      console.log('videoData changed, triggering preview update', videoData);
       handlePreviewUpdate();
     }
   }, [videoData, handlePreviewUpdate]);
 
   // Log whenever uploadAndCropState changes
   useEffect(() => {
-    console.log("uploadAndCropState changed:", uploadAndCropState);
+    console.log('uploadAndCropState changed:', uploadAndCropState);
   }, [uploadAndCropState]);
 
   // Memoize generateState to prevent unnecessary re-renders
@@ -108,7 +108,7 @@ export default function CleanerEditor() {
                 <li
                   key={step.name}
                   className={`flex items-center ${
-                    index < steps.length - 1 ? "w-full" : ""
+                    index < steps.length - 1 ? 'w-full' : ''
                   }`}
                 >
                   <span className="flex items-center justify-center w-10 h-10 rounded-full lg:h-12 lg:w-12 shrink-0 bg-indigo-600 text-white">
