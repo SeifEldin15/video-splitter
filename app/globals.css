@@ -896,7 +896,6 @@ ul {
 input {
   /* border: 1px solid #5096ff !important; */
   border: 0px;
-  background-color: rgb(55, 65, 81);
   cursor: pointer !important;
   transition: 0.3s;
   padding: 0.3125rem;
