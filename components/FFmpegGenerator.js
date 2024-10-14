@@ -300,8 +300,8 @@ const alternatingColorsPairAnimation = (subtitle, start, end) => {
   return events.join('\n'); // Return the events formatted as a string for the ASS file
 };
 
-// Modify the generateASSFile function to remove emoji conversion
-const generateASSFile = (subtitles, style) => {
+// Modify the generateASSFile function to accept setError as a parameter
+const generateASSFile = (subtitles, style, setError) => {
   if (subtitles.length === 0) return null; // Skip if no subtitles
 
   let fontColorASS, bgColorASS, outlineColorASS;
@@ -341,6 +341,21 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     const end = sub.end;
     let text = sub.text;
     
+    // Log each line of text being checked
+    console.log(`Checking text: "${text}"`);
+
+    // Look for emoji Unicode representations and log them
+    const emojiRegex = /U\+[0-9A-F]{4,5}/g;
+    const emojiMatches = text.match(emojiRegex);
+    if (emojiMatches) {
+      emojiMatches.forEach(emoji => {
+        console.log(`Emoji found: ${emoji}`);
+      });
+    }
+    else {
+      console.log("No emoji found in this line");
+    }
+
     if (style.textTransform === 'uppercase') text = text.toUpperCase();
     else if (style.textTransform === 'lowercase') text = text.toLowerCase();
 
@@ -357,17 +372,11 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         
         return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWord}`;
       });
-    } else if (style.animation === 'HormoziViralSentence') {
+    } else if (style.animation === 'HormoziViralSentence' || style.animation === 'quickfox') {
       return revealWords({ ...sub, text }, start, end, style);
-    } else if (style.animation === 'quickfox') {
-      return revealWords({ ...sub, text }, start, end, style);
-    } else if (style.animation === 'HormoziViralWord') {
+    } else if (style.animation === 'HormoziViralWord' || style.animation === 'quickfox4') {
       return revealWordsOneByOne({ ...sub, text }, start, end, style);
-    } 
-    else if (style.animation === 'quickfox4') {
-      return revealWordsOneByOne({ ...sub, text }, start, end, style);
-    } 
-    else {
+    } else {
       // Apply animation override tags
       let animationTags = [];
       if (style.animation !== 'none') {
@@ -383,18 +392,32 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
   return header + events;
 };
-const loadArtImage = async (ffmpeg) => {
+
+// Utility to keep track of loaded images
+const loadedImages = new Set();
+
+// Function to load an image by name
+const loadImage = async (ffmpeg, name, path) => {
   try {
-    const response = await fetch('/assets/art.png'); // Adjust the path if necessary
-    if (!response.ok) {
-      console.log('Failed to fetch art.png');
-      throw new Error('Failed to fetch art.png');
+    // Check if the image is already loaded
+    if (loadedImages.has(name)) {
+      console.log(`Image "${name}" is already loaded.`);
+      return;
     }
+
+    const response = await fetch(path);
+    if (!response.ok) {
+      console.error(`Failed to fetch image "${name}" from "${path}".`);
+      throw new Error(`Failed to fetch image "${name}" from "${path}".`);
+    }
+
     const arrayBuffer = await response.arrayBuffer();
-    const artData = new Uint8Array(arrayBuffer);
-    ffmpeg.FS('writeFile', 'art.png', artData);
+    const imageData = new Uint8Array(arrayBuffer);
+    ffmpeg.FS('writeFile', name, imageData);
+    loadedImages.add(name);
+    console.log(`Image "${name}" loaded successfully.`);
   } catch (err) {
-    console.error('Error loading art.png:', err);
+    console.error(`Error loading image "${name}":`, err);
     throw err;
   }
 };
@@ -436,7 +459,7 @@ export default function FFmpegGenerator({
   const ffmpeg = useRef(null);
   const fontLoaded = useRef(false);
 
-  // console.log("FFmpeg audio status:", audioStatus);
+  console.log("FFmpeg32 audio status:", audioStatus);
 
   const loadFFmpegInstance = async () => {
     ffmpeg.current = createFFmpeg({
@@ -537,9 +560,28 @@ export default function FFmpegGenerator({
 
       // Load the selected font
       await loadFont();
-      await loadArtImage(ffmpeg.current);
-      // Load subtitles with the selected font
-      const assFile = generateASSFile(subtitles, subtitleStyle);
+
+      // Parse subtitle timings for emojis
+      const emojiTimings = subtitles.map(sub => {
+        const emojiMatch = sub.text.match(/[0-9A-F]{4,5}/);
+        if (emojiMatch) {
+          return {
+            emoji: emojiMatch[0],
+            start: sub.start,
+            end: sub.end
+          };
+        }
+        return null;
+      }).filter(timing => timing !== null);
+
+      // Load emoji images
+      for (const timing of emojiTimings) {
+        await loadImage(ffmpeg.current, `${timing.emoji}.png`, `/emojispng/${timing.emoji}.png`);
+      }
+
+      // Generate ASS file with Unicode representations removed
+      // Pass setError to generateASSFile
+      const assFile = generateASSFile(subtitles, subtitleStyle, setError);
       if (assFile) {
         ffmpeg.current.FS(
           'writeFile',
@@ -591,9 +633,6 @@ export default function FFmpegGenerator({
           ffmpegArgs.push('-i', `input${index + 1}.mp4`);
         }
       });
-
-      // Add image input
-      ffmpegArgs.push('-i', 'art.png');
 
       // Parallel operations
       await Promise.all([
@@ -662,9 +701,9 @@ export default function FFmpegGenerator({
         filterComplex += `; [v_stack]pad=iw:ih+1082:0:541:black[v_padded]`;
 
         if (subtitles.length > 0) {
-          filterComplex += `; [v_padded]ass=subtitles.ass:fontsdir=./fonts [v_with_subs]`;
+          filterComplex += `; [v_padded]ass=subtitles.ass:fontsdir=./fonts[v_with_subs]`;
         } else {
-          filterComplex += `; [v_padded]format=yuv420p [v_with_subs]`;
+          filterComplex += `; [v_padded]format=yuv420p[v_with_subs]`;
         }
       } else {
         // Existing logic for other cases
@@ -682,12 +721,37 @@ export default function FFmpegGenerator({
           } else {
             filterComplex += `; [v_stack]format=yuv420p[v_with_subs]`;
           }
+        } else {
+          // For single video input
+          if (subtitles.length > 0) {
+            filterComplex += `; [scaled0]ass=subtitles.ass:fontsdir=./fonts[v_with_subs]`;
+          } else {
+            filterComplex += `; [scaled0]format=yuv420p[v_with_subs]`;
+          }
         }
       }
 
-      // Add image overlay after subtitles
-      filterComplex += `; [v_with_subs][${inputs}:v]overlay=-210:-210:format=auto,
-      format=yuv420p[v_final]`;
+      // Modify the image overlay part of the filter complex
+      if (emojiTimings.length > 0) {
+        emojiTimings.forEach((timing, index) => {
+          const imageSize = subtitleStyle.fontSize * 1.5;
+          const verticalPosition = Math.round((720 * subtitleStyle.verticalPosition) / 100);
+          
+          filterComplex += `; [${inputs + index}:v]scale=${imageSize}:${imageSize}[scaled_image${index}]; ` +
+                           `[v_with_subs][scaled_image${index}]overlay=(main_w-overlay_w)/2:${870 - verticalPosition}:` +
+                           `enable='between(t,${timing.start},${timing.end})'[v_with_emoji${index}]`;
+          
+          // Update the input for the next overlay
+          if (index < emojiTimings.length - 1) {
+            filterComplex = filterComplex.replace('[v_with_subs]', `[v_with_emoji${index}]`);
+          } else {
+            filterComplex += `; [v_with_emoji${index}]format=yuv420p[v_final]`;
+          }
+        });
+      } else {
+        filterComplex += `; [v_with_subs]format=yuv420p[v_final]`;
+      }
+
       // **Modified Audio Filtering Logic Starts Here**
       let audioFilterComplex = '';
       let containsAudio = false;
@@ -777,6 +841,11 @@ export default function FFmpegGenerator({
         durationSeconds.toString(),
         `output.${outputExtension}`
       );
+
+      // Modify ffmpeg arguments to include all emoji images
+      emojiTimings.forEach(timing => {
+        ffmpegArgs.push('-i', `${timing.emoji}.png`);
+      });
 
       await ffmpeg.current.run(...ffmpegArgs);
       const data = ffmpeg.current.FS('readFile', `output.${outputExtension}`);
