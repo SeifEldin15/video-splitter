@@ -10,6 +10,7 @@ import {
   HormoziViralSentence2,
   Girlboss,
   QuickFox4,
+  Quickfox3,
   TrendingAli,
   GreenToRedPair,
   GreenToRed,
@@ -354,6 +355,8 @@ const shadowColorPickerRef = useRef(null);
                 const AnimationComponent = {
                   HormoziViralText,
                   quickfox: QuickFox1,
+                  Quickfox3: Quickfox3,
+
                   Wavycolors,
                   HormoziViralSentence2,
                   Girlboss,
