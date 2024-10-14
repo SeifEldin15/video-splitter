@@ -2,13 +2,13 @@ import React, { useState, useRef } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload } from 'react-icons/fi';
 
-// Helper function to convert HEX or RGBA to ASS color format
+// Add this at the top of your file, outside of any function
+let colorIndex = 0;
+
 const convertColorToASS = (color) => {
   if (color.startsWith('#')) {
-    // Handle HEX format
     let hex = color.replace('#', '');
 
-    // Ensure the hex code is 6 characters
     if (hex.length !== 6) {
       throw new Error('Invalid HEX color format. Expected #RRGGBB.');
     }
@@ -17,8 +17,6 @@ const convertColorToASS = (color) => {
     const GG = hex.slice(2, 4);
     const BB = hex.slice(4, 6);
 
-    // ASS color format is &HAABBGGRR&
-    // We'll set AA to 00 for full opacity
     return `&H00${BB}${GG}${RR}&`;
   } else if (color.startsWith('rgba')) {
     // Handle RGBA format
@@ -196,8 +194,8 @@ const revealWordsOneByOne = (subtitle, start, end, style) => {
     let newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
     
     if (style && style.animation === 'HormoziViralSentence') {
-      const randomColor = generateRandomColor();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
+      const orderedColor = generateRandomColor ();
+      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${orderedColor}&}${word}`;
     } else if (style && style.animation === 'quickfox') {
       const yellowColor = 'rgba(248, 231, 28, 1)';
       const yellowColorASS = convertColorToASS(yellowColor);
@@ -215,6 +213,7 @@ const revealWordsOneByOne = (subtitle, start, end, style) => {
     return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${newWord}`;
   }).join('\n');
 };
+
 // Function to generate a sequence of alternating colors based on the number of words
 const generateColorSequence = (wordCount) => {
   const colors = ['FF0000', '00FF00', '0000FF', 'FFFF00', 'FF00FF', '00FFFF']; // Hex codes for Red, Green, Blue, Yellow, Magenta, Cyan
@@ -341,20 +340,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     const end = sub.end;
     let text = sub.text;
     
-    // Log each line of text being checked
-    console.log(`Checking text: "${text}"`);
-
-    // Look for emoji Unicode representations and log them
-    const emojiRegex = /U\+[0-9A-F]{4,5}/g;
-    const emojiMatches = text.match(emojiRegex);
-    if (emojiMatches) {
-      emojiMatches.forEach(emoji => {
-        console.log(`Emoji found: ${emoji}`);
-      });
-    }
-    else {
-      console.log("No emoji found in this line");
-    }
+    // Remove hex codes from the text
+    text = text.replace(/\b[0-9A-F]{4,5}\b/g, '');
 
     if (style.textTransform === 'uppercase') text = text.toUpperCase();
     else if (style.textTransform === 'lowercase') text = text.toLowerCase();
@@ -496,7 +483,6 @@ export default function FFmpegGenerator({
         'Bungee': '/fonts/bungee.ttf',
         'OpenSansEmoji': '/fonts/OpenSansEmoji.ttf',
         'Noto Color Emoji': '/fonts/NotoColorEmoji.ttf',
-
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
         'ArialBlack': '/fonts/ArialBlack.ttf',
         'BookmanOldStyle': '/fonts/BookmanOldStyle.ttf',
@@ -522,14 +508,11 @@ export default function FFmpegGenerator({
       const fontArrayBuffer = await fontResponse.arrayBuffer();
       const fontData = new Uint8Array(fontArrayBuffer);
 
-      // Attempt to create the '/fonts' directory
       try {
         ffmpeg.current.FS('mkdir', '/fonts');
       } catch (err) {
-        // Directory already exists
       }
 
-      // Write the font file into the '/fonts' directory
       ffmpeg.current.FS(
         'writeFile',
         `/fonts/${subtitleStyle.fontFamily}.ttf`,
@@ -563,7 +546,7 @@ export default function FFmpegGenerator({
 
       // Parse subtitle timings for emojis
       const emojiTimings = subtitles.map(sub => {
-        const emojiMatch = sub.text.match(/[0-9A-F]{4,5}/);
+        const emojiMatch = sub.text.match(/\b[0-9A-F]{4,5}\b/);
         if (emojiMatch) {
           return {
             emoji: emojiMatch[0],
@@ -579,8 +562,7 @@ export default function FFmpegGenerator({
         await loadImage(ffmpeg.current, `${timing.emoji}.png`, `/emojispng/${timing.emoji}.png`);
       }
 
-      // Generate ASS file with Unicode representations removed
-      // Pass setError to generateASSFile
+      // Generate ASS file with hex codes removed
       const assFile = generateASSFile(subtitles, subtitleStyle, setError);
       if (assFile) {
         ffmpeg.current.FS(
@@ -733,21 +715,19 @@ export default function FFmpegGenerator({
 
       // Modify the image overlay part of the filter complex
       if (emojiTimings.length > 0) {
+        let lastOutput = 'v_with_subs';
         emojiTimings.forEach((timing, index) => {
           const imageSize = subtitleStyle.fontSize * 1.5;
           const verticalPosition = Math.round((720 * subtitleStyle.verticalPosition) / 100);
           
           filterComplex += `; [${inputs + index}:v]scale=${imageSize}:${imageSize}[scaled_image${index}]; ` +
-                           `[v_with_subs][scaled_image${index}]overlay=(main_w-overlay_w)/2:${870 - verticalPosition}:` +
+                           `[${lastOutput}][scaled_image${index}]overlay=(main_w-overlay_w)/2:${870 - verticalPosition}:` +
                            `enable='between(t,${timing.start},${timing.end})'[v_with_emoji${index}]`;
           
-          // Update the input for the next overlay
-          if (index < emojiTimings.length - 1) {
-            filterComplex = filterComplex.replace('[v_with_subs]', `[v_with_emoji${index}]`);
-          } else {
-            filterComplex += `; [v_with_emoji${index}]format=yuv420p[v_final]`;
-          }
+          lastOutput = `v_with_emoji${index}`;
         });
+        
+        filterComplex += `; [${lastOutput}]format=yuv420p[v_final]`;
       } else {
         filterComplex += `; [v_with_subs]format=yuv420p[v_final]`;
       }
@@ -889,9 +869,15 @@ export default function FFmpegGenerator({
   );
 }
 
-const generateRandomColor = () => {
-  const r = 'red';
-  const g = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
-  const b = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
-  return `${b}${g}${r}`; // ASS format is BGR
+const generateRandomColor  = () => {
+  const colors = [
+    'FF0000', // Red
+    '30FF30', // Specified shade of green
+    '0000FF'  // Blue
+  ];
+  const color = colors[colorIndex];
+  colorIndex = (colorIndex + 1) % colors.length; // Move to next color, loop back to start if needed
+  
+  // Convert from RGB to BGR for ASS format
+  return color.match(/.{2}/g).reverse().join('');
 };
