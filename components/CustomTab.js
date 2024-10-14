@@ -24,43 +24,55 @@ export default function CustomTab({
   const outlineColorPickerRef = useRef(null);
   const shadowColorPickerRef = useRef(null);
 
-  // Add these new state variables
-  const [shadowColor, setShadowColor] = useState(
-    style.shadowColor || 'rgba(0, 0, 0, 0.75)'
-  );
-  const [shadowOffsetX, setShadowOffsetX] = useState(style.shadowOffsetX || 0);
-  const [shadowOffsetY, setShadowOffsetY] = useState(style.shadowOffsetY || 0);
-  const [shadowBlur, setShadowBlur] = useState(style.shadowBlur || 0);
+  // Replace the single shadow state with an array of shadows
+  const [shadows, setShadows] = useState([
+    {
+      offsetX: style.shadowOffsetX || 0,
+      offsetY: style.shadowOffsetY || 0,
+      blur: style.shadowBlur || 0,
+      color: style.shadowColor || 'rgba(0, 0, 0, 0.75)',
+    },
+  ]);
 
-  // Add this function to update the text shadow
+  // Add a state to keep track of the currently selected shadow
+  const [selectedShadowIndex, setSelectedShadowIndex] = useState(0);
+
+  // Modify the updateTextShadow function to handle multiple shadows
   const updateTextShadow = () => {
-    const newTextShadow = `${shadowOffsetX}px ${shadowOffsetY}px ${shadowBlur}px ${shadowColor}`;
+    const newTextShadow = shadows
+      .map(
+        (shadow) =>
+          `${shadow.offsetX}px ${shadow.offsetY}px ${shadow.blur}px ${shadow.color}`
+      )
+      .join(', ');
     handleStyleChange('textShadow', newTextShadow);
   };
 
-  // Add this function at the beginning of your component
+  // Modify the parseTextShadow function to handle multiple shadows
   const parseTextShadow = (textShadow) => {
-    const parts = textShadow.split(' ');
-    if (parts.length >= 4) {
-      return {
-        shadowOffsetX: parseInt(parts[0]),
-        shadowOffsetY: parseInt(parts[1]),
-        shadowBlur: parseInt(parts[2]),
-        shadowColor: parts.slice(3).join(' '),
-      };
-    }
-    return null;
+    return textShadow
+      .split(', ')
+      .map((shadow) => {
+        const parts = shadow.trim().split(' ');
+        if (parts.length >= 4) {
+          return {
+            offsetX: parseInt(parts[0]),
+            offsetY: parseInt(parts[1]),
+            blur: parseInt(parts[2]),
+            color: parts.slice(3).join(' '),
+          };
+        }
+        return null;
+      })
+      .filter(Boolean);
   };
 
-  // In your component's main function, add this effect
+  // Update the useEffect hook
   useEffect(() => {
     if (style.textShadow) {
-      const parsedShadow = parseTextShadow(style.textShadow);
-      if (parsedShadow) {
-        setShadowOffsetX(parsedShadow.shadowOffsetX);
-        setShadowOffsetY(parsedShadow.shadowOffsetY);
-        setShadowBlur(parsedShadow.shadowBlur);
-        setShadowColor(parsedShadow.shadowColor);
+      const parsedShadows = parseTextShadow(style.textShadow);
+      if (parsedShadows.length > 0) {
+        setShadows(parsedShadows);
       }
     }
   }, [style.textShadow]);
@@ -257,111 +269,187 @@ export default function CustomTab({
       <div className="custom-border p-6 rounded-lg shadow-inner">
         <h4 className="text-xl font-semibold  mb-6">Text Effects</h4>
         <div className="flex flex-col gap-10">
-          <div className="space-y-2">
-            <label htmlFor="shadow-color" className="block text-sm font-medium">
-              Shadow Color
-            </label>
-            <div className="relative" ref={shadowColorPickerRef}>
-              <button
-                type="button"
-                className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
-                onClick={() => setShowShadowColorPicker(!showShadowColorPicker)}
-              >
-                <span className="flex items-center">
-                  <span
-                    className="h-6 w-6 rounded-full mr-3"
-                    style={{ backgroundColor: shadowColor }}
-                  ></span>
-                  <span className="block truncate">{shadowColor}</span>
-                </span>
-              </button>
-              {showShadowColorPicker && (
-                <div className="absolute z-10 mt-2">
-                  <ChromePicker
-                    color={shadowColor}
-                    onChange={(color) => {
-                      setShadowColor(color.hex);
-                      updateTextShadow();
-                    }}
-                  />
+          <div className="space-y-4">
+            <h5 className="font-medium">Text Shadows</h5>
+
+            {shadows.map((shadow, index) => (
+              <div key={index} className="flex items-center space-x-2">
+                <button
+                  className={`px-2 py-1 rounded ${selectedShadowIndex === index ? 'bg-blue-500 text-white' : 'bg-gray-200'}`}
+                  onClick={() => setSelectedShadowIndex(index)}
+                >
+                  Shadow {index + 1}
+                </button>
+                <button
+                  className="px-2 py-1 bg-red-500 text-white rounded"
+                  onClick={() => {
+                    const newShadows = shadows.filter((_, i) => i !== index);
+                    setShadows(newShadows);
+                    updateTextShadow();
+                    if (selectedShadowIndex >= newShadows.length) {
+                      setSelectedShadowIndex(newShadows.length - 1);
+                    }
+                  }}
+                >
+                  Remove
+                </button>
+              </div>
+            ))}
+
+            <button
+              className="px-2 py-1 bg-green-500 text-white rounded"
+              onClick={() => {
+                setShadows([
+                  ...shadows,
+                  {
+                    offsetX: 0,
+                    offsetY: 0,
+                    blur: 0,
+                    color: 'rgba(0, 0, 0, 0.75)',
+                  },
+                ]);
+                setSelectedShadowIndex(shadows.length);
+              }}
+            >
+              Add Shadow
+            </button>
+
+            {shadows[selectedShadowIndex] && (
+              <>
+                <div className="space-y-2">
+                  <label
+                    htmlFor="shadow-color"
+                    className="block text-sm font-medium"
+                  >
+                    Shadow Color
+                  </label>
+                  <div className="relative" ref={shadowColorPickerRef}>
+                    <button
+                      type="button"
+                      className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
+                      onClick={() =>
+                        setShowShadowColorPicker(!showShadowColorPicker)
+                      }
+                    >
+                      <span className="flex items-center">
+                        <span
+                          className="h-6 w-6 rounded-full mr-3"
+                          style={{
+                            backgroundColor: shadows[selectedShadowIndex].color,
+                          }}
+                        ></span>
+                        <span className="block truncate">
+                          {shadows[selectedShadowIndex].color}
+                        </span>
+                      </span>
+                    </button>
+                    {showShadowColorPicker && (
+                      <div className="absolute z-10 mt-2">
+                        <ChromePicker
+                          color={shadows[selectedShadowIndex].color}
+                          onChange={(color) => {
+                            const newShadows = [...shadows];
+                            newShadows[selectedShadowIndex].color = color.hex;
+                            setShadows(newShadows);
+                            updateTextShadow();
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="shadow-offset-x"
-              className="block text-sm font-medium"
-            >
-              Shadow Offset X
-            </label>
-            <div className="flex items-center space-x-4">
-              <input
-                type="range"
-                id="shadow-offset-x"
-                min="-20"
-                max="20"
-                value={shadowOffsetX}
-                onChange={(e) => {
-                  setShadowOffsetX(parseInt(e.target.value));
-                  updateTextShadow();
-                }}
-                className="flex-grow range-slider"
-              />
-              <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
-                {shadowOffsetX}px
-              </span>
-            </div>
-          </div>
+                <div className="space-y-2">
+                  <label
+                    htmlFor="shadow-offset-x"
+                    className="block text-sm font-medium"
+                  >
+                    Shadow Offset X
+                  </label>
+                  <div className="flex items-center space-x-4">
+                    <input
+                      type="range"
+                      id="shadow-offset-x"
+                      min="-20"
+                      max="20"
+                      value={shadows[selectedShadowIndex].offsetX}
+                      onChange={(e) => {
+                        const newShadows = [...shadows];
+                        newShadows[selectedShadowIndex].offsetX = parseInt(
+                          e.target.value
+                        );
+                        setShadows(newShadows);
+                        updateTextShadow();
+                      }}
+                      className="flex-grow range-slider"
+                    />
+                    <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
+                      {shadows[selectedShadowIndex].offsetX}px
+                    </span>
+                  </div>
+                </div>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="shadow-offset-y"
-              className="block text-sm font-medium"
-            >
-              Shadow Offset Y
-            </label>
-            <div className="flex items-center space-x-4">
-              <input
-                type="range"
-                id="shadow-offset-y"
-                min="-20"
-                max="20"
-                value={shadowOffsetY}
-                onChange={(e) => {
-                  setShadowOffsetY(parseInt(e.target.value));
-                  updateTextShadow();
-                }}
-                className="flex-grow range-slider"
-              />
-              <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
-                {shadowOffsetY}px
-              </span>
-            </div>
-          </div>
+                <div className="space-y-2">
+                  <label
+                    htmlFor="shadow-offset-y"
+                    className="block text-sm font-medium"
+                  >
+                    Shadow Offset Y
+                  </label>
+                  <div className="flex items-center space-x-4">
+                    <input
+                      type="range"
+                      id="shadow-offset-y"
+                      min="-20"
+                      max="20"
+                      value={shadows[selectedShadowIndex].offsetY}
+                      onChange={(e) => {
+                        const newShadows = [...shadows];
+                        newShadows[selectedShadowIndex].offsetY = parseInt(
+                          e.target.value
+                        );
+                        setShadows(newShadows);
+                        updateTextShadow();
+                      }}
+                      className="flex-grow range-slider"
+                    />
+                    <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
+                      {shadows[selectedShadowIndex].offsetY}px
+                    </span>
+                  </div>
+                </div>
 
-          <div className="space-y-2">
-            <label htmlFor="shadow-blur" className="block text-sm font-medium">
-              Shadow Blur
-            </label>
-            <div className="flex items-center space-x-4">
-              <input
-                type="range"
-                id="shadow-blur"
-                min="0"
-                max="20"
-                value={shadowBlur}
-                onChange={(e) => {
-                  setShadowBlur(parseInt(e.target.value));
-                  updateTextShadow();
-                }}
-                className="flex-grow range-slider"
-              />
-              <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
-                {shadowBlur}px
-              </span>
-            </div>
+                <div className="space-y-2">
+                  <label
+                    htmlFor="shadow-blur"
+                    className="block text-sm font-medium"
+                  >
+                    Shadow Blur
+                  </label>
+                  <div className="flex items-center space-x-4">
+                    <input
+                      type="range"
+                      id="shadow-blur"
+                      min="0"
+                      max="20"
+                      value={shadows[selectedShadowIndex].blur}
+                      onChange={(e) => {
+                        const newShadows = [...shadows];
+                        newShadows[selectedShadowIndex].blur = parseInt(
+                          e.target.value
+                        );
+                        setShadows(newShadows);
+                        updateTextShadow();
+                      }}
+                      className="flex-grow range-slider"
+                    />
+                    <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
+                      {shadows[selectedShadowIndex].blur}px
+                    </span>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="space-y-2">

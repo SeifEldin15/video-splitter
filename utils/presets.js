@@ -1,17 +1,16 @@
 export const presets = [
-
   {
     name: 'Wavycolors',
     displayName: 'Wavy colors',
     style: {
       fontWeight: 1000,
       verticalPosition: 50,
-      textAlign: 'center',      
+      textAlign: 'center',
       animation: 'Wavycolors',
       color: '#FFFFFF',
       fontFamily: 'Luckiest Guy',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',    
+      fontSize: '28',
       display: 'flex',
       alignItems: 'center',
       flexDirection: 'column',
@@ -22,7 +21,7 @@ export const presets = [
       fontStyle: 'italic',
       textOutline: 'outline',
       lineHeight: '1em',
-      textShadow: '15px 15px 20px rgb(0, 0, 0)',
+      textShadow: '15px 15px 20px #000000',
       WebkitTextStroke: '2px rgb(0, 0, 0)',
       letterSpacing: '0em',
       textOutlineWidth: 0,
@@ -34,19 +33,19 @@ export const presets = [
     style: {
       fontWeight: 1000,
       verticalPosition: 50,
-      textAlign: 'center',      
+      textAlign: 'center',
       animation: 'GreenToRedPair',
       color: '#FFFFFF',
       fontFamily: 'Luckiest Guy',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',    
+      fontSize: '28',
       textTransform: 'none',
       textAlign: 'center',
       textOutlineColor: '#000000',
       fontStyle: 'italic',
       textOutline: 'outline',
       lineHeight: '1em',
-      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      textShadow: '5px 5px 10px #000000',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
       letterSpacing: '0em',
       textOutlineWidth: 0,
@@ -58,19 +57,19 @@ export const presets = [
     style: {
       fontWeight: 1000,
       verticalPosition: 50,
-      textAlign: 'center',      
+      textAlign: 'center',
       animation: 'GreenToRed',
       color: '#FFFFFF',
       fontFamily: 'Luckiest Guy',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',    
+      fontSize: '28',
       textTransform: 'none',
       textAlign: 'center',
       textOutlineColor: '#000000',
       fontStyle: 'italic',
       textOutline: 'outline',
       lineHeight: '1em',
-      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      textShadow: '5px 5px 10px #000000',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
       letterSpacing: '0em',
       textOutlineWidth: 0,
@@ -82,19 +81,19 @@ export const presets = [
     style: {
       fontWeight: 1000,
       verticalPosition: 50,
-      textAlign: 'center',      
+      textAlign: 'center',
       animation: 'HormoziViralSentence',
       color: '#FFFFFF',
       fontFamily: 'Luckiest Guy',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',    
+      fontSize: '28',
       textTransform: 'none',
       textAlign: 'center',
       textOutlineColor: '#000000',
       fontStyle: 'italic',
       textOutline: 'outline',
       lineHeight: '1em',
-      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      textShadow: '5px 5px 10px #000000',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
       letterSpacing: '0em',
       textOutlineWidth: 0,
@@ -135,7 +134,7 @@ export const presets = [
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
-      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      textShadow: '5px 5px 10px #000000',
       // WebkitTextStroke: '1px rgb(255, 255, 255)',
       letterSpacing: '0em',
       color: '#FFFFFF',
@@ -155,7 +154,7 @@ export const presets = [
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
-      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      textShadow: '5px 5px 10px #000000',
       // WebkitTextStroke: '1px rgb(255, 255, 255)',
       letterSpacing: '0em',
       color: '#FFFFFF',
@@ -175,13 +174,13 @@ export const presets = [
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
-      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      textShadow: '5px 5px 10px #000000',
       // WebkitTextStroke: '1px rgb(255, 255, 255)',
       letterSpacing: '0em',
       color: '#FFFFFF',
     },
   },
-  
+
   {
     name: 'quickfox2',
     displayName: 'Quick Brown Fox',
@@ -202,7 +201,7 @@ export const presets = [
       color: '#FFFFFF',
     },
   },
-  
+
   {
     name: 'quickfox4',
     displayName: 'Quick Fox',
@@ -222,7 +221,7 @@ export const presets = [
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
-      textShadow: '5px 5px 10px rgb(0, 0, 0)',
+      textShadow: '5px 5px 10px #000000',
       // WebkitTextStroke: '1px rgb(255, 255, 255)',
       letterSpacing: '0em',
       color: '#FFFFFF',
@@ -244,8 +243,8 @@ export const presets = [
       fontStyle: 'normal',
       lineHeight: '1em',
       textShadow: `
-          0 0 51px rgba(248, 231, 28, 1), 
-          0 0 10px rgba(248, 231, 28, 1)  
+          0 0 51px #F8E71C, 
+          0 0 10px #F8E71C  
         `,
       textOutlineWidth: 0,
       letterSpacing: '0em',
@@ -267,8 +266,8 @@ export const presets = [
       fontStyle: 'normal',
       lineHeight: '1em',
       textShadow: `
-            0 0 5px rgba(255, 255, 255, 0.9), 
-            0 0 10px rgba(255, 255, 255, 0.3)  
+            0 0 5px #FFFFFF, 
+            0 0 10px #FFFFFF  
           `,
       WebkitTextStroke: '1px rgb(255, 255, 255)',
       letterSpacing: '0em',
@@ -288,8 +287,8 @@ export const presets = [
       textAlign: 'center',
       fontStyle: 'italic',
       textShadow: `
-          0 0 3px rgba(255, 143, 236, 0.9), 
-          0 0 7px rgba(255, 143, 236, 0.3)  
+          0 0 3px #FF8FEC, 
+          0 0 7px #FF8FEC  
         `,
       lineHeight: '1em',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
@@ -310,8 +309,8 @@ export const presets = [
       textAlign: 'center',
       verticalPosition: 50,
       textShadow: `
-            0 0 5px rgba(255, 255, 255, 0.9), 
-            0 0 10px rgba(255, 255, 255, 0.3)  
+            0 0 5px #FFFFFF, 
+            0 0 10px #FFFFFF  
           `,
       textOutline: 'outline',
       textOutlineColor: '#000000',
@@ -332,8 +331,8 @@ export const presets = [
       textAlign: 'center',
       verticalPosition: 50,
       textShadow: `
-            0 0 51px rgba(255, 255, 255, 0.9), 
-            0 0 50px rgba(255, 255, 255, 0.3)  
+            0 0 51px #FFFFFF, 
+            0 0 50px #FFFFFF  
           `,
       textOutline: 'outline',
       textOutlineColor: '#000000',
@@ -354,8 +353,8 @@ export const presets = [
       textAlign: 'center',
       verticalPosition: 50,
       textShadow: `
-          0 0 5px rgba(248, 231, 28, 0.9),  
-          0 0 10px rgba(248, 231, 28, 0.3)
+          0 0 5px #F8E71C,  
+          0 0 10px #F8E71C
         `,
       textOutline: 'outline',
       textOutlineColor: '#000000',
@@ -376,8 +375,8 @@ export const presets = [
       textAlign: 'center',
       fontStyle: 'normal',
       textShadow: `
-          0 0 5px rgba(255, 255, 255, 0.9),  
-          0 0 10px rgba(255, 255, 255, 0.3)
+          0 0 5px #FFFFFF,  
+          0 0 10px #FFFFFF
         `,
       textOutlineWidth: 0,
       letterSpacing: '0em',
