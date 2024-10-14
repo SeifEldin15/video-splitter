@@ -210,7 +210,7 @@ export const MyComposition2 = ({
           {emoji && (
             <div style={{
               position: 'absolute',
-              top: '-100px',
+              top: '-140px',
               left: '50%',
               transform: 'translateX(-50%)',
               fontSize: `${subtitleStyle.fontSize}px` || '24px',
