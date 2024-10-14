@@ -185,61 +185,85 @@ export const MyComposition2 = ({
     return timeInSeconds >= subtitle.start && timeInSeconds <= subtitle.end;
   }) || { group: [], color: 'white' };
 
+  const parseEmojiCodes = (text) => {
+    const emojiCodeRegex = /\b[0-9A-F]{4,5}\b/g;
+    const matches = text.match(emojiCodeRegex);
+    let emoji = null;
+    if (matches) {
+      matches.forEach(code => {
+        console.log(`Emoji code found: ${code}`);
+        emoji = String.fromCodePoint(parseInt(code, 16));
+      });
+    }
+    return {
+      parsedText: text.replace(emojiCodeRegex, ''),
+      emoji: emoji
+    };
+  };
+
   const renderSubtitles = (subtitles) => {
     return subtitles.map((subtitle, index) => {
-      if (subtitleStyle.animation === 'Wavycolors') {
-        return (
-          <span
-            key={index}
-            style={{
-              display: 'inline-block',
-              color: subtitleStyle.color || 'white',
+      const { parsedText, emoji } = parseEmojiCodes(subtitle.text);
+      
+      return (
+        <div key={index} style={{ position: 'relative', display: 'inline-block', marginRight: '0.5em' }}>
+          {emoji && (
+            <div style={{
+              position: 'absolute',
+              top: '-100px',
+              left: '50%',
+              transform: 'translateX(-50%)',
               fontSize: `${subtitleStyle.fontSize}px` || '24px',
-              fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-              textShadow: subtitleStyle.textShadow || 'none',
-            }}
-          >
-            {subtitle.text}
-          </span>
-        );
-      } else if (subtitle.type === 'chunked' || subtitle.type === 'sentence') {
-        // Existing code for other animation types
-        const words = subtitle.text.split(' ');
-        const subtitleDuration = subtitle.end - subtitle.start;
-        const wordsPerSecond = words.length / subtitleDuration;
-        const startFrame = subtitle.start * fps;
+              fontFamily: 'Luckiest Guy',
+            }}>
+              {emoji}
+            </div>
+          )}
+          {subtitleStyle.animation === 'Wavycolors' ? (
+            <span
+              style={{
+                display: 'inline-block',
+                color: subtitleStyle.color || 'white',
+                fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                textShadow: subtitleStyle.textShadow || 'none',
+              }}
+            >
+              {parsedText}
+            </span>
+          ) : (subtitle.type === 'chunked' || subtitle.type === 'sentence') ? (
+            (() => {
+              const words = parsedText.split(' ');
+              const subtitleDuration = subtitle.end - subtitle.start;
+              const wordsPerSecond = words.length / subtitleDuration;
+              const startFrame = subtitle.start * fps;
 
-        return (
-          <span
-            key={index}
-            style={{ display: 'inline-block', marginRight: '0.5em' }}
-          >
-            {words.map((word, wordIndex) => {
-              const wordStartFrame =
-                startFrame + (wordIndex / wordsPerSecond) * fps;
-              const isVisible = adjustedFrame >= wordStartFrame;
+              return words.map((word, wordIndex) => {
+                const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
+                const isVisible = adjustedFrame >= wordStartFrame;
 
-              return (
-                <span
-                  key={`${index}-${wordIndex}`}
-                  style={{
-                    display: 'inline-block',
-                    marginRight: '0.2em',
-                    color: subtitleStyle.color || 'white',
-                    fontSize: `${subtitleStyle.fontSize}px` || '24px',
-                    fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-                    textShadow: subtitleStyle.textShadow  || 'none',
-                    opacity: isVisible ? 1 : 0,
-                    transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
-                  }}
-                >
-                  {word}
-                </span>
-              );
-            })}
-          </span>
-        );
-      }
+                return (
+                  <span
+                    key={`${index}-${wordIndex}`}
+                    style={{
+                      display: 'inline-block',
+                      marginRight: '0.2em',
+                      color: subtitleStyle.color || 'white',
+                      fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                      fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                      textShadow: subtitleStyle.textShadow  || 'none',
+                      opacity: isVisible ? 1 : 0,
+                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                    }}
+                  >
+                    {word}
+                  </span>
+                );
+              });
+            })()
+          ) : null}
+        </div>
+      );
     });
   };
 
