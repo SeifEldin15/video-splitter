@@ -2,13 +2,10 @@ import React, { useState, useRef } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload } from 'react-icons/fi';
 
-// Helper function to convert HEX or RGBA to ASS color format
 const convertColorToASS = (color) => {
   if (color.startsWith('#')) {
-    // Handle HEX format
     let hex = color.replace('#', '');
 
-    // Ensure the hex code is 6 characters
     if (hex.length !== 6) {
       throw new Error('Invalid HEX color format. Expected #RRGGBB.');
     }
@@ -17,8 +14,6 @@ const convertColorToASS = (color) => {
     const GG = hex.slice(2, 4);
     const BB = hex.slice(4, 6);
 
-    // ASS color format is &HAABBGGRR&
-    // We'll set AA to 00 for full opacity
     return `&H00${BB}${GG}${RR}&`;
   } else if (color.startsWith('rgba')) {
     // Handle RGBA format
@@ -484,7 +479,6 @@ export default function FFmpegGenerator({
         'Bungee': '/fonts/bungee.ttf',
         'OpenSansEmoji': '/fonts/OpenSansEmoji.ttf',
         'Noto Color Emoji': '/fonts/NotoColorEmoji.ttf',
-
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
         'ArialBlack': '/fonts/ArialBlack.ttf',
         'BookmanOldStyle': '/fonts/BookmanOldStyle.ttf',
@@ -510,14 +504,11 @@ export default function FFmpegGenerator({
       const fontArrayBuffer = await fontResponse.arrayBuffer();
       const fontData = new Uint8Array(fontArrayBuffer);
 
-      // Attempt to create the '/fonts' directory
       try {
         ffmpeg.current.FS('mkdir', '/fonts');
       } catch (err) {
-        // Directory already exists
       }
 
-      // Write the font file into the '/fonts' directory
       ffmpeg.current.FS(
         'writeFile',
         `/fonts/${subtitleStyle.fontFamily}.ttf`,
