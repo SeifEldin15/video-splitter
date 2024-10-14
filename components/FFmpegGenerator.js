@@ -341,20 +341,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     const end = sub.end;
     let text = sub.text;
     
-    // Log each line of text being checked
-    console.log(`Checking text: "${text}"`);
-
-    // Look for emoji Unicode representations and log them
-    const emojiRegex = /U\+[0-9A-F]{4,5}/g;
-    const emojiMatches = text.match(emojiRegex);
-    if (emojiMatches) {
-      emojiMatches.forEach(emoji => {
-        console.log(`Emoji found: ${emoji}`);
-      });
-    }
-    else {
-      console.log("No emoji found in this line");
-    }
+    // Remove hex codes from the text
+    text = text.replace(/\b[0-9A-F]{4,5}\b/g, '');
 
     if (style.textTransform === 'uppercase') text = text.toUpperCase();
     else if (style.textTransform === 'lowercase') text = text.toLowerCase();
@@ -555,7 +543,7 @@ export default function FFmpegGenerator({
 
       // Parse subtitle timings for emojis
       const emojiTimings = subtitles.map(sub => {
-        const emojiMatch = sub.text.match(/[0-9A-F]{4,5}/);
+        const emojiMatch = sub.text.match(/\b[0-9A-F]{4,5}\b/);
         if (emojiMatch) {
           return {
             emoji: emojiMatch[0],
@@ -571,8 +559,7 @@ export default function FFmpegGenerator({
         await loadImage(ffmpeg.current, `${timing.emoji}.png`, `/emojispng/${timing.emoji}.png`);
       }
 
-      // Generate ASS file with Unicode representations removed
-      // Pass setError to generateASSFile
+      // Generate ASS file with hex codes removed
       const assFile = generateASSFile(subtitles, subtitleStyle, setError);
       if (assFile) {
         ffmpeg.current.FS(
@@ -725,21 +712,19 @@ export default function FFmpegGenerator({
 
       // Modify the image overlay part of the filter complex
       if (emojiTimings.length > 0) {
+        let lastOutput = 'v_with_subs';
         emojiTimings.forEach((timing, index) => {
           const imageSize = subtitleStyle.fontSize * 1.5;
           const verticalPosition = Math.round((720 * subtitleStyle.verticalPosition) / 100);
           
           filterComplex += `; [${inputs + index}:v]scale=${imageSize}:${imageSize}[scaled_image${index}]; ` +
-                           `[v_with_subs][scaled_image${index}]overlay=(main_w-overlay_w)/2:${870 - verticalPosition}:` +
+                           `[${lastOutput}][scaled_image${index}]overlay=(main_w-overlay_w)/2:${870 - verticalPosition}:` +
                            `enable='between(t,${timing.start},${timing.end})'[v_with_emoji${index}]`;
           
-          // Update the input for the next overlay
-          if (index < emojiTimings.length - 1) {
-            filterComplex = filterComplex.replace('[v_with_subs]', `[v_with_emoji${index}]`);
-          } else {
-            filterComplex += `; [v_with_emoji${index}]format=yuv420p[v_final]`;
-          }
+          lastOutput = `v_with_emoji${index}`;
         });
+        
+        filterComplex += `; [${lastOutput}]format=yuv420p[v_final]`;
       } else {
         filterComplex += `; [v_with_subs]format=yuv420p[v_final]`;
       }

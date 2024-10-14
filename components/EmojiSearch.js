@@ -3,6 +3,7 @@ import fullEmojiList from '../data/full-emoji-list.json';
 
 const EmojiSearch = ({ text, onApproveEmojis }) => {
   const [wordEmojis, setWordEmojis] = useState([]);
+  const [approvedEmojis, setApprovedEmojis] = useState({});
 
   useEffect(() => {
     const searchEmojis = () => {
@@ -18,7 +19,7 @@ const EmojiSearch = ({ text, onApproveEmojis }) => {
           console.log(`Word: ${word}, Unicode: ${emoji.code}, Emoji: ${emoji.emoji}, Name: ${emoji.description}`);
         });
 
-        return { word, emojis: foundEmojis.map(emoji => emoji.emoji) };
+        return { word, emoji: foundEmojis.length > 0 ? foundEmojis[0].emoji : null };
       });
 
       setWordEmojis(newWordEmojis);
@@ -27,32 +28,37 @@ const EmojiSearch = ({ text, onApproveEmojis }) => {
     searchEmojis();
   }, [text]);
 
-  const handleApproveEmojis = () => {
-    const approvedEmojis = wordEmojis
-      .filter(item => item.emojis.length > 0)
-      .map(item => item.emojis[0])
-      .join(' ');
-    onApproveEmojis(approvedEmojis);
+  const handleToggleEmoji = (word, emoji) => {
+    setApprovedEmojis(prev => {
+      const newApprovedEmojis = { ...prev };
+      if (newApprovedEmojis[word]) {
+        delete newApprovedEmojis[word];
+      } else {
+        newApprovedEmojis[word] = emoji;
+      }
+      onApproveEmojis(Object.values(newApprovedEmojis).join(' '));
+      return newApprovedEmojis;
+    });
   };
 
   return (
     <div className="mt-2 text-sm text-gray-400">
       {wordEmojis.map((item, index) => (
         <span key={index} className="mr-2">
-          {item.word}
-          {item.emojis.length > 0 && (
-            <span className="ml-1">{item.emojis.join(' ')}</span>
+          {item.emoji && (
+            <button
+              onClick={() => handleToggleEmoji(item.word, item.emoji)}
+              className={`ml-1 px-2 py-1 rounded ${
+                approvedEmojis[item.word]
+                  ? 'bg-red-500 hover:bg-red-600'
+                  : 'bg-blue-500 hover:bg-blue-600'
+              } text-white focus:outline-none focus:ring-2 focus:ring-blue-500`}
+            >
+              {approvedEmojis[item.word] ? 'Remove' : 'Add'} {item.emoji}
+            </button>
           )}
         </span>
       ))}
-      {wordEmojis.some(item => item.emojis.length > 0) && (
-        <button
-          onClick={handleApproveEmojis}
-          className="mt-2 px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500"
-        >
-          Approve Emoji
-        </button>
-      )}
     </div>
   );
 };
