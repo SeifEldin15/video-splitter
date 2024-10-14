@@ -12,6 +12,7 @@ import { blobToBase64 } from '../utils/blobUtils';
 import FFmpegGenerator from './FFmpegGenerator'; // Import FFmpegGenerator component
 
 const audioPresets = [
+  { id: 'none', name: 'None', src: null },
   { id: '0923', name: '0923', src: '/music/0923.mp3' },
   { id: 'audio5', name: 'audio5', src: '/music/audio5.mp3' },
   { id: 'lazycow', name: 'lazycow', src: '/music/lazycow.mp3' },

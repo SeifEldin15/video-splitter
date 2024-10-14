@@ -436,6 +436,14 @@ export default function FFmpegGenerator({
     textOutlineWidth: 2,
     verticalPosition: 50,
     fontFamily: 'ArialBlack', // Ensure default fontFamily is set
+    bold: false,
+    italic: false,
+    underline: false,
+    strikeOut: false,
+    shadowColor: '#000000',
+    shadowOffsetX: 0,
+    shadowOffsetY: 0,
+    shadowBlur: 0,
   },
   audioSettings,
   videoFormat, // Supported formats: 'mp4', 'webm', 'mov'
