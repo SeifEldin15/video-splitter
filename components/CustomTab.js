@@ -23,7 +23,6 @@ export default function CustomTab({ style, handleStyleChange, subtitles, setSubt
   const outlineColorPickerRef = useRef(null);
   const shadowColorPickerRef = useRef(null);
 
-  // ... (copy the relevant useEffect hooks from SubtitleStyling)
 
   return (
     <div className="space-y-10">
