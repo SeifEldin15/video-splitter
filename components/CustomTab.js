@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { ChromePicker } from 'react-color';
 import SubtitleEditor from './SubtitleEditor';
 import { fontFamilies, textCaseOptions } from '../utils/styleConstants';
@@ -23,6 +23,47 @@ export default function CustomTab({
   const bgColorPickerRef = useRef(null);
   const outlineColorPickerRef = useRef(null);
   const shadowColorPickerRef = useRef(null);
+
+  // Add these new state variables
+  const [shadowColor, setShadowColor] = useState(
+    style.shadowColor || 'rgba(0, 0, 0, 0.75)'
+  );
+  const [shadowOffsetX, setShadowOffsetX] = useState(style.shadowOffsetX || 0);
+  const [shadowOffsetY, setShadowOffsetY] = useState(style.shadowOffsetY || 0);
+  const [shadowBlur, setShadowBlur] = useState(style.shadowBlur || 0);
+
+  // Add this function to update the text shadow
+  const updateTextShadow = () => {
+    const newTextShadow = `${shadowOffsetX}px ${shadowOffsetY}px ${shadowBlur}px ${shadowColor}`;
+    handleStyleChange('textShadow', newTextShadow);
+  };
+
+  // Add this function at the beginning of your component
+  const parseTextShadow = (textShadow) => {
+    const parts = textShadow.split(' ');
+    if (parts.length >= 4) {
+      return {
+        shadowOffsetX: parseInt(parts[0]),
+        shadowOffsetY: parseInt(parts[1]),
+        shadowBlur: parseInt(parts[2]),
+        shadowColor: parts.slice(3).join(' '),
+      };
+    }
+    return null;
+  };
+
+  // In your component's main function, add this effect
+  useEffect(() => {
+    if (style.textShadow) {
+      const parsedShadow = parseTextShadow(style.textShadow);
+      if (parsedShadow) {
+        setShadowOffsetX(parsedShadow.shadowOffsetX);
+        setShadowOffsetY(parsedShadow.shadowOffsetY);
+        setShadowBlur(parsedShadow.shadowBlur);
+        setShadowColor(parsedShadow.shadowColor);
+      }
+    }
+  }, [style.textShadow]);
 
   return (
     <div className="space-y-10">
@@ -217,24 +258,6 @@ export default function CustomTab({
         <h4 className="text-xl font-semibold  mb-6">Text Effects</h4>
         <div className="flex flex-col gap-10">
           <div className="space-y-2">
-            <label htmlFor="text-shadow" className="block text-sm font-medium ">
-              Text Shadow
-            </label>
-            <div className="mt-1">
-              <input
-                type="text"
-                id="text-shadow"
-                value={style.textShadow || 'none'}
-                onChange={(e) =>
-                  handleStyleChange('textShadow', e.target.value)
-                }
-                className=" pl-3 pr-10 py-2 block w-full sm:text-sm border-gray-300 rounded-md"
-                placeholder="e.g. 2px 2px 4px #000000"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-2">
             <label htmlFor="shadow-color" className="block text-sm font-medium">
               Shadow Color
             </label>
@@ -247,18 +270,19 @@ export default function CustomTab({
                 <span className="flex items-center">
                   <span
                     className="h-6 w-6 rounded-full mr-3"
-                    style={{ backgroundColor: style.shadowColor }}
+                    style={{ backgroundColor: shadowColor }}
                   ></span>
-                  <span className="block truncate">{style.shadowColor}</span>
+                  <span className="block truncate">{shadowColor}</span>
                 </span>
               </button>
               {showShadowColorPicker && (
                 <div className="absolute z-10 mt-2">
                   <ChromePicker
-                    color={style.shadowColor}
-                    onChange={(color) =>
-                      handleStyleChange('shadowColor', color.hex)
-                    }
+                    color={shadowColor}
+                    onChange={(color) => {
+                      setShadowColor(color.hex);
+                      updateTextShadow();
+                    }}
                   />
                 </div>
               )}
@@ -276,16 +300,17 @@ export default function CustomTab({
               <input
                 type="range"
                 id="shadow-offset-x"
-                min="-10"
-                max="10"
-                value={style.shadowOffsetX}
-                onChange={(e) =>
-                  handleStyleChange('shadowOffsetX', parseInt(e.target.value))
-                }
+                min="-20"
+                max="20"
+                value={shadowOffsetX}
+                onChange={(e) => {
+                  setShadowOffsetX(parseInt(e.target.value));
+                  updateTextShadow();
+                }}
                 className="flex-grow range-slider"
               />
               <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
-                {style.shadowOffsetX}px
+                {shadowOffsetX}px
               </span>
             </div>
           </div>
@@ -301,16 +326,17 @@ export default function CustomTab({
               <input
                 type="range"
                 id="shadow-offset-y"
-                min="-10"
-                max="10"
-                value={style.shadowOffsetY}
-                onChange={(e) =>
-                  handleStyleChange('shadowOffsetY', parseInt(e.target.value))
-                }
+                min="-20"
+                max="20"
+                value={shadowOffsetY}
+                onChange={(e) => {
+                  setShadowOffsetY(parseInt(e.target.value));
+                  updateTextShadow();
+                }}
                 className="flex-grow range-slider"
               />
               <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
-                {style.shadowOffsetY}px
+                {shadowOffsetY}px
               </span>
             </div>
           </div>
@@ -324,15 +350,16 @@ export default function CustomTab({
                 type="range"
                 id="shadow-blur"
                 min="0"
-                max="10"
-                value={style.shadowBlur}
-                onChange={(e) =>
-                  handleStyleChange('shadowBlur', parseInt(e.target.value))
-                }
+                max="20"
+                value={shadowBlur}
+                onChange={(e) => {
+                  setShadowBlur(parseInt(e.target.value));
+                  updateTextShadow();
+                }}
                 className="flex-grow range-slider"
               />
               <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
-                {style.shadowBlur}px
+                {shadowBlur}px
               </span>
             </div>
           </div>
