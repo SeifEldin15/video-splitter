@@ -147,12 +147,12 @@ export const Wavycolors = ({ style }) => {
     );
   };
   
-export const TrendingAli = ({ style }) => {
+export const Quickfox3 = ({ style }) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [isResetting, setIsResetting] = useState(false);
-    const words = ['Trending', 'Ali'];
-    const bgcolors = ['white', 'white'];
-    const colors = ['black', 'black'];
+    const words = ['Quick', 'Brown', 'Fox'];
+    const bgcolors = ['white', 'white', 'white'];
+    const colors = ['black', 'black', 'black'];
   
     useEffect(() => {
       const timer = setInterval(() => {
