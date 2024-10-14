@@ -20,10 +20,11 @@ import {
   GreenToRedPair,
   GreenToRed,
 } from '../utils/CompositionAnimations';
+import EmojiOverlay from '../utils/EmojiOverlay';
 
-const COLORS = ['green', 'red', 'yellow'];
+const COLORS = ['#30FF30', 'red', 'yellow'];
 const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
-const COLORSREDGREEN = ['green', 'red'];
+const COLORSREDGREEN = ['#30FF30', 'red'];
 
 const COLORS2 = ['green', 'red', 'yellow', 'white'];
     
@@ -208,16 +209,10 @@ export const MyComposition2 = ({
       return (
         <div key={index} style={{ position: 'relative', display: 'inline-block', marginRight: '0.5em' }}>
           {emoji && (
-            <div style={{
-              position: 'absolute',
-              top: '-140px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              fontSize: `${subtitleStyle.fontSize}px` || '24px',
-              fontFamily: 'Luckiest Guy',
-            }}>
-              {emoji}
-            </div>
+            <EmojiOverlay
+              emoji={emoji}
+              fontSize={subtitleStyle.fontSize}
+            />
           )}
           {subtitleStyle.animation === 'Wavycolors' ? (
             <span
@@ -317,15 +312,30 @@ export const MyComposition2 = ({
             const AnimationComponent = animationComponents[subtitleStyle.animation];
             if (AnimationComponent) {
               return (
-                <AnimationComponent
-                  style={{
-                    fontSize: `${subtitleStyle.fontSize}px` || '24px',
-                    fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-                    textShadow: subtitleStyle.textShadow || 'none',
-                  }}
-                  subtitles={currentSubGroupObj.group}
-                  groupColor={currentSubGroupObj.color}
-                />
+                <>
+                  <AnimationComponent
+                    style={{
+                      fontSize: `${subtitleStyle.fontSize}px` || '24px',
+                      fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                      textShadow: subtitleStyle.textShadow || 'none',
+                    }}
+                    subtitles={currentSubGroupObj.group.map(sub => ({
+                      ...sub,
+                      text: parseEmojiCodes(sub.text).parsedText
+                    }))}
+                    groupColor={currentSubGroupObj.color}
+                  />
+                  {currentSubGroupObj.group.map((subtitle, index) => {
+                    const { emoji } = parseEmojiCodes(subtitle.text);
+                    return emoji && (
+                      <EmojiOverlay
+                        key={`emoji-${index}`}
+                        emoji={emoji}
+                        fontSize={subtitleStyle.fontSize}
+                      />
+                    );
+                  })}
+                </>
               );
             }
             return renderSubtitles(currentSubGroupObj.group);

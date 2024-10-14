@@ -2,6 +2,9 @@ import React, { useState, useRef } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload } from 'react-icons/fi';
 
+// Add this at the top of your file, outside of any function
+let colorIndex = 0;
+
 const convertColorToASS = (color) => {
   if (color.startsWith('#')) {
     let hex = color.replace('#', '');
@@ -191,8 +194,8 @@ const revealWordsOneByOne = (subtitle, start, end, style) => {
     let newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
     
     if (style && style.animation === 'HormoziViralSentence') {
-      const randomColor = generateRandomColor();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
+      const orderedColor = generateRandomColor ();
+      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${orderedColor}&}${word}`;
     } else if (style && style.animation === 'quickfox') {
       const yellowColor = 'rgba(248, 231, 28, 1)';
       const yellowColorASS = convertColorToASS(yellowColor);
@@ -210,6 +213,7 @@ const revealWordsOneByOne = (subtitle, start, end, style) => {
     return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${newWord}`;
   }).join('\n');
 };
+
 // Function to generate a sequence of alternating colors based on the number of words
 const generateColorSequence = (wordCount) => {
   const colors = ['FF0000', '00FF00', '0000FF', 'FFFF00', 'FF00FF', '00FFFF']; // Hex codes for Red, Green, Blue, Yellow, Magenta, Cyan
@@ -865,9 +869,15 @@ export default function FFmpegGenerator({
   );
 }
 
-const generateRandomColor = () => {
-  const r = 'red';
-  const g = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
-  const b = Math.floor(Math.random() * 256).toString(16).padStart(2, '0');
-  return `${b}${g}${r}`; // ASS format is BGR
+const generateRandomColor  = () => {
+  const colors = [
+    'FF0000', // Red
+    '30FF30', // Specified shade of green
+    '0000FF'  // Blue
+  ];
+  const color = colors[colorIndex];
+  colorIndex = (colorIndex + 1) % colors.length; // Move to next color, loop back to start if needed
+  
+  // Convert from RGB to BGR for ASS format
+  return color.match(/.{2}/g).reverse().join('');
 };
