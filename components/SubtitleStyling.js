@@ -29,6 +29,7 @@ import {
   FiGrid,
 } from 'react-icons/fi';
 
+
 const textCaseOptions = [
   { name: 'As-is', value: 'none' },
   { name: 'Uppercase', value: 'uppercase' },
@@ -78,6 +79,16 @@ export default function SubtitleStyling({
       textOutline: 'none',
       textOutlineColor: '#000000',
       textOutlineWidth: 1,
+      verticalPosition: 50,
+      fontFamily: 'Luckiest Guy',
+      bold: false,
+      italic: false,
+      underline: false,
+      strikeOut: false,
+      shadowColor: '#000000',
+      shadowOffsetX: 0,
+      shadowOffsetY: 0,
+      shadowBlur: 0,
     }
   );
   const [bgPos, setBgPos] = useState({ x: 0, y: 0 });
@@ -92,6 +103,9 @@ export default function SubtitleStyling({
   const [activeTab, setActiveTab] = useState('presets');
   const [selectedPreset, setSelectedPreset] = useState(null);
   const [selectedAnimationPreset, setSelectedAnimationPreset] = useState(null);
+
+  const [showShadowColorPicker, setShowShadowColorPicker] = useState(false);
+const shadowColorPickerRef = useRef(null);
 
   const textColorPickerRef = useRef(null);
   const bgColorPickerRef = useRef(null);
@@ -127,6 +141,12 @@ export default function SubtitleStyling({
         !outlineColorPickerRef.current.contains(event.target)
       ) {
         setShowOutlineColorPicker(false);
+      }
+      if (
+        shadowColorPickerRef.current &&
+        !shadowColorPickerRef.current.contains(event.target)
+      ) {
+        setShowShadowColorPicker(false);
       }
     }
 
@@ -461,7 +481,139 @@ export default function SubtitleStyling({
                       ))}
                     </select>
                   </div>
+
+                  {/* New options */}
+            <div className="space-y-4 mt-4">
+              <div className="flex items-center space-x-4">
+                <label className="inline-flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={style.bold}
+                    onChange={(e) => handleStyleChange('bold', e.target.checked)}
+                    className="form-checkbox h-5 w-5 text-blue-600"
+                  />
+                  <span className="ml-2">Bold</span>
+                </label>
+                <label className="inline-flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={style.italic}
+                    onChange={(e) => handleStyleChange('italic', e.target.checked)}
+                    className="form-checkbox h-5 w-5 text-blue-600"
+                  />
+                  <span className="ml-2">Italic</span>
+                </label>
+                <label className="inline-flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={style.underline}
+                    onChange={(e) => handleStyleChange('underline', e.target.checked)}
+                    className="form-checkbox h-5 w-5 text-blue-600"
+                  />
+                  <span className="ml-2">Underline</span>
+                </label>
+                <label className="inline-flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={style.strikeOut}
+                    onChange={(e) => handleStyleChange('strikeOut', e.target.checked)}
+                    className="form-checkbox h-5 w-5 text-blue-600"
+                  />
+                  <span className="ml-2">StrikeOut</span>
+                </label>
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="shadow-color" className="block text-sm font-medium">
+                  Shadow Color
+                </label>
+                <div className="relative" ref={shadowColorPickerRef}>
+                  <button
+                    type="button"
+                    className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
+                    onClick={() => setShowShadowColorPicker(!showShadowColorPicker)}
+                  >
+                    <span className="flex items-center">
+                      <span
+                        className="h-6 w-6 rounded-full mr-3"
+                        style={{ backgroundColor: style.shadowColor }}
+                      ></span>
+                      <span className="block truncate">{style.shadowColor}</span>
+                    </span>
+                  </button>
+                  {showShadowColorPicker && (
+                    <div className="absolute z-10 mt-2">
+                      <ChromePicker
+                        color={style.shadowColor}
+                        onChange={(color) => handleStyleChange('shadowColor', color.hex)}
+                      />
+                    </div>
+                  )}
                 </div>
+                    </div>
+                    
+                    <div className="space-y-2">
+                <label htmlFor="shadow-offset-x" className="block text-sm font-medium">
+                  Shadow Offset X
+                </label>
+                <div className="flex items-center space-x-4">
+                  <input
+                    type="range"
+                    id="shadow-offset-x"
+                    min="-10"
+                    max="10"
+                    value={style.shadowOffsetX}
+                    onChange={(e) => handleStyleChange('shadowOffsetX', parseInt(e.target.value))}
+                    className="flex-grow range-slider"
+                  />
+                  <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
+                    {style.shadowOffsetX}px
+                  </span>
+                </div>
+              </div>    
+                    
+              <div className="space-y-2">
+                <label htmlFor="shadow-offset-y" className="block text-sm font-medium">
+                  Shadow Offset Y
+                </label>
+                <div className="flex items-center space-x-4">
+                  <input
+                    type="range"
+                    id="shadow-offset-y"
+                    min="-10"
+                    max="10"
+                    value={style.shadowOffsetY}
+                    onChange={(e) => handleStyleChange('shadowOffsetY', parseInt(e.target.value))}
+                    className="flex-grow range-slider"
+                  />
+                  <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
+                    {style.shadowOffsetY}px
+                  </span>
+                </div>
+                    </div>
+                    
+                    <div className="space-y-2">
+                <label htmlFor="shadow-blur" className="block text-sm font-medium">
+                  Shadow Blur
+                </label>
+                <div className="flex items-center space-x-4">
+                  <input
+                    type="range"
+                    id="shadow-blur"
+                    min="0"
+                    max="10"
+                    value={style.shadowBlur}
+                    onChange={(e) => handleStyleChange('shadowBlur', parseInt(e.target.value))}
+                    className="flex-grow range-slider"
+                  />
+                  <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
+                    {style.shadowBlur}px
+                  </span>
+                </div>
+              </div>    
+
+            </div>
+              </div>
               </div>
 
               <div className="custom-border p-6 rounded-lg shadow-inner">
