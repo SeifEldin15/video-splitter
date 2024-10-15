@@ -348,73 +348,7 @@ const shadowColorPickerRef = useRef(null);
               </div>
             </div>
           )}
-          <div className="mt-8">
-            <h3 className="text-lg font-medium mb-4">Preview</h3>
-            <div className="relative w-full h-40 bg-gray-900 rounded-lg overflow-hidden flex items-center justify-center">
-              {(() => {
-                const AnimationComponent = {
-                  HormoziViralText,
-                  quickfox: QuickFox1,
-                  Quickfox3: Quickfox3,
-                  Wavycolors,
-                  HormoziViralSentence2,
-                  Girlboss,
-                  quickfox4: QuickFox4,
-                  TrendingAli,
-                  GreenToRedPair,
-                  GreenToRed,
-                }[style.animation];
 
-                if (AnimationComponent) {
-                  return (
-                    <AnimationComponent
-                      className={`p-4 ${getAnimationClass(style.animation)}`}
-                      style={{
-                        fontFamily: style.fontFamily,
-                        fontSize: `${style.fontSize}px`,
-                        color: style.color,
-                        backgroundColor: style.backgroundColor,
-                        textAlign: style.textAlign,
-                        textShadow: style.textShadow,
-                        maxWidth: '80%',
-                        textTransform: style.textTransform,
-                        ...(style.textOutline === 'outline'
-                          ? {
-                              WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                              textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                            }
-                          : {}),
-                      }}
-                    />
-                  );
-                }
-
-                return (
-                  <p
-                    className={`p-4 ${getAnimationClass(style.animation)}`}
-                    style={{
-                      fontFamily: style.fontFamily,
-                      fontSize: `${style.fontSize}px`,
-                      color: style.color,
-                      backgroundColor: style.backgroundColor,
-                      textAlign: style.textAlign,
-                      textShadow: style.textShadow,
-                      maxWidth: '80%',
-                      textTransform: style.textTransform,
-                      ...(style.textOutline === 'outline'
-                        ? {
-                            WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                            textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                          }
-                        : {}),
-                    }}
-                  >
-                    Sample Text
-                  </p>
-                );
-              })()}
-            </div>
-          </div>
         </div>
       </div>
     </div>
