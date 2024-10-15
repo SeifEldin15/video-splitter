@@ -2,7 +2,6 @@ import React, { useState, useRef } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload } from 'react-icons/fi';
 
-// Add this at the top of your file, outside of any function
 let colorIndex = 0;
 
 const convertColorToASS = (color) => {
@@ -19,7 +18,6 @@ const convertColorToASS = (color) => {
 
     return `&H00${BB}${GG}${RR}&`;
   } else if (color.startsWith('rgba')) {
-    // Handle RGBA format
     const rgbaMatch = color.match(
       /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d*\.?\d+))?\s*\)$/
     );
@@ -31,7 +29,7 @@ const convertColorToASS = (color) => {
     const r = parseInt(rgbaMatch[1], 10);
     const g = parseInt(rgbaMatch[2], 10);
     const b = parseInt(rgbaMatch[3], 10);
-    let a = 1; // Default alpha
+    let a = 1;
 
     if (rgbaMatch[4] !== undefined) {
       a = parseFloat(rgbaMatch[4]);
@@ -42,10 +40,8 @@ const convertColorToASS = (color) => {
       }
     }
 
-    // Convert alpha from [0,1] to [00, FF], inverted for ASS (00 is opaque, FF is transparent)
     const AA = (255 - Math.round(a * 255)).toString(16).padStart(2, '0');
 
-    // Convert RGB to HEX
     const RR = r.toString(16).padStart(2, '0').toUpperCase();
     const GG = g.toString(16).padStart(2, '0').toUpperCase();
     const BB = b.toString(16).padStart(2, '0').toUpperCase();
@@ -58,21 +54,19 @@ const convertColorToASS = (color) => {
   }
 };
 
-// Helper function to map textAlign to ASS Alignment numbers
 const mapTextAlignToASSAlignment = (textAlign) => {
   switch (textAlign) {
     case 'left':
-      return '1'; // Bottom Left
+      return '1'; 
     case 'center':
-      return '2'; // Bottom Center
+      return '2';
     case 'right':
-      return '3'; // Bottom Right
+      return '3';
     default:
-      return '2'; // Default to Bottom Center if undefined
+      return '2'; 
   }
 };
 
-// Helper function to map animation to ASS override tags
 const mapAnimationToASS = (animation, duration, startTime) => {
   switch (animation) {
     case 'fadeIn':
@@ -80,21 +74,21 @@ const mapAnimationToASS = (animation, duration, startTime) => {
     case 'fadeOut':
       return `\\fad(0,${duration})`;
     case 'slideIn':
-      return `\\move(0,${startTime.y},1280,${startTime.y},0,${duration})`; // Slide from left
+      return `\\move(0,${startTime.y},1280,${startTime.y},0,${duration})`; 
     case 'slideOut':
-      return `\\move(1280,${startTime.y},0,${startTime.y},0,${duration})`; // Slide to left
+      return `\\move(1280,${startTime.y},0,${startTime.y},0,${duration})`; 
     case 'bounce':
-      return `\\t(0,${duration},\\frz20\\frz0)`; // Simple bounce effect
+      return `\\t(0,${duration},\\frz20\\frz0)`; 
     case 'zoomIn':
-      return `\\t(0,${duration},\\fscx0\\fscy0\\fscx100\\fscy100)`; // Zoom in from 0% to 100%
+      return `\\t(0,${duration},\\fscx0\\fscy0\\fscx100\\fscy100)`;
     case 'rotateIn':
-      return `\\t(0,${duration},\\frz360\\frz0)`; // Rotate 360 degrees
+      return `\\t(0,${duration},\\frz360\\frz0)`;
     case 'flipIn':
-      return `\\t(0,${duration},\\fscx0\\fscx100)`; // Flip horizontally
+      return `\\t(0,${duration},\\fscx0\\fscx100)`;
     case 'shakeX':
-      return `\\t(0,${duration},\\fscx80\\fscx120\\fscx100)`; // Shake horizontally
+      return `\\t(0,${duration},\\fscx80\\fscx120\\fscx100)`; 
     case 'shakeY':
-      return `\\t(0,${duration},\\fscy80\\fscy120\\fscy100)`; // Shake vertically
+      return `\\t(0,${duration},\\fscy80\\fscy120\\fscy100)`;
     case 'rubberBand':
       return `\\t(0,${duration / 2},\\fscx110\\fscy90)\\t(${duration / 2},${duration},\\fscx100\\fscy100)`; // Rubber band effect
     case 'swing':
@@ -106,9 +100,9 @@ const mapAnimationToASS = (animation, duration, startTime) => {
     case 'jello':
       return `\\t(0,${duration / 6},\\fscx116\\fscy84)\\t(${duration / 6},${duration / 3},\\fscx92\\fscy108)\\t(${duration / 3},${duration / 2},\\fscx104\\fscy96)\\t(${duration / 2},${(duration * 2) / 3},\\fscx98\\fscy102)\\t(${(duration * 2) / 3},${(duration * 5) / 6},\\fscx101\\fscy99)\\t(${(duration * 5) / 6},${duration},\\fscx100\\fscy100)`; // Jello effect
     case 'glitch':
-      return `\\t(0,${duration},\\fscx100\\fscy100\\fsp10\\fsp-10\\fsp0)`; // Simple glitch effect
+      return `\\t(0,${duration},\\fscx100\\fscy100\\fsp10\\fsp-10\\fsp0)`; 
     case 'typewriter':
-      return `\\k${duration}`; // Typewriter effect (requires additional processing in subtitle generation)
+      return `\\k${duration}`; 
     case 'neonPulse':
       return `\\t(0,${duration / 2},\\3c&HFFFFFF&\\bord5)\\t(${duration / 2},${duration},\\3c&H000000&\\bord2)`; // Neon pulse effect
     default:
@@ -125,7 +119,6 @@ const formatTime = (seconds) => {
   return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(ms)}`;
 };
 
-// New function to split subtitle text into words
 const splitSubtitleIntoWords = (subtitle, start, end) => {
   const words = subtitle.text.split(' ');
   const duration = end - start;
@@ -166,7 +159,6 @@ const yellowColorASS = convertColorToASS(yellowColor);
     return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${visibleWords}${visibleWords ? ' ' : ''}${newWord}`;
   }).join('\n');
 };
-// New function to display words one by one without opacity
 const displayWords = (subtitle, start, end) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
@@ -177,12 +169,10 @@ const displayWords = (subtitle, start, end) => {
     const wordStart = start + index * timePerWord;
     const wordEnd = start + (index + 1) * timePerWord;
     
-    // Use \t tag to instantly change from invisible to visible
     return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,{\\alpha&HFF&\\t(0,1,\\alpha&H00&)}${sentenceUpToNow}`;
   }).join('\n');
 };
 
-// New function to reveal words one by one
 const revealWordsOneByOne = (subtitle, start, end, style) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
@@ -215,94 +205,75 @@ const revealWordsOneByOne = (subtitle, start, end, style) => {
   }).join('\n');
 };
 
-// Function to generate a sequence of alternating colors based on the number of words
 const generateColorSequence = (wordCount) => {
-  const colors = ['FF0000', '00FF00', '0000FF', 'FFFF00']; // Hex codes for Red, Green, Blue, Yellow, Magenta, Cyan
+  const colors = ['FF0000', '00FF00', '0000FF', 'FFFF00']; 
   return Array(wordCount).fill().map((_, i) => colors[i % colors.length]);
 };
 
-// Function to create the alternating colors animation
-// Takes in a subtitle object, start and end times for the animation
 const alternatingColorsAnimation = (subtitle, start, end) => {
-  // Split the subtitle text into individual words
   const words = subtitle.text.split(' ');
-  const totalDuration = end - start; // Total animation duration
-  const timePerWord = totalDuration / words.length; // Time each word will take to change color
+  const totalDuration = end - start; 
+  const timePerWord = totalDuration / words.length; 
   
-  // Generate a color sequence for the number of words
   const colors = generateColorSequence(words.length);
   
-  let events = []; // To store the generated ASS dialogue events
+  let events = []; 
 
-  // Loop through each word and create color-changing events
   words.forEach((word, index) => {
-    const wordStart = start + index * timePerWord; // When the color change for this word should start
-    const wordEnd = start + (index + 1) * timePerWord; // When this word's color change ends
+    const wordStart = start + index * timePerWord; 
+    const wordEnd = start + (index + 1) * timePerWord; 
 
-    // Convert the generated hex color to ASS format (\c&HBBGGRR&)
     const colorASS = convertColorToASS(`#${colors[index]}`);
-    const whiteASS = convertColorToASS('#FFFFFF'); // Reset to white after the word changes color
+    const whiteASS = convertColorToASS('#FFFFFF'); 
 
-    // Create the ASS-formatted text where only the current word changes color
-    // We wrap the current word in ASS tags for color change, while others remain default
     const coloredText = words.map((w, i) =>
-      i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w // Apply color to the current word
-    ).join(' '); // Join the words back into a sentence with spaces
+      i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w 
+    ).join(' '); 
     
-    // Create the event for the time this word is colored
     events.push(`Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredText}`);
   });
   
-  return events.join('\n'); // Return the events formatted as a string for the ASS file
+  return events.join('\n'); 
 };
 
-// Function to create the alternating colors animation for pairs of words
 const alternatingColorsPairAnimation = (subtitle, start, end) => {
-  // Split the subtitle text into individual words
   const words = subtitle.text.split(' ');
-  const totalDuration = end - start; // Total animation duration
+  const totalDuration = end - start;
   const wordPairs = [];
   
-  // Group words into pairs
   for (let i = 0; i < words.length; i += 2) {
     if (i + 1 < words.length) {
       wordPairs.push(words[i] + ' ' + words[i + 1]);
     } else {
-      wordPairs.push(words[i]); // Handle odd number of words
+      wordPairs.push(words[i]); 
     }
   }
 
-  const timePerPair = totalDuration / wordPairs.length; // Time each pair will take to change color
+  const timePerPair = totalDuration / wordPairs.length;
   
-  // Generate a color sequence for the number of pairs
   const colors = generateColorSequence(wordPairs.length);
   
-  let events = []; // To store the generated ASS dialogue events
+  let events = []; 
 
-  // Loop through each pair and create color-changing events
   wordPairs.forEach((pair, index) => {
-    const pairStart = start + index * timePerPair; // When the color change for this pair should start
-    const pairEnd = start + (index + 1) * timePerPair; // When this pair's color change ends
+    const pairStart = start + index * timePerPair; 
+    const pairEnd = start + (index + 1) * timePerPair; 
 
-    // Convert the generated hex color to ASS format (\c&HBBGGRR&)
     const colorASS = convertColorToASS(`#${colors[index]}`);
-    const whiteASS = convertColorToASS('#FFFFFF'); // Reset to white after the pair changes color
+    const whiteASS = convertColorToASS('#FFFFFF');
 
-    // Create the ASS-formatted text where only the current pair changes color
     const coloredText = wordPairs.map((w, i) =>
-      i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w // Apply color to the current pair
-    ).join(' '); // Join the pairs back into a sentence with spaces
+      i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w
+    ).join(' '); 
     
-    // Create the event for the time this pair is colored
     events.push(`Dialogue: 0,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${coloredText}`);
   });
   
-  return events.join('\n'); // Return the events formatted as a string for the ASS file
+  return events.join('\n'); 
 };
 
-// Modify the generateASSFile function to accept setError as a parameter
 const generateASSFile = (subtitles, style, setError) => {
-  if (subtitles.length === 0) return null; // Skip if no subtitles
+  if (subtitles.length === 0) return null; 
 
   let fontColorASS, bgColorASS, outlineColorASS;
 
@@ -341,7 +312,6 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     const end = sub.end;
     let text = sub.text;
     
-    // Remove hex codes from the text
     text = text.replace(/\b[0-9A-F]{4,5}\b/g, '');
 
     if (style.textTransform === 'uppercase') text = text.toUpperCase();
@@ -381,13 +351,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
   return header + events;
 };
 
-// Utility to keep track of loaded images
 const loadedImages = new Set();
 
-// Function to load an image by name
 const loadImage = async (ffmpeg, name, path) => {
   try {
-    // Check if the image is already loaded
     if (loadedImages.has(name)) {
       console.log(`Image "${name}" is already loaded.`);
       return;
@@ -537,15 +504,12 @@ export default function FFmpegGenerator({
       setError(null);
   
 
-      // Load FFmpeg if not already loaded
       if (!ffmpeg.current) {
         await loadFFmpegInstance();
       }
 
-      // Load the selected font
       await loadFont();
 
-      // Parse subtitle timings for emojis
       const emojiTimings = subtitles.map(sub => {
         const emojiMatch = sub.text.match(/\b[0-9A-F]{4,5}\b/);
         if (emojiMatch) {
@@ -558,12 +522,10 @@ export default function FFmpegGenerator({
         return null;
       }).filter(timing => timing !== null);
 
-      // Load emoji images
       for (const timing of emojiTimings) {
         await loadImage(ffmpeg.current, `${timing.emoji}.png`, `/emojispng/${timing.emoji}.png`);
       }
 
-      // Generate ASS file with hex codes removed
       const assFile = generateASSFile(subtitles, subtitleStyle, setError);
       if (assFile) {
         ffmpeg.current.FS(
@@ -572,7 +534,6 @@ export default function FFmpegGenerator({
           new TextEncoder().encode(assFile)
         );
       }
-      // Determine duration based on primary video or single video
       let durationSeconds;
       let primaryVideoIndex = 0;
       if (videoData.videoType === 'single') {
@@ -586,13 +547,11 @@ export default function FFmpegGenerator({
         primaryVideoIndex = videoData.videos.indexOf(primaryVideo);
       }
 
-      // Calculate loop counts for secondary videos
       const loopCounts = videoData.videos.map((video) => {
         if (videoData.videoType === 'split') {
           if (video.isPrimary) {
-            return 0; // No loop for primary video
+            return 0;
           } else {
-            // Calculate how many times to loop the secondary video
             const loops = Math.ceil(durationSeconds / video.duration) - 1;
             return loops > 0 ? loops : 0;
           }
@@ -647,13 +606,12 @@ export default function FFmpegGenerator({
         })(),
       ]);
 
-      // Construct filter_complex for video
       let filterComplex = '';
       const inputs = videoData.videos.length;
       const cropFilters = [];
       const scaledInputs = [];
       const fixedWidth = 720;
-      const targetFps = 30; // Define target frame rate
+      const targetFps = 30; 
 
       for (let i = 0; i < inputs; i++) {
         const video = videoData.videos[i];
@@ -668,7 +626,6 @@ export default function FFmpegGenerator({
           `[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`
         );
 
-        // Apply stream_loop via -stream_loop, so no need for loop filter here
         scaledInputs.push(
           `[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`
         );
@@ -714,7 +671,6 @@ export default function FFmpegGenerator({
         }
       }
 
-      // Modify the image overlay part of the filter complex
       if (emojiTimings.length > 0) {
         let lastOutput = 'v_with_subs';
         emojiTimings.forEach((timing, index) => {
@@ -733,12 +689,10 @@ export default function FFmpegGenerator({
         filterComplex += `; [v_with_subs]format=yuv420p[v_final]`;
       }
 
-      // **Modified Audio Filtering Logic Starts Here**
       let audioFilterComplex = '';
       let containsAudio = false;
       let audioInputs = [];
 
-      // Check if at least one video has audio and is not muted
       videoData.videos.forEach((video, index) => {
         const hasAudio = audioStatus[index] || false;
         const isMuted = video.muted || false;
@@ -769,13 +723,11 @@ export default function FFmpegGenerator({
         }
       }
 
-      // Combine video and audio filter_complex
       let combinedFilterComplex = filterComplex;
       if (audioFilterComplex) {
         combinedFilterComplex += `; ${audioFilterComplex}`;
       }
 
-      // Determine output format-specific parameters
       let outputExtension = 'mp4';
       let outputCodec = {
         video: 'libx264',
@@ -788,8 +740,8 @@ export default function FFmpegGenerator({
         outputCodec.audio = 'libvorbis';
       } else if (videoFormat === 'mov') {
         outputExtension = 'mov';
-        outputCodec.video = 'prores_ks'; // Example codec for MOV
-        outputCodec.audio = 'aac'; // AAC is commonly supported
+        outputCodec.video = 'prores_ks'; 
+        outputCodec.audio = 'aac'; 
       }
       console.log('containsAudio:', containsAudio);
 
@@ -804,7 +756,7 @@ export default function FFmpegGenerator({
         ffmpegArgs.push('-map', '[a_final]');
         ffmpegArgs.push('-c:a', outputCodec.audio, '-b:a', '192k');
       } else {
-        ffmpegArgs.push('-an'); // No audio
+        ffmpegArgs.push('-an'); 
       }
 
       ffmpegArgs.push(
@@ -823,7 +775,6 @@ export default function FFmpegGenerator({
         `output.${outputExtension}`
       );
 
-      // Modify ffmpeg arguments to include all emoji images
       emojiTimings.forEach(timing => {
         ffmpegArgs.push('-i', `${timing.emoji}.png`);
       });
@@ -877,8 +828,7 @@ const generateRandomColor  = () => {
     '0000FF'  // Blue
   ];
   const color = colors[colorIndex];
-  colorIndex = (colorIndex + 1) % colors.length; // Move to next color, loop back to start if needed
+  colorIndex = (colorIndex + 1) % colors.length;
   
-  // Convert from RGB to BGR for ASS format
   return color.match(/.{2}/g).reverse().join('');
 };
