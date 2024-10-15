@@ -2,57 +2,30 @@ import React, { useState, useRef } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload } from 'react-icons/fi';
 import { mapAnimationToASS } from '../utils/mapAnimationToASS';
+import {
+  splitSubtitleIntoWords,
+  revealWords,
+  displayWords,
+  revealWordsOneByOne,
+  generateColorSequence,
+  alternatingColorsAnimation,
+  alternatingColorsPairAnimation
+} from '../utils/ffmpegCustomAnimations';
+import { formatTime } from '../utils/timeUtils';
+import { convertColorToASS } from '../utils/colorUtils';
 
 let colorIndex = 0;
 
-const convertColorToASS = (color) => {
-  if (color.startsWith('#')) {
-    let hex = color.replace('#', '');
-
-    if (hex.length !== 6) {
-      throw new Error('Invalid HEX color format. Expected #RRGGBB.');
-    }
-
-    const RR = hex.slice(0, 2);
-    const GG = hex.slice(2, 4);
-    const BB = hex.slice(4, 6);
-
-    return `&H00${BB}${GG}${RR}&`;
-  } else if (color.startsWith('rgba')) {
-    const rgbaMatch = color.match(
-      /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*(\d*\.?\d+))?\s*\)$/
-    );
-
-    if (!rgbaMatch) {
-      throw new Error('Invalid RGBA color format. Expected rgba(r, g, b, a).');
-    }
-
-    const r = parseInt(rgbaMatch[1], 10);
-    const g = parseInt(rgbaMatch[2], 10);
-    const b = parseInt(rgbaMatch[3], 10);
-    let a = 1;
-
-    if (rgbaMatch[4] !== undefined) {
-      a = parseFloat(rgbaMatch[4]);
-      if (isNaN(a) || a < 0 || a > 1) {
-        throw new Error(
-          'Invalid alpha value in RGBA color. Expected a number between 0 and 1.'
-        );
-      }
-    }
-
-    const AA = (255 - Math.round(a * 255)).toString(16).padStart(2, '0');
-
-    const RR = r.toString(16).padStart(2, '0').toUpperCase();
-    const GG = g.toString(16).padStart(2, '0').toUpperCase();
-    const BB = b.toString(16).padStart(2, '0').toUpperCase();
-
-    return `&H${AA}${BB}${GG}${RR}&`;
-  } else {
-    throw new Error(
-      'Unsupported color format. Please use HEX (#RRGGBB) or RGBA (rgba(r, g, b, a)) formats.'
-    );
-  }
+const generateRandomColor = () => {
+  const colors = [
+    'FF0000', // Red
+    '30FF30', // Specified shade of green
+    '0000FF'  // Blue
+  ];
+  const color = colors[colorIndex];
+  colorIndex = (colorIndex + 1) % colors.length;
+  
+  return color.match(/.{2}/g).reverse().join('');
 };
 
 const mapTextAlignToASSAlignment = (textAlign) => {
@@ -66,168 +39,6 @@ const mapTextAlignToASSAlignment = (textAlign) => {
     default:
       return '2'; 
   }
-};
-
-const formatTime = (seconds) => {
-  const pad = (num) => num.toString().padStart(2, '0');
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = Math.floor(seconds % 60);
-  const ms = Math.floor((seconds % 1) * 100);
-  return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(ms)}`;
-};
-
-const splitSubtitleIntoWords = (subtitle, start, end) => {
-  const words = subtitle.text.split(' ');
-  const duration = end - start;
-  const timePerWord = duration / words.length;
-  
-  return words.map((word, index) => ({
-    word,
-    start: start + index * timePerWord,
-    end: start + (index + 1) * timePerWord
-  }));
-};
-const revealWords = (subtitle, start, end, style) => {
-  const words = subtitle.text.split(' ');
-  const totalDuration = end - start;
-  const timePerWord = totalDuration / words.length;
-  
-  return words.map((word, index) => {
-    const wordStart = start + index * timePerWord;
-    const wordEnd = start + (index + 1) * timePerWord;
-    
-    const visibleWords = words.slice(0, index).join(' ');
-    let newWord;
-    
-    if (style && style.animation === 'HormoziViralSentence') {
-      const randomColor = generateRandomColor();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
-    } 
-    
-    else if (style && style.animation === 'quickfox') {
-      const yellowColor = 'rgba(248, 231, 28, 1)';
-const yellowColorASS = convertColorToASS(yellowColor);
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${yellowColorASS}&}${word}`;
-    } 
-    else {
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
-    }
-    
-    return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${visibleWords}${visibleWords ? ' ' : ''}${newWord}`;
-  }).join('\n');
-};
-const displayWords = (subtitle, start, end) => {
-  const words = subtitle.text.split(' ');
-  const totalDuration = end - start;
-  const timePerWord = totalDuration / words.length;
-  
-  return words.map((_, index) => {
-    const sentenceUpToNow = words.slice(0, index + 1).join(' ');
-    const wordStart = start + index * timePerWord;
-    const wordEnd = start + (index + 1) * timePerWord;
-    
-    return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,{\\alpha&HFF&\\t(0,1,\\alpha&H00&)}${sentenceUpToNow}`;
-  }).join('\n');
-};
-
-const revealWordsOneByOne = (subtitle, start, end, style) => {
-  const words = subtitle.text.split(' ');
-  const totalDuration = end - start;
-  const timePerWord = totalDuration / words.length;
-  
-  return words.map((word, index) => {
-    const wordStart = start + index * timePerWord;
-    const wordEnd = start + (index + 1) * timePerWord;
-    
-    let newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
-    
-    if (style && style.animation === 'HormoziViralSentence') {
-      const orderedColor = generateRandomColor ();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${orderedColor}&}${word}`;
-    } else if (style && style.animation === 'quickfox') {
-      const yellowColor = 'rgba(248, 231, 28, 1)';
-      const yellowColorASS = convertColorToASS(yellowColor);
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}}${word}`;
-    }
-    else if (style && style.animation === 'HormoziViralWord') {
-      const randomColor = generateRandomColor();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
-    }
-    else if (style && style.animation === 'quickfox4') {
-      const yellowColor = 'rgba(248, 231, 28, 1)';
-      const yellowColorASS = convertColorToASS(yellowColor);
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}}${word}`;
-    }
-    return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${newWord}`;
-  }).join('\n');
-};
-
-const generateColorSequence = (wordCount) => {
-  const colors = ['FF0000', '00FF00', '0000FF', 'FFFF00']; 
-  return Array(wordCount).fill().map((_, i) => colors[i % colors.length]);
-};
-
-const alternatingColorsAnimation = (subtitle, start, end) => {
-  const words = subtitle.text.split(' ');
-  const totalDuration = end - start; 
-  const timePerWord = totalDuration / words.length; 
-  
-  const colors = generateColorSequence(words.length);
-  
-  let events = []; 
-
-  words.forEach((word, index) => {
-    const wordStart = start + index * timePerWord; 
-    const wordEnd = start + (index + 1) * timePerWord; 
-
-    const colorASS = convertColorToASS(`#${colors[index]}`);
-    const whiteASS = convertColorToASS('#FFFFFF'); 
-
-    const coloredText = words.map((w, i) =>
-      i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w 
-    ).join(' '); 
-    
-    events.push(`Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredText}`);
-  });
-  
-  return events.join('\n'); 
-};
-
-const alternatingColorsPairAnimation = (subtitle, start, end) => {
-  const words = subtitle.text.split(' ');
-  const totalDuration = end - start;
-  const wordPairs = [];
-  
-  for (let i = 0; i < words.length; i += 2) {
-    if (i + 1 < words.length) {
-      wordPairs.push(words[i] + ' ' + words[i + 1]);
-    } else {
-      wordPairs.push(words[i]); 
-    }
-  }
-
-  const timePerPair = totalDuration / wordPairs.length;
-  
-  const colors = generateColorSequence(wordPairs.length);
-  
-  let events = []; 
-
-  wordPairs.forEach((pair, index) => {
-    const pairStart = start + index * timePerPair; 
-    const pairEnd = start + (index + 1) * timePerPair; 
-
-    const colorASS = convertColorToASS(`#${colors[index]}`);
-    const whiteASS = convertColorToASS('#FFFFFF');
-
-    const coloredText = wordPairs.map((w, i) =>
-      i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w
-    ).join(' '); 
-    
-    events.push(`Dialogue: 0,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${coloredText}`);
-  });
-  
-  return events.join('\n'); 
 };
 
 const generateASSFile = (subtitles, style, setError) => {
@@ -778,15 +589,3 @@ export default function FFmpegGenerator({
     </div>
   );
 }
-
-const generateRandomColor  = () => {
-  const colors = [
-    'FF0000', // Red
-    '30FF30', // Specified shade of green
-    '0000FF'  // Blue
-  ];
-  const color = colors[colorIndex];
-  colorIndex = (colorIndex + 1) % colors.length;
-  
-  return color.match(/.{2}/g).reverse().join('');
-};
