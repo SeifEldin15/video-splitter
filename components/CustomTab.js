@@ -77,6 +77,50 @@ export default function CustomTab({
     }
   }, [style.textShadow]);
 
+  // New state to manage the visibility of color pickers
+  const [colorPickersVisible, setColorPickersVisible] = useState({
+    text: false,
+    bg: false,
+    outline: false,
+    shadow: false, // Added shadow color picker visibility
+  });
+
+  // Function to handle clicks outside of the color pickers
+  const handleClickOutside = (event) => {
+    if (
+      textColorPickerRef.current &&
+      !textColorPickerRef.current.contains(event.target)
+    ) {
+      setColorPickersVisible((prev) => ({ ...prev, text: false }));
+    }
+    if (
+      bgColorPickerRef.current &&
+      !bgColorPickerRef.current.contains(event.target)
+    ) {
+      setColorPickersVisible((prev) => ({ ...prev, bg: false }));
+    }
+    if (
+      outlineColorPickerRef.current &&
+      !outlineColorPickerRef.current.contains(event.target)
+    ) {
+      setColorPickersVisible((prev) => ({ ...prev, outline: false }));
+    }
+    if (
+      shadowColorPickerRef.current &&
+      !shadowColorPickerRef.current.contains(event.target)
+    ) {
+      setColorPickersVisible((prev) => ({ ...prev, shadow: false })); // Close shadow color picker
+    }
+  };
+
+  // Add event listener for clicks outside
+  useEffect(() => {
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
   return (
     <div className="space-y-10">
       <div className="custom-border p-6 rounded-lg shadow-inner">
@@ -175,7 +219,12 @@ export default function CustomTab({
               <button
                 type="button"
                 className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
-                onClick={() => setShowTextColorPicker(!showTextColorPicker)}
+                onClick={() =>
+                  setColorPickersVisible((prev) => ({
+                    ...prev,
+                    text: !prev.text,
+                  }))
+                }
               >
                 <span className="flex items-center">
                   <span
@@ -185,7 +234,7 @@ export default function CustomTab({
                   <span className="block truncate">{style.color}</span>
                 </span>
               </button>
-              {showTextColorPicker && (
+              {colorPickersVisible.text && (
                 <div className="absolute z-10 mt-2">
                   <ChromePicker
                     color={style.color}
@@ -328,7 +377,10 @@ export default function CustomTab({
                       type="button"
                       className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
                       onClick={() =>
-                        setShowShadowColorPicker(!showShadowColorPicker)
+                        setColorPickersVisible((prev) => ({
+                          ...prev,
+                          shadow: !prev.shadow,
+                        }))
                       }
                     >
                       <span className="flex items-center">
@@ -343,7 +395,7 @@ export default function CustomTab({
                         </span>
                       </span>
                     </button>
-                    {showShadowColorPicker && (
+                    {colorPickersVisible.shadow && (
                       <div className="absolute z-10 mt-2">
                         <ChromePicker
                           color={shadows[selectedShadowIndex].color}
@@ -488,7 +540,10 @@ export default function CustomTab({
                     type="button"
                     className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
                     onClick={() =>
-                      setShowOutlineColorPicker(!showOutlineColorPicker)
+                      setColorPickersVisible((prev) => ({
+                        ...prev,
+                        outline: !prev.outline,
+                      }))
                     }
                   >
                     <span className="flex items-center">
@@ -503,7 +558,7 @@ export default function CustomTab({
                       </span>
                     </span>
                   </button>
-                  {showOutlineColorPicker && (
+                  {colorPickersVisible.outline && (
                     <div className="absolute z-10 mt-2">
                       <ChromePicker
                         color={style.textOutlineColor}
@@ -620,7 +675,9 @@ export default function CustomTab({
               <button
                 type="button"
                 className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
-                onClick={() => setShowBgColorPicker(!showBgColorPicker)}
+                onClick={() =>
+                  setColorPickersVisible((prev) => ({ ...prev, bg: !prev.bg }))
+                }
               >
                 <span className="flex items-center">
                   <span
@@ -632,7 +689,7 @@ export default function CustomTab({
                   </span>
                 </span>
               </button>
-              {showBgColorPicker && (
+              {colorPickersVisible.bg && (
                 <div className="absolute z-10 mt-2">
                   <ChromePicker
                     color={style.backgroundColor}
