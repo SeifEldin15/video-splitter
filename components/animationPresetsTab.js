@@ -32,18 +32,18 @@ export default function AnimationPresetsTab({
                   <p
                     className={`p-2 ${getAnimationClass(preset.value)}`}
                     style={{
-                      fontFamily: style.fontFamily,
-                      fontSize: `${parseInt(style.fontSize) / 1.2}px`,
-                      color: style.color,
-                      backgroundColor: style.backgroundColor,
-                      textAlign: style.textAlign,
-                      textShadow: style.textShadow,
-                      WebkitTextStroke: style.WebkitTextStroke,
+                      fontFamily: 'Arial, sans-serif',
+                      fontSize: '18px',
+                      color: '#ffffff',
+                      backgroundColor: 'transparent',
+                      textAlign: 'center',
+                      textShadow: 'none',
+                      WebkitTextStroke: 'none',
                       maxWidth: '90%',
-                      textTransform: style.textTransform,
+                      textTransform: 'none',
                     }}
                   >
-                    Sample
+                    Quick Brown Fox
                   </p>
                 </div>
                 <div className="p-2">
