@@ -9,6 +9,7 @@ import {
   HormoziViralSentence2,
   Girlboss,
   QuickFox4,
+  Quickfox3,
   TrendingAli,
   GreenToRedPair,
   GreenToRed,
@@ -24,6 +25,7 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
       'quickfox': QuickFox1,
       'Wavycolors': Wavycolors,
       'quickfox4': QuickFox4,
+      'Quickfox3': Quickfox3,
       'TrendingAli': TrendingAli,
       'GreenToRedPair': GreenToRedPair,
       'GreenToRed': GreenToRed,
@@ -52,7 +54,7 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
           fontSize: `${parseInt(preset.style.fontSize) / 1.5}px`,
         }}
       >
-        {preset.displayName}
+        Quick Brown Fox
       </span>
     );
   };
