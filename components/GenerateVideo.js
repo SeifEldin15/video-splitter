@@ -10,6 +10,7 @@ import {
 } from 'react-icons/fi';
 import { blobToBase64 } from '../utils/blobUtils';
 import FFmpegGenerator from './FFmpegGenerator'; // Import FFmpegGenerator component
+import AudioPresetSelector from './AudioPresetSelector'; // Import the new component
 
 const audioPresets = [
   { id: 'none', name: 'None', src: null },
@@ -25,8 +26,7 @@ const audioPresets = [
   { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' },
 ];
 
-export default function GenerateVideo({ videoData, subtitles, subtitleStyle,   audioStatus
-}) {
+export default function GenerateVideo({ videoData, subtitles, subtitleStyle, audioStatus }) {
   const [videoFormat, setVideoFormat] = useState('mp4');
   const [videoQuality, setVideoQuality] = useState('high');
   const [includeSubtitles, setIncludeSubtitles] = useState(true);
@@ -167,25 +167,10 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle,   a
       <div className="p-6 rounded-lg custom-border">
         <h3 className="text-lg font-semibold mb-4">Audio Settings</h3>
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Select Audio Preset
-            </label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {audioPresets.map((audio) => (
-                <button
-                  key={audio.id}
-                  onClick={() => handleAudioSelect(audio)}
-                  className={`p-4 border rounded-md text-center ${
-                    selectedAudio === audio ? 'custom-border3' : 'custom-border'
-                  }`}
-                >
-                  <FiMusic className="mx-auto h-8 w-8 custom-text-color2 mb-2" />
-                  <span className="text-sm font-medium">{audio.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <AudioPresetSelector
+            selectedAudio={selectedAudio}
+            onSelectAudio={handleAudioSelect}
+          />
           <div>
             <label className="block text-sm font-medium mb-2">
               Or Upload Custom Audio
