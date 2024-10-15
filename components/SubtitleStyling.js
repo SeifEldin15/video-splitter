@@ -2,20 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { getAnimationClass } from '../utils/animationUtils';
 import { animations } from '../utils/animations';
 import { presets } from '../utils/presets';
-import {
-  QuickFox1,
-  HormoziViralText,
-  HormoziViralWord,
-  Wavycolors,
-  HormoziViralSentence2,
-  Girlboss,
-  QuickFox4,
-  Quickfox3,
-  TrendingAli,
-  GreenToRedPair,
-  GreenToRed,
-  ImanAds,
-} from '../utils/presetAnimationsJs/presetAnimationsJs';
 
 import {
   FiChevronLeft,
@@ -44,8 +30,8 @@ export default function SubtitleStyling({
 }) {
   const [currentPage, setCurrentPage] = useState(0);
   const [presetsCurrentPage, setPresetsCurrentPage] = useState(0); // New state for presets pagination
-  const itemsPerPage = 8; // Adjust this number based on your layout preferences
-  const presetsItemsPerPage = 8; // Number of presets per page
+  const itemsPerPage = 12; // Adjust this number based on your layout preferences
+  const presetsItemsPerPage = 12; // Number of presets per page
 
   const handlePrevPage = () => {
     setCurrentPage((prev) => Math.max(0, prev - 1));
