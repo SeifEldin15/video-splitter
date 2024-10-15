@@ -219,6 +219,11 @@ export const MyComposition2 = ({
         ]
           .filter(Boolean)
           .join(' '),
+        // Add text outline styles
+        ...(subtitleStyle.textOutline === 'outline' && {
+          WebkitTextStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+          textStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+        }),
       };
 
       return (
@@ -321,6 +326,11 @@ export const MyComposition2 = ({
             ]
               .filter(Boolean)
               .join(' '),
+            // Add text outline styles
+            ...(subtitleStyle.textOutline === 'outline' && {
+              WebkitTextStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+              textStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+            }),
           }}
           speed={speed}
         >
@@ -336,6 +346,11 @@ export const MyComposition2 = ({
                       fontFamily:
                         subtitleStyle.fontFamily || 'Arial, sans-serif',
                       textShadow: subtitleStyle.textShadow || 'none',
+                      // Add text outline styles
+                      ...(subtitleStyle.textOutline === 'outline' && {
+                        WebkitTextStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+                        textStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+                      }),
                     }}
                     subtitles={currentSubGroupObj.group.map((sub) => ({
                       ...sub,
