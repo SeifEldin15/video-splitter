@@ -106,7 +106,7 @@ export const presets = [
     style: {
       fontSize: '28',
       fontWeight: 1000,
-      fontFamily: 'Noto Color Emoji',
+      fontFamily: 'Luckiest Guy',
       color: '#FFFFFF',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       textTransform: 'uppercase',
@@ -183,7 +183,7 @@ export const presets = [
   },
   
   {
-    name: 'quickfox2',
+    name: 'Quickfox3',
     displayName: 'Quick Brown Fox',
     style: {
       fontWeight: 1000,

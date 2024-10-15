@@ -356,7 +356,6 @@ const shadowColorPickerRef = useRef(null);
                   HormoziViralText,
                   quickfox: QuickFox1,
                   Quickfox3: Quickfox3,
-
                   Wavycolors,
                   HormoziViralSentence2,
                   Girlboss,
@@ -390,7 +389,6 @@ const shadowColorPickerRef = useRef(null);
                   );
                 }
 
-                // Default preview for non-animated styles
                 return (
                   <p
                     className={`p-4 ${getAnimationClass(style.animation)}`}

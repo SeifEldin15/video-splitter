@@ -155,8 +155,9 @@ const revealWords = (subtitle, start, end, style) => {
     } 
     
     else if (style && style.animation === 'quickfox') {
-      const yellowColor = 'rgba(248, 231, 28, 1)'; // Yellow color in RGBA format
-      const yellowColorASS = convertColorToASS(yellowColor);
+      const yellowColor = 'rgba(248, 231, 28, 1)';
+const yellowColorASS = convertColorToASS(yellowColor);
+      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${yellowColorASS}&}${word}`;
     } 
     else {
       newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
@@ -216,7 +217,7 @@ const revealWordsOneByOne = (subtitle, start, end, style) => {
 
 // Function to generate a sequence of alternating colors based on the number of words
 const generateColorSequence = (wordCount) => {
-  const colors = ['FF0000', '00FF00', '0000FF', 'FFFF00', 'FF00FF', '00FFFF']; // Hex codes for Red, Green, Blue, Yellow, Magenta, Cyan
+  const colors = ['FF0000', '00FF00', '0000FF', 'FFFF00']; // Hex codes for Red, Green, Blue, Yellow, Magenta, Cyan
   return Array(wordCount).fill().map((_, i) => colors[i % colors.length]);
 };
 
