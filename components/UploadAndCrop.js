@@ -34,7 +34,6 @@ const splitTypes = [
   { type: 'horizontal', icon: FiAlignCenter, label: 'Top and Bottom' },
 ];
 
-
 const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -55,13 +54,16 @@ const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
       {...getRootProps()}
       className="flex justify-center items-center border-2 border-dashed custom-border2 rounded-lg p-6 cursor-pointer"
     >
-      <input {...getInputProps()} onChange={(e) => {
-        const file = e.target.files[0];
-        if (file) {
-          onFileCheck(file);
-          onDrop([file]);
-        }
-      }} />
+      <input
+        {...getInputProps()}
+        onChange={(e) => {
+          const file = e.target.files[0];
+          if (file) {
+            onFileCheck(file);
+            onDrop([file]);
+          }
+        }}
+      />
       <div className="flex flex-col items-center text-center">
         <FiUpload className="text-4xl custom-text-color2 mb-2" />
         {isDragActive ? (
@@ -82,11 +84,10 @@ export default function UploadAndCrop({
   setVideoData,
   state,
   setState,
-  showPreview,
   onCalculatedValue,
   onSkipTranscribe,
   audioStatus,
-  setAudioStatus
+  setAudioStatus,
 }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
@@ -157,7 +158,6 @@ export default function UploadAndCrop({
   console.log('joinType', joinType);
   console.log('videoType', videoType);
   console.log('selectedAspectRatio', selectedAspectRatio);
-
 
   const handleJoinTypeSelect = (type) => {
     setJoinType(type);
@@ -326,10 +326,11 @@ export default function UploadAndCrop({
       aspectRatio: selectedAspectRatio,
       selectedPreset,
       primaryVideo:
-        processedVideos.find((v) => v.isPrimary) || processedVideos[0], // Include primary video info
+        processedVideos.find((v) => v.isPrimary) || processedVideos[0],
     });
 
-    showPreview();
+    // Instead of showing preview, we'll move to the next step
+    nextStep();
   };
 
   const nextStep = () => {
@@ -535,9 +536,9 @@ export default function UploadAndCrop({
   );
 
   const handleAudioCheck = (hasAudio, position) => {
-    setAudioStatusArray(prevStatus => {
+    setAudioStatusArray((prevStatus) => {
       const newStatus = [...prevStatus];
-      const index = videos.findIndex(v => v.position === position);
+      const index = videos.findIndex((v) => v.position === position);
       if (index !== -1) {
         newStatus[index] = hasAudio;
       } else {
@@ -615,8 +616,8 @@ export default function UploadAndCrop({
                 </label>
               </div>
             )}
-            <VideoAudioChecker 
-              file={uploadedVideo.file} 
+            <VideoAudioChecker
+              file={uploadedVideo.file}
               onAudioCheck={(hasAudio) => handleAudioCheck(hasAudio, position)}
             />
           </div>
@@ -812,29 +813,17 @@ export default function UploadAndCrop({
             </button>
           )}
           {step === 5 && (
-            <>
-              <button
-                onClick={handleNext}
-                disabled={
-                  videos.length === 0 ||
-                  (videoType === 'split' &&
-                    videos.length < 2 &&
-                    !selectedPreset)
-                }
-                id="generate-step-button"
-                className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
-              >
-                Preview Video &nbsp;
-              </button>
-
-              {/* Direct generate */}
-              {/* <button
-                onClick={onSkipTranscribe}
-                className="ml-4 px-4 py-2 md:px-6 md:py-3 bg-red-400 text-white rounded-lg hover:bg-red-600 transition-colors duration-200 text-sm md:text-base"
-              >
-                Direct Generate
-              </button> */}
-            </>
+            <button
+              onClick={handleNext}
+              disabled={
+                videos.length === 0 ||
+                (videoType === 'split' && videos.length < 2 && !selectedPreset)
+              }
+              id="generate-step-button"
+              className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
+            >
+              Next: Transcribe
+            </button>
           )}
         </div>
         <div

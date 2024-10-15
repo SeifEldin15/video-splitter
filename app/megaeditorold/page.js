@@ -222,7 +222,9 @@ export default function MegaEditor() {
 
   useEffect(() => {
     if (videoData && videoData.videos.length > 0) {
-      const primaryVideo = videoData.videos.find(video => video.isPrimary) || videoData.videos[0];
+      const primaryVideo =
+        videoData.videos.find((video) => video.isPrimary) ||
+        videoData.videos[0];
       if (primaryVideo) {
         setDurationInFrames(Math.floor(primaryVideo.duration * 30)); // Assuming FPS is 30
       }
@@ -330,16 +332,21 @@ export default function MegaEditor() {
 
   const [audioStatus, setAudioStatus] = useState(null);
 
+  const handleUploadAndCropComplete = (data) => {
+    setVideoData(data);
+    setShowVideoInPreview(true);
+    nextStep();
+  };
+
   const renderStep = () => {
     switch (currentStep) {
       case 0:
         return (
           <UploadAndCrop
-            setVideoData={setVideoData}
+            setVideoData={handleUploadAndCropComplete}
             state={uploadAndCropState}
             setState={setUploadAndCropState}
             onCalculatedValue={handleCalculatedValue}
-            showPreview={() => setShowModal(true)}
             onSkipTranscribe={skipToGenerateVideo}
             onComplete={() => handleStepCompletion(0)}
             audioStatus={audioStatus}
