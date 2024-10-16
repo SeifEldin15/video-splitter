@@ -332,16 +332,21 @@ export default function MegaEditor() {
 
   const [audioStatus, setAudioStatus] = useState(null);
 
+  const handleUploadAndCropComplete = (data) => {
+    setVideoData(data);
+    setShowVideoInPreview(true);
+    nextStep();
+  };
+
   const renderStep = () => {
     switch (currentStep) {
       case 0:
         return (
           <UploadAndCrop
-            setVideoData={setVideoData}
+            setVideoData={handleUploadAndCropComplete}
             state={uploadAndCropState}
             setState={setUploadAndCropState}
             onCalculatedValue={handleCalculatedValue}
-            showPreview={() => setShowModal(true)}
             onSkipTranscribe={skipToGenerateVideo}
             onComplete={() => handleStepCompletion(0)}
             audioStatus={audioStatus}

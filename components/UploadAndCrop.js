@@ -84,7 +84,6 @@ export default function UploadAndCrop({
   setVideoData,
   state,
   setState,
-  showPreview,
   onCalculatedValue,
   onSkipTranscribe,
   audioStatus,
@@ -327,10 +326,11 @@ export default function UploadAndCrop({
       aspectRatio: selectedAspectRatio,
       selectedPreset,
       primaryVideo:
-        processedVideos.find((v) => v.isPrimary) || processedVideos[0], // Include primary video info
+        processedVideos.find((v) => v.isPrimary) || processedVideos[0],
     });
 
-    showPreview();
+    // Instead of showing preview, we'll move to the next step
+    nextStep();
   };
 
   const nextStep = () => {
