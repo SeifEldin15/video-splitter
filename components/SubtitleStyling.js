@@ -1,25 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { getAnimationClass } from '../utils/animationUtils';
 import { animations } from '../utils/animations';
 import { presets } from '../utils/presets';
-import {
-  QuickFox1,
-  HormoziViralText,
-  HormoziViralWord,
-  Wavycolors,
-  HormoziViralSentence2,
-  Girlboss,
-  QuickFox4,
-  Quickfox3,
-  TrendingAli,
-  GreenToRedPair,
-  GreenToRed,
-  ImanAds,
-} from '../utils/presetAnimationsJs/presetAnimationsJs';
 
 import {
-  FiChevronLeft,
-  FiChevronRight,
   FiType,
   FiSliders,
   FiGrid,
@@ -27,6 +10,7 @@ import {
 
 import CustomTab from './CustomTab';
 import PresetsTab from './PresetsTab';
+import AnimationPresetsTab from './animationPresetsTab';
 
 const textCaseOptions = [
   { name: 'As-is', value: 'none' },
@@ -44,8 +28,8 @@ export default function SubtitleStyling({
 }) {
   const [currentPage, setCurrentPage] = useState(0);
   const [presetsCurrentPage, setPresetsCurrentPage] = useState(0); // New state for presets pagination
-  const itemsPerPage = 8; // Adjust this number based on your layout preferences
-  const presetsItemsPerPage = 8; // Number of presets per page
+  const itemsPerPage = 12; // Adjust this number based on your layout preferences
+  const presetsItemsPerPage = 12; // Number of presets per page
 
   const handlePrevPage = () => {
     setCurrentPage((prev) => Math.max(0, prev - 1));
@@ -282,141 +266,18 @@ const shadowColorPickerRef = useRef(null);
             />
           )}
           {activeTab === 'animationPresets' && (
-            <div className="relative">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 p-4">
-                {animations
-                  .slice(
-                    currentPage * itemsPerPage,
-                    (currentPage + 1) * itemsPerPage
-                  )
-                  .map((preset) => (
-                    <div
-                      key={preset.value}
-                      className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
-                        selectedAnimationPreset === preset.name
-                          ? 'ring-2 custom-border'
-                          : ''
-                      }`}
-                      onClick={() => handleAnimationPresetSelection(preset)}
-                    >
-                      <div className="h-20 bg-gray-800 flex items-center justify-center ">
-                        <p
-                          className={`p-2 ${getAnimationClass(preset.value)}`}
-                          style={{
-                            fontFamily: style.fontFamily,
-                            fontSize: `${parseInt(style.fontSize) / 1.2}px`,
-                            color: style.color,
-                            backgroundColor: style.backgroundColor,
-                            textAlign: style.textAlign,
-                            textShadow: style.textShadow,
-                            WebkitTextStroke: style.WebkitTextStroke,
-                            maxWidth: '90%',
-                            textTransform: style.textTransform,
-                          }}
-                        >
-                          Sample
-                        </p>
-                      </div>
-                      <div className="p-2">
-                        <p
-                          className={`text-sm font-medium ${selectedAnimationPreset === preset.name ? 'text-indigo-600' : ''}`}
-                        >
-                          {preset.name}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-              <div className="flex justify-between mt-4">
-                <button
-                  onClick={handlePrevPage}
-                  disabled={currentPage === 0}
-                  className="p-2 rounded-full custom-bg-2 text- disabled:opacity-50"
-                >
-                  <FiChevronLeft size={24} />
-                </button>
-                <button
-                  onClick={handleNextPage}
-                  disabled={
-                    currentPage ===
-                    Math.floor((animations.length - 1) / itemsPerPage)
-                  }
-                  className="p-2 rounded-full custom-bg-2 text- disabled:opacity-50"
-                >
-                  <FiChevronRight size={24} />
-                </button>
-              </div>
-            </div>
+            <AnimationPresetsTab
+              animations={animations}
+              currentPage={currentPage}
+              itemsPerPage={itemsPerPage}
+              handleAnimationPresetSelection={handleAnimationPresetSelection}
+              selectedAnimationPreset={selectedAnimationPreset}
+              handlePrevPage={handlePrevPage}
+              handleNextPage={handleNextPage}
+              style={style}
+            />
           )}
-          <div className="mt-8">
-            <h3 className="text-lg font-medium mb-4">Preview</h3>
-            <div className="relative w-full h-40 bg-gray-900 rounded-lg overflow-hidden flex items-center justify-center">
-              {(() => {
-                const AnimationComponent = {
-                  HormoziViralText,
-                  quickfox: QuickFox1,
-                  Quickfox3: Quickfox3,
 
-                  Wavycolors,
-                  HormoziViralSentence2,
-                  Girlboss,
-                  quickfox4: QuickFox4,
-                  TrendingAli,
-                  GreenToRedPair,
-                  GreenToRed,
-                }[style.animation];
-
-                if (AnimationComponent) {
-                  return (
-                    <AnimationComponent
-                      className={`p-4 ${getAnimationClass(style.animation)}`}
-                      style={{
-                        fontFamily: style.fontFamily,
-                        fontSize: `${style.fontSize}px`,
-                        color: style.color,
-                        backgroundColor: style.backgroundColor,
-                        textAlign: style.textAlign,
-                        textShadow: style.textShadow,
-                        maxWidth: '80%',
-                        textTransform: style.textTransform,
-                        ...(style.textOutline === 'outline'
-                          ? {
-                              WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                              textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                            }
-                          : {}),
-                      }}
-                    />
-                  );
-                }
-
-                // Default preview for non-animated styles
-                return (
-                  <p
-                    className={`p-4 ${getAnimationClass(style.animation)}`}
-                    style={{
-                      fontFamily: style.fontFamily,
-                      fontSize: `${style.fontSize}px`,
-                      color: style.color,
-                      backgroundColor: style.backgroundColor,
-                      textAlign: style.textAlign,
-                      textShadow: style.textShadow,
-                      maxWidth: '80%',
-                      textTransform: style.textTransform,
-                      ...(style.textOutline === 'outline'
-                        ? {
-                            WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                            textStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
-                          }
-                        : {}),
-                    }}
-                  >
-                    Sample Text
-                  </p>
-                );
-              })()}
-            </div>
-          </div>
         </div>
       </div>
     </div>

@@ -10,6 +10,7 @@ import {
 } from 'react-icons/fi';
 import { blobToBase64 } from '../utils/blobUtils';
 import FFmpegGenerator from './FFmpegGenerator'; // Import FFmpegGenerator component
+import AudioPresetSelector from './AudioPresetSelector'; // Import the new component
 
 const audioPresets = [
   { id: 'none', name: 'None', src: null },
@@ -25,12 +26,11 @@ const audioPresets = [
   { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' },
 ];
 
-export default function GenerateVideo({
-  videoData,
-  subtitles,
-  subtitleStyle,
-  audioStatus,
-}) {
+
+
+
+export default function GenerateVideo({ videoData, subtitles, subtitleStyle, audioStatus }) {
+
   const [videoFormat, setVideoFormat] = useState('mp4');
   const [videoQuality, setVideoQuality] = useState('high');
   const [includeSubtitles, setIncludeSubtitles] = useState(true);
@@ -133,7 +133,7 @@ export default function GenerateVideo({
   return (
     <div className="space-y-8">
       {/* Video Settings */}
-      <div className="p-6 rounded-lg custom-border">
+      <div className="p-6 rounded-lg custom-border ">
         <h3 className="text-lg font-semibold mb-4">Video Settings</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
@@ -183,25 +183,10 @@ export default function GenerateVideo({
       <div className="p-6 rounded-lg custom-border">
         <h3 className="text-lg font-semibold mb-4">Audio Settings</h3>
         <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium mb-2">
-              Select Audio Preset
-            </label>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {audioPresets.map((audio) => (
-                <button
-                  key={audio.id}
-                  onClick={() => handleAudioSelect(audio)}
-                  className={`p-4 border rounded-md text-center ${
-                    selectedAudio === audio ? 'custom-border3' : 'custom-border'
-                  }`}
-                >
-                  <FiMusic className="mx-auto h-8 w-8 custom-text-color2 mb-2" />
-                  <span className="text-sm font-medium">{audio.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+          <AudioPresetSelector
+            selectedAudio={selectedAudio}
+            onSelectAudio={handleAudioSelect}
+          />
           <div>
             <label className="block text-sm font-medium mb-2">
               Or Upload Custom Audio
@@ -320,30 +305,32 @@ export default function GenerateVideo({
       {generatedVideoUrl && (
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Generated Video</h3>
-          <div className="aspect-w-16 aspect-h-9 mb-4">
-            <video
-              src={generatedVideoUrl}
-              controls
-              className="rounded-lg w-full h-full object-cover"
-            />
+          <div className="max-w-xs mx-auto mb-4"> {/* Changed to max-w-xs for smaller width */}
+            <div className="aspect-w-16 aspect-h-9">
+              <video
+                src={generatedVideoUrl}
+                controls
+                className="rounded-lg w-full h-full object-cover"
+              />
+            </div>
           </div>
           <div className="flex justify-center space-x-4">
             <a
               href={generatedVideoUrl}
               download={`generated_video.${videoFormat}`}
-              className="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+              className="px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
             >
-              <FiDownload className="mr-2" />
-              Download Video
+              <FiDownload className="inline-block mr-1" />
+              Download
             </a>
             <button
               onClick={() => {
                 /* Implement share functionality */
               }}
-              className="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              className="px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
-              <FiShare2 className="mr-2" />
-              Share Video
+              <FiShare2 className="inline-block mr-1" />
+              Share
             </button>
           </div>
         </div>
