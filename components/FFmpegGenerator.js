@@ -456,7 +456,7 @@ export default function FFmpegGenerator({
       if (emojiTimings.length > 0) {
         let lastOutput = 'v_with_subs';
         emojiTimings.forEach((timing, index) => {
-          const imageSize = subtitleStyle.fontSize * 1.5;
+          const imageSize = subtitleStyle.fontSize * 1.5 + 12; // Added 18 pixels here
           const verticalPosition = Math.round((720 * subtitleStyle.verticalPosition) / 100);
           
           filterComplex += `; [${inputs + index}:v]scale=${imageSize}:${imageSize}[scaled_image${index}]; ` +

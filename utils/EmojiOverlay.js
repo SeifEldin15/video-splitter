@@ -5,13 +5,14 @@ const EmojiOverlay = ({ emoji, fontSize }) => {
     <div
     className='emoji-overlay-remotion'
       style={{
-        position: 'absolute',
-        top: '-110px',
+        position: 'relative',
+        top: '-30px',
         left: '50%',
+        margin: '0 auto',
         transform: 'translateX(-50%)',
-        fontSize: `${fontSize + 25}px` || '24px',
+        fontSize: `${fontSize + 18}px` || '24px',
         fontFamily: 'Garamond',
-        zIndex: 10, // Ensure it's above other elements
+        zIndex: 10, 
       }}
     >
       {emoji}
