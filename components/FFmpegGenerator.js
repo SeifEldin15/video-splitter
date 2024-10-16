@@ -459,14 +459,12 @@ export default function FFmpegGenerator({
   videoQuality,
   onGenerate,
   audioStatus,
-  onCancel, // Add this new prop
 }) {
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
   const [error, setError] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [isCancelled, setIsCancelled] = useState(false);
   const ffmpeg = useRef(null);
   const fontLoaded = useRef(false);
 
@@ -550,23 +548,12 @@ export default function FFmpegGenerator({
     }
   };
 
-  const cancelGeneration = () => {
-    if (ffmpeg.current) {
-      ffmpeg.current.exit();
-      setIsCancelled(true);
-      setIsGenerating(false);
-      setProgress(0);
-      onCancel(); // Call the onCancel prop
-    }
-  };
-
   const generateVideo = async () => {
     try {
       setIsGenerating(true);
       setProgress(0);
       setOutputVideo(null);
       setError(null);
-      setIsCancelled(false);
 
       // Load FFmpeg if not already loaded
       if (!ffmpeg.current) {
@@ -877,40 +864,18 @@ export default function FFmpegGenerator({
         ffmpegArgs.push('-i', `${timing.emoji}.png`);
       });
 
-      // Modify the ffmpeg.run to check for cancellation
-      const runPromise = ffmpeg.current.run(...ffmpegArgs);
-
-      // Create a cancellation promise
-      const cancelPromise = new Promise((_, reject) => {
-        const checkCancellation = setInterval(() => {
-          if (isCancelled) {
-            clearInterval(checkCancellation);
-            reject(new Error('Video generation cancelled'));
-          }
-        }, 100);
+      await ffmpeg.current.run(...ffmpegArgs);
+      const data = ffmpeg.current.FS('readFile', `output.${outputExtension}`);
+      const videoBlob = new Blob([data.buffer], {
+        type: `video/${outputExtension}`,
       });
-
-      // Race between the run promise and the cancellation promise
-      await Promise.race([runPromise, cancelPromise]);
-
-      if (!isCancelled) {
-        const data = ffmpeg.current.FS('readFile', `output.${outputExtension}`);
-        const videoBlob = new Blob([data.buffer], {
-          type: `video/${outputExtension}`,
-        });
-        const videoUrl = URL.createObjectURL(videoBlob);
-        setOutputVideo(videoUrl);
-        onGenerate(videoUrl);
-        setIsGenerating(false);
-      }
+      const videoUrl = URL.createObjectURL(videoBlob);
+      setOutputVideo(videoUrl);
+      onGenerate(videoUrl);
+      setIsGenerating(false);
     } catch (err) {
-      if (err.message === 'Video generation cancelled') {
-        setError('Video generation cancelled');
-      } else {
-        console.error('Error generating video:', err);
-        setError(`Error generating video: ${err.message}`);
-      }
-    } finally {
+      console.error('Error generating video:', err);
+      setError(`Error generating video: ${err.message}`);
       setIsGenerating(false);
     }
   };
@@ -932,14 +897,6 @@ export default function FFmpegGenerator({
             style={{ width: `${progress}%` }}
           ></div>
         </div>
-      )}
-      {isGenerating && (
-        <button
-          onClick={cancelGeneration}
-          className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200"
-        >
-          Cancel Video Generation
-        </button>
       )}
       {error && <div className="text-red-500">{error}</div>}
       {outputVideo && <div></div>}

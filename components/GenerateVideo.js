@@ -10,7 +10,6 @@ import {
 } from 'react-icons/fi';
 import { blobToBase64 } from '../utils/blobUtils';
 import FFmpegGenerator from './FFmpegGenerator'; // Import FFmpegGenerator component
-import AudioPresetSelector from './AudioPresetSelector'; // Import the new component
 
 const audioPresets = [
   { id: 'none', name: 'None', src: null },
@@ -54,8 +53,6 @@ export default function GenerateVideo({
 
   // Ref to interact with FFmpegGenerator
   const ffmpegRef = useRef(null);
-
-  const [isCancelling, setIsCancelling] = useState(false);
 
   const handleAudioSelect = (audio) => {
     setSelectedAudio(audio);
@@ -111,30 +108,20 @@ export default function GenerateVideo({
     setFfmpegProgress(0);
     setFfmpegError(null);
     setGeneratedVideoUrl(null);
-    setIsCancelling(false);
     if (ffmpegRef.current) {
       try {
         await ffmpegRef.current.generateVideo();
       } catch (err) {
         setFfmpegError(err.message);
-      } finally {
         setIsGenerating(false);
-        setIsCancelling(false);
       }
-    }
-  };
-
-  const handleCancelGeneration = () => {
-    setIsCancelling(true);
-    if (ffmpegRef.current) {
-      ffmpegRef.current.cancelGeneration();
     }
   };
 
   return (
     <div className="space-y-8">
       {/* Video Settings */}
-      <div className="p-6 rounded-lg custom-border ">
+      <div className="p-6 rounded-lg custom-border">
         <h3 className="text-lg font-semibold mb-4">Video Settings</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
@@ -184,10 +171,25 @@ export default function GenerateVideo({
       <div className="p-6 rounded-lg custom-border">
         <h3 className="text-lg font-semibold mb-4">Audio Settings</h3>
         <div className="space-y-4">
-          <AudioPresetSelector
-            selectedAudio={selectedAudio}
-            onSelectAudio={handleAudioSelect}
-          />
+          <div>
+            <label className="block text-sm font-medium mb-2">
+              Select Audio Preset
+            </label>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {audioPresets.map((audio) => (
+                <button
+                  key={audio.id}
+                  onClick={() => handleAudioSelect(audio)}
+                  className={`p-4 border rounded-md text-center ${
+                    selectedAudio === audio ? 'custom-border3' : 'custom-border'
+                  }`}
+                >
+                  <FiMusic className="mx-auto h-8 w-8 custom-text-color2 mb-2" />
+                  <span className="text-sm font-medium">{audio.name}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           <div>
             <label className="block text-sm font-medium mb-2">
               Or Upload Custom Audio
@@ -251,13 +253,13 @@ export default function GenerateVideo({
 
       {/* Generate Video Button and Progress Bar */}
       <div className="flex flex-col items-center">
-        <button
+        {/* <button
           onClick={handleGenerateVideo}
           className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 mb-4"
-          disabled={isGenerating || isCancelling}
+          disabled={isGenerating}
         >
           {isGenerating ? 'Generating...' : 'Generate Video with FFmpeg'}
-        </button>
+        </button> */}
         {isGenerating && (
           <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
             <div
@@ -265,17 +267,6 @@ export default function GenerateVideo({
               style={{ width: `${ffmpegProgress}%` }}
             ></div>
           </div>
-        )}
-        {isGenerating && !isCancelling && (
-          <button
-            onClick={handleCancelGeneration}
-            className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200 mt-4"
-          >
-            Cancel Video Generation
-          </button>
-        )}
-        {isCancelling && (
-          <p className="text-yellow-500 mt-2">Cancelling video generation...</p>
         )}
         {ffmpegError && <div className="text-red-500 mt-2">{ffmpegError}</div>}
       </div>
@@ -295,45 +286,36 @@ export default function GenerateVideo({
           setIsGenerating(false);
         }}
         onProgress={(progress) => setFfmpegProgress(progress)}
-        onCancel={() => {
-          setIsGenerating(false);
-          setIsCancelling(false);
-          setFfmpegError('Video generation cancelled');
-        }}
       />
 
       {/* Display Generated Video */}
       {generatedVideoUrl && (
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Generated Video</h3>
-          <div className="max-w-xs mx-auto mb-4">
-            {' '}
-            {/* Changed to max-w-xs for smaller width */}
-            <div className="aspect-w-16 aspect-h-9">
-              <video
-                src={generatedVideoUrl}
-                controls
-                className="rounded-lg w-full h-full object-cover"
-              />
-            </div>
+          <div className="aspect-w-16 aspect-h-9 mb-4">
+            <video
+              src={generatedVideoUrl}
+              controls
+              className="rounded-lg w-full h-full object-cover"
+            />
           </div>
           <div className="flex justify-center space-x-4">
             <a
               href={generatedVideoUrl}
               download={`generated_video.${videoFormat}`}
-              className="px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+              className="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
             >
-              <FiDownload className="inline-block mr-1" />
-              Download
+              <FiDownload className="mr-2" />
+              Download Video
             </a>
             <button
               onClick={() => {
                 /* Implement share functionality */
               }}
-              className="px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              className="px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
             >
-              <FiShare2 className="inline-block mr-1" />
-              Share
+              <FiShare2 className="mr-2" />
+              Share Video
             </button>
           </div>
         </div>
