@@ -25,7 +25,11 @@ const audioPresets = [
   { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' },
 ];
 
-export default function GenerateVideo({ videoData, subtitles, subtitleStyle,   audioStatus
+export default function GenerateVideo({
+  videoData,
+  subtitles,
+  subtitleStyle,
+  audioStatus,
 }) {
   const [videoFormat, setVideoFormat] = useState('mp4');
   const [videoQuality, setVideoQuality] = useState('high');
@@ -49,6 +53,8 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle,   a
 
   // Ref to interact with FFmpegGenerator
   const ffmpegRef = useRef(null);
+
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const handleAudioSelect = (audio) => {
     setSelectedAudio(audio);
@@ -104,13 +110,23 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle,   a
     setFfmpegProgress(0);
     setFfmpegError(null);
     setGeneratedVideoUrl(null);
+    setIsCancelling(false);
     if (ffmpegRef.current) {
       try {
         await ffmpegRef.current.generateVideo();
       } catch (err) {
         setFfmpegError(err.message);
+      } finally {
         setIsGenerating(false);
+        setIsCancelling(false);
       }
+    }
+  };
+
+  const handleCancelGeneration = () => {
+    setIsCancelling(true);
+    if (ffmpegRef.current) {
+      ffmpegRef.current.cancelGeneration();
     }
   };
 
@@ -249,13 +265,13 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle,   a
 
       {/* Generate Video Button and Progress Bar */}
       <div className="flex flex-col items-center">
-        {/* <button
+        <button
           onClick={handleGenerateVideo}
           className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 mb-4"
-          disabled={isGenerating}
+          disabled={isGenerating || isCancelling}
         >
           {isGenerating ? 'Generating...' : 'Generate Video with FFmpeg'}
-        </button> */}
+        </button>
         {isGenerating && (
           <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
             <div
@@ -263,6 +279,17 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle,   a
               style={{ width: `${ffmpegProgress}%` }}
             ></div>
           </div>
+        )}
+        {isGenerating && !isCancelling && (
+          <button
+            onClick={handleCancelGeneration}
+            className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200 mt-4"
+          >
+            Cancel Video Generation
+          </button>
+        )}
+        {isCancelling && (
+          <p className="text-yellow-500 mt-2">Cancelling video generation...</p>
         )}
         {ffmpegError && <div className="text-red-500 mt-2">{ffmpegError}</div>}
       </div>
@@ -282,6 +309,11 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle,   a
           setIsGenerating(false);
         }}
         onProgress={(progress) => setFfmpegProgress(progress)}
+        onCancel={() => {
+          setIsGenerating(false);
+          setIsCancelling(false);
+          setFfmpegError('Video generation cancelled');
+        }}
       />
 
       {/* Display Generated Video */}
