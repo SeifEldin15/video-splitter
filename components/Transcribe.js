@@ -168,7 +168,17 @@ export default function Transcribe({
   }, []);
 
   const handleTranscribe = async () => {
-    if (!videoData) return;
+    if (!process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY) {
+      alert(
+        'Error: AssemblyAI API key is missing. Please add your API key to the environment variables.'
+      );
+      return;
+    }
+
+    if (!videoData) {
+      alert('Error: No video file found. Please upload a video first.');
+      return;
+    }
 
     setIsTranscribing(true);
     let videoFile;
@@ -177,8 +187,9 @@ export default function Transcribe({
       if (videoData.videos && videoData.videos.length > 0) {
         videoFile = videoData.videos[0].file;
       } else {
-        console.error('No video file found in videoData');
-        alert('Error: No video file found. Please upload a video first.');
+        alert(
+          'Error: No video file found in videoData. Please upload a video first.'
+        );
         setIsTranscribing(false);
         return;
       }
@@ -189,8 +200,9 @@ export default function Transcribe({
       if (selectedVideoObj && selectedVideoObj.file) {
         videoFile = selectedVideoObj.file;
       } else {
-        console.error('Selected video not found or has no file');
-        alert('Error: Selected video not found. Please select a valid video.');
+        alert(
+          'Error: Selected video not found or has no file. Please select a valid video.'
+        );
         setIsTranscribing(false);
         return;
       }
@@ -258,6 +270,20 @@ export default function Transcribe({
     } catch (error) {
       console.error('Error transcribing video:', error);
       alert(`Error transcribing video: ${error.message}`);
+
+      // Check for specific AssemblyAI error messages
+      if (error.response && error.response.data && error.response.data.error) {
+        const assemblyAIError = error.response.data.error;
+        if (assemblyAIError.includes('no speech found')) {
+          alert(
+            'Error: No speech detected in the video. Please ensure your video contains audio.'
+          );
+        } else if (assemblyAIError.includes('file is too short')) {
+          alert(
+            'Error: The audio in the video is too short. Please upload a longer video.'
+          );
+        }
+      }
     } finally {
       setIsTranscribing(false);
     }
