@@ -2,102 +2,74 @@ import React, { useState, useEffect } from 'react';
 
 export const QuickFox1 = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isResetting, setIsResetting] = useState(false);
-  const words = ['Hormozi', 'Viral', 'Text'];
-  const colors = ['yellow', 'yellow', 'yellow'];
+  const words = ['Quick', 'Brown', 'Fox'];
+  const colors = ['yellow ', 'yellow', 'yellow'];
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setActiveIndex((prevIndex) => {
-        if (prevIndex === words.length - 1) {
-          setIsResetting(true);
-          setTimeout(() => {
-            setActiveIndex(0);
-            setIsResetting(false);
-          }, 750);
-          return prevIndex;
-        }
-        return prevIndex + 1;
-      });
+      setActiveIndex((prevIndex) => (prevIndex + 1) % words.length);
     }, 750);
 
     return () => clearInterval(timer);
   }, []);
 
   return (
-    <p className={`p-4`} style={style}>
-      {isResetting ? (
-        <span>&nbsp;</span>
-      ) : (
-        words.map((word, index) => (
-          <span
-            key={index}
-            className={`hormozi-viral-word ${index <= activeIndex ? 'active' : ''}`}
-            style={{
-              color: index === activeIndex ? colors[index] : '',
-              transition: 'color 0.5s ease',
-            }}
-          >
-            {word} &nbsp;
-          </span>
-        ))
-      )}
+    <p className={`p-4 animate-hormoziViral`} style={style}>
+      {words.map((word, index) => (
+        <span
+          key={index}
+          className={`hormozi-viral-word ${index === activeIndex ? 'active' : ''}`}
+          style={{
+            color: index === activeIndex ? colors[index] : 'white',
+            transition: 'color 0.5s ease',
+            opacity: index === activeIndex ? 1 : 0,
+          }}
+        >
+          {word} &nbsp;
+        </span>
+      ))}
     </p>
   );
 };
 
 
 export const HormoziViralSentence2 = ({ style }) => {
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [isResetting, setIsResetting] = useState(false);
-    const words = ['Hormozi', 'Viral', 'Text'];
-    const colors = ['green', 'red', 'blue'];
-  
-    useEffect(() => {
-      const timer = setInterval(() => {
-        setActiveIndex((prevIndex) => {
-          if (prevIndex === words.length - 1) {
-            setIsResetting(true);
-            setTimeout(() => {
-              setActiveIndex(0);
-              setIsResetting(false);
-            }, 750); // Reduced from 1000ms to 750ms
-            return prevIndex;
-          }
-          return prevIndex + 1;
-        });
-      }, 750); // Reduced from 1000ms to 750ms
-  
-      return () => clearInterval(timer);
-    }, []);
-  
-    return (
-      <p className={`p-4 animate-hormoziViral3 `} style={style}>
-        {isResetting ? (
-          <span>&nbsp;</span>
-        ) : (
-          words.map((word, index) => (
-            <span
-              key={index}
-              className={`hormozi-viral-word ${index <= activeIndex ? 'active' : ''}`}
-              style={{
-                color: index === activeIndex ? colors[index] : '',
-                transition: 'color 0.5s ease',
-              }}
-            >
-              {word} &nbsp;
-            </span>
-          ))
-        )}
-      </p>
-    );
-  };
-  
+  const [activeIndex, setActiveIndex] = useState(0);
+  const words = ['Quick', 'Brown', 'Fox'];
+  const colors = ['green', 'red', 'blue'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => (prevIndex + 1) % words.length);
+    }, 750);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 animate-hormoziViral`} style={style}>
+      {words.map((word, index) => (
+        <span
+          key={index}
+          className={`hormozi-viral-word ${index === activeIndex ? 'active' : ''}`}
+          style={{
+            color: index === activeIndex ? colors[index] : 'white',
+            transition: 'color 0.5s ease',
+            opacity: index === activeIndex ? 1 : 0,
+          }}
+        >
+          {word} &nbsp;
+        </span>
+      ))}
+    </p>
+  );
+};
+
   
   
 export const Wavycolors = ({ style }) => {
     const [activeIndex, setActiveIndex] = useState(0);
-    const words = ['Wavy', 'Colors', 'Text'];
+    const words = ['Quick', 'Brown', 'Fox'];
     const colors = ['#ff0000', '#00ff00', '#0000ff'];
   
     useEffect(() => {
@@ -146,62 +118,46 @@ export const Wavycolors = ({ style }) => {
       </p>
     );
   };
-  
-export const Quickfox3 = ({ style }) => {
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [isResetting, setIsResetting] = useState(false);
+    
+
+    export const Quickfox3 = () => {
     const words = ['Quick', 'Brown', 'Fox'];
-    const bgcolors = ['white', 'white', 'white'];
-    const colors = ['black', 'black', 'black'];
+    const [activeWordIndex, setActiveWordIndex] = useState(0);
   
     useEffect(() => {
-      const timer = setInterval(() => {
-        setActiveIndex((prevIndex) => {
-          if (prevIndex === words.length - 1) {
-            setIsResetting(true);
-            setTimeout(() => {
-              setActiveIndex(0);
-              setIsResetting(false);
-            }, 1000);
-            return prevIndex;
-          }
-          return prevIndex + 1;
-        });
-      }, 1500);
+      const interval = setInterval(() => {
+        setActiveWordIndex((prevIndex) => (prevIndex + 1) % words.length);
+      }, 1000); // Change word every 1 second
   
-      return () => clearInterval(timer);
+      return () => clearInterval(interval);
     }, []);
   
     return (
-      <p className={`p-4`} style={style}>
-        {isResetting ? (
-          <span>&nbsp;</span>
-        ) : (
-          words.map((word, index) => (
-            <span
-              key={index}
-              className={`inline-block  ${
-                index <= activeIndex ? 'opacity-100' : 'opacity-0'
-              }`}
-              style={{
-                backgroundColor: index <= activeIndex ? bgcolors[index] : 'transparent',
-                color: index <= activeIndex ? colors[index] : 'transparent',
-                padding: '0.25rem 0.5rem',
-              }}
-            >
-              {word}
-            </span>
-          ))
-        )}
-      </p>
+      <div className="animated-words flex" style={{ padding: '20px', fontSize: '18px' }}>
+        {words.map((word, index) => (
+          <span
+            key={index}
+            style={{
+              color: index === activeWordIndex ? 'black' : 'white',
+              backgroundColor: index === activeWordIndex ? 'white' : 'transparent',
+              display: 'inline-block',
+              fontFamily: 'Bungee',
+              padding: '2px',
+              fontWeight: 'bold',
+            }}
+          >
+            {word}
+          </span>
+        ))}
+      </div>
     );
   };
-  
-  
+
+
 export const QuickFox4 = ({ style }) => {
     const [activeIndex, setActiveIndex] = useState(0);
     const [isResetting, setIsResetting] = useState(false);
-    const words = ['Hormozi', 'Viral', 'Text'];
+    const words = ['Quick', 'Brown', 'Fox'];
     const colors = ['yellow', 'yellow', 'yellow']; // You can adjust these colors as needed
   
     useEffect(() => {
@@ -242,7 +198,7 @@ export const QuickFox4 = ({ style }) => {
   
 export const GreenToRedPair = ({ style }) => {
     const [activeIndex, setActiveIndex] = useState(0);
-    const words = ['Green To', 'Red Pair'];
+    const words = ['The Quick', 'Brown Fox'];
     const colors = ['#00ff00', '#ff0000']; // Swapped order to match words
   
     useEffect(() => {
@@ -288,7 +244,7 @@ export const GreenToRedPair = ({ style }) => {
   
 export const GreenToRed  = ({ style }) => {
     const [activeIndex, setActiveIndex] = useState(0);
-    const words = ['Green ', ' Red'];
+    const words = ['Quick', 'Fox'];
     const colors = ['#00ff00', '#ff0000']; // Swapped order to match words
   
     useEffect(() => {
@@ -335,45 +291,36 @@ export const GreenToRed  = ({ style }) => {
   };
   
 export const Girlboss = ({ style }) => {
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [isResetting, setIsResetting] = useState(false);
-    const words = ['Girl', 'Boss'];
-  
-    useEffect(() => {
-      const timer = setInterval(() => {
-        setActiveIndex((prevIndex) => {
-          if (prevIndex === words.length - 1) {
-            setIsResetting(true);
-            setTimeout(() => {
-              setActiveIndex(0);
-              setIsResetting(false);
-            }, 1000);
-            return prevIndex;
-          }
-          return prevIndex + 1;
-        });
-      }, 3750); // Match this with the CSS animation duration
-  
-      return () => clearInterval(timer);
-    }, [words.length]);
-  
-    return (
-      <p className="animate-girlboss " style={style}>
-        {isResetting ? (
-          <span>&nbsp;</span>
-        ) : (
-          words.map((word, index) => (
-            <span
-              key={index}
-              className={`girlboss-word ${index === activeIndex ? 'active' : ''}`}
-            >
-              {word}&nbsp;
-            </span>
-          ))
-        )}
-      </p>
-    );
-  };
+  const [activeIndex, setActiveIndex] = useState(0);
+  const words = ['Quick', 'Fox'];
+  const colors = ['rgb(255, 143, 236)', 'rgb(255, 143, 236)', 'rgb(255, 143, 236)'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => (prevIndex + 1) % words.length);
+    }, 750);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 animate-hormoziViral`} style={style}>
+      {words.map((word, index) => (
+        <span
+          key={index}
+          className={`hormozi-viral-word ${index === activeIndex ? 'active' : ''}`}
+          style={{
+            color: index === activeIndex ? colors[index] : 'white',
+            transition: 'color 0.5s ease',
+            opacity: index === activeIndex ? 1 : 0,
+          }}
+        >
+          {word} &nbsp;
+        </span>
+      ))}
+    </p>
+  );
+};
 
   
 export const ImanAds = ({ style }) => {
@@ -405,7 +352,7 @@ export const ImanAds = ({ style }) => {
             <span
               key={index}
               style={{
-                opacity: word === 'Text' ? textOpacity : 1,
+                opacity: word === 'Fox' ? textOpacity : 1,
               }}
             >
               {word}{' '}
@@ -417,90 +364,121 @@ export const ImanAds = ({ style }) => {
   };
   
   
+  
+  
 export const HormoziViralText = ({ style }) => {
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [isResetting, setIsResetting] = useState(false);
-    const words = ['Hormozi', 'Viral', 'Text'];
-    const colors = ['green', 'red', 'blue'];
-  
-    useEffect(() => {
-      const timer = setInterval(() => {
-        setActiveIndex((prevIndex) => {
-          if (prevIndex === words.length - 1) {
-            setIsResetting(true);
-            setTimeout(() => {
-              setActiveIndex(0);
-              setIsResetting(false);
-            }, 750); // Reduced from 1000ms to 750ms
-            return prevIndex;
-          }
-          return prevIndex + 1;
-        });
-      }, 750); // Reduced from 1000ms to 750ms
-  
-      return () => clearInterval(timer);
-    }, []);
-  
-    return (
-      <p className={`p-4 animate-hormoziViral `} style={style}>
-        {isResetting ? (
-          <span>&nbsp;</span>
-        ) : (
-          words.map((word, index) => (
-            <span
-              key={index}
-              className={`hormozi-viral-word ${index <= activeIndex ? 'active' : ''}`}
-              style={{
-                color: index === activeIndex ? colors[index] : '',
-                transition: 'color 0.5s ease',
-              }}
-            >
-              {word} &nbsp;
-            </span>
-          ))
-        )}
-      </p>
-    );
-  };
-  export const HormoziViralWord = ({ style }) => {
-    const [activeIndex, setActiveIndex] = useState(0);
-    const [isResetting, setIsResetting] = useState(false);
-    const words = ['Hormozi', 'Viral', 'Text'];
-    const colors = ['red', 'green', 'blue']; // You can adjust these colors as needed
-  
-    useEffect(() => {
-      const timer = setInterval(() => {
-        setActiveIndex((prevIndex) => {
-          if (prevIndex === words.length - 1) {
-            setIsResetting(true);
-            setTimeout(() => {
-              setActiveIndex(0);
-              setIsResetting(false);
-            }, 750); // Reduced from 1000ms to 750ms
-            return prevIndex;
-          }
-          return prevIndex + 1;
-        });
-      }, 750); // Reduced from 1000ms to 750ms
-  
-      return () => clearInterval(timer);
-    }, []);
-  
-    return (
-      <p className={`p-4 animate-hormoziViral`} style={style}>
-        {isResetting ? (
-          <span>&nbsp;</span>
-        ) : (
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isResetting, setIsResetting] = useState(false);
+  const words = ['Quick', 'Brown', 'Fox'];
+  const colors = ['green', 'red', 'blue'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        if (prevIndex === words.length - 1) {
+          setIsResetting(true);
+          setTimeout(() => {
+            setActiveIndex(0);
+            setIsResetting(false);
+          }, 750); // Reduced from 1000ms to 750ms
+          return prevIndex;
+        }
+        return prevIndex + 1;
+      });
+    }, 750); // Reduced from 1000ms to 750ms
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 animate-hormoziViral `} style={style}>
+      {isResetting ? (
+        <span>&nbsp;</span>
+      ) : (
+        words.map((word, index) => (
           <span
+            key={index}
+            className={`hormozi-viral-word ${index <= activeIndex ? 'active' : ''}`}
             style={{
-              color: colors[activeIndex],
+              color: index === activeIndex ? colors[index] : '',
               transition: 'color 0.5s ease',
             }}
           >
-            {words[activeIndex]}
+            {word} &nbsp;
           </span>
-        )}
-      </p>
-    );
-  };
-  
+        ))
+      )}
+    </p>
+  );
+};
+
+export const HormoziViralWord = ({ style }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const words = ['Quick', 'Brown', 'Fox'];
+  const colors = ['red', 'green', 'blue'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => (prevIndex + 1) % words.length);
+    }, 750);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 animate-hormoziViral`} style={style}>
+      {words.map((word, index) => (
+        <span
+          key={index}
+          style={{
+            color: index === activeIndex ? colors[index] : 'transparent',
+            transition: 'color 0.5s ease',
+            position: 'absolute',
+            opacity: index === activeIndex ? 1 : 0,
+          }}
+        >
+          {word}
+        </span>
+      ))}
+    </p>
+  );
+};
+export const TrendingAli = ({ style }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const words = ['Quick', 'Brown', 'Fox'];
+  const colors = ['black', 'black', 'black'];
+  const bgcolors = ['white', 'white', 'white'];
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveIndex((prevIndex) => {
+        if (prevIndex < words.length - 1) {
+          return prevIndex + 1;
+        }
+        return 0; // Reset to 0 when all words are displayed
+      });
+    }, 750);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <p className={`p-4 animate-hormoziViral`} style={style}>
+      {words.map((word, index) => (
+        <span
+          key={index}
+          className={`${index <= activeIndex ? 'active' : ''}`}
+          style={{
+            color: colors[index],
+            fontWeight: '200',
+            padding: '0.2rem',
+            backgroundColor: bgcolors[index],
+            opacity: index <= activeIndex ? 1 : 0,
+          }}
+        >
+          {word}
+        </span>
+      ))}
+    </p>
+  );
+};

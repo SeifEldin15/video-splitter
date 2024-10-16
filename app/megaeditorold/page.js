@@ -133,8 +133,8 @@ export default function MegaEditor() {
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: 64, // Changed from '64px' to 64 (number)
-    verticalPosition: 50,
+    fontSize: 42, // Changed from '64px' to 64 (number)
+    verticalPosition: 30,
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);

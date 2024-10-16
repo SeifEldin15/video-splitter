@@ -7,6 +7,8 @@ const VideoAudioChecker = ({ file, onAudioCheck }) => {
 
   const checkVideoHasAudio = () => {
     const video = videoRef.current;
+    if (!video) return;
+
     let hasAudio = false;
 
     // Check mozHasAudio (Firefox)
@@ -34,6 +36,8 @@ const VideoAudioChecker = ({ file, onAudioCheck }) => {
 
   useEffect(() => {
     const video = videoRef.current;
+    if (!video) return;
+
     if (file) {
       video.src = URL.createObjectURL(file);
     }
@@ -47,12 +51,14 @@ const VideoAudioChecker = ({ file, onAudioCheck }) => {
 
     return () => {
       video.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      URL.revokeObjectURL(video.src);
+      if (video.src) {
+        URL.revokeObjectURL(video.src);
+      }
     };
   }, [file]);
 
   return (
-    <div className="flex flex-col items-center p-5">
+    <div className="flex flex-col items-center p-5 absolute opacity-0">
       <h2 className="text-xl font-bold mb-4">{file ? file.name : 'Video Audio Check'}</h2>
       {file && (
         <video
