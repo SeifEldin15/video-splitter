@@ -198,10 +198,10 @@ export default function UploadAndCrop({
           let defaultPrimary = false;
 
           if (videoType === 'split') {
-            if (position === 'bottom' || position === 'left') {
+            if (position === 'bottom' || position === 'right') {
               defaultMuted = true;
             }
-            if (position === 'top' || position === 'right') {
+            if (position === 'top' || position === 'left') {
               defaultPrimary = true;
             }
           }
@@ -240,10 +240,10 @@ export default function UploadAndCrop({
       let defaultPrimary = false;
 
       if (videoType === 'split') {
-        if (position === 'bottom' || position === 'left') {
+        if (position === 'bottom' || position === 'right') {
           defaultMuted = true;
         }
-        if (position === 'top' || position === 'right') {
+        if (position === 'top' || position === 'left') {
           defaultPrimary = true;
         }
       }
@@ -559,7 +559,7 @@ export default function UploadAndCrop({
     const isSplit = videoType === 'split';
 
     const primaryOptions = videos.filter(
-      (v) => isSplit && (v.position === 'top' || v.position === 'right')
+      (v) => isSplit && (v.position === 'top' || v.position === 'left')
     );
 
     return (
