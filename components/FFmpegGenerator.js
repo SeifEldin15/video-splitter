@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
-import { FiDownload } from 'react-icons/fi';
+import { FiDownload, FiX } from 'react-icons/fi';
 import { mapAnimationToASS } from '../utils/mapAnimationToASS';
 import {
   splitSubtitleIntoWords,
@@ -63,18 +63,18 @@ const generateASSFile = (subtitles, style, setError) => {
   const marginV = Math.round((720 * style.verticalPosition) / 100);
 
   const header = `[Script Info]
-ScriptType: v4.00+
-PlayResX: 1280
-PlayResY: 720
-ScaledBorderAndShadow: yes
+    ScriptType: v4.00+
+    PlayResX: 1280
+    PlayResY: 720
+    ScaledBorderAndShadow: yes
 
-[V4+ Styles]
-Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutlineWidth * 2},2,${alignment},10,10,${marginV},1
+    [V4+ Styles]
+    Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+    Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutlineWidth * 2},2,${alignment},10,10,${marginV},1
 
-[Events]
-Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-`;
+    [Events]
+    Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+    `;
 
   const events = subtitles.flatMap((sub) => {
     const start = sub.start;
@@ -174,12 +174,14 @@ export default function FFmpegGenerator({
   videoQuality,
   onGenerate,
   audioStatus,
+  onCancel, // Add this new prop
 }) {
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
   const [error, setError] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isCancelling, setIsCancelling] = useState(false);
   const ffmpeg = useRef(null);
   const fontLoaded = useRef(false);
 
@@ -192,9 +194,7 @@ export default function FFmpegGenerator({
         'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js',
       wasmPath:
         'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.11.0/dist/ffmpeg-core.wasm',
-      // Disable WebWorkers
       coreOptions: ['-s', 'USE_PTHREADS=0'],
-      // Ensure threads are set to 1
       arguments: ['-threads', '1'],
       worker: false,
       progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
@@ -264,6 +264,21 @@ export default function FFmpegGenerator({
     }
   };
 
+  const cancelGeneration = async () => {
+    setIsCancelling(true);
+    try {
+      if (ffmpeg.current) {
+        await ffmpeg.current.exit();
+      }
+    } catch (err) {
+      console.error('Error cancelling FFmpeg process:', err);
+    } finally {
+      setIsGenerating(false);
+      setIsCancelling(false);
+      setProgress(0);
+      onCancel(); // Call the onCancel prop
+    }
+  };
 
   const generateVideo = async () => {
     try {
@@ -271,11 +286,9 @@ export default function FFmpegGenerator({
       setProgress(0);
       setOutputVideo(null);
       setError(null);
-  
 
-      if (!ffmpeg.current) {
-        await loadFFmpegInstance();
-      }
+      // Always reinitialize FFmpeg instance
+      await loadFFmpegInstance();
 
       await loadFont();
 
@@ -548,7 +561,22 @@ export default function FFmpegGenerator({
         ffmpegArgs.push('-i', `${timing.emoji}.png`);
       });
 
-      await ffmpeg.current.run(...ffmpegArgs);
+      // Modify the ffmpeg.run call to check for cancellation
+      await new Promise((resolve, reject) => {
+        ffmpeg.current.run(...ffmpegArgs)
+          .then(resolve)
+          .catch(reject);
+
+        // Check for cancellation
+        const cancelCheck = setInterval(() => {
+          if (isCancelling) {
+            clearInterval(cancelCheck);
+            ffmpeg.current.exit();
+            reject(new Error('Generation cancelled'));
+          }
+        }, 100);
+      });
+
       const data = ffmpeg.current.FS('readFile', `output.${outputExtension}`);
       const videoBlob = new Blob([data.buffer], {
         type: `video/${outputExtension}`,
@@ -558,13 +586,17 @@ export default function FFmpegGenerator({
       onGenerate(videoUrl);
       setIsGenerating(false);
     } catch (err) {
-      console.error('Error generating video:', err);
-      setError(`Error generating video: ${err.message}`);
+      if (err.message === 'Generation cancelled') {
+        console.log('Video generation was cancelled');
+      } else {
+        console.error('Error generating video:', err);
+        setError(`Error generating video: ${err.message}`);
+      }
+    } finally {
       setIsGenerating(false);
+      setIsCancelling(false);
     }
   };
-
-
 
   return (
     <div className="space-y-4">
@@ -577,11 +609,19 @@ export default function FFmpegGenerator({
         </button>
       )}
       {isGenerating && (
-        <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
-          <div
-            className="bg-blue-600 h-2.5 rounded-full"
-            style={{ width: `${progress}%` }}
-          ></div>
+        <div>
+          <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
+            <div
+              className="bg-blue-600 h-2.5 rounded-full"
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
+          <button
+            onClick={cancelGeneration}
+            className="mt-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors duration-200"
+          >
+            Cancel
+          </button>
         </div>
       )}
       {error && <div className="text-red-500">{error}</div>}
