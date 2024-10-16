@@ -34,7 +34,6 @@ const splitTypes = [
   { type: 'horizontal', icon: FiAlignCenter, label: 'Top and Bottom' },
 ];
 
-
 const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -55,13 +54,16 @@ const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
       {...getRootProps()}
       className="flex justify-center items-center border-2 border-dashed custom-border2 rounded-lg p-6 cursor-pointer"
     >
-      <input {...getInputProps()} onChange={(e) => {
-        const file = e.target.files[0];
-        if (file) {
-          onFileCheck(file);
-          onDrop([file]);
-        }
-      }} />
+      <input
+        {...getInputProps()}
+        onChange={(e) => {
+          const file = e.target.files[0];
+          if (file) {
+            onFileCheck(file);
+            onDrop([file]);
+          }
+        }}
+      />
       <div className="flex flex-col items-center text-center">
         <FiUpload className="text-4xl custom-text-color2 mb-2" />
         {isDragActive ? (
@@ -86,7 +88,7 @@ export default function UploadAndCrop({
   onCalculatedValue,
   onSkipTranscribe,
   audioStatus,
-  setAudioStatus
+  setAudioStatus,
 }) {
   const [videos, setVideos] = useState(state?.videos || []);
   const [videoType, setVideoType] = useState(state?.videoType || null);
@@ -158,7 +160,6 @@ export default function UploadAndCrop({
   console.log('videoType', videoType);
   console.log('selectedAspectRatio', selectedAspectRatio);
 
-
   const handleJoinTypeSelect = (type) => {
     setJoinType(type);
     setVideos([]);
@@ -198,10 +199,10 @@ export default function UploadAndCrop({
           let defaultPrimary = false;
 
           if (videoType === 'split') {
-            if (position === 'bottom' || position === 'left') {
+            if (position === 'bottom' || position === 'right') {
               defaultMuted = true;
             }
-            if (position === 'top' || position === 'right') {
+            if (position === 'top' || position === 'left') {
               defaultPrimary = true;
             }
           }
@@ -240,10 +241,10 @@ export default function UploadAndCrop({
       let defaultPrimary = false;
 
       if (videoType === 'split') {
-        if (position === 'bottom' || position === 'left') {
+        if (position === 'bottom' || position === 'right') {
           defaultMuted = true;
         }
-        if (position === 'top' || position === 'right') {
+        if (position === 'top' || position === 'left') {
           defaultPrimary = true;
         }
       }
@@ -535,9 +536,9 @@ export default function UploadAndCrop({
   );
 
   const handleAudioCheck = (hasAudio, position) => {
-    setAudioStatusArray(prevStatus => {
+    setAudioStatusArray((prevStatus) => {
       const newStatus = [...prevStatus];
-      const index = videos.findIndex(v => v.position === position);
+      const index = videos.findIndex((v) => v.position === position);
       if (index !== -1) {
         newStatus[index] = hasAudio;
       } else {
@@ -557,7 +558,7 @@ export default function UploadAndCrop({
     const isSplit = videoType === 'split';
 
     const primaryOptions = videos.filter(
-      (v) => isSplit && (v.position === 'top' || v.position === 'right')
+      (v) => isSplit && (v.position === 'top' || v.position === 'left')
     );
 
     return (
@@ -615,8 +616,8 @@ export default function UploadAndCrop({
                 </label>
               </div>
             )}
-            <VideoAudioChecker 
-              file={uploadedVideo.file} 
+            <VideoAudioChecker
+              file={uploadedVideo.file}
               onAudioCheck={(hasAudio) => handleAudioCheck(hasAudio, position)}
             />
           </div>
@@ -827,13 +828,6 @@ export default function UploadAndCrop({
                 Preview Video &nbsp;
               </button>
 
-              {/* Direct generate */}
-              {/* <button
-                onClick={onSkipTranscribe}
-                className="ml-4 px-4 py-2 md:px-6 md:py-3 bg-red-400 text-white rounded-lg hover:bg-red-600 transition-colors duration-200 text-sm md:text-base"
-              >
-                Direct Generate
-              </button> */}
             </>
           )}
         </div>
