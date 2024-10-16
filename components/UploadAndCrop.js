@@ -814,22 +814,19 @@ export default function UploadAndCrop({
               Next <FiChevronRight className="inline ml-2" />
             </button>
           )}
-          {step === 5 && (
-            <>
-              <button
-                onClick={handleNext}
-                disabled={
-                  videos.length === 0 ||
-                  (videoType === 'split' &&
-                    videos.length < 2 &&
-                    !selectedPreset)
-                }
-                id="generate-step-button"
-                className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
-              >
-                Preview Video &nbsp;
-              </button>
-            </>
+          {((videoType === 'single' && step === 4) ||
+            (videoType === 'split' && step === 5)) && (
+            <button
+              onClick={handleNext}
+              disabled={
+                videos.length === 0 ||
+                (videoType === 'split' && videos.length < 2 && !selectedPreset)
+              }
+              id="generate-step-button"
+              className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
+            >
+              Next: Transcribe
+            </button>
           )}
         </div>
         <div
