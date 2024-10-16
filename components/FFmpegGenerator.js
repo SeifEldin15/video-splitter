@@ -130,56 +130,56 @@ const splitSubtitleIntoWords = (subtitle, start, end) => {
   const words = subtitle.text.split(' ');
   const duration = end - start;
   const timePerWord = duration / words.length;
-  
+
   return words.map((word, index) => ({
     word,
     start: start + index * timePerWord,
-    end: start + (index + 1) * timePerWord
+    end: start + (index + 1) * timePerWord,
   }));
 };
 const revealWords = (subtitle, start, end, style) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
   const timePerWord = totalDuration / words.length;
-  
-  return words.map((word, index) => {
-    const wordStart = start + index * timePerWord;
-    const wordEnd = start + (index + 1) * timePerWord;
-    
-    const visibleWords = words.slice(0, index).join(' ');
-    let newWord;
-    
-    if (style && style.animation === 'HormoziViralSentence') {
-      const randomColor = generateRandomColor();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
-    } 
-    
-    else if (style && style.animation === 'quickfox') {
-      const yellowColor = 'rgba(248, 231, 28, 1)';
-const yellowColorASS = convertColorToASS(yellowColor);
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${yellowColorASS}&}${word}`;
-    } 
-    else {
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
-    }
-    
-    return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${visibleWords}${visibleWords ? ' ' : ''}${newWord}`;
-  }).join('\n');
+
+  return words
+    .map((word, index) => {
+      const wordStart = start + index * timePerWord;
+      const wordEnd = start + (index + 1) * timePerWord;
+
+      const visibleWords = words.slice(0, index).join(' ');
+      let newWord;
+
+      if (style && style.animation === 'HormoziViralSentence') {
+        const randomColor = generateRandomColor();
+        newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
+      } else if (style && style.animation === 'quickfox') {
+        const yellowColor = 'rgba(248, 231, 28, 1)'; // Yellow color in RGBA format
+        const yellowColorASS = convertColorToASS(yellowColor);
+      } else {
+        newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
+      }
+
+      return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${visibleWords}${visibleWords ? ' ' : ''}${newWord}`;
+    })
+    .join('\n');
 };
 // New function to display words one by one without opacity
 const displayWords = (subtitle, start, end) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
   const timePerWord = totalDuration / words.length;
-  
-  return words.map((_, index) => {
-    const sentenceUpToNow = words.slice(0, index + 1).join(' ');
-    const wordStart = start + index * timePerWord;
-    const wordEnd = start + (index + 1) * timePerWord;
-    
-    // Use \t tag to instantly change from invisible to visible
-    return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,{\\alpha&HFF&\\t(0,1,\\alpha&H00&)}${sentenceUpToNow}`;
-  }).join('\n');
+
+  return words
+    .map((_, index) => {
+      const sentenceUpToNow = words.slice(0, index + 1).join(' ');
+      const wordStart = start + index * timePerWord;
+      const wordEnd = start + (index + 1) * timePerWord;
+
+      // Use \t tag to instantly change from invisible to visible
+      return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,{\\alpha&HFF&\\t(0,1,\\alpha&H00&)}${sentenceUpToNow}`;
+    })
+    .join('\n');
 };
 
 // New function to reveal words one by one
@@ -187,38 +187,40 @@ const revealWordsOneByOne = (subtitle, start, end, style) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
   const timePerWord = totalDuration / words.length;
-  
-  return words.map((word, index) => {
-    const wordStart = start + index * timePerWord;
-    const wordEnd = start + (index + 1) * timePerWord;
-    
-    let newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
-    
-    if (style && style.animation === 'HormoziViralSentence') {
-      const orderedColor = generateRandomColor ();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${orderedColor}&}${word}`;
-    } else if (style && style.animation === 'quickfox') {
-      const yellowColor = 'rgba(248, 231, 28, 1)';
-      const yellowColorASS = convertColorToASS(yellowColor);
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}}${word}`;
-    }
-    else if (style && style.animation === 'HormoziViralWord') {
-      const randomColor = generateRandomColor();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
-    }
-    else if (style && style.animation === 'quickfox4') {
-      const yellowColor = 'rgba(248, 231, 28, 1)';
-      const yellowColorASS = convertColorToASS(yellowColor);
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}}${word}`;
-    }
-    return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${newWord}`;
-  }).join('\n');
+
+  return words
+    .map((word, index) => {
+      const wordStart = start + index * timePerWord;
+      const wordEnd = start + (index + 1) * timePerWord;
+
+      let newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
+
+      if (style && style.animation === 'HormoziViralSentence') {
+        const orderedColor = generateRandomColor();
+        newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${orderedColor}&}${word}`;
+      } else if (style && style.animation === 'quickfox') {
+        const yellowColor = 'rgba(248, 231, 28, 1)';
+        const yellowColorASS = convertColorToASS(yellowColor);
+        newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}}${word}`;
+      } else if (style && style.animation === 'HormoziViralWord') {
+        const randomColor = generateRandomColor();
+        newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
+      } else if (style && style.animation === 'quickfox4') {
+        const yellowColor = 'rgba(248, 231, 28, 1)';
+        const yellowColorASS = convertColorToASS(yellowColor);
+        newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}}${word}`;
+      }
+      return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${newWord}`;
+    })
+    .join('\n');
 };
 
 // Function to generate a sequence of alternating colors based on the number of words
 const generateColorSequence = (wordCount) => {
-  const colors = ['FF0000', '00FF00', '0000FF', 'FFFF00']; // Hex codes for Red, Green, Blue, Yellow, Magenta, Cyan
-  return Array(wordCount).fill().map((_, i) => colors[i % colors.length]);
+  const colors = ['FF0000', '00FF00', '0000FF', 'FFFF00', 'FF00FF', '00FFFF']; // Hex codes for Red, Green, Blue, Yellow, Magenta, Cyan
+  return Array(wordCount)
+    .fill()
+    .map((_, i) => colors[i % colors.length]);
 };
 
 // Function to create the alternating colors animation
@@ -228,10 +230,10 @@ const alternatingColorsAnimation = (subtitle, start, end) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start; // Total animation duration
   const timePerWord = totalDuration / words.length; // Time each word will take to change color
-  
+
   // Generate a color sequence for the number of words
   const colors = generateColorSequence(words.length);
-  
+
   let events = []; // To store the generated ASS dialogue events
 
   // Loop through each word and create color-changing events
@@ -245,14 +247,18 @@ const alternatingColorsAnimation = (subtitle, start, end) => {
 
     // Create the ASS-formatted text where only the current word changes color
     // We wrap the current word in ASS tags for color change, while others remain default
-    const coloredText = words.map((w, i) =>
-      i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w // Apply color to the current word
-    ).join(' '); // Join the words back into a sentence with spaces
-    
+    const coloredText = words
+      .map(
+        (w, i) => (i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w) // Apply color to the current word
+      )
+      .join(' '); // Join the words back into a sentence with spaces
+
     // Create the event for the time this word is colored
-    events.push(`Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredText}`);
+    events.push(
+      `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredText}`
+    );
   });
-  
+
   return events.join('\n'); // Return the events formatted as a string for the ASS file
 };
 
@@ -262,7 +268,7 @@ const alternatingColorsPairAnimation = (subtitle, start, end) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start; // Total animation duration
   const wordPairs = [];
-  
+
   // Group words into pairs
   for (let i = 0; i < words.length; i += 2) {
     if (i + 1 < words.length) {
@@ -273,10 +279,10 @@ const alternatingColorsPairAnimation = (subtitle, start, end) => {
   }
 
   const timePerPair = totalDuration / wordPairs.length; // Time each pair will take to change color
-  
+
   // Generate a color sequence for the number of pairs
   const colors = generateColorSequence(wordPairs.length);
-  
+
   let events = []; // To store the generated ASS dialogue events
 
   // Loop through each pair and create color-changing events
@@ -289,14 +295,18 @@ const alternatingColorsPairAnimation = (subtitle, start, end) => {
     const whiteASS = convertColorToASS('#FFFFFF'); // Reset to white after the pair changes color
 
     // Create the ASS-formatted text where only the current pair changes color
-    const coloredText = wordPairs.map((w, i) =>
-      i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w // Apply color to the current pair
-    ).join(' '); // Join the pairs back into a sentence with spaces
-    
+    const coloredText = wordPairs
+      .map(
+        (w, i) => (i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w) // Apply color to the current pair
+      )
+      .join(' '); // Join the pairs back into a sentence with spaces
+
     // Create the event for the time this pair is colored
-    events.push(`Dialogue: 0,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${coloredText}`);
+    events.push(
+      `Dialogue: 0,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${coloredText}`
+    );
   });
-  
+
   return events.join('\n'); // Return the events formatted as a string for the ASS file
 };
 
@@ -336,47 +346,58 @@ Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 `;
 
-  const events = subtitles.flatMap((sub) => {
-    const start = sub.start;
-    const end = sub.end;
-    let text = sub.text;
-    
-    // Remove hex codes from the text
-    text = text.replace(/\b[0-9A-F]{4,5}\b/g, '');
+  const events = subtitles
+    .flatMap((sub) => {
+      const start = sub.start;
+      const end = sub.end;
+      let text = sub.text;
 
-    if (style.textTransform === 'uppercase') text = text.toUpperCase();
-    else if (style.textTransform === 'lowercase') text = text.toLowerCase();
+      // Remove hex codes from the text
+      text = text.replace(/\b[0-9A-F]{4,5}\b/g, '');
 
-    if (style.animation === 'HormoziViralSentence2') {
-      return alternatingColorsAnimation({ ...sub, text }, start, end);
-    } else if (style.animation === 'GreenToRedPair') {
-      return alternatingColorsPairAnimation({ ...sub, text }, start, end);
-    } else if (style.animation === 'hormoziViral') {
-      const words = splitSubtitleIntoWords(sub, start, end);
-      
-      return words.map(({ word, start: wordStart, end: wordEnd }) => {
-        const randomColor = generateRandomColor();
-        const coloredWord = `{\\c&H${randomColor}&}${word}`;
-        
-        return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWord}`;
-      });
-    } else if (style.animation === 'HormoziViralSentence' || style.animation === 'quickfox') {
-      return revealWords({ ...sub, text }, start, end, style);
-    } else if (style.animation === 'HormoziViralWord' || style.animation === 'quickfox4') {
-      return revealWordsOneByOne({ ...sub, text }, start, end, style);
-    } else {
-      // Apply animation override tags
-      let animationTags = [];
-      if (style.animation !== 'none') {
-        const tag = mapAnimationToASS(style.animation, 500, { y: 50 });
-        if (tag) animationTags.push(tag);
+      if (style.textTransform === 'uppercase') text = text.toUpperCase();
+      else if (style.textTransform === 'lowercase') text = text.toLowerCase();
+
+      if (style.animation === 'HormoziViralSentence2') {
+        return alternatingColorsAnimation({ ...sub, text }, start, end);
+      } else if (style.animation === 'GreenToRedPair') {
+        return alternatingColorsPairAnimation({ ...sub, text }, start, end);
+      } else if (style.animation === 'hormoziViral') {
+        const words = splitSubtitleIntoWords(sub, start, end);
+
+        return words.map(({ word, start: wordStart, end: wordEnd }) => {
+          const randomColor = generateRandomColor();
+          const coloredWord = `{\\c&H${randomColor}&}${word}`;
+
+          return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWord}`;
+        });
+      } else if (
+        style.animation === 'HormoziViralSentence' ||
+        style.animation === 'quickfox'
+      ) {
+        return revealWords({ ...sub, text }, start, end, style);
+      } else if (
+        style.animation === 'HormoziViralWord' ||
+        style.animation === 'quickfox4'
+      ) {
+        return revealWordsOneByOne({ ...sub, text }, start, end, style);
+      } else {
+        // Apply animation override tags
+        let animationTags = [];
+        if (style.animation !== 'none') {
+          const tag = mapAnimationToASS(style.animation, 500, { y: 50 });
+          if (tag) animationTags.push(tag);
+        }
+
+        const overrideTag =
+          animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
+
+        return [
+          `Dialogue: 0,${formatTime(start)},${formatTime(end)},Default,,0,0,0,,${overrideTag}${text}`,
+        ];
       }
-
-      const overrideTag = animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
-
-      return [`Dialogue: 0,${formatTime(start)},${formatTime(end)},Default,,0,0,0,,${overrideTag}${text}`];
-    }
-  }).join('\n');
+    })
+    .join('\n');
 
   return header + events;
 };
@@ -438,16 +459,18 @@ export default function FFmpegGenerator({
   videoQuality,
   onGenerate,
   audioStatus,
+  onCancel, // Add this new prop
 }) {
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
   const [error, setError] = useState(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isCancelled, setIsCancelled] = useState(false);
   const ffmpeg = useRef(null);
   const fontLoaded = useRef(false);
 
-  console.log("FFmpeg32 audio status:", audioStatus);
+  console.log('FFmpeg32 audio status:', audioStatus);
 
   const loadFFmpegInstance = async () => {
     ffmpeg.current = createFFmpeg({
@@ -478,22 +501,22 @@ export default function FFmpegGenerator({
       if (!subtitleStyle.fontFamily) return;
 
       const fontUrlMap = {
-        'Garamond': '/fonts/Garamond.ttf',
-        'Courier': '/fonts/Courier.ttf',
+        Garamond: '/fonts/Garamond.ttf',
+        Courier: '/fonts/Courier.ttf',
         'Segoe UI Emoji': '/fonts/Segoe UI Emoji.ttf',
-        'Bungee': '/fonts/bungee.ttf',
-        'OpenSansEmoji': '/fonts/OpenSansEmoji.ttf',
+        Bungee: '/fonts/bungee.ttf',
+        OpenSansEmoji: '/fonts/OpenSansEmoji.ttf',
         'Noto Color Emoji': '/fonts/NotoColorEmoji.ttf',
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
-        'ArialBlack': '/fonts/ArialBlack.ttf',
-        'BookmanOldStyle': '/fonts/BookmanOldStyle.ttf',
-        'ComicSansMS': '/fonts/ComicSansMS.ttf',
-        'Georgia': '/fonts/georgia.ttf',
-        'Helvetica': '/fonts/helvetica.ttf',
-        'Impact': '/fonts/impact.ttf',
-        'Palatino': '/fonts/Palatino.ttf',
-        'Sigma': '/fonts/sigmar.ttf',
-        'Sora': '/fonts/sora.ttf',
+        ArialBlack: '/fonts/ArialBlack.ttf',
+        BookmanOldStyle: '/fonts/BookmanOldStyle.ttf',
+        ComicSansMS: '/fonts/ComicSansMS.ttf',
+        Georgia: '/fonts/georgia.ttf',
+        Helvetica: '/fonts/helvetica.ttf',
+        Impact: '/fonts/impact.ttf',
+        Palatino: '/fonts/Palatino.ttf',
+        Sigma: '/fonts/sigmar.ttf',
+        Sora: '/fonts/sora.ttf',
       };
 
       const fontPath = fontUrlMap[subtitleStyle.fontFamily];
@@ -511,8 +534,7 @@ export default function FFmpegGenerator({
 
       try {
         ffmpeg.current.FS('mkdir', '/fonts');
-      } catch (err) {
-      }
+      } catch (err) {}
 
       ffmpeg.current.FS(
         'writeFile',
@@ -528,6 +550,15 @@ export default function FFmpegGenerator({
     }
   };
 
+  const cancelGeneration = () => {
+    if (ffmpeg.current) {
+      ffmpeg.current.exit();
+      setIsCancelled(true);
+      setIsGenerating(false);
+      setProgress(0);
+      onCancel(); // Call the onCancel prop
+    }
+  };
 
   const generateVideo = async () => {
     try {
@@ -535,7 +566,7 @@ export default function FFmpegGenerator({
       setProgress(0);
       setOutputVideo(null);
       setError(null);
-  
+      setIsCancelled(false);
 
       // Load FFmpeg if not already loaded
       if (!ffmpeg.current) {
@@ -546,21 +577,27 @@ export default function FFmpegGenerator({
       await loadFont();
 
       // Parse subtitle timings for emojis
-      const emojiTimings = subtitles.map(sub => {
-        const emojiMatch = sub.text.match(/\b[0-9A-F]{4,5}\b/);
-        if (emojiMatch) {
-          return {
-            emoji: emojiMatch[0],
-            start: sub.start,
-            end: sub.end
-          };
-        }
-        return null;
-      }).filter(timing => timing !== null);
+      const emojiTimings = subtitles
+        .map((sub) => {
+          const emojiMatch = sub.text.match(/\b[0-9A-F]{4,5}\b/);
+          if (emojiMatch) {
+            return {
+              emoji: emojiMatch[0],
+              start: sub.start,
+              end: sub.end,
+            };
+          }
+          return null;
+        })
+        .filter((timing) => timing !== null);
 
       // Load emoji images
       for (const timing of emojiTimings) {
-        await loadImage(ffmpeg.current, `${timing.emoji}.png`, `/emojispng/${timing.emoji}.png`);
+        await loadImage(
+          ffmpeg.current,
+          `${timing.emoji}.png`,
+          `/emojispng/${timing.emoji}.png`
+        );
       }
 
       // Generate ASS file with hex codes removed
@@ -677,7 +714,12 @@ export default function FFmpegGenerator({
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
 
       // Modify the filter_complex construction
-      if (inputs === 2 && videoData.joinType === 'vertical' && videoData.aspectRatio === '9:16' && videoData.videoType === 'split') {
+      if (
+        inputs === 2 &&
+        videoData.joinType === 'vertical' &&
+        videoData.aspectRatio === '9:16' &&
+        videoData.videoType === 'split'
+      ) {
         filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
 
         // Calculate padding
@@ -719,15 +761,18 @@ export default function FFmpegGenerator({
         let lastOutput = 'v_with_subs';
         emojiTimings.forEach((timing, index) => {
           const imageSize = subtitleStyle.fontSize * 1.5;
-          const verticalPosition = Math.round((720 * subtitleStyle.verticalPosition) / 100);
-          
-          filterComplex += `; [${inputs + index}:v]scale=${imageSize}:${imageSize}[scaled_image${index}]; ` +
-                           `[${lastOutput}][scaled_image${index}]overlay=(main_w-overlay_w)/2:${870 - verticalPosition}:` +
-                           `enable='between(t,${timing.start},${timing.end})'[v_with_emoji${index}]`;
-          
+          const verticalPosition = Math.round(
+            (720 * subtitleStyle.verticalPosition) / 100
+          );
+
+          filterComplex +=
+            `; [${inputs + index}:v]scale=${imageSize}:${imageSize}[scaled_image${index}]; ` +
+            `[${lastOutput}][scaled_image${index}]overlay=(main_w-overlay_w)/2:${870 - verticalPosition}:` +
+            `enable='between(t,${timing.start},${timing.end})'[v_with_emoji${index}]`;
+
           lastOutput = `v_with_emoji${index}`;
         });
-        
+
         filterComplex += `; [${lastOutput}]format=yuv420p[v_final]`;
       } else {
         filterComplex += `; [v_with_subs]format=yuv420p[v_final]`;
@@ -742,9 +787,11 @@ export default function FFmpegGenerator({
       videoData.videos.forEach((video, index) => {
         const hasAudio = audioStatus[index] || false;
         const isMuted = video.muted || false;
-        
-        console.log(`Video ${index + 1}: Has Audio: ${hasAudio}, Is Muted: ${isMuted}`);
-        
+
+        console.log(
+          `Video ${index + 1}: Has Audio: ${hasAudio}, Is Muted: ${isMuted}`
+        );
+
         if (hasAudio) {
           if (!isMuted) {
             containsAudio = true;
@@ -757,13 +804,15 @@ export default function FFmpegGenerator({
       console.log('Audio Inputs:', audioInputs);
 
       if (audioInputs.length > 0) {
-        audioFilterComplex = audioInputs.map((index) => {
-          const isMuted = videoData.videos[index].muted || false;
-          return `[${index}:a]${isMuted ? 'volume=0' : 'volume=1'}[a${index}_out]`;
-        }).join('; ');
+        audioFilterComplex = audioInputs
+          .map((index) => {
+            const isMuted = videoData.videos[index].muted || false;
+            return `[${index}:a]${isMuted ? 'volume=0' : 'volume=1'}[a${index}_out]`;
+          })
+          .join('; ');
 
         if (audioInputs.length > 1) {
-          audioFilterComplex += `; ${audioInputs.map(index => `[a${index}_out]`).join('')}amix=inputs=${audioInputs.length}:duration=longest[a_final]`;
+          audioFilterComplex += `; ${audioInputs.map((index) => `[a${index}_out]`).join('')}amix=inputs=${audioInputs.length}:duration=longest[a_final]`;
         } else {
           audioFilterComplex += `; [a${audioInputs[0]}_out]aformat=fltp:44100:stereo[a_final]`;
         }
@@ -824,27 +873,47 @@ export default function FFmpegGenerator({
       );
 
       // Modify ffmpeg arguments to include all emoji images
-      emojiTimings.forEach(timing => {
+      emojiTimings.forEach((timing) => {
         ffmpegArgs.push('-i', `${timing.emoji}.png`);
       });
 
-      await ffmpeg.current.run(...ffmpegArgs);
-      const data = ffmpeg.current.FS('readFile', `output.${outputExtension}`);
-      const videoBlob = new Blob([data.buffer], {
-        type: `video/${outputExtension}`,
+      // Modify the ffmpeg.run to check for cancellation
+      const runPromise = ffmpeg.current.run(...ffmpegArgs);
+
+      // Create a cancellation promise
+      const cancelPromise = new Promise((_, reject) => {
+        const checkCancellation = setInterval(() => {
+          if (isCancelled) {
+            clearInterval(checkCancellation);
+            reject(new Error('Video generation cancelled'));
+          }
+        }, 100);
       });
-      const videoUrl = URL.createObjectURL(videoBlob);
-      setOutputVideo(videoUrl);
-      onGenerate(videoUrl);
-      setIsGenerating(false);
+
+      // Race between the run promise and the cancellation promise
+      await Promise.race([runPromise, cancelPromise]);
+
+      if (!isCancelled) {
+        const data = ffmpeg.current.FS('readFile', `output.${outputExtension}`);
+        const videoBlob = new Blob([data.buffer], {
+          type: `video/${outputExtension}`,
+        });
+        const videoUrl = URL.createObjectURL(videoBlob);
+        setOutputVideo(videoUrl);
+        onGenerate(videoUrl);
+        setIsGenerating(false);
+      }
     } catch (err) {
-      console.error('Error generating video:', err);
-      setError(`Error generating video: ${err.message}`);
+      if (err.message === 'Video generation cancelled') {
+        setError('Video generation cancelled');
+      } else {
+        console.error('Error generating video:', err);
+        setError(`Error generating video: ${err.message}`);
+      }
+    } finally {
       setIsGenerating(false);
     }
   };
-
-
 
   return (
     <div className="space-y-4">
@@ -864,21 +933,29 @@ export default function FFmpegGenerator({
           ></div>
         </div>
       )}
+      {isGenerating && (
+        <button
+          onClick={cancelGeneration}
+          className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-200"
+        >
+          Cancel Video Generation
+        </button>
+      )}
       {error && <div className="text-red-500">{error}</div>}
       {outputVideo && <div></div>}
     </div>
   );
 }
 
-const generateRandomColor  = () => {
+const generateRandomColor = () => {
   const colors = [
     'FF0000', // Red
     '30FF30', // Specified shade of green
-    '0000FF'  // Blue
+    '0000FF', // Blue
   ];
   const color = colors[colorIndex];
   colorIndex = (colorIndex + 1) % colors.length; // Move to next color, loop back to start if needed
-  
+
   // Convert from RGB to BGR for ASS format
   return color.match(/.{2}/g).reverse().join('');
 };
