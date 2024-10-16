@@ -27,7 +27,6 @@ const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
 const COLORSREDGREEN = ['#30FF30', 'red'];
 
 const COLORS2 = ['green', 'red', 'yellow', 'white'];
-    
 
 export const MyComposition2 = ({
   videoData = { videos: [] },
@@ -35,7 +34,6 @@ export const MyComposition2 = ({
   subtitleStyle,
   speed = 1,
 }) => {
-  
   const { width, height, fps } = useVideoConfig();
   const frame = useCurrentFrame();
   const adjustedFrame = frame * speed;
@@ -70,19 +68,20 @@ export const MyComposition2 = ({
         left = position === 'right' ? '50%' : 0;
         top = 0;
 
-      // Adjust for 9:16 aspect ratio in vertical split
-      if (videoData.aspectRatio === '9:16') {
-        const adjustedHeight = (compositionWidth * 16) / 9;
-        const yOffset = (compositionHeight - adjustedHeight) / 2;
-        compositionHeight = adjustedHeight;
-        top = `${yOffset}px`;
+        // Adjust for 9:16 aspect ratio in vertical split
+        if (videoData.aspectRatio === '9:16') {
+          const adjustedHeight = (compositionWidth * 16) / 9;
+          const yOffset = (compositionHeight - adjustedHeight) / 2;
+          compositionHeight = adjustedHeight;
+          top = `${yOffset}px`;
+        }
+      } else {
+        // horizontal
+        compositionWidth = width;
+        compositionHeight = height / 2;
+        left = 0;
+        top = position === 'bottom' ? '50%' : 0;
       }
-    } else { // horizontal
-      compositionWidth = width;
-      compositionHeight = height / 2;
-      left = 0;
-      top = position === 'bottom' ? '50%' : 0;
-    }
     } else {
       compositionWidth = width;
       compositionHeight = height;
@@ -191,42 +190,57 @@ export const MyComposition2 = ({
     const matches = text.match(emojiCodeRegex);
     let emoji = null;
     if (matches) {
-      matches.forEach(code => {
+      matches.forEach((code) => {
         console.log(`Emoji code found: ${code}`);
         emoji = String.fromCodePoint(parseInt(code, 16));
       });
     }
     return {
       parsedText: text.replace(emojiCodeRegex, ''),
-      emoji: emoji
+      emoji: emoji,
     };
   };
 
   const renderSubtitles = (subtitles) => {
     return subtitles.map((subtitle, index) => {
       const { parsedText, emoji } = parseEmojiCodes(subtitle.text);
-      
+
+      const textStyle = {
+        display: 'inline-block',
+        color: subtitleStyle.color || 'white',
+        fontSize: `${subtitleStyle.fontSize}px` || '24px',
+        fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+        textShadow: subtitleStyle.textShadow || 'none',
+        fontWeight: subtitleStyle.bold ? 'bold' : 'normal',
+        fontStyle: subtitleStyle.italic ? 'italic' : 'normal',
+        textDecoration: [
+          subtitleStyle.underline ? 'underline' : '',
+          subtitleStyle.strikeOut ? 'line-through' : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+        // Add text outline styles
+        ...(subtitleStyle.textOutline === 'outline' && {
+          WebkitTextStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+          textStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+        }),
+      };
+
       return (
-        <div key={index} style={{ position: 'relative', display: 'inline-block', marginRight: '0.5em' }}>
+        <div
+          key={index}
+          style={{
+            position: 'relative',
+            display: 'inline-block',
+            marginRight: '0.5em',
+          }}
+        >
           {emoji && (
-            <EmojiOverlay
-              emoji={emoji}
-              fontSize={subtitleStyle.fontSize}
-            />
+            <EmojiOverlay emoji={emoji} fontSize={subtitleStyle.fontSize} />
           )}
           {subtitleStyle.animation === 'Wavycolors' ? (
-            <span
-              style={{
-                display: 'inline-block',
-                color: subtitleStyle.color || 'white',
-                fontSize: `${subtitleStyle.fontSize}px` || '24px',
-                fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-                textShadow: subtitleStyle.textShadow || 'none',
-              }}
-            >
-              {parsedText}
-            </span>
-          ) : (subtitle.type === 'chunked' || subtitle.type === 'sentence') ? (
+            <span style={textStyle}>{parsedText}</span>
+          ) : subtitle.type === 'chunked' || subtitle.type === 'sentence' ? (
             (() => {
               const words = parsedText.split(' ');
               const subtitleDuration = subtitle.end - subtitle.start;
@@ -234,21 +248,20 @@ export const MyComposition2 = ({
               const startFrame = subtitle.start * fps;
 
               return words.map((word, wordIndex) => {
-                const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
+                const wordStartFrame =
+                  startFrame + (wordIndex / wordsPerSecond) * fps;
                 const isVisible = adjustedFrame >= wordStartFrame;
 
                 return (
                   <span
                     key={`${index}-${wordIndex}`}
                     style={{
-                      display: 'inline-block',
+                      ...textStyle,
                       marginRight: '0.2em',
-                      color: subtitleStyle.color || 'white',
-                      fontSize: `${subtitleStyle.fontSize}px` || '24px',
-                      fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-                      textShadow: subtitleStyle.textShadow  || 'none',
                       opacity: isVisible ? 1 : 0,
-                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
+                      transform: isVisible
+                        ? 'translateY(0)'
+                        : 'translateY(20px)',
                     }}
                   >
                     {word}
@@ -305,34 +318,56 @@ export const MyComposition2 = ({
             textAlign: subtitleStyle.textAlign || 'center',
             padding: '10px',
             ...subtitleStyle,
+            fontWeight: subtitleStyle.bold ? 'bold' : 'normal',
+            fontStyle: subtitleStyle.italic ? 'italic' : 'normal',
+            textDecoration: [
+              subtitleStyle.underline ? 'underline' : '',
+              subtitleStyle.strikeOut ? 'line-through' : '',
+            ]
+              .filter(Boolean)
+              .join(' '),
+            // Add text outline styles
+            ...(subtitleStyle.textOutline === 'outline' && {
+              WebkitTextStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+              textStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+            }),
           }}
           speed={speed}
         >
           {(() => {
-            const AnimationComponent = animationComponents[subtitleStyle.animation];
+            const AnimationComponent =
+              animationComponents[subtitleStyle.animation];
             if (AnimationComponent) {
               return (
                 <>
                   <AnimationComponent
                     style={{
                       fontSize: `${subtitleStyle.fontSize}px` || '24px',
-                      fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
+                      fontFamily:
+                        subtitleStyle.fontFamily || 'Arial, sans-serif',
                       textShadow: subtitleStyle.textShadow || 'none',
+                      // Add text outline styles
+                      ...(subtitleStyle.textOutline === 'outline' && {
+                        WebkitTextStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+                        textStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
+                      }),
                     }}
-                    subtitles={currentSubGroupObj.group.map(sub => ({
+                    subtitles={currentSubGroupObj.group.map((sub) => ({
                       ...sub,
-                      text: parseEmojiCodes(sub.text).parsedText
+                      text: parseEmojiCodes(sub.text).parsedText,
                     }))}
                     groupColor={currentSubGroupObj.color}
                   />
                   {currentSubGroupObj.group.map((subtitle, index) => {
                     const { emoji } = parseEmojiCodes(subtitle.text);
-                    return emoji && (
-                      <EmojiOverlay
-                        key={`emoji-${index}`}
-                        emoji={emoji}
-                        fontSize={subtitleStyle.fontSize}
-                      />
+                    return (
+                      emoji && (
+                        <EmojiOverlay
+                          key={`emoji-${index}`}
+                          emoji={emoji}
+                          fontSize={subtitleStyle.fontSize}
+                        />
+                      )
                     );
                   })}
                 </>
