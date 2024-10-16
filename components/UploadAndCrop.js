@@ -828,13 +828,6 @@ export default function UploadAndCrop({
                 Preview Video &nbsp;
               </button>
 
-              {/* Direct generate */}
-              {/* <button
-                onClick={onSkipTranscribe}
-                className="ml-4 px-4 py-2 md:px-6 md:py-3 bg-red-400 text-white rounded-lg hover:bg-red-600 transition-colors duration-200 text-sm md:text-base"
-              >
-                Direct Generate
-              </button> */}
             </>
           )}
         </div>
