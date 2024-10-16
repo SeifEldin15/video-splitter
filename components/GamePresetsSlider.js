@@ -4,6 +4,7 @@ import Slider from 'react-slick';
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { FiChevronRight, FiChevronLeft } from 'react-icons/fi';
+import { gamePresets } from '../utils/gamePresets';
 
 const CustomArrow = ({ direction, onClick }) => {
   const isLeft = direction === 'left';
@@ -26,21 +27,6 @@ const CustomArrow = ({ direction, onClick }) => {
 
 
 const GamePresetsSlider = ({ selectedPreset, handlePresetSelect }) => {
-
-  const gamePresets = [
-    {
-      name: 'Castle Mine 1',
-      aspectRatio: '16:9',
-      url: '/presets/webm/Castle_Mine_1.webm',
-      thumbnail: '/presets/gif/Castle_Mine_1.gif',
-    },
-    {
-      name: 'Castle Mine 2',
-      aspectRatio: '16:9',
-      url: '/presets/webm/Castle_Mine_2.webm',
-      thumbnail: '/presets/gif/Castle_Mine_2.gif',
-    },
-  ];
 
   const settings = {
     dots: true,

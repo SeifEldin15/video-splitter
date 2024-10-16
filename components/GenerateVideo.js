@@ -50,6 +50,8 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
   // Ref to interact with FFmpegGenerator
   const ffmpegRef = useRef(null);
 
+  const [isCancelled, setIsCancelled] = useState(false);
+
   const handleAudioSelect = (audio) => {
     setSelectedAudio(audio);
     setCustomAudio(null);
@@ -112,6 +114,13 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
         setIsGenerating(false);
       }
     }
+  };
+
+  const handleCancelGeneration = () => {
+    setIsCancelled(true);
+    setIsGenerating(false);
+    setFfmpegProgress(0);
+    setFfmpegError(null);
   };
 
   return (
@@ -267,6 +276,7 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
           setIsGenerating(false);
         }}
         onProgress={(progress) => setFfmpegProgress(progress)}
+        onCancel={handleCancelGeneration} // Add this prop
       />
 
       {/* Display Generated Video */}
