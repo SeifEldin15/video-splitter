@@ -36,8 +36,8 @@
   src: url('../public/fonts/luckiestguy.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'ArialBlack';
-  src: url('../public/fonts/ArialBlack.ttf') format('truetype');
+  font-family: 'Arial Black';
+  src: url('../public/fonts/Arial Black.ttf') format('truetype');
 }
 @font-face {
   font-family: 'BookmanOldStyle';

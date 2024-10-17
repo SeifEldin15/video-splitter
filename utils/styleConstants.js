@@ -6,7 +6,7 @@ export const fontFamilies = [
     'NotoColorEmoji',
     'OpenSansEmoji',
     'Luckiest Guy',
-    'ArialBlack',
+    'Arial Black',
     'BookmanOldStyle',
     'ComicSansMS',
     'Georgia',

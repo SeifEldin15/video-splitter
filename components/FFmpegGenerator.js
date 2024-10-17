@@ -173,7 +173,7 @@ export default function FFmpegGenerator({
     textOutline: 'outline',
     textOutlineWidth: 2,
     verticalPosition: 50,
-    fontFamily: 'ArialBlack', // Ensure default fontFamily is set
+    fontFamily: 'Arial Black', // Ensure default fontFamily is set
     bold: false,
     italic: false,
     underline: false,
@@ -235,7 +235,7 @@ export default function FFmpegGenerator({
         OpenSansEmoji: '/fonts/OpenSansEmoji.ttf',
         'Noto Color Emoji': '/fonts/NotoColorEmoji.ttf',
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
-        ArialBlack: '/fonts/ArialBlack.ttf',
+        'Arial Black': '/fonts/Arial Black.ttf',
         BookmanOldStyle: '/fonts/BookmanOldStyle.ttf',
         ComicSansMS: '/fonts/ComicSansMS.ttf',
         Georgia: '/fonts/georgia.ttf',

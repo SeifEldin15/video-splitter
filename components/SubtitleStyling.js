@@ -175,7 +175,7 @@ const shadowColorPickerRef = useRef(null);
     'NotoColorEmoji',
     'OpenSansEmoji',
     'Luckiest Guy',
-    'ArialBlack',
+    'Arial Black',
     'BookmanOldStyle',
     'ComicSansMS',
     'Georgia',

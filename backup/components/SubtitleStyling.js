@@ -302,7 +302,7 @@ export default function SubtitleStyling({
     'Segoe UI Emoji',
     'Noto Color Emoji',
     'OpenSansEmoji',
-    'ArialBlack',
+    'Arial Black',
     'BookmanOldStyle',
     'ComicSansMS',
     'Georgia',
@@ -352,8 +352,8 @@ export default function SubtitleStyling({
             src: url('/fonts/luckiestguy.ttf') format('truetype');
           }
           @font-face {
-            font-family: 'ArialBlack';
-            src: url('/fonts/ArialBlack.ttf') format('truetype');
+            font-family: 'Arial Black';
+            src: url('/fonts/Arial Black.ttf') format('truetype');
           }
           @font-face {
             font-family: 'BookmanOldStyle';
