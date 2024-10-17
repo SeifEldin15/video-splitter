@@ -26,7 +26,12 @@ const audioPresets = [
   { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' },
 ];
 
-export default function GenerateVideo({ videoData, subtitles, subtitleStyle, audioStatus }) {
+export default function GenerateVideo({
+  videoData,
+  subtitles,
+  subtitleStyle,
+  audioStatus,
+}) {
   const [videoFormat, setVideoFormat] = useState('mp4');
   const [videoQuality, setVideoQuality] = useState('high');
   const [includeSubtitles, setIncludeSubtitles] = useState(true);
@@ -283,7 +288,9 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
       {generatedVideoUrl && (
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Generated Video</h3>
-          <div className="max-w-xs mx-auto mb-4"> {/* Changed to max-w-xs for smaller width */}
+          <div className="max-w-xs mx-auto mb-4">
+            {' '}
+            {/* Changed to max-w-xs for smaller width */}
             <div className="aspect-w-16 aspect-h-9">
               <video
                 src={generatedVideoUrl}

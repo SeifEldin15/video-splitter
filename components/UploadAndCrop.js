@@ -84,7 +84,6 @@ export default function UploadAndCrop({
   setVideoData,
   state,
   setState,
-  showPreview,
   onCalculatedValue,
   onSkipTranscribe,
   audioStatus,
@@ -327,10 +326,11 @@ export default function UploadAndCrop({
       aspectRatio: selectedAspectRatio,
       selectedPreset,
       primaryVideo:
-        processedVideos.find((v) => v.isPrimary) || processedVideos[0], // Include primary video info
+        processedVideos.find((v) => v.isPrimary) || processedVideos[0],
     });
 
-    showPreview();
+    // Instead of showing preview, we'll move to the next step
+    nextStep();
   };
 
   const nextStep = () => {
@@ -410,13 +410,15 @@ export default function UploadAndCrop({
           ? renderSplitTypeSelection()
           : renderAspectRatioSelection();
       case 3:
-        return renderAspectRatioSelection();
+        return videoType === 'split'
+          ? renderAspectRatioSelection()
+          : renderUploadSection();
       case 4:
         return videoType === 'split'
           ? renderSplitUploadAndPreset()
-          : renderUploadSection();
+          : renderCropSection();
       case 5:
-        return renderCropSection();
+        return videoType === 'split' ? renderCropSection() : null;
       default:
         return null;
     }
@@ -531,7 +533,6 @@ export default function UploadAndCrop({
           </>
         )}
       </div>
-      {videos.length > 0 && renderCropSection()}
     </div>
   );
 
@@ -793,7 +794,7 @@ export default function UploadAndCrop({
           {renderStep()}
         </div>
         <div
-          className={`mt-4 flex justify-between ${step === 5 ? ' lg:w-[59%] md:w-[59%]' : ''}`}
+          className={`mt-4 flex justify-between ${step === (videoType === 'single' ? 4 : 5) ? ' lg:w-[59%] md:w-[59%]' : ''}`}
         >
           {step > 1 && (
             <button
@@ -803,7 +804,8 @@ export default function UploadAndCrop({
               Back
             </button>
           )}
-          {step < 5 && (
+          {((videoType === 'single' && step < 4) ||
+            (videoType === 'split' && step < 5)) && (
             <button
               onClick={nextStep}
               disabled={!isNextButtonEnabled()}
@@ -812,23 +814,19 @@ export default function UploadAndCrop({
               Next <FiChevronRight className="inline ml-2" />
             </button>
           )}
-          {step === 5 && (
-            <>
-              <button
-                onClick={handleNext}
-                disabled={
-                  videos.length === 0 ||
-                  (videoType === 'split' &&
-                    videos.length < 2 &&
-                    !selectedPreset)
-                }
-                id="generate-step-button"
-                className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
-              >
-                Preview Video &nbsp;
-              </button>
-
-            </>
+          {((videoType === 'single' && step === 4) ||
+            (videoType === 'split' && step === 5)) && (
+            <button
+              onClick={handleNext}
+              disabled={
+                videos.length === 0 ||
+                (videoType === 'split' && videos.length < 2 && !selectedPreset)
+              }
+              id="generate-step-button"
+              className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
+            >
+              Next: Transcribe
+            </button>
           )}
         </div>
         <div

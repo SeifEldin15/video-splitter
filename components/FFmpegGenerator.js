@@ -9,7 +9,7 @@ import {
   revealWordsOneByOne,
   generateColorSequence,
   alternatingColorsAnimation,
-  alternatingColorsPairAnimation
+  alternatingColorsPairAnimation,
 } from '../utils/ffmpegCustomAnimations';
 import { formatTime } from '../utils/timeUtils';
 import { convertColorToASS } from '../utils/colorUtils';
@@ -20,29 +20,29 @@ const generateRandomColor = () => {
   const colors = [
     'FF0000', // Red
     '30FF30', // Specified shade of green
-    '0000FF'  // Blue
+    '0000FF', // Blue
   ];
   const color = colors[colorIndex];
   colorIndex = (colorIndex + 1) % colors.length;
-  
+
   return color.match(/.{2}/g).reverse().join('');
 };
 
 const mapTextAlignToASSAlignment = (textAlign) => {
   switch (textAlign) {
     case 'left':
-      return '1'; 
+      return '1';
     case 'center':
       return '2';
     case 'right':
       return '3';
     default:
-      return '2'; 
+      return '2';
   }
 };
 
 const generateASSFile = (subtitles, style, setError) => {
-  if (subtitles.length === 0) return null; 
+  if (subtitles.length === 0) return null;
 
   let fontColorASS, bgColorASS, outlineColorASS;
 
@@ -76,46 +76,57 @@ const generateASSFile = (subtitles, style, setError) => {
     Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     `;
 
-  const events = subtitles.flatMap((sub) => {
-    const start = sub.start;
-    const end = sub.end;
-    let text = sub.text;
-    
-    text = text.replace(/\b[0-9A-F]{4,5}\b/g, '');
+  const events = subtitles
+    .flatMap((sub) => {
+      const start = sub.start;
+      const end = sub.end;
+      let text = sub.text;
 
-    if (style.textTransform === 'uppercase') text = text.toUpperCase();
-    else if (style.textTransform === 'lowercase') text = text.toLowerCase();
+      text = text.replace(/\b[0-9A-F]{4,5}\b/g, '');
 
-    if (style.animation === 'HormoziViralSentence2') {
-      return alternatingColorsAnimation({ ...sub, text }, start, end);
-    } else if (style.animation === 'GreenToRedPair') {
-      return alternatingColorsPairAnimation({ ...sub, text }, start, end);
-    } else if (style.animation === 'hormoziViral') {
-      const words = splitSubtitleIntoWords(sub, start, end);
-      
-      return words.map(({ word, start: wordStart, end: wordEnd }) => {
-        const randomColor = generateRandomColor();
-        const coloredWord = `{\\c&H${randomColor}&}${word}`;
-        
-        return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWord}`;
-      });
-    } else if (style.animation === 'HormoziViralSentence' || style.animation === 'quickfox') {
-      return revealWords({ ...sub, text }, start, end, style);
-    } else if (style.animation === 'HormoziViralWord' || style.animation === 'quickfox4') {
-      return revealWordsOneByOne({ ...sub, text }, start, end, style);
-    } else {
-      // Apply animation override tags
-      let animationTags = [];
-      if (style.animation !== 'none') {
-        const tag = mapAnimationToASS(style.animation, 500, { y: 50 });
-        if (tag) animationTags.push(tag);
+      if (style.textTransform === 'uppercase') text = text.toUpperCase();
+      else if (style.textTransform === 'lowercase') text = text.toLowerCase();
+
+      if (style.animation === 'HormoziViralSentence2') {
+        return alternatingColorsAnimation({ ...sub, text }, start, end);
+      } else if (style.animation === 'GreenToRedPair') {
+        return alternatingColorsPairAnimation({ ...sub, text }, start, end);
+      } else if (style.animation === 'hormoziViral') {
+        const words = splitSubtitleIntoWords(sub, start, end);
+
+        return words.map(({ word, start: wordStart, end: wordEnd }) => {
+          const randomColor = generateRandomColor();
+          const coloredWord = `{\\c&H${randomColor}&}${word}`;
+
+          return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWord}`;
+        });
+      } else if (
+        style.animation === 'HormoziViralSentence' ||
+        style.animation === 'quickfox'
+      ) {
+        return revealWords({ ...sub, text }, start, end, style);
+      } else if (
+        style.animation === 'HormoziViralWord' ||
+        style.animation === 'quickfox4'
+      ) {
+        return revealWordsOneByOne({ ...sub, text }, start, end, style);
+      } else {
+        // Apply animation override tags
+        let animationTags = [];
+        if (style.animation !== 'none') {
+          const tag = mapAnimationToASS(style.animation, 500, { y: 50 });
+          if (tag) animationTags.push(tag);
+        }
+
+        const overrideTag =
+          animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
+
+        return [
+          `Dialogue: 0,${formatTime(start)},${formatTime(end)},Default,,0,0,0,,${overrideTag}${text}`,
+        ];
       }
-
-      const overrideTag = animationTags.length > 0 ? `{${animationTags.join('')}}` : '';
-
-      return [`Dialogue: 0,${formatTime(start)},${formatTime(end)},Default,,0,0,0,,${overrideTag}${text}`];
-    }
-  }).join('\n');
+    })
+    .join('\n');
 
   return header + events;
 };
@@ -185,7 +196,7 @@ export default function FFmpegGenerator({
   const ffmpeg = useRef(null);
   const fontLoaded = useRef(false);
 
-  console.log("FFmpeg32 audio status:", audioStatus);
+  console.log('FFmpeg32 audio status:', audioStatus);
 
   const loadFFmpegInstance = async () => {
     ffmpeg.current = createFFmpeg({
@@ -214,22 +225,22 @@ export default function FFmpegGenerator({
       if (!subtitleStyle.fontFamily) return;
 
       const fontUrlMap = {
-        'Garamond': '/fonts/Garamond.ttf',
-        'Courier': '/fonts/Courier.ttf',
+        Garamond: '/fonts/Garamond.ttf',
+        Courier: '/fonts/Courier.ttf',
         'Segoe UI Emoji': '/fonts/Segoe UI Emoji.ttf',
-        'Bungee': '/fonts/bungee.ttf',
-        'OpenSansEmoji': '/fonts/OpenSansEmoji.ttf',
+        Bungee: '/fonts/bungee.ttf',
+        OpenSansEmoji: '/fonts/OpenSansEmoji.ttf',
         'Noto Color Emoji': '/fonts/NotoColorEmoji.ttf',
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
-        'ArialBlack': '/fonts/ArialBlack.ttf',
-        'BookmanOldStyle': '/fonts/BookmanOldStyle.ttf',
-        'ComicSansMS': '/fonts/ComicSansMS.ttf',
-        'Georgia': '/fonts/georgia.ttf',
-        'Helvetica': '/fonts/helvetica.ttf',
-        'Impact': '/fonts/impact.ttf',
-        'Palatino': '/fonts/Palatino.ttf',
-        'Sigma': '/fonts/sigmar.ttf',
-        'Sora': '/fonts/sora.ttf',
+        ArialBlack: '/fonts/ArialBlack.ttf',
+        BookmanOldStyle: '/fonts/BookmanOldStyle.ttf',
+        ComicSansMS: '/fonts/ComicSansMS.ttf',
+        Georgia: '/fonts/georgia.ttf',
+        Helvetica: '/fonts/helvetica.ttf',
+        Impact: '/fonts/impact.ttf',
+        Palatino: '/fonts/Palatino.ttf',
+        Sigma: '/fonts/sigmar.ttf',
+        Sora: '/fonts/sora.ttf',
       };
 
       const fontPath = fontUrlMap[subtitleStyle.fontFamily];
@@ -247,8 +258,7 @@ export default function FFmpegGenerator({
 
       try {
         ffmpeg.current.FS('mkdir', '/fonts');
-      } catch (err) {
-      }
+      } catch (err) {}
 
       ffmpeg.current.FS(
         'writeFile',
@@ -292,20 +302,26 @@ export default function FFmpegGenerator({
 
       await loadFont();
 
-      const emojiTimings = subtitles.map(sub => {
-        const emojiMatch = sub.text.match(/\b[0-9A-F]{4,5}\b/);
-        if (emojiMatch) {
-          return {
-            emoji: emojiMatch[0],
-            start: sub.start,
-            end: sub.end
-          };
-        }
-        return null;
-      }).filter(timing => timing !== null);
+      const emojiTimings = subtitles
+        .map((sub) => {
+          const emojiMatch = sub.text.match(/\b[0-9A-F]{4,5}\b/);
+          if (emojiMatch) {
+            return {
+              emoji: emojiMatch[0],
+              start: sub.start,
+              end: sub.end,
+            };
+          }
+          return null;
+        })
+        .filter((timing) => timing !== null);
 
       for (const timing of emojiTimings) {
-        await loadImage(ffmpeg.current, `${timing.emoji}.png`, `/emojispng/${timing.emoji}.png`);
+        await loadImage(
+          ffmpeg.current,
+          `${timing.emoji}.png`,
+          `/emojispng/${timing.emoji}.png`
+        );
       }
 
       const assFile = generateASSFile(subtitles, subtitleStyle, setError);
@@ -393,7 +409,7 @@ export default function FFmpegGenerator({
       const cropFilters = [];
       const scaledInputs = [];
       const fixedWidth = 720;
-      const targetFps = 30; 
+      const targetFps = 30;
 
       for (let i = 0; i < inputs; i++) {
         const video = videoData.videos[i];
@@ -416,7 +432,12 @@ export default function FFmpegGenerator({
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
 
       // Modify the filter_complex construction
-      if (inputs === 2 && videoData.joinType === 'vertical' && videoData.aspectRatio === '9:16' && videoData.videoType === 'split') {
+      if (
+        inputs === 2 &&
+        videoData.joinType === 'vertical' &&
+        videoData.aspectRatio === '9:16' &&
+        videoData.videoType === 'split'
+      ) {
         filterComplex += `; [scaled0][scaled1]hstack=inputs=2[v_stack]`;
 
         // Calculate padding
@@ -457,15 +478,18 @@ export default function FFmpegGenerator({
         let lastOutput = 'v_with_subs';
         emojiTimings.forEach((timing, index) => {
           const imageSize = subtitleStyle.fontSize * 1.5 + 12; // Added 18 pixels here
-          const verticalPosition = Math.round((720 * subtitleStyle.verticalPosition) / 100);
-          
-          filterComplex += `; [${inputs + index}:v]scale=${imageSize}:${imageSize}[scaled_image${index}]; ` +
-                           `[${lastOutput}][scaled_image${index}]overlay=(main_w-overlay_w)/2:${870 - verticalPosition}:` +
-                           `enable='between(t,${timing.start},${timing.end})'[v_with_emoji${index}]`;
-          
+          const verticalPosition = Math.round(
+            (720 * subtitleStyle.verticalPosition) / 100
+          );
+
+          filterComplex +=
+            `; [${inputs + index}:v]scale=${imageSize}:${imageSize}[scaled_image${index}]; ` +
+            `[${lastOutput}][scaled_image${index}]overlay=(main_w-overlay_w)/2:${870 - verticalPosition}:` +
+            `enable='between(t,${timing.start},${timing.end})'[v_with_emoji${index}]`;
+
           lastOutput = `v_with_emoji${index}`;
         });
-        
+
         filterComplex += `; [${lastOutput}]format=yuv420p[v_final]`;
       } else {
         filterComplex += `; [v_with_subs]format=yuv420p[v_final]`;
@@ -478,9 +502,11 @@ export default function FFmpegGenerator({
       videoData.videos.forEach((video, index) => {
         const hasAudio = audioStatus[index] || false;
         const isMuted = video.muted || false;
-        
-        console.log(`Video ${index + 1}: Has Audio: ${hasAudio}, Is Muted: ${isMuted}`);
-        
+
+        console.log(
+          `Video ${index + 1}: Has Audio: ${hasAudio}, Is Muted: ${isMuted}`
+        );
+
         if (hasAudio) {
           if (!isMuted) {
             containsAudio = true;
@@ -493,13 +519,15 @@ export default function FFmpegGenerator({
       console.log('Audio Inputs:', audioInputs);
 
       if (audioInputs.length > 0) {
-        audioFilterComplex = audioInputs.map((index) => {
-          const isMuted = videoData.videos[index].muted || false;
-          return `[${index}:a]${isMuted ? 'volume=0' : 'volume=1'}[a${index}_out]`;
-        }).join('; ');
+        audioFilterComplex = audioInputs
+          .map((index) => {
+            const isMuted = videoData.videos[index].muted || false;
+            return `[${index}:a]${isMuted ? 'volume=0' : 'volume=1'}[a${index}_out]`;
+          })
+          .join('; ');
 
         if (audioInputs.length > 1) {
-          audioFilterComplex += `; ${audioInputs.map(index => `[a${index}_out]`).join('')}amix=inputs=${audioInputs.length}:duration=longest[a_final]`;
+          audioFilterComplex += `; ${audioInputs.map((index) => `[a${index}_out]`).join('')}amix=inputs=${audioInputs.length}:duration=longest[a_final]`;
         } else {
           audioFilterComplex += `; [a${audioInputs[0]}_out]aformat=fltp:44100:stereo[a_final]`;
         }
@@ -522,8 +550,8 @@ export default function FFmpegGenerator({
         outputCodec.audio = 'libvorbis';
       } else if (videoFormat === 'mov') {
         outputExtension = 'mov';
-        outputCodec.video = 'prores_ks'; 
-        outputCodec.audio = 'aac'; 
+        outputCodec.video = 'prores_ks';
+        outputCodec.audio = 'aac';
       }
       console.log('containsAudio:', containsAudio);
 
@@ -538,7 +566,7 @@ export default function FFmpegGenerator({
         ffmpegArgs.push('-map', '[a_final]');
         ffmpegArgs.push('-c:a', outputCodec.audio, '-b:a', '192k');
       } else {
-        ffmpegArgs.push('-an'); 
+        ffmpegArgs.push('-an');
       }
 
       ffmpegArgs.push(
@@ -557,13 +585,14 @@ export default function FFmpegGenerator({
         `output.${outputExtension}`
       );
 
-      emojiTimings.forEach(timing => {
+      emojiTimings.forEach((timing) => {
         ffmpegArgs.push('-i', `${timing.emoji}.png`);
       });
 
       // Modify the ffmpeg.run call to check for cancellation
       await new Promise((resolve, reject) => {
-        ffmpeg.current.run(...ffmpegArgs)
+        ffmpeg.current
+          .run(...ffmpegArgs)
           .then(resolve)
           .catch(reject);
 
