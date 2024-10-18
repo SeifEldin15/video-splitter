@@ -6,21 +6,30 @@ const EmojiSearch = ({ text, onApproveEmojis }) => {
   const [approvedEmojis, setApprovedEmojis] = useState({});
 
   useEffect(() => {
-    const searchEmojis = () => {
+    const searchEmojis = async () => {
       const words = text.toLowerCase().split(/\s+/).filter(word => word.length > 0);
       
-      const newWordEmojis = words.map(word => {
+      const newWordEmojis = await Promise.all(words.map(async (word) => {
         const foundEmojis = Object.values(fullEmojiList).flat().filter(emoji => 
           emoji.keywords.includes(word)
         );
         
-        // Console log for each found emoji
-        foundEmojis.forEach(emoji => {
-          console.log(`Word: ${word}, Unicode: ${emoji.code}, Emoji: ${emoji.emoji}, Name: ${emoji.description}`);
-        });
-
-        return { word, emoji: foundEmojis.length > 0 ? foundEmojis[0].emoji : null };
-      });
+        if (foundEmojis.length > 0) {
+          try {
+            const emojiData = await getEmojiDataFromNative(foundEmojis[0].emoji)
+            if (emojiData) {
+              console.log(`Word: ${word}, Unicode: ${emojiData.unified}, Emoji: ${emojiData.native}, Name: ${emojiData.name}`);
+              return { word, emoji: emojiData.native };
+            }
+          } catch (error) {
+            console.error(`Error processing emoji for word "${word}":`, error);
+          }
+        }
+        
+        // Fallback to original emoji if getEmojiDataFromNative fails or returns null
+        console.log(`Word: ${word}, Emoji: ${foundEmojis[0]?.emoji || 'Not found'}`);
+        return { word, emoji: foundEmojis[0]?.emoji || null };
+      }));
 
       setWordEmojis(newWordEmojis);
     };

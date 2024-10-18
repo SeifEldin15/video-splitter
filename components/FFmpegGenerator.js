@@ -10,6 +10,7 @@ import {
   generateColorSequence,
   alternatingColorsAnimation,
   alternatingColorsPairAnimation,
+  TrendingAli,
 } from '../utils/ffmpegCustomAnimations';
 import { formatTime } from '../utils/timeUtils';
 import { convertColorToASS } from '../utils/colorUtils';
@@ -110,6 +111,8 @@ const generateASSFile = (subtitles, style, setError) => {
         style.animation === 'quickfox4'
       ) {
         return revealWordsOneByOne({ ...sub, text }, start, end, style);
+      } else if (style.animation === 'TrendingAli') {
+        return TrendingAli({ ...sub, text }, start, end, style);
       } else {
         // Apply animation override tags
         let animationTags = [];
@@ -307,7 +310,7 @@ export default function FFmpegGenerator({
           const emojiMatch = sub.text.match(/\b[0-9A-F]{4,5}\b/);
           if (emojiMatch) {
             return {
-              emoji: emojiMatch[0],
+              emoji: `emoji_u${emojiMatch[0].toLowerCase()}.png`, // Modified here
               start: sub.start,
               end: sub.end,
             };
@@ -319,9 +322,10 @@ export default function FFmpegGenerator({
       for (const timing of emojiTimings) {
         await loadImage(
           ffmpeg.current,
-          `${timing.emoji}.png`,
-          `/emojispng/${timing.emoji}.png`
+          timing.emoji,
+          `/72/${timing.emoji}` // Modified path
         );
+        console.log(`Emoji ${timing.emoji} loaded successfully.`);
       }
 
       const assFile = generateASSFile(subtitles, subtitleStyle, setError);
@@ -477,7 +481,7 @@ export default function FFmpegGenerator({
       if (emojiTimings.length > 0) {
         let lastOutput = 'v_with_subs';
         emojiTimings.forEach((timing, index) => {
-          const imageSize = subtitleStyle.fontSize * 1.5 + 12; // Added 18 pixels here
+          const imageSize = subtitleStyle.fontSize * 1.5 + 12;
           const verticalPosition = Math.round(
             (720 * subtitleStyle.verticalPosition) / 100
           );
@@ -586,7 +590,7 @@ export default function FFmpegGenerator({
       );
 
       emojiTimings.forEach((timing) => {
-        ffmpegArgs.push('-i', `${timing.emoji}.png`);
+        ffmpegArgs.push('-i', timing.emoji);
       });
 
       // Modify the ffmpeg.run call to check for cancellation

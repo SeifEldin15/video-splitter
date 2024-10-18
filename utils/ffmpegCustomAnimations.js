@@ -165,4 +165,4 @@ export const alternatingColorsPairAnimation = (subtitle, start, end) => {
   return events.join('\n'); 
 };
 
-// Add any other helper functions or utilities here
+
