@@ -34,7 +34,7 @@ const splitTypes = [
   { type: 'horizontal', icon: FiAlignCenter, label: 'Top and Bottom' },
 ];
 
-const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
+const Dropzone = ({ onDrop, accept, position, onFileCheck, uploadedVideo }) => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept,
@@ -52,7 +52,13 @@ const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
   return (
     <div
       {...getRootProps()}
-      className="flex justify-center items-center border-2 border-dashed custom-border2 rounded-lg p-6 cursor-pointer"
+      className="flex justify-center items-center border-2 border-dashed custom-border2 rounded-lg cursor-pointer relative overflow-hidden"
+      style={{ 
+        minHeight: uploadedVideo ? 'auto' : '200px',
+        width: uploadedVideo ? 'fit-content' : '100%',
+        margin: uploadedVideo ? '0 auto' : 'initial',
+        padding: uploadedVideo ? '16px' : '0', // Add padding when video is uploaded
+      }}
     >
       <input
         {...getInputProps()}
@@ -64,18 +70,29 @@ const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
           }
         }}
       />
-      <div className="flex flex-col items-center text-center">
-        <FiUpload className="text-4xl custom-text-color2 mb-2" />
-        {isDragActive ? (
-          <p>Drop the video here ...</p>
-        ) : (
-          <p>
-            {labels[position]}
-            <br />
-            or drag and drop
-          </p>
-        )}
-      </div>
+      {uploadedVideo ? (
+        <div className="w-full" style={{ maxHeight: '300px', overflow: 'hidden' }}>
+          <video
+            src={uploadedVideo.url}
+            className="w-full h-auto"
+            style={{ maxHeight: '300px', objectFit: 'contain' }}
+            controls
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col items-center text-center p-6">
+          <FiUpload className="text-4xl custom-text-color2 mb-2" />
+          {isDragActive ? (
+            <p>Drop the video here ...</p>
+          ) : (
+            <p>
+              {labels[position]}
+              <br />
+              or drag and drop
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -558,10 +575,6 @@ export default function UploadAndCrop({
 
     const isSplit = videoType === 'split';
 
-    const primaryOptions = videos.filter(
-      (v) => isSplit && (v.position === 'top' || v.position === 'left')
-    );
-
     return (
       <div className="flex-1">
         <Dropzone
@@ -569,10 +582,11 @@ export default function UploadAndCrop({
           accept={{ 'video/*': [] }}
           position={position}
           onFileCheck={handleFileCheck}
+          uploadedVideo={uploadedVideo}
         />
         {uploadedVideo && (
           <div className="mt-2">
-            <p className="text-sm custom-text-color2">
+            <p className="text-sm custom-text-color2 text-center">
               {uploadedVideo.fileName}
             </p>
             <button
@@ -583,7 +597,7 @@ export default function UploadAndCrop({
               Remove
             </button>
             {isSplit && (
-              <div className="mt-2 flex items-center">
+              <div className="mt-2 flex items-center justify-center">
                 <input
                   type="checkbox"
                   id={`mute-${position}`}
@@ -600,7 +614,7 @@ export default function UploadAndCrop({
               </div>
             )}
             {isSplit && (
-              <div className="mt-2 flex items-center">
+              <div className="mt-2 flex items-center justify-center">
                 <input
                   type="radio"
                   id={`primary-${position}`}
