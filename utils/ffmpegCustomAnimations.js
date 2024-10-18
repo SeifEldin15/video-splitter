@@ -129,7 +129,7 @@ export const alternatingColorsAnimation = (subtitle, start, end) => {
   return events.join('\n'); 
 };
 
-export const alternatingColorsPairAnimation = (subtitle, start, end) => {
+export const alternatingColorsPairAnimation = (subtitle, start, end, style) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
   const wordPairs = [];
@@ -144,7 +144,8 @@ export const alternatingColorsPairAnimation = (subtitle, start, end) => {
 
   const timePerPair = totalDuration / wordPairs.length;
   
-  const colors = generateColorSequence(wordPairs.length);
+  // Ensure these are in BGR format for ASS
+  const colors = ['30FF30', '0000FF']; // Green (30FF30) and Red (0000FF in BGR)
   
   let events = []; 
 
@@ -152,17 +153,23 @@ export const alternatingColorsPairAnimation = (subtitle, start, end) => {
     const pairStart = start + index * timePerPair; 
     const pairEnd = start + (index + 1) * timePerPair; 
 
-    const colorASS = convertColorToASS(`#${colors[index]}`);
-    const whiteASS = convertColorToASS('#FFFFFF');
+    const activeColor = colors[index % 2];
+    const glowColor = activeColor === '30FF30' ? '00FF00' : '0000FF'; // Slightly darker green for glow, same red
+    const inactiveColor = convertColorToASS('#FFFFFF');
 
-    const coloredText = wordPairs.map((w, i) =>
-      i === index ? `{\\c${colorASS}}${w}{\\c${whiteASS}}` : w
-    ).join(' '); 
+    const coloredText = wordPairs.map((w, i) => {
+      if (i === index) {
+        return `{\\c&H${activeColor}&\\3c&H${glowColor}&\\3a&H60&\\bord1.5\\blur3}${w}{\\c${inactiveColor}\\3c&H000000&\\3a&HFF&\\bord0\\blur0}`;
+      }
+      return w;
+    }).join(' ');
     
     events.push(`Dialogue: 0,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${coloredText}`);
   });
   
   return events.join('\n'); 
 };
+
+
 
 
