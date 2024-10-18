@@ -597,7 +597,7 @@ export default function UploadAndCrop({
               Remove
             </button>
             {isSplit && (
-              <div className="mt-2 flex items-center justify-center">
+              <div className="mt-2 flex items-center">
                 <input
                   type="checkbox"
                   id={`mute-${position}`}
@@ -614,7 +614,7 @@ export default function UploadAndCrop({
               </div>
             )}
             {isSplit && (
-              <div className="mt-2 flex items-center justify-center">
+              <div className="mt-2 flex items-center">
                 <input
                   type="radio"
                   id={`primary-${position}`}
