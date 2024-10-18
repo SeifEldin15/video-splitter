@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload, FiX } from 'react-icons/fi';
 import { mapAnimationToASS } from '../utils/mapAnimationToASS';
@@ -200,6 +200,23 @@ export default function FFmpegGenerator({
   const fontLoaded = useRef(false);
 
   console.log('FFmpeg32 audio status:', audioStatus);
+
+  const [showGenerateButton, setShowGenerateButton] = useState(true);
+
+  useEffect(() => {
+    const checkGeneratedVideo = () => {
+      const generatedVideoElement = document.getElementById('generatedvideo');
+      setShowGenerateButton(!generatedVideoElement);
+    };
+
+    checkGeneratedVideo();
+
+    // Optional: Add event listener for dynamic changes
+    const observer = new MutationObserver(checkGeneratedVideo);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, []);
 
   const loadFFmpegInstance = async () => {
     ffmpeg.current = createFFmpeg({
@@ -632,17 +649,17 @@ export default function FFmpegGenerator({
   };
 
   return (
-    <div className="space-y-4">
-      {!isGenerating && (
+    <div className="space-y-4 flex flex-col items-center w-full">
+      {!isGenerating && showGenerateButton && (
         <button
           onClick={generateVideo}
           className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
         >
-          Generate Video with FFmpeg
+          Generate Video
         </button>
       )}
       {isGenerating && (
-        <div>
+        <div className="w-full">
           <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
             <div
               className="bg-blue-600 h-2.5 rounded-full"

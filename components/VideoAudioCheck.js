@@ -58,8 +58,7 @@ const VideoAudioChecker = ({ file, onAudioCheck }) => {
   }, [file]);
 
   return (
-    <div className="flex flex-col items-center p-5 absolute opacity-0">
-      <h2 className="text-xl font-bold mb-4">{file ? file.name : 'Video Audio Check'}</h2>
+    <div className="flex flex-col items-center p-5 ">
       {file && (
         <video
           ref={videoRef}

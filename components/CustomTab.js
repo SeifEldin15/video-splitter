@@ -135,7 +135,7 @@ export default function CustomTab({
 
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-            <div className="bg-gray-800 rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2 p-6 relative max-h-screen overflow-y-auto">
+            <div className="bg-gray-800 rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2 h-3/4 p-6 relative flex flex-col">
               <button
                 onClick={() => setIsModalOpen(false)}
                 className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
@@ -157,11 +157,13 @@ export default function CustomTab({
               </button>
 
               <h2 className="text-2xl font-semibold mb-4">Edit Subtitles</h2>
-              <SubtitleEditor
-                subtitles={subtitles}
-                setSubtitles={setSubtitles}
-                setSrtContent={setSrtContent}
-              />
+              <div className="flex-grow overflow-y-auto">
+                <SubtitleEditor
+                  subtitles={subtitles}
+                  setSubtitles={setSubtitles}
+                  setSrtContent={setSrtContent}
+                />
+              </div>
             </div>
           </div>
         )}
