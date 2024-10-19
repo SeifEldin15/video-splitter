@@ -53,7 +53,7 @@ const EmojiSearch = ({ text, onApproveEmojis }) => {
   return (
     <div className="mt-2 text-sm text-gray-400">
       {wordEmojis.map((item, index) => (
-        <span key={index} className="mr-2">
+        <span key={index} className="">
           {item.emoji && (
             <button
               onClick={() => handleToggleEmoji(item.word, item.emoji)}
