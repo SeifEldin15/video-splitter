@@ -169,20 +169,17 @@ const shadowColorPickerRef = useRef(null);
 
   const fontFamilies = [
     'Garamond',
-    'Courier',
+    'Courier New',
     'Bungee',
-    'Segoe UI Emoji',
-    'NotoColorEmoji',
-    'OpenSansEmoji',
     'Luckiest Guy',
-    'ArialBlack',
-    'BookmanOldStyle',
-    'ComicSansMS',
+    'Arial Black',
+    'Bookman Old Style',
+    'Comic Sans MS',
     'Georgia',
     'Helvetica',
     'Impact',
-    'Palatino',
-    'Sigma',
+    'Palatino Linotype',
+    'sigmar',
     'Sora',
   ];
 

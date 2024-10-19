@@ -6,11 +6,11 @@ const EmojiOverlay = ({ emoji, fontSize }) => {
     className='emoji-overlay-remotion'
       style={{
         position: 'relative',
-        top: '-30px',
+        bottom: '-30px',
         left: '50%',
         margin: '0 auto',
         transform: 'translateX(-50%)',
-        fontSize: `${fontSize + 18}px` || '24px',
+        fontSize: `${fontSize + 22}px` || '24px',
         fontFamily: 'Garamond',
         zIndex: 10, 
       }}

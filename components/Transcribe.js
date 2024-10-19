@@ -508,7 +508,11 @@ export default function Transcribe({
         <button
           onClick={() => handleTranscribe()}
           disabled={isTranscribing || !videoData}
-          className="w-full flex items-center justify-center p-4 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200"
+          className="w-full flex items-center justify-center p-4 rounded-lg bg-blue-500 text-white  focus:outline-none transition-colors duration-200 disabled:opacity-50
+           disabled:cursor-not-allowed transition-colors duration-200
+           
+           custom-button
+           "
         >
           {isTranscribing ? (
             <>

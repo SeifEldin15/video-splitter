@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Player } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';
@@ -15,6 +15,7 @@ import {
   FiEdit2,
   FiMic,
   FiChevronRight,
+  FiDownload, // Add this import
 } from 'react-icons/fi';
 
 const PlaceHolderImage = () => {
@@ -525,6 +526,71 @@ export default function MegaEditor() {
     }
   };
 
+  const [isGeneratedVideoPresent, setIsGeneratedVideoPresent] = useState(false);
+
+  const downloadButtonRef = useRef(null);
+
+  // Add this useEffect to check for the presence of the generatedvideo element
+  useEffect(() => {
+    const checkGeneratedVideo = () => {
+      const generatedVideoElement = document.getElementById('generatedvideo');
+      setIsGeneratedVideoPresent(!!generatedVideoElement);
+
+      if (generatedVideoElement && downloadButtonRef.current) {
+        // Add a 2-second delay before scrolling and highlighting
+        setTimeout(() => {
+          // Scroll to the download button
+          downloadButtonRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+          // Add another 2-second delay before applying the highlight
+          setTimeout(() => {
+            // Run the highlight animation three times
+            let highlightCount = 0;
+            const runHighlight = () => {
+              // Highlight the button
+              downloadButtonRef.current.classList.add('highlight-button');
+
+              // Remove the highlight after 1 second
+              setTimeout(() => {
+                downloadButtonRef.current.classList.remove('highlight-button');
+                highlightCount++;
+                if (highlightCount < 3) {
+                  // If we haven't run 3 times yet, wait 1 second and run again
+                  setTimeout(runHighlight, 1000);
+                }
+              }, 1000);
+            };
+
+            runHighlight();
+          }, 2000); // 2-second delay for highlighting
+        }, 2000); // 2-second delay for scrolling
+      }
+    };
+
+    checkGeneratedVideo();
+
+    const observer = new MutationObserver(checkGeneratedVideo);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const handleDownload = () => {
+    const videoElement = document.getElementById('generatedvideo');
+    if (videoElement) {
+      const videoSrc = videoElement.src;
+      const link = document.createElement('a');
+      link.href = videoSrc;
+      link.download = 'generated_video.mp4'; // You can customize the filename here
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } else {
+      console.error('Generated video element not found');
+      // Optionally, you can show an error message to the user here
+    }
+  };
+
   return (
     <div className="main-content-container">
       <div className="min-h-screen">
@@ -637,29 +703,32 @@ export default function MegaEditor() {
                           Back
                         </button>
                       )}
-                      <button
-                        onClick={nextStep}
-                        disabled={currentStep === 0 && !isGenerated}
-                        className={`
+                      {(currentStep < steps.length - 1 || (currentStep === steps.length - 1 && isGeneratedVideoPresent)) && (
+                        <button
+                          ref={downloadButtonRef}
+                          onClick={currentStep === steps.length - 1 ? handleDownload : nextStep}
+                          disabled={currentStep === 0 && !isGenerated}
+                          className={`
                             ${currentStep === 0 ? (isVisible ? 'block' : 'hidden') : 'block'}
                             lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium 
                             rounded-md text-white custom-button focus:outline-none
                             ${currentStep === 0 && !isGenerated ? 'opacity-50 cursor-not-allowed bg-gray-400' : ''}
                             transition-colors duration-200
                           `}
-                      >
-                        {currentStep === steps.length - 1 ? (
-                          <span className="flex items-center">
-                            <FiCheck className="mr-2" />
-                            Finish
-                          </span>
-                        ) : (
-                          <span className="flex items-center">
-                            {steps[currentStep + 1].icon({ className: 'mr-2' })}
-                            Next: {steps[currentStep + 1].name}
-                          </span>
-                        )}
-                      </button>
+                        >
+                          {currentStep === steps.length - 1 ? (
+                            <span className="flex items-center">
+                              <FiDownload className="mr-2" />
+                              Download
+                            </span>
+                          ) : (
+                            <span className="flex items-center">
+                              {steps[currentStep + 1].icon({ className: 'mr-2' })}
+                              Next: {steps[currentStep + 1].name}
+                            </span>
+                          )}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>

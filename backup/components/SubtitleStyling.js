@@ -296,20 +296,17 @@ export default function SubtitleStyling({
   // Updated fontFamilies to include additional custom fonts
   const fontFamilies = [
     'Garamond',
-    'Courier',
+    'Courier New',
     'Bungee',
     'Luckiest Guy',
-    'Segoe UI Emoji',
-    'Noto Color Emoji',
-    'OpenSansEmoji',
-    'ArialBlack',
-    'BookmanOldStyle',
-    'ComicSansMS',
+    'Arial Black',
+    'Bookman Old Style',
+    'Comic Sans MS',
     'Georgia',
     'Helvetica',
     'Impact',
-    'Palatino',
-    'Sigma',
+    'Palatino Linotype',
+    'sigmar',
     'Sora',
   ];
 
@@ -328,21 +325,11 @@ export default function SubtitleStyling({
             src: url('/fonts/Garamond.ttf') format('truetype');
           }
           @font-face {
-            font-family: 'Courier';
-            src: url('/fonts/Courier.ttf') format('truetype');
+            font-family: 'Courier New';
+            src: url('/fonts/Courier New.ttf') format('truetype');
           } 
-             @font-face {
-            font-family: 'Segoe UI Emoji';
-            src: url('/fonts/Segoe UI Emoji.ttf') format('truetype');
-          } 
-          @font-face {
-            font-family: 'OpenSansEmoji';
-            src: url('/fonts/OpenSansEmoji.ttf') format('truetype');
-          } 
-                         @font-face {
-            font-family: 'Noto Color Emoji';
-            src: url('/fonts/NotoColorEmoji.ttf') format('truetype');
-          } 
+
+
           @font-face {
             font-family: 'Bungee';
             src: url('/fonts/bungee.ttf') format('truetype');
@@ -352,16 +339,16 @@ export default function SubtitleStyling({
             src: url('/fonts/luckiestguy.ttf') format('truetype');
           }
           @font-face {
-            font-family: 'ArialBlack';
-            src: url('/fonts/ArialBlack.ttf') format('truetype');
+            font-family: 'Arial Black';
+            src: url('/fonts/Arial Black.ttf') format('truetype');
           }
           @font-face {
-            font-family: 'BookmanOldStyle';
-            src: url('/fonts/BookmanOldStyle.ttf') format('truetype');
+            font-family: 'Bookman Old Style';
+            src: url('/fonts/Bookman Old Style.ttf') format('truetype');
           }
           @font-face {
-            font-family: 'ComicSansMS';
-            src: url('/fonts/ComicSansMS.ttf') format('truetype');
+            font-family: 'Comic Sans MS';
+            src: url('/fonts/Comic Sans MS.ttf') format('truetype');
           }
           @font-face {
             font-family: 'Georgia';
@@ -376,11 +363,11 @@ export default function SubtitleStyling({
             src: url('/fonts/impact.ttf') format('truetype');
           }
           @font-face {
-            font-family: 'Palatino';
-            src: url('/fonts/Palatino.ttf') format('truetype');
+            font-family: 'Palatino Linotype';
+            src: url('/fonts/Palatino Linotype.ttf') format('truetype');
           }
           @font-face {
-            font-family: 'Sigma';
+            font-family: 'sigmar';
             src: url('/fonts/sigmar.ttf') format('truetype');
           }
           @font-face {

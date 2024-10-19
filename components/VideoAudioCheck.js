@@ -58,15 +58,13 @@ const VideoAudioChecker = ({ file, onAudioCheck }) => {
   }, [file]);
 
   return (
-    <div className="flex flex-col items-center p-5 absolute opacity-0">
-      <h2 className="text-xl font-bold mb-4">{file ? file.name : 'Video Audio Check'}</h2>
+    <div className="hidden">
       {file && (
         <video
           ref={videoRef}
-          width="320"
-          height="240"
-          controls
-          className="mb-4"
+          width="1"
+          height="1"
+          muted
         >
           Your browser does not support the video tag.
         </video>

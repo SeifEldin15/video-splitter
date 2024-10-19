@@ -289,34 +289,14 @@ export default function GenerateVideo({
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Generated Video</h3>
           <div className="max-w-xs mx-auto mb-4">
-            {' '}
-            {/* Changed to max-w-xs for smaller width */}
             <div className="aspect-w-16 aspect-h-9">
               <video
                 src={generatedVideoUrl}
                 controls
                 className="rounded-lg w-full h-full object-cover"
+                id="generatedvideo"
               />
             </div>
-          </div>
-          <div className="flex justify-center space-x-4">
-            <a
-              href={generatedVideoUrl}
-              download={`generated_video.${videoFormat}`}
-              className="px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-            >
-              <FiDownload className="inline-block mr-1" />
-              Download
-            </a>
-            <button
-              onClick={() => {
-                /* Implement share functionality */
-              }}
-              className="px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            >
-              <FiShare2 className="inline-block mr-1" />
-              Share
-            </button>
           </div>
         </div>
       )}
