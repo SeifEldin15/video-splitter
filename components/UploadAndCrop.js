@@ -749,45 +749,47 @@ export default function UploadAndCrop({
     return (
       <div className="mt-8 space-y-4">
         <h3 className="text-lg font-semibold p-2">Crop Video</h3>
-        <div className="responsive-grid2 ">
+        <div className="responsive-grid2">
           {videos.map((video, index) => (
             <div
               key={index}
-              className=" rounded-lg p-4 flex justify-center items-center  h-full  custom-color2	"
+              className="rounded-lg p-4 flex justify-center items-center h-full custom-color2"
             >
-              <div className="relative w-full aspect-video ">
-                <ReactCrop
-                  crop={
-                    crops[video.position] || {
-                      unit: '%',
-                      width: 100,
-                      height: 100,
-                      x: 0,
-                      y: 0,
+              <div className="relative w-full max-w-xs mx-auto"> {/* Changed to max-w-xs */}
+                <div className="aspect-video"> {/* Maintain aspect ratio */}
+                  <ReactCrop
+                    crop={
+                      crops[video.position] || {
+                        unit: '%',
+                        width: 100,
+                        height: 100,
+                        x: 0,
+                        y: 0,
+                      }
                     }
-                  }
-                  onChange={(_, percentCrop) =>
-                    handleCropChange(percentCrop, video.position)
-                  }
-                  aspect={aspectRatios[selectedAspectRatio].value}
-                  locked={true}
-                >
-                  <video
-                    src={video.url}
-                    className="w-full h-full"
-                    controls
-                    onLoadedMetadata={(e) => {
-                      getInitialCrop(
-                        video,
-                        videoType,
-                        selectedAspectRatio,
-                        joinType
-                      ).then((initialCrop) => {
-                        handleCropChange(initialCrop, video.position);
-                      });
-                    }}
-                  />
-                </ReactCrop>
+                    onChange={(_, percentCrop) =>
+                      handleCropChange(percentCrop, video.position)
+                    }
+                    aspect={aspectRatios[selectedAspectRatio].value}
+                    locked={true}
+                  >
+                    <video
+                      src={video.url}
+                      className="w-full h-full object-contain" 
+                      controls
+                      onLoadedMetadata={(e) => {
+                        getInitialCrop(
+                          video,
+                          videoType,
+                          selectedAspectRatio,
+                          joinType
+                        ).then((initialCrop) => {
+                          handleCropChange(initialCrop, video.position);
+                        });
+                      }}
+                    />
+                  </ReactCrop>
+                </div>
               </div>
             </div>
           ))}
