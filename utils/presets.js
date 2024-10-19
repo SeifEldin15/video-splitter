@@ -1,5 +1,23 @@
 export const presets = [
   {
+    name: 'Fox 1',
+    displayName: 'None',
+    style: {
+      fontSize: '28',
+      fontWeight: 1000,
+      fontFamily: 'Luckiest Guy',
+      color: '#FFFFFF',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: '5px 5px 2px #000000',
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 1.4,
+    },
+  },
+  {
     name: 'Wavycolors',
     displayName: 'Wavy colors',
     style: {

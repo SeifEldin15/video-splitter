@@ -90,8 +90,40 @@ const SubtitleEditor = ({ subtitles, setSubtitles, parsedSubtitles, setParsedSub
     return `${pad(hours)}:${pad(minutes)}:${pad(secs)},${ms.toString().padStart(3, '0')}`;
   };
 
+  const handleAddAllEmojis = () => {
+    const updatedSubtitles = localSubtitles.map((subtitle) => {
+      const words = subtitle.text.toLowerCase().split(/\s+/).filter(word => word.length > 0);
+      const emojisToAdd = words.map(word => {
+        const foundEmoji = Object.values(fullEmojiList).flat().find(emoji => 
+          emoji.keywords.includes(word)
+        );
+        return foundEmoji ? foundEmoji.code : '';
+      }).filter(Boolean);
+
+      return {
+        ...subtitle,
+        text: subtitle.text + ' ' + emojisToAdd.join(' ')
+      };
+    });
+
+    setLocalSubtitles(updatedSubtitles);
+    updateSrtContent(updatedSubtitles);
+    setSubtitles(updatedSubtitles);
+    if (typeof setParsedSubtitles === 'function') {
+      setParsedSubtitles(updatedSubtitles);
+    }
+  };
+
   return (
     <div className="space-y-4 bg-gray-800">
+      <div className="flex justify-end mb-4">
+        <button
+          onClick={handleAddAllEmojis}
+          className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 mr-4"
+        >
+          Add All Emojis
+        </button>
+      </div>
       {Array.isArray(localSubtitles) && localSubtitles.map((subtitle, index) => (
         <div key={index} className="bg-gray-800 px-4 rounded-md shadow-sm">
           <textarea

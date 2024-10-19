@@ -34,7 +34,7 @@ const splitTypes = [
   { type: 'horizontal', icon: FiAlignCenter, label: 'Top and Bottom' },
 ];
 
-const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
+const Dropzone = ({ onDrop, accept, position, onFileCheck, uploadedVideo }) => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept,
@@ -52,7 +52,13 @@ const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
   return (
     <div
       {...getRootProps()}
-      className="flex justify-center items-center border-2 border-dashed custom-border2 rounded-lg p-6 cursor-pointer"
+      className="flex justify-center items-center border-2 border-dashed custom-border2 rounded-lg cursor-pointer relative overflow-hidden"
+      style={{ 
+        minHeight: uploadedVideo ? 'auto' : '200px',
+        width: uploadedVideo ? 'fit-content' : '100%',
+        margin: uploadedVideo ? '0 auto' : 'initial',
+        padding: uploadedVideo ? '16px' : '0', // Add padding when video is uploaded
+      }}
     >
       <input
         {...getInputProps()}
@@ -64,18 +70,29 @@ const Dropzone = ({ onDrop, accept, position, onFileCheck }) => {
           }
         }}
       />
-      <div className="flex flex-col items-center text-center">
-        <FiUpload className="text-4xl custom-text-color2 mb-2" />
-        {isDragActive ? (
-          <p>Drop the video here ...</p>
-        ) : (
-          <p>
-            {labels[position]}
-            <br />
-            or drag and drop
-          </p>
-        )}
-      </div>
+      {uploadedVideo ? (
+        <div className="w-full" style={{ maxHeight: '300px', overflow: 'hidden' }}>
+          <video
+            src={uploadedVideo.url}
+            className="w-full h-auto"
+            style={{ maxHeight: '300px', objectFit: 'contain' }}
+            controls
+          />
+        </div>
+      ) : (
+        <div className="flex flex-col items-center text-center p-6">
+          <FiUpload className="text-4xl custom-text-color2 mb-2" />
+          {isDragActive ? (
+            <p>Drop the video here ...</p>
+          ) : (
+            <p>
+              {labels[position]}
+              <br />
+              or drag and drop
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 };
@@ -84,7 +101,6 @@ export default function UploadAndCrop({
   setVideoData,
   state,
   setState,
-  showPreview,
   onCalculatedValue,
   onSkipTranscribe,
   audioStatus,
@@ -327,10 +343,11 @@ export default function UploadAndCrop({
       aspectRatio: selectedAspectRatio,
       selectedPreset,
       primaryVideo:
-        processedVideos.find((v) => v.isPrimary) || processedVideos[0], // Include primary video info
+        processedVideos.find((v) => v.isPrimary) || processedVideos[0],
     });
 
-    showPreview();
+    // Instead of showing preview, we'll move to the next step
+    nextStep();
   };
 
   const nextStep = () => {
@@ -410,13 +427,15 @@ export default function UploadAndCrop({
           ? renderSplitTypeSelection()
           : renderAspectRatioSelection();
       case 3:
-        return renderAspectRatioSelection();
+        return videoType === 'split'
+          ? renderAspectRatioSelection()
+          : renderUploadSection();
       case 4:
         return videoType === 'split'
           ? renderSplitUploadAndPreset()
-          : renderUploadSection();
+          : renderCropSection();
       case 5:
-        return renderCropSection();
+        return videoType === 'split' ? renderCropSection() : null;
       default:
         return null;
     }
@@ -531,7 +550,6 @@ export default function UploadAndCrop({
           </>
         )}
       </div>
-      {videos.length > 0 && renderCropSection()}
     </div>
   );
 
@@ -557,10 +575,6 @@ export default function UploadAndCrop({
 
     const isSplit = videoType === 'split';
 
-    const primaryOptions = videos.filter(
-      (v) => isSplit && (v.position === 'top' || v.position === 'left')
-    );
-
     return (
       <div className="flex-1">
         <Dropzone
@@ -568,10 +582,11 @@ export default function UploadAndCrop({
           accept={{ 'video/*': [] }}
           position={position}
           onFileCheck={handleFileCheck}
+          uploadedVideo={uploadedVideo}
         />
         {uploadedVideo && (
           <div className="mt-2">
-            <p className="text-sm custom-text-color2">
+            <p className="text-sm custom-text-color2 text-center">
               {uploadedVideo.fileName}
             </p>
             <button
@@ -734,45 +749,47 @@ export default function UploadAndCrop({
     return (
       <div className="mt-8 space-y-4">
         <h3 className="text-lg font-semibold p-2">Crop Video</h3>
-        <div className="responsive-grid2 ">
+        <div className="responsive-grid2">
           {videos.map((video, index) => (
             <div
               key={index}
-              className=" rounded-lg p-4 flex justify-center items-center  h-full  custom-color2	"
+              className="rounded-lg p-4 flex justify-center items-center h-full custom-color2"
             >
-              <div className="relative w-full aspect-video ">
-                <ReactCrop
-                  crop={
-                    crops[video.position] || {
-                      unit: '%',
-                      width: 100,
-                      height: 100,
-                      x: 0,
-                      y: 0,
+              <div className="relative w-full max-w-xs mx-auto"> {/* Changed to max-w-xs */}
+                <div className="aspect-video"> {/* Maintain aspect ratio */}
+                  <ReactCrop
+                    crop={
+                      crops[video.position] || {
+                        unit: '%',
+                        width: 100,
+                        height: 100,
+                        x: 0,
+                        y: 0,
+                      }
                     }
-                  }
-                  onChange={(_, percentCrop) =>
-                    handleCropChange(percentCrop, video.position)
-                  }
-                  aspect={aspectRatios[selectedAspectRatio].value}
-                  locked={true}
-                >
-                  <video
-                    src={video.url}
-                    className="w-full h-full"
-                    controls
-                    onLoadedMetadata={(e) => {
-                      getInitialCrop(
-                        video,
-                        videoType,
-                        selectedAspectRatio,
-                        joinType
-                      ).then((initialCrop) => {
-                        handleCropChange(initialCrop, video.position);
-                      });
-                    }}
-                  />
-                </ReactCrop>
+                    onChange={(_, percentCrop) =>
+                      handleCropChange(percentCrop, video.position)
+                    }
+                    aspect={aspectRatios[selectedAspectRatio].value}
+                    locked={true}
+                  >
+                    <video
+                      src={video.url}
+                      className="w-full h-full object-contain" 
+                      controls
+                      onLoadedMetadata={(e) => {
+                        getInitialCrop(
+                          video,
+                          videoType,
+                          selectedAspectRatio,
+                          joinType
+                        ).then((initialCrop) => {
+                          handleCropChange(initialCrop, video.position);
+                        });
+                      }}
+                    />
+                  </ReactCrop>
+                </div>
               </div>
             </div>
           ))}
@@ -793,7 +810,7 @@ export default function UploadAndCrop({
           {renderStep()}
         </div>
         <div
-          className={`mt-4 flex justify-between ${step === 5 ? ' lg:w-[59%] md:w-[59%]' : ''}`}
+          className={`mt-4 flex justify-between ${step === (videoType === 'single' ? 4 : 5) ? ' lg:w-[59%] md:w-[59%]' : ''}`}
         >
           {step > 1 && (
             <button
@@ -803,7 +820,8 @@ export default function UploadAndCrop({
               Back
             </button>
           )}
-          {step < 5 && (
+          {((videoType === 'single' && step < 4) ||
+            (videoType === 'split' && step < 5)) && (
             <button
               onClick={nextStep}
               disabled={!isNextButtonEnabled()}
@@ -812,23 +830,19 @@ export default function UploadAndCrop({
               Next <FiChevronRight className="inline ml-2" />
             </button>
           )}
-          {step === 5 && (
-            <>
-              <button
-                onClick={handleNext}
-                disabled={
-                  videos.length === 0 ||
-                  (videoType === 'split' &&
-                    videos.length < 2 &&
-                    !selectedPreset)
-                }
-                id="generate-step-button"
-                className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
-              >
-                Preview Video &nbsp;
-              </button>
-
-            </>
+          {((videoType === 'single' && step === 4) ||
+            (videoType === 'split' && step === 5)) && (
+            <button
+              onClick={handleNext}
+              disabled={
+                videos.length === 0 ||
+                (videoType === 'split' && videos.length < 2 && !selectedPreset)
+              }
+              id="generate-step-button"
+              className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
+            >
+              Next: Transcribe
+            </button>
           )}
         </div>
         <div

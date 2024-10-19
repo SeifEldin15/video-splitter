@@ -26,7 +26,12 @@ const audioPresets = [
   { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' },
 ];
 
-export default function GenerateVideo({ videoData, subtitles, subtitleStyle, audioStatus }) {
+export default function GenerateVideo({
+  videoData,
+  subtitles,
+  subtitleStyle,
+  audioStatus,
+}) {
   const [videoFormat, setVideoFormat] = useState('mp4');
   const [videoQuality, setVideoQuality] = useState('high');
   const [includeSubtitles, setIncludeSubtitles] = useState(true);
@@ -49,6 +54,8 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
 
   // Ref to interact with FFmpegGenerator
   const ffmpegRef = useRef(null);
+
+  const [isCancelled, setIsCancelled] = useState(false);
 
   const handleAudioSelect = (audio) => {
     setSelectedAudio(audio);
@@ -112,6 +119,13 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
         setIsGenerating(false);
       }
     }
+  };
+
+  const handleCancelGeneration = () => {
+    setIsCancelled(true);
+    setIsGenerating(false);
+    setFfmpegProgress(0);
+    setFfmpegError(null);
   };
 
   return (
@@ -267,39 +281,22 @@ export default function GenerateVideo({ videoData, subtitles, subtitleStyle, aud
           setIsGenerating(false);
         }}
         onProgress={(progress) => setFfmpegProgress(progress)}
+        onCancel={handleCancelGeneration} // Add this prop
       />
 
       {/* Display Generated Video */}
       {generatedVideoUrl && (
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Generated Video</h3>
-          <div className="max-w-xs mx-auto mb-4"> {/* Changed to max-w-xs for smaller width */}
+          <div className="max-w-xs mx-auto mb-4">
             <div className="aspect-w-16 aspect-h-9">
               <video
                 src={generatedVideoUrl}
                 controls
                 className="rounded-lg w-full h-full object-cover"
+                id="generatedvideo"
               />
             </div>
-          </div>
-          <div className="flex justify-center space-x-4">
-            <a
-              href={generatedVideoUrl}
-              download={`generated_video.${videoFormat}`}
-              className="px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-            >
-              <FiDownload className="inline-block mr-1" />
-              Download
-            </a>
-            <button
-              onClick={() => {
-                /* Implement share functionality */
-              }}
-              className="px-3 py-1 border border-transparent text-xs font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            >
-              <FiShare2 className="inline-block mr-1" />
-              Share
-            </button>
           </div>
         </div>
       )}
