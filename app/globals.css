@@ -11,21 +11,10 @@
   font-family: 'Garamond';
   src: url('../public/fonts/Garamond.ttf') format('truetype');
 }
+
 @font-face {
-  font-family: 'Segoe UI Emoji';
-  src: url('../public/fonts/Segoe UI Emoji.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'OpenSansEmoji';
-  src: url('../public/fonts/OpenSansEmoji.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Noto Color Emoji';
-  src: url('../public/fonts/NotoColorEmoji.ttf') format('truetype');
-}
-@font-face {
-  font-family: 'Courier';
-  src: url('../public/fonts/Courier.ttf') format('truetype');
+  font-family: 'Courier New';
+  src: url('../public/fonts/Courier New.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Bungee';
@@ -40,12 +29,12 @@
   src: url('../public/fonts/Arial Black.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'BookmanOldStyle';
-  src: url('../public/fonts/BookmanOldStyle.ttf') format('truetype');
+  font-family: 'Bookman Old Style';
+  src: url('../public/fonts/Bookman Old Style.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'ComicSansMS';
-  src: url('../public/fonts/ComicSansMS.ttf') format('truetype');
+  font-family: 'Comic Sans MS';
+  src: url('../public/fonts/Comic Sans MS.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Georgia';
@@ -60,11 +49,11 @@
   src: url('../public/fonts/impact.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'Palatino';
-  src: url('../public/fonts/Palatino.ttf') format('truetype');
+  font-family: 'Palatino Linotype';
+  src: url('../public/fonts/Palatino Linotype.ttf') format('truetype');
 }
 @font-face {
-  font-family: 'Sigma';
+  font-family: 'sigmar';
   src: url('../public/fonts/sigmar.ttf') format('truetype');
 }
 @font-face {

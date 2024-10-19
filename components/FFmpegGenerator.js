@@ -246,20 +246,17 @@ export default function FFmpegGenerator({
 
       const fontUrlMap = {
         Garamond: '/fonts/Garamond.ttf',
-        Courier: '/fonts/Courier.ttf',
-        'Segoe UI Emoji': '/fonts/Segoe UI Emoji.ttf',
+        'Courier New': '/fonts/Courier New.ttf',
         Bungee: '/fonts/bungee.ttf',
-        OpenSansEmoji: '/fonts/OpenSansEmoji.ttf',
-        'Noto Color Emoji': '/fonts/NotoColorEmoji.ttf',
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
         'Arial Black': '/fonts/Arial Black.ttf',
-        BookmanOldStyle: '/fonts/BookmanOldStyle.ttf',
-        ComicSansMS: '/fonts/ComicSansMS.ttf',
+        'Bookman Old Style': '/fonts/Bookman Old Style.ttf',
+        'Comic Sans MS': '/fonts/Comic Sans MS.ttf',
         Georgia: '/fonts/georgia.ttf',
         Helvetica: '/fonts/helvetica.ttf',
         Impact: '/fonts/impact.ttf',
-        Palatino: '/fonts/Palatino.ttf',
-        Sigma: '/fonts/sigmar.ttf',
+        'Palatino Linotype': '/fonts/Palatino Linotype.ttf',
+        sigmar: '/fonts/sigmar.ttf',
         Sora: '/fonts/sora.ttf',
       };
 
