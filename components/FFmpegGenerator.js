@@ -11,13 +11,14 @@ import {
   alternatingColorsAnimation,
   alternatingColorsPairAnimation,
   TrendingAli,
+  triColorChar,
 } from '../utils/ffmpegCustomAnimations';
 import { formatTime } from '../utils/timeUtils';
 import { convertColorToASS } from '../utils/colorUtils';
 
 let colorIndex = 0;
 
-const generateRandomColor = () => {
+const HormoziAlternatingColors = () => {
   const colors = [
     'FF0000', // Red
     '30FF30', // Specified shade of green
@@ -96,7 +97,7 @@ const generateASSFile = (subtitles, style, setError) => {
         const words = splitSubtitleIntoWords(sub, start, end);
 
         return words.map(({ word, start: wordStart, end: wordEnd }) => {
-          const randomColor = generateRandomColor();
+          const randomColor = HormoziAlternatingColors();
           const coloredWord = `{\\c&H${randomColor}&}${word}`;
 
           return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWord}`;
@@ -113,6 +114,8 @@ const generateASSFile = (subtitles, style, setError) => {
         return revealWordsOneByOne({ ...sub, text }, start, end, style);
       } else if (style.animation === 'TrendingAli') {
         return TrendingAli({ ...sub, text }, start, end, style);
+      } else if (style.animation === 'triColorChar') { // Add this new condition
+        return triColorChar({ ...sub, text }, start, end);
       } else {
         // Apply animation override tags
         let animationTags = [];
