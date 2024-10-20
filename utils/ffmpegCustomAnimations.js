@@ -3,11 +3,11 @@ import { convertColorToASS } from '../utils/colorUtils';
 
 let colorIndex = 0;
 
-export const generateRandomColor = () => {
+export const HormoziAlternatingColors = () => {
   const colors = [
-    'FF0000', // Red
-    '30FF30', // Specified shade of green
-    '0000FF'  // Blue
+    'FF0000',
+    '30FF30',
+    '0000FF'
   ];
   const color = colors[colorIndex];
   colorIndex = (colorIndex + 1) % colors.length;
@@ -40,7 +40,7 @@ export const revealWords = (subtitle, start, end, style) => {
     let newWord;
     
     if (style && style.animation === 'HormoziViralSentence') {
-      const randomColor = generateRandomColor();
+      const randomColor = HormoziAlternatingColors();
       newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
     } else if (style && style.animation === 'quickfox') {
       const yellowColor = 'rgba(248, 231, 28, 1)';
@@ -80,19 +80,25 @@ export const revealWordsOneByOne = (subtitle, start, end, style) => {
     let newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${word}`;
     
     if (style && style.animation === 'HormoziViralSentence') {
-      const orderedColor = generateRandomColor();
+      const orderedColor = HormoziAlternatingColors();
       newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${orderedColor}&}${word}`;
     } else if (style && style.animation === 'quickfox') {
       const yellowColor = 'rgba(248, 231, 28, 1)';
       const yellowColorASS = convertColorToASS(yellowColor);
       newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}}${word}`;
     } else if (style && style.animation === 'HormoziViralWord') {
-      const randomColor = generateRandomColor();
+      const randomColor = HormoziAlternatingColors();
       newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&}${word}`;
     } else if (style && style.animation === 'quickfox4') {
       const yellowColor = 'rgba(248, 231, 28, 1)';
       const yellowColorASS = convertColorToASS(yellowColor);
       newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}}${word}`;
+    } else if (style && style.animation === 'triColorChar') {
+      const colors = ['30FF30', 'FFFF00', 'FF0000']; // Green, Yellow, Red
+      newWord = word.split('').map((char, charIndex) => {
+        const colorIndex = Math.floor(charIndex / 3) % colors.length;
+        return `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${colors[colorIndex]}&}${char}`;
+      }).join('');
     }
     return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${newWord}`;
   }).join('\n');
@@ -144,8 +150,7 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style) => {
 
   const timePerPair = totalDuration / wordPairs.length;
   
-  // Ensure these are in BGR format for ASS
-  const colors = ['30FF30', '0000FF']; // Green (30FF30) and Red (0000FF in BGR)
+  const colors = ['30FF30', '0000FF']; 
   
   let events = []; 
 
@@ -154,7 +159,7 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style) => {
     const pairEnd = start + (index + 1) * timePerPair; 
 
     const activeColor = colors[index % 2];
-    const glowColor = activeColor === '30FF30' ? '00FF00' : '0000FF'; // Slightly darker green for glow, same red
+    const glowColor = activeColor === '30FF30' ? '00FF00' : '0000FF'; 
     const inactiveColor = convertColorToASS('#FFFFFF');
 
     const coloredText = wordPairs.map((w, i) => {
@@ -170,6 +175,39 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style) => {
   return events.join('\n'); 
 };
 
+export const triColorChar = (subtitle, start, end) => {
+  const words = subtitle.text.split(' ');
+  const totalDuration = end - start;
+  const timePerWord = totalDuration / words.length;
+  
+  let events = [];
+  const colors = ['30FF30', 'FFFF00', 'FF0000']; // Green, Yellow, Red
+  const whiteColor = 'FFFFFF';
 
+  words.forEach((word, wordIndex) => {
+    const wordStart = start + wordIndex * timePerWord;
+    const colorIndex = wordIndex % colors.length;
+    const activeColor = colors[colorIndex];
 
+    const steps = Math.ceil(word.length / 3);
+    const timePerStep = timePerWord / steps;
 
+    for (let i = 0; i < steps; i++) {
+      const stepStart = wordStart + i * timePerStep;
+      const stepEnd = wordStart + (i + 1) * timePerStep;
+
+      let coloredWord = '';
+      for (let j = 0; j < word.length; j++) {
+        if (j >= i * 3 && j < (i + 1) * 3) {
+          coloredWord += `{\\c&H${activeColor}&}${word[j]}`;
+        } else {
+          coloredWord += `{\\c&H${whiteColor}&}${word[j]}`;
+        }
+      }
+
+      events.push(`Dialogue: 0,${formatTime(stepStart)},${formatTime(stepEnd)},Default,,0,0,0,,${coloredWord}`);
+    }
+  });
+
+  return events.join('\n');
+};
