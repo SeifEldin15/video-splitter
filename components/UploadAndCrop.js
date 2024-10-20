@@ -127,6 +127,7 @@ export default function UploadAndCrop({
   const [crops, setCrops] = useState(state?.crops || {});
   const [fileToCheck, setFileToCheck] = useState(null);
   const [audioStatusArray, setAudioStatusArray] = useState(audioStatus || []);
+  const [cropSuccess, setCropSuccess] = useState(false);
 
   useEffect(() => {
     setState({
@@ -293,7 +294,7 @@ export default function UploadAndCrop({
     }));
   };
 
-  const handleNext = () => {
+  const handleCrop = () => {
     const processedVideos = videos.map((video) => ({
       file: video.file,
       url: video.url,
@@ -346,8 +347,12 @@ export default function UploadAndCrop({
         processedVideos.find((v) => v.isPrimary) || processedVideos[0],
     });
 
-    // Instead of showing preview, we'll move to the next step
-    nextStep();
+    // Set crop success to true
+    setCropSuccess(true);
+
+    setTimeout(() => {
+      setCropSuccess(false);
+    }, 3000);
   };
 
   const nextStep = () => {
@@ -810,7 +815,7 @@ export default function UploadAndCrop({
           {renderStep()}
         </div>
         <div
-          className={`mt-4 flex justify-between ${step === (videoType === 'single' ? 4 : 5) ? ' lg:w-[59%] md:w-[59%]' : ''}`}
+          className={`mt-4 flex justify-between ${step === (videoType === 'single' ? 4 : 5) ? ' lg:w-[56%] md:w-[56%]' : ''}`}
         >
           {step > 1 && (
             <button
@@ -833,15 +838,23 @@ export default function UploadAndCrop({
           {((videoType === 'single' && step === 4) ||
             (videoType === 'split' && step === 5)) && (
             <button
-              onClick={handleNext}
+              onClick={handleCrop}
               disabled={
                 videos.length === 0 ||
                 (videoType === 'split' && videos.length < 2 && !selectedPreset)
               }
               id="generate-step-button"
-              className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base"
+              className="ml-auto px-4 py-2 md:px-6 md:py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 
+              disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base flex items-center"
             >
-              Next: Transcribe
+              {cropSuccess ? (
+                <>
+                  <span className="mr-2">✓</span>
+                  Cropped
+                </>
+              ) : (
+                'Crop Video'
+              )}
             </button>
           )}
         </div>

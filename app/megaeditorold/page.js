@@ -336,7 +336,7 @@ export default function MegaEditor() {
   const handleUploadAndCropComplete = (data) => {
     setVideoData(data);
     setShowVideoInPreview(true);
-    nextStep();
+    // nextStep();
   };
 
   const renderStep = () => {
