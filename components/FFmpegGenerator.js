@@ -12,6 +12,7 @@ import {
   alternatingColorsPairAnimation,
   TrendingAli,
   triColorChar,
+  Wavycolors,
 } from '../utils/ffmpegCustomAnimations';
 import { formatTime } from '../utils/timeUtils';
 import { convertColorToASS } from '../utils/colorUtils';
@@ -43,8 +44,27 @@ const mapTextAlignToASSAlignment = (textAlign) => {
   }
 };
 
-const generateASSFile = (subtitles, style, setError) => {
+const generateASSFile = (subtitles, style, setError, videoQuality, videoData) => {
   if (subtitles.length === 0) return null;
+
+  const qualitySettings = getQualitySettings(videoQuality);
+  let targetWidth, targetHeight;
+
+  if (videoData.aspectRatio === '9:16') {
+    // For vertical videos
+    targetHeight = qualitySettings.width; // Swap width and height
+    targetWidth = Math.round(targetHeight * (9/16));
+  } else {
+    // For horizontal videos
+    targetWidth = qualitySettings.width;
+    targetHeight = qualitySettings.height;
+  }
+
+  // Scale the font size based on the target resolution
+  const scaleFactor = targetHeight / 720;
+  const scaledFontSize = Math.round(style.fontSize * scaleFactor);
+  const scaledOutlineWidth = Math.round(style.textOutlineWidth * scaleFactor);
+  const scaledMarginV = Math.round((targetHeight * style.verticalPosition) / 100);
 
   let fontColorASS, bgColorASS, outlineColorASS;
 
@@ -62,17 +82,16 @@ const generateASSFile = (subtitles, style, setError) => {
   }
 
   const alignment = mapTextAlignToASSAlignment(style.textAlign);
-  const marginV = Math.round((720 * style.verticalPosition) / 100);
 
   const header = `[Script Info]
     ScriptType: v4.00+
-    PlayResX: 1280
-    PlayResY: 720
+    PlayResX: ${targetWidth}
+    PlayResY: ${targetHeight}
     ScaledBorderAndShadow: yes
 
     [V4+ Styles]
     Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-    Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutlineWidth * 2},2,${alignment},10,10,${marginV},1
+    Style: Default,${style.fontFamily},${scaledFontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${scaledOutlineWidth * 2},2,${alignment},10,10,${scaledMarginV},1
 
     [Events]
     Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -114,8 +133,10 @@ const generateASSFile = (subtitles, style, setError) => {
         return revealWordsOneByOne({ ...sub, text }, start, end, style);
       } else if (style.animation === 'TrendingAli') {
         return TrendingAli({ ...sub, text }, start, end, style);
-      } else if (style.animation === 'triColorChar') { // Add this new condition
+      } else if (style.animation === 'triColorChar') {
         return triColorChar({ ...sub, text }, start, end);
+      } else if (style.animation === 'Wavycolors') { // Add this new condition
+        return Wavycolors({ ...sub, text }, start, end);
       } else {
         // Apply animation override tags
         let animationTags = [];
@@ -160,6 +181,51 @@ const loadImage = async (ffmpeg, name, path) => {
   } catch (err) {
     console.error(`Error loading image "${name}":`, err);
     throw err;
+  }
+};
+
+const getQualitySettings = (quality) => {
+  switch (quality) {
+    case 'low':
+      return {
+        resolution: '854:480',
+        bitrate: '1000k',
+        bufsize: '2000k',
+        width: 854,
+        height: 480
+      };
+    case 'medium':
+      return {
+        resolution: '1280:720',
+        bitrate: '2500k',
+        bufsize: '5000k',
+        width: 1280,
+        height: 720
+      };
+    case 'high':
+      return {
+        resolution: '1920:1080',
+        bitrate: '5000k',
+        bufsize: '10000k',
+        width: 1920,
+        height: 1080
+      };
+    case 'ultra':
+      return {
+        resolution: '3840:2160',
+        bitrate: '20000k',
+        bufsize: '40000k',
+        width: 3840,
+        height: 2160
+      };
+    default:
+      return {
+        resolution: '1280:720',
+        bitrate: '2500k',
+        bufsize: '5000k',
+        width: 1280,
+        height: 720
+      };
   }
 };
 
@@ -251,6 +317,7 @@ export default function FFmpegGenerator({
         Garamond: '/fonts/Garamond.ttf',
         'Courier New': '/fonts/Courier New.ttf',
         Bungee: '/fonts/bungee.ttf',
+        'Bodoni Moda': '/fonts/Bodoni Moda.ttf',
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
         'Arial Black': '/fonts/Arial Black.ttf',
         'Bookman Old Style': '/fonts/Bookman Old Style.ttf',
@@ -345,7 +412,7 @@ export default function FFmpegGenerator({
         console.log(`Emoji ${timing.emoji} loaded successfully.`);
       }
 
-      const assFile = generateASSFile(subtitles, subtitleStyle, setError);
+      const assFile = generateASSFile(subtitles, subtitleStyle, setError, videoQuality, videoData);
       if (assFile) {
         ffmpeg.current.FS(
           'writeFile',
@@ -431,6 +498,7 @@ export default function FFmpegGenerator({
       const scaledInputs = [];
       const fixedWidth = 720;
       const targetFps = 30;
+      const qualitySettings = getQualitySettings(videoQuality);
 
       for (let i = 0; i < inputs; i++) {
         const video = videoData.videos[i];
@@ -445,9 +513,20 @@ export default function FFmpegGenerator({
           `[${i}:v]crop=${cropW}:${cropH}:${cropX}:${cropY}[${croppedLabel}]`
         );
 
-        scaledInputs.push(
-          `[${croppedLabel}]scale=${fixedWidth}:-2,fps=${targetFps}[scaled${i}]`
-        );
+        // Maintain aspect ratio while scaling
+        if (videoData.aspectRatio === '9:16') {
+          // For vertical videos
+          const targetHeight = qualitySettings.width; // Swap width and height
+          const targetWidth = Math.round(targetHeight * (9/16));
+          scaledInputs.push(
+            `[${croppedLabel}]scale=${targetWidth}:${targetHeight},fps=${targetFps}[scaled${i}]`
+          );
+        } else {
+          // For horizontal videos
+          scaledInputs.push(
+            `[${croppedLabel}]scale=${qualitySettings.width}:${qualitySettings.height},fps=${targetFps}[scaled${i}]`
+          );
+        }
       }
 
       filterComplex += cropFilters.join('; ') + '; ' + scaledInputs.join('; ');
@@ -649,11 +728,11 @@ export default function FFmpegGenerator({
   };
 
   return (
-    <div className="space-y-4 flex flex-col items-center w-full">
+    <div className="space-y-4 flex flex-col items-center w-full ">
       {!isGenerating && showGenerateButton && (
         <button
           onClick={generateVideo}
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 "
         >
           Generate Video
         </button>

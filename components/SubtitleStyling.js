@@ -173,6 +173,7 @@ const shadowColorPickerRef = useRef(null);
     'Bungee',
     'Luckiest Guy',
     'Arial Black',
+    'Bodoni Moda',
     'Bookman Old Style',
     'Comic Sans MS',
     'Georgia',

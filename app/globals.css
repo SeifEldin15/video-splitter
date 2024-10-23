@@ -21,6 +21,10 @@
   src: url('../public/fonts/bungee.ttf') format('truetype');
 }
 @font-face {
+  font-family: 'Bodoni Moda';
+  src: url('../public/fonts/Bodoni Moda.ttf') format('truetype');
+}
+@font-face {
   font-family: 'Luckiest Guy';
   src: url('../public/fonts/luckiestguy.ttf') format('truetype');
 }
@@ -1559,9 +1563,7 @@ html {
 .backgroundMove {
   animation: feather 1s ease forwards;
 }
-.emoji-overlay-remotion{
-  
-}
+
 @keyframes highlight {
   0% { box-shadow: 0 0 0 0 rgba(0, 128, 255, 0.7)}
   70% { box-shadow: 0 0 0 10px rgba(255, 255, 0, 0); }

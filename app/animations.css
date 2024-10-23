@@ -1521,45 +1521,6 @@
   }
 }
 
-@keyframes shakeStretch {
-  0% {
-    opacity: 0;
-    transform: translateX(-50px) scaleX(1);
-    filter: blur(0);
-  }
-  25% {
-    opacity: 0.5;
-    transform: translateX(-25px) scaleX(1.2);
-    filter: blur(4px);
-  }
-  50% {
-    opacity: 0.7;
-    transform: translateX(10px) scaleX(0.9);
-    filter: blur(2px);
-  }
-  75% {
-    opacity: 0.9;
-    transform: translateX(-5px) scaleX(1.1);
-    filter: blur(3px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0) scaleX(1);
-    filter: blur(0);
-  }
-}
-
-.animate-wave-mix {
-  animation: shakeStretch 0.4s ease-in-out;
-}
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 .animate-fade-in {
   animation: fadeIn 0.5s ease-out infinite;
 }
@@ -1907,7 +1868,6 @@
 }
 .animate-hormoziViral3 {
   transition: 0.3s;
- margin-top: -2px;
 }
 
 .animate-hormoziViral .hormozi-viral-word {

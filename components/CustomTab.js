@@ -124,6 +124,15 @@ export default function CustomTab({
 
   const [isShadowModalOpen, setIsShadowModalOpen] = useState(false);
 
+  // Add default values for outline
+  useEffect(() => {
+    if (style.textOutline === undefined) {
+      handleStyleChange('textOutline', 'outline');
+      handleStyleChange('textOutlineColor', '#000000');
+      handleStyleChange('textOutlineWidth', 10);
+    }
+  }, []);
+
   return (
     <div className="space-y-10">
       <div className="custom-border p-6 rounded-lg shadow-inner">

@@ -93,7 +93,7 @@ export const revealWordsOneByOne = (subtitle, start, end, style) => {
       const yellowColor = 'rgba(248, 231, 28, 1)';
       const yellowColorASS = convertColorToASS(yellowColor);
       newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}}${word}`;
-    } else if (style && style.animation === 'triColorChar') {
+    } else if (style && style.animation === 'Wavycolors') {
       const colors = ['30FF30', 'FFFF00', 'FF0000']; // Green, Yellow, Red
       newWord = word.split('').map((char, charIndex) => {
         const colorIndex = Math.floor(charIndex / 3) % colors.length;
@@ -175,39 +175,44 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style) => {
   return events.join('\n'); 
 };
 
-export const triColorChar = (subtitle, start, end) => {
+export const Wavycolors = (subtitle, start, end) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
   const timePerWord = totalDuration / words.length;
   
-  let events = [];
-  const colors = ['30FF30', 'FFFF00', 'FF0000']; // Green, Yellow, Red
-  const whiteColor = 'FFFFFF';
-
-  words.forEach((word, wordIndex) => {
+  // Updated colors to match the desired red/yellow/green scheme
+  const WAVY_COLORS = ['30FF30', 'FFFF00', 'FF0000', '00FFFF']; // Green, Yellow, Red, Light Blue
+  
+  return words.map((word, wordIndex) => {
     const wordStart = start + wordIndex * timePerWord;
-    const colorIndex = wordIndex % colors.length;
-    const activeColor = colors[colorIndex];
-
-    const steps = Math.ceil(word.length / 3);
-    const timePerStep = timePerWord / steps;
-
-    for (let i = 0; i < steps; i++) {
-      const stepStart = wordStart + i * timePerStep;
-      const stepEnd = wordStart + (i + 1) * timePerStep;
-
-      let coloredWord = '';
-      for (let j = 0; j < word.length; j++) {
-        if (j >= i * 3 && j < (i + 1) * 3) {
-          coloredWord += `{\\c&H${activeColor}&}${word[j]}`;
-        } else {
-          coloredWord += `{\\c&H${whiteColor}&}${word[j]}`;
-        }
-      }
-
-      events.push(`Dialogue: 0,${formatTime(stepStart)},${formatTime(stepEnd)},Default,,0,0,0,,${coloredWord}`);
+    const wordEnd = start + (wordIndex + 1) * timePerWord;
+    const wordDuration = timePerWord;
+    
+    const numSets = Math.ceil(word.length / 3);
+    const stepDuration = wordDuration / numSets;
+    
+    const steps = [];
+    for (let setIndex = 0; setIndex < numSets; setIndex++) {
+      const startOffset = setIndex * stepDuration;
+      const endOffset = (setIndex + 1) * stepDuration;
+      const color = WAVY_COLORS[wordIndex % WAVY_COLORS.length];
+      
+      const beforeChars = word.slice(0, setIndex * 3);
+      const highlightedChars = word.slice(setIndex * 3, (setIndex + 1) * 3);
+      const afterChars = word.slice((setIndex + 1) * 3);
+      
+      const line = `Dialogue: 0,${formatTime(wordStart + startOffset)},${formatTime(wordStart + endOffset)},Default,,0,0,0,,` +
+        `{\\blur8\\bord1.2\\3c&H${color}&\\3a&H88&` + // Wider blur, thinner border, more transparent
+        `\\4c&H${color}&\\4a&H90&\\shad2` + // Very subtle secondary glow with slight spread
+        `\\t(0,${stepDuration/2},\\fscy150)` +
+        `\\t(${stepDuration/2},${stepDuration},\\fscy100)}` +
+        `{\\c&HFFFFFF&}${beforeChars}` +
+        `{\\c&H${color}&}${highlightedChars}` +
+        `{\\c&HFFFFFF&}${afterChars}`;
+      
+      steps.push(line);
     }
-  });
-
-  return events.join('\n');
+    
+    return steps.join('\n');
+  }).join('\n');
 };

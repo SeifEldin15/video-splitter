@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from 'react';
 
+// Common outline properties to add to all span style objects
+const defaultOutlineStyle = {
+  WebkitTextStroke: '1px #000000',
+  textOutline: 'outline',
+  textOutlineColor: '#000000',
+  textOutlineWidth: 10,
+};
+
+// For each component, modify the span style by spreading the defaultOutlineStyle
+// Here's an example for QuickFox1:
 export const QuickFox1 = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const words = ['Quick', 'Brown', 'Fox'];
@@ -23,6 +33,7 @@ export const QuickFox1 = ({ style }) => {
             color: index === activeIndex ? colors[index] : 'white',
             transition: 'color 0.5s ease',
             opacity: index === activeIndex ? 1 : 0,
+            ...defaultOutlineStyle,  // Add this line to each span style
           }}
         >
           {word} &nbsp;
@@ -56,6 +67,7 @@ export const HormoziViralSentence2 = ({ style }) => {
             color: index === activeIndex ? colors[index] : 'white',
             transition: 'color 0.5s ease',
             opacity: index === activeIndex ? 1 : 0,
+            ...defaultOutlineStyle,  // Add this line to each span style
           }}
         >
           {word} &nbsp;
@@ -313,6 +325,7 @@ export const Girlboss = ({ style }) => {
             color: index === activeIndex ? colors[index] : 'white',
             transition: 'color 0.5s ease',
             opacity: index === activeIndex ? 1 : 0,
+            ...defaultOutlineStyle,  // Add this line to each span style
           }}
         >
           {word} &nbsp;
@@ -402,6 +415,7 @@ export const HormoziViralText = ({ style }) => {
             style={{
               color: index === activeIndex ? colors[index] : '',
               transition: 'color 0.5s ease',
+              ...defaultOutlineStyle,  // Add this line to each span style
             }}
           >
             {word} &nbsp;
@@ -435,6 +449,7 @@ export const HormoziViralWord = ({ style }) => {
             transition: 'color 0.5s ease',
             position: 'absolute',
             opacity: index === activeIndex ? 1 : 0,
+            ...defaultOutlineStyle,  // Add this line to each span style
           }}
         >
           {word}
@@ -474,6 +489,7 @@ export const TrendingAli = ({ style }) => {
             padding: '0.2rem',
             backgroundColor: bgcolors[index],
             opacity: index <= activeIndex ? 1 : 0,
+            ...defaultOutlineStyle,  // Add this line to each span style
           }}
         >
           {word}
