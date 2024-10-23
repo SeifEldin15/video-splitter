@@ -9,8 +9,8 @@ import {
   FiPause,
 } from 'react-icons/fi';
 import { blobToBase64 } from '../utils/blobUtils';
-import FFmpegGenerator from './FFmpegGenerator'; // Import FFmpegGenerator component
-import AudioPresetSelector from './AudioPresetSelector'; // Import the new component
+import FFmpegGenerator from './FFmpegGenerator'; 
+import AudioPresetSelector from './AudioPresetSelector'; 
 
 const audioPresets = [
   { id: 'none', name: 'None', src: null },
@@ -38,21 +38,19 @@ export default function GenerateVideo({
   const [selectedAudio, setSelectedAudio] = useState(null);
   const [customAudio, setCustomAudio] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [audioVolume, setAudioVolume] = useState(1); // State for audio volume
+  const [audioVolume, setAudioVolume] = useState(1); 
   const [audioSettings, setAudioSettings] = useState({
     type: null,
     src: null,
     volume: 1,
-  }); // Initialize audioSettings state
+  }); 
   const audioRef = useRef(null);
-  const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null); // State to hold the generated video URL
+  const [generatedVideoUrl, setGeneratedVideoUrl] = useState(null); 
 
-  // New states for progress and generation status
   const [ffmpegProgress, setFfmpegProgress] = useState(0);
   const [isGenerating, setIsGenerating] = useState(false);
   const [ffmpegError, setFfmpegError] = useState(null);
 
-  // Ref to interact with FFmpegGenerator
   const ffmpegRef = useRef(null);
 
   const [isCancelled, setIsCancelled] = useState(false);
@@ -113,7 +111,10 @@ export default function GenerateVideo({
     setGeneratedVideoUrl(null);
     if (ffmpegRef.current) {
       try {
-        await ffmpegRef.current.generateVideo();
+        await ffmpegRef.current.generateVideo({
+          videoQuality, // Pass the videoQuality to the FFmpegGenerator
+          includeSubtitles,
+        });
       } catch (err) {
         setFfmpegError(err.message);
         setIsGenerating(false);
@@ -246,15 +247,8 @@ export default function GenerateVideo({
 
       <audio ref={audioRef} className="hidden" />
 
-      {/* Generate Video Button and Progress Bar */}
       <div className="flex flex-col items-center">
-        {/* <button
-          onClick={handleGenerateVideo}
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 mb-4"
-          disabled={isGenerating}
-        >
-          {isGenerating ? 'Generating...' : 'Generate Video with FFmpeg'}
-        </button> */}
+
         {isGenerating && (
           <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
             <div
@@ -265,8 +259,6 @@ export default function GenerateVideo({
         )}
         {ffmpegError && <div className="text-red-500 mt-2">{ffmpegError}</div>}
       </div>
-
-      {/* FFmpegGenerator Component */}
       <FFmpegGenerator
         ref={ffmpegRef}
         videoData={videoData}
@@ -275,16 +267,16 @@ export default function GenerateVideo({
         audioSettings={audioSettings}
         videoFormat={videoFormat}
         audioStatus={audioStatus}
-        videoQuality={videoQuality}
+        videoQuality={videoQuality} // Ensure this prop is passed
+        includeSubtitles={includeSubtitles} // Pass this prop as well
         onGenerate={(videoUrl) => {
           setGeneratedVideoUrl(videoUrl);
           setIsGenerating(false);
         }}
         onProgress={(progress) => setFfmpegProgress(progress)}
-        onCancel={handleCancelGeneration} // Add this prop
+        onCancel={handleCancelGeneration}
       />
 
-      {/* Display Generated Video */}
       {generatedVideoUrl && (
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Generated Video</h3>

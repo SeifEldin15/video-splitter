@@ -5,6 +5,7 @@ export const fontFamilies = [
     'Luckiest Guy',
     'Arial Black',
     'Bookman Old Style',
+    'Bodoni Moda',
     'Comic Sans MS',
     'Georgia',
     'Helvetica',

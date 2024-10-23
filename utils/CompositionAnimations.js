@@ -5,6 +5,7 @@ const COLORS = ['green', 'red', 'yellow'];
 const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
 const COLORSREDGREEN = ['green', 'red'];
 const COLORS2 = ['green', 'red', 'yellow', 'white'];
+const WAVY_COLORS = ['#65FE08', 'yellow', '#0FF9EE', '#1FFFF7', 'red'];
 
 
 export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'white' }) => {
@@ -40,7 +41,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       display: 'inline-block',
                       margin: '0 4px',
                       opacity: isVisible ? 1 : 0,
-                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                       transition: 'opacity 0.3s, transform 0.3s',
                     }}
                   >
@@ -87,7 +87,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       display: 'inline-block',
                       margin: '0 4px',
                       // opacity: isVisible ? 1 : 0,
-                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                       transition: 'transform 0.3s',
                     }}
                   >
@@ -133,7 +132,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       color: isVisible
                         ? COLORS[wordIndex % COLORS.length]
                         : 'white',
-                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                       transition: 'transform 0.3s',
                     }}
                   >
@@ -178,7 +176,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       display: 'inline-block',
                       margin: '0 4px',
                       // opacity: isVisible ? 1 : 0,
-                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                       transition: 'transform 0.3s',
                     }}
                   >
@@ -230,7 +227,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
                       display: isVisible ? 'flex' : 'none',
                       color:   'yellow' ,
-                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                       transition: 'opacity 0.3s, transform 0.3s',
                     }}
                   >
@@ -276,7 +272,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       margin: '0 4px',
                       padding: '25px',
                       margin: '5px',
-                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                       transition: 'transform 0.3s',
                     }}
                   >
@@ -420,7 +415,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       marginLeft: '-4px',
                       padding: '25px',
                       opacity: isVisible ? 1 : 0,
-                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                     }}
                   >
                     {word}
@@ -469,7 +463,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
                       display: isVisible ? 'flex' : 'none',
                       color: COLORS2[wordIndex % COLORS2.length],
-                      transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
                       transition: 'opacity 0.3s, transform 0.3s',
                     }}
                   >
@@ -483,57 +476,99 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       </div>
     );
   };
+
   export const Wavycolors = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
   
-    const splitTextIntoChars = (text) => {
-      return text.split(' ').map((word, wordIndex) => (
-        <span key={`word-${wordIndex}`} style={{ display: 'inline-block', marginRight: '0.25em' }}>
-          {word.split('').map((char, charIndex) => (
-            <span key={`char-${wordIndex}-${charIndex}`} style={{ display: 'inline-block' }}>
-              {char}
-            </span>
-          ))}
-        </span>
-      ));
+    const getGlowStyle = (color) => {
+      return `0 0 15px ${color}, 0 0 30px ${color}, 0 0 45px ${color}, 0 0 60px ${color}`;
     };
   
-  
-  
     return (
-      <div className={`p-4 flex flex-col`} style={style}>
+      <div className={`p-4 flex flex-col letter-spacing-6 test-font`} style={style}>
         {subtitles.map((subtitle, index) => {
+          const words = subtitle.text.split(' ');
+          const subtitleDuration = subtitle.end - subtitle.start;
+          const wordsPerSecond = words.length / subtitleDuration;
           const startFrame = subtitle.start * fps;
-          const endFrame = subtitle.end * fps;
-  
-          const isVisible = frame >= startFrame && frame < endFrame;
-          const isExiting = frame >= endFrame * 0.9;
-          const isEntering = frame >= startFrame * 0.1;
   
           return (
-            <p 
-              key={index} 
-              style={{ margin: '5px 0', display: isVisible ? 'block' : 'none' }}
-              className={
-                isExiting ? 'animate-wave-mix' : 
-                isEntering ? 'animate-wave-mix' : 
-                'default-class'
-              }
-            >
-              <span
-                className="char-wave"
-                style={{
-                  color: groupColor,
-                  transform: isVisible ? 'translateY(0)' : 'translateY(20px)',
-                  transition: 'opacity 0.3s, transform 0.3s',
-                }}
-              >
-                {splitTextIntoChars(subtitle.text)}
-              </span>
+            <p key={index} className="" style={{ margin: '5px 0' }}>
+              {words.map((word, wordIndex) => {
+                const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
+                const wordEndFrame = startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
+                const wordDuration = wordEndFrame - wordStartFrame;
+                const isVisible = frame >= wordStartFrame && frame < wordEndFrame;
+                const progress = Math.min(1, (frame - wordStartFrame) / 3);
+                const stretchFactor = isVisible ? 1 + 0.5 * (1 - progress) : 1.5;
+
+                // Calculate blur based on stretch factor
+                const blurAmount = Math.max(0, (stretchFactor - 1) * 10);
+
+                // Calculate which set of three characters should be colored
+                const numSets = Math.ceil(word.length / 3);
+                const coloredSetIndex = isVisible
+                  ? Math.floor(((frame - wordStartFrame) / wordDuration) * numSets)
+                  : 0;
+                const color = WAVY_COLORS[wordIndex % WAVY_COLORS.length];
+
+                return (
+                  <span
+                    key={wordIndex}
+                    className=""
+                    style={{
+                      display: isVisible ? 'inline-block' : 'none',
+                      margin: '0 4px',
+                      transform: `scaleY(${stretchFactor})`,
+                      transition: 'transform 0.1s',
+                      padding: '0 5px',
+                      letterSpacing: '1px',
+                      filter: `blur(${blurAmount}px)`,
+                    }}
+                  >
+                    {[...Array(numSets)].map((_, setIndex) => {
+                      const isColored = setIndex === coloredSetIndex;
+                      const chars = word.slice(setIndex * 3, (setIndex + 1) * 3);
+
+                      return (
+                        <span
+                          key={setIndex}
+                          style={{
+                            color: isColored ? color : 'white',
+                            textShadow: isVisible && isColored
+                              ? `2px 4px 4px rgba(0,0,0,0.7), -2px 4px 4px rgba(0,0,0,0.7), ${getGlowStyle(color)}`
+                              : '2px 4px 4px rgba(0,0,0,0.7), -2px 4px 4px rgba(0,0,0,0.7)',
+                          }}
+                        >
+                          {chars}
+                        </span>
+                      );
+                    })}
+                  </span>
+                );
+              })}
             </p>
           );
         })}
       </div>
     );
   };
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
