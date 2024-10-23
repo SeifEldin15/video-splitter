@@ -335,44 +335,71 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
   
-    // Helper function to get text shadow based on color
-    const getTextShadow = (color) => {
-      const shadowColor = color.toLowerCase().includes('red') ? 'red' : 'green';
-      return `0 0 10px ${shadowColor}, 0 0 20px ${shadowColor}, 0 0 30px ${shadowColor}`;
+    const colors = {
+      green: '#65FF65', // Keeping base green the same
+      red: '#FF4040'    // Keeping base red the same
+    };
+    const glowColors = {
+      green: '#90FF90', // Darker green glow (from #B0FFB0)
+      red: '#FF9090'    // Darker red glow (from #FFB0B0)
+    };
+
+    // Updated glow style function with stronger glow
+    const getGlowStyle = (isGreen) => {
+      const baseColor = isGreen ? colors.green : colors.red;
+      const glowColor = isGreen ? glowColors.green : glowColors.red;
+      
+      const transparentGlow = (color) => {
+        const r = parseInt(color.slice(1,3), 16);
+        const g = parseInt(color.slice(3,5), 16);
+        const b = parseInt(color.slice(5,7), 16);
+        return `rgba(${r}, ${g}, ${b}, 0.5)`; // Increased opacity for stronger glow
+      };
+
+      return `
+        8px 10px 15px rgba(0,0,0,0.3),
+        -8px 10px 15px rgba(0,0,0,0.3),
+        0 10px 15px rgba(0,0,0,0.3),
+        0 0 15px ${baseColor},
+        0 0 40px ${transparentGlow(glowColor)},
+        0 0 65px ${transparentGlow(glowColor)},
+        0 0 80px ${transparentGlow(glowColor)},
+        0 0 95px ${transparentGlow(glowColor)},
+        0 0 110px ${transparentGlow(glowColor)}
+      `;
     };
   
     return (
       <div className={`p-4 flex flex-col`} style={style}>
         {subtitles.map((subtitle, index) => {
-          // Split the text into pairs of words
           const wordPairs = subtitle.text.match(/(\S+\s+\S+|\S+)\s*/g) || [];
           const subtitleDuration = subtitle.end - subtitle.start;
           const pairsPerSecond = wordPairs.length / subtitleDuration;
           const startFrame = subtitle.start * fps;
   
           return (
-            <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
+            <div key={index} className="" style={{ margin: '5px 0' }}>
               {wordPairs.map((pair, pairIndex) => {
-                const pairStartFrame =
-                  startFrame + (pairIndex / pairsPerSecond) * fps;
-                const pairEndFrame =
-                  startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
+                const pairStartFrame = startFrame + (pairIndex / pairsPerSecond) * fps;
+                const pairEndFrame = startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
                 const isVisible = frame >= pairStartFrame && frame < pairEndFrame;
-                const color = isVisible ? COLORSREDGREEN[pairIndex % COLORSREDGREEN.length] : 'white';
-  
+                const isGreen = pairIndex % 2 === 0;
+                
                 return (
                   <span
                     key={pairIndex}
                     className=""
                     style={{
-                      color: color,
-                      backgroundColor: 'transparent',
-                      display: 'block',
+                      color: isVisible ? (isGreen ? colors.green : colors.red) : 'white',
+                      // Change display to inline-block to prevent wrapping
+                      display: 'inline-block',
                       margin: '4px 0',
                       padding: '25px',
-                      transform: isVisible ? 'scale(1)' : 'scale(1.1)',
-                      transition: 'transform 0.3s, text-shadow 0.3s',
-                      textShadow: isVisible ? getTextShadow(color) : 'none',
+                      transform: isVisible ? 'scale(1.1)' : 'scale(1)', // Changed this line
+                      transition: 'all 0.3s',
+                      textShadow: isVisible ? getGlowStyle(isGreen) : 'none',
+                      WebkitTextStroke: '1px black',
+                      fontWeight: 'bold',
                     }}
                   >
                     {pair}
@@ -554,6 +581,18 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       </div>
     );
   };
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

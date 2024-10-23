@@ -51,20 +51,27 @@ const generateASSFile = (subtitles, style, setError, videoQuality, videoData) =>
   let targetWidth, targetHeight;
 
   if (videoData.aspectRatio === '9:16') {
-    // For vertical videos
-    targetHeight = qualitySettings.width; // Swap width and height
-    targetWidth = Math.round(targetHeight * (9/16));
+    // For vertical videos (2160x3840)
+    targetWidth = 2160;
+    targetHeight = 3840;
   } else {
-    // For horizontal videos
     targetWidth = qualitySettings.width;
     targetHeight = qualitySettings.height;
   }
 
-  // Scale the font size based on the target resolution
-  const scaleFactor = targetHeight / 720;
+  // Adjust scale factor based on aspect ratio and multiply for larger size
+  let scaleFactor;
+  if (videoData.aspectRatio === '9:16') {
+    scaleFactor = (targetWidth / 2160) * 2.5; // Increased scale factor by 2.5x for vertical videos
+  } else {
+    scaleFactor = targetHeight / 1080 * 2.5;
+  }
+
   const scaledFontSize = Math.round(style.fontSize * scaleFactor);
   const scaledOutlineWidth = Math.round(style.textOutlineWidth * scaleFactor);
-  const scaledMarginV = Math.round((targetHeight * style.verticalPosition) / 100);
+  const scaledMarginV = videoData.aspectRatio === '9:16' 
+    ? Math.round((3840 * style.verticalPosition) / 100)
+    : Math.round((targetHeight * style.verticalPosition) / 100);
 
   let fontColorASS, bgColorASS, outlineColorASS;
 
@@ -111,7 +118,23 @@ const generateASSFile = (subtitles, style, setError, videoQuality, videoData) =>
       if (style.animation === 'HormoziViralSentence2') {
         return alternatingColorsAnimation({ ...sub, text }, start, end);
       } else if (style.animation === 'GreenToRedPair') {
-        return alternatingColorsPairAnimation({ ...sub, text }, start, end);
+        // Calculate the scaled outline width and get the outline color
+        const scaleFactor = targetHeight / 720;
+        const scaledOutlineWidth = Math.round(style.textOutlineWidth / scaleFactor);
+        const outlineColorASS = style.textOutlineColor 
+          ? convertColorToASS(style.textOutlineColor) 
+          : '&H000000&';
+        
+        return alternatingColorsPairAnimation(
+          { ...sub, text }, 
+          start, 
+          end, 
+          { 
+            ...style, 
+            textOutlineWidth: scaledOutlineWidth,
+            textOutlineColor: outlineColorASS
+          }
+        );
       } else if (style.animation === 'hormoziViral') {
         const words = splitSubtitleIntoWords(sub, start, end);
 

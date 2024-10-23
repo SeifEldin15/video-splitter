@@ -149,8 +149,14 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style) => {
   }
 
   const timePerPair = totalDuration / wordPairs.length;
+  const colors = ['30FF30', 'FF0000']; // Green, Red (instead of Green, Blue)
+  const glowColors = {
+    '30FF30': '50FF50', // Slightly lighter green glow
+    'FF0000': 'FF4040'  // Slightly lighter red glow
+  };
   
-  const colors = ['30FF30', '0000FF']; 
+  const outlineWidth = style?.textOutlineWidth * 3 || 10;
+  const outlineColor = style?.textOutlineColor || '&H000000&';
   
   let events = []; 
 
@@ -159,17 +165,31 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style) => {
     const pairEnd = start + (index + 1) * timePerPair; 
 
     const activeColor = colors[index % 2];
-    const glowColor = activeColor === '30FF30' ? '00FF00' : '0000FF'; 
     const inactiveColor = convertColorToASS('#FFFFFF');
 
+    // First render: text with outline
     const coloredText = wordPairs.map((w, i) => {
       if (i === index) {
-        return `{\\c&H${activeColor}&\\3c&H${glowColor}&\\3a&H60&\\bord1.5\\blur3}${w}{\\c${inactiveColor}\\3c&H000000&\\3a&HFF&\\bord0\\blur0}`;
+        return `{\\c&H${activeColor}&\\3c${outlineColor}\\bord${outlineWidth}}${w}`;
       }
-      return w;
+      return `{\\c${inactiveColor}\\3c${outlineColor}\\bord${outlineWidth}}${w}`;
     }).join(' ');
     
+    // Base text with outline
     events.push(`Dialogue: 0,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${coloredText}`);
+
+    // Second render: just the glow effect on top
+    const glowText = wordPairs.map((w, i) => {
+      if (i === index) {
+        // Convert color to BGR format by reversing the color components
+        const glowColor = glowColors[activeColor].match(/.{2}/g).reverse().join('');
+        return `{\\alpha&H00&\\c&H${glowColor}&\\bord${outlineWidth * 2}\\blur12\\3c&H${glowColor}&\\3a&H80&}${w}`;
+      }
+      return `{\\alpha&HFF&}${w}`; // Hide inactive words in glow layer
+    }).join(' ');
+    
+    // Glow layer rendered on top
+    events.push(`Dialogue: 1,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${glowText}`);
   });
   
   return events.join('\n'); 

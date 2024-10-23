@@ -91,7 +91,7 @@ export const presets = [
       textShadow: '5px 5px 10px #000000',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
       letterSpacing: '0em',
-      textOutlineWidth: 10,
+      textOutlineWidth: 5,
     },
   },
   {
@@ -281,7 +281,7 @@ export const presets = [
     displayName: 'imanAds',
     style: {
       fontWeight: 100,
-      fontFamily: 'sans-serif',
+      fontFamily: 'Garamond',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       fontSize: '28',
       animation: 'imanAds',
