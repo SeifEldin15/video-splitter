@@ -91,6 +91,7 @@ export default function CaptionEditor() {
     'Times New Roman',
     'Courier New',
     'Bungee',
+    'Bodoni Moda',
     'Georgia',
     'Palatino Linotype',
     'Garamond',
