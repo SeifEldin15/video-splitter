@@ -59,19 +59,21 @@ const generateASSFile = (subtitles, style, setError, videoQuality, videoData) =>
     targetHeight = qualitySettings.height;
   }
 
-  // Adjust scale factor based on aspect ratio and multiply for larger size
-  let scaleFactor;
+  // Updated font size handling for split 9:16 videos
+  let finalFontSize, finalOutlineWidth;
   if (videoData.aspectRatio === '9:16') {
-    scaleFactor = (targetWidth / 2160) * 2.5; // Increased scale factor by 2.5x for vertical videos
+    const baseWidth = videoData.videoType === 'split' ? targetWidth / 2 : targetWidth;
+    const scaleFactor = baseWidth / 1420; // Base scaling on the actual video width
+    finalFontSize = Math.round(style.fontSize * scaleFactor * 3.5);
+    finalOutlineWidth = Math.round(style.textOutlineWidth * scaleFactor);
   } else {
-    scaleFactor = targetHeight / 1080 * 2.5;
+    // Keep existing logic for other aspect ratios
+    const scaleFactorHeight = targetHeight / 1080 * 3.5;
+    finalFontSize = Math.round(style.fontSize * scaleFactorHeight);
+    finalOutlineWidth = Math.round(style.textOutlineWidth * scaleFactorHeight);
   }
 
-  const scaledFontSize = Math.round(style.fontSize * scaleFactor);
-  const scaledOutlineWidth = Math.round(style.textOutlineWidth * scaleFactor);
-  const scaledMarginV = videoData.aspectRatio === '9:16' 
-    ? Math.round((3840 * style.verticalPosition) / 100)
-    : Math.round((targetHeight * style.verticalPosition) / 100);
+  const scaledMarginV = Math.round((targetHeight * style.verticalPosition) / 100);
 
   let fontColorASS, bgColorASS, outlineColorASS;
 
@@ -98,7 +100,7 @@ const generateASSFile = (subtitles, style, setError, videoQuality, videoData) =>
 
     [V4+ Styles]
     Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-    Style: Default,${style.fontFamily},${scaledFontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${scaledOutlineWidth * 2},2,${alignment},10,10,${scaledMarginV},1
+    Style: Default,${style.fontFamily},${finalFontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${finalOutlineWidth},2,${alignment},10,10,${scaledMarginV},1
 
     [Events]
     Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -217,7 +219,7 @@ const getQualitySettings = (quality) => {
         width: 854,
         height: 480
       };
-    case 'medium':
+    case 'ultrafast':
       return {
         resolution: '1280:720',
         bitrate: '2500k',

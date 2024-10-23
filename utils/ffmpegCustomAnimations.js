@@ -5,9 +5,10 @@ let colorIndex = 0;
 
 export const HormoziAlternatingColors = () => {
   const colors = [
-    'FF0000',
-    '30FF30',
-    '0000FF'
+    'FF0000',  // Red
+    '30FF30',  // Green
+    'FFFF00',  // Yellow
+    'FFFFFF'   // White
   ];
   const color = colors[colorIndex];
   colorIndex = (colorIndex + 1) % colors.length;
