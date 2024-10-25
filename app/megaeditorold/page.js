@@ -128,13 +128,13 @@ const steps = [
 export default function MegaEditor() {
   const [calculatedValues, setCalculatedValues] = useState({});
   const [isVisible, setIsVisible] = useState(false);
-  const [durationInFrames, setDurationInFrames] = useState(1); // Default value
+  const [durationInFrames, setDurationInFrames] = useState(1); 
   const [activeSection, setActiveSection] = useState(0);
   const [currentStep, setCurrentStep] = useState(0);
   const [videoData, setVideoData] = useState(null);
   const [subtitles, setSubtitles] = useState([]);
   const [subtitleStyle, setSubtitleStyle] = useState({
-    fontSize: 42, // Changed from '64px' to 64 (number)
+    fontSize: 42,
     verticalPosition: 30,
   });
   const [playerRef, setPlayerRef] = useState(null);
@@ -151,7 +151,6 @@ export default function MegaEditor() {
   const [isClient, setIsClient] = useState(false);
   const [isGenerated, setIsGenerated] = useState(false);
 
-  // New state to track completed steps
   const [completedSteps, setCompletedSteps] = useState([
     false,
     false,
@@ -159,13 +158,10 @@ export default function MegaEditor() {
     false,
   ]);
 
-  // New state to track visited steps
   const [visitedSteps, setVisitedSteps] = useState([true, false, false, false]);
 
-  // Function to scale font size
   const scaleFontSize = (size) => size * 3;
 
-  // Handle calculated values
   const handleCalculatedValue = (position, value) => {
     setCalculatedValues((prevValues) => ({
       ...prevValues,
@@ -176,7 +172,6 @@ export default function MegaEditor() {
     setDurationInFrames(Math.floor(value));
   };
 
-  // Check visibility effect moved to top level
   useEffect(() => {
     const checkVisibility = () => {
       if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -192,7 +187,6 @@ export default function MegaEditor() {
         return;
       }
 
-      // Check if the element is visible on the page
       const isVisible = generateStepButton.offsetParent !== null;
       setIsVisible(isVisible);
     };
@@ -212,7 +206,6 @@ export default function MegaEditor() {
     };
   }, []);
 
-  // Effect to handle isGenerated state based on modal and video data
   useEffect(() => {
     if ((showModal || showVideoInPreview) && videoData) {
       setIsGenerated(true);
@@ -227,7 +220,7 @@ export default function MegaEditor() {
         videoData.videos.find((video) => video.isPrimary) ||
         videoData.videos[0];
       if (primaryVideo) {
-        setDurationInFrames(Math.floor(primaryVideo.duration * 30)); // Assuming FPS is 30
+        setDurationInFrames(Math.floor(primaryVideo.duration * 30)); 
       }
     }
   }, [videoData]);
@@ -242,12 +235,10 @@ export default function MegaEditor() {
   const nextStep = () => {
     setCurrentStep((prev) => {
       const newStep = Math.min(prev + 1, steps.length - 1);
-      // Mark current step as completed
       const updatedCompleted = [...completedSteps];
       updatedCompleted[prev] = true;
       setCompletedSteps(updatedCompleted);
 
-      // Mark the new step as visited
       const updatedVisited = [...visitedSteps];
       updatedVisited[newStep] = true;
       setVisitedSteps(updatedVisited);
@@ -296,27 +287,24 @@ export default function MegaEditor() {
     }, 0);
   };
 
-  // New function to handle step completion
   const handleStepCompletion = (stepIndex) => {
     const updatedCompleted = [...completedSteps];
     updatedCompleted[stepIndex] = true;
     setCompletedSteps(updatedCompleted);
 
-    // Also mark the step as visited
     const updatedVisited = [...visitedSteps];
     updatedVisited[stepIndex] = true;
     setVisitedSteps(updatedVisited);
   };
 
-  // Set client-side rendering
   useEffect(() => {
     setIsClient(true);
   }, []);
 
   const skipToGenerateVideo = () => {
-    setCurrentStep(3); // Set to GenerateVideo step
-    setActiveSection(3); // Set active section to GenerateVideo
-    setSubtitles([]); // Clear subtitles
+    setCurrentStep(3); 
+    setActiveSection(3); 
+    setSubtitles([]); 
     setSubtitleStyle({
       color: '#FFFFFF',
       backgroundColor: '#00000000',
@@ -327,7 +315,7 @@ export default function MegaEditor() {
       textOutline: 'outline',
       textOutlineWidth: 2,
       verticalPosition: 50,
-    }); // Reset subtitleStyle to default
+    }); 
     window.scrollTo(0, 0);
   };
 
@@ -336,7 +324,6 @@ export default function MegaEditor() {
   const handleUploadAndCropComplete = (data) => {
     setVideoData(data);
     setShowVideoInPreview(true);
-    // nextStep();
   };
 
   const renderStep = () => {
@@ -402,11 +389,11 @@ export default function MegaEditor() {
 
   const getCompositionDimensions = () => {
     if (!videoData || !videoData.aspectRatio) {
-      return { width: 1920, height: 1080 }; // Default size
+      return { width: 1920, height: 1080 };
     }
 
     const aspectRatio = parseAspectRatio(videoData.aspectRatio);
-    const baseWidth = 1280; // You can choose a base width
+    const baseWidth = 1280; 
     const baseHeight = Math.round(baseWidth / aspectRatio);
 
     return { width: baseWidth, height: baseHeight };
@@ -437,7 +424,7 @@ export default function MegaEditor() {
       return (
         <Player
           component={MyComposition2}
-          durationInFrames={durationInFrames} // Uses the updated state
+          durationInFrames={durationInFrames} 
           fps={30}
           compositionWidth={getCompositionDimensions().width}
           compositionHeight={getCompositionDimensions().height}
@@ -450,18 +437,17 @@ export default function MegaEditor() {
             subtitles,
             subtitleStyle: {
               ...subtitleStyle,
-              fontSize: scaleFontSize(subtitleStyle.fontSize), // Apply scaling here
+              fontSize: scaleFontSize(subtitleStyle.fontSize), 
             },
             audioSettings,
           }}
           controls
           loop
-          muted={true} // Initial mute state
+          muted={true} 
         />
       );
     }
 
-    // Handle single video type
     if (videoType === 'single') {
       switch (selectedAspectRatio) {
         case '1:1':
@@ -475,10 +461,8 @@ export default function MegaEditor() {
       }
     }
 
-    // Handle split video type
     if (videoType === 'split') {
       if (joinType === 'vertical') {
-        // Side by side
         switch (selectedAspectRatio) {
           case '1:1':
             return <Img1By1SideBySide />;
@@ -490,7 +474,6 @@ export default function MegaEditor() {
             return <PlaceHolderImage />;
         }
       } else if (joinType === 'horizontal') {
-        // Top and bottom
         switch (selectedAspectRatio) {
           case '1:1':
             return <Img1By1TopBottom />;
@@ -504,12 +487,10 @@ export default function MegaEditor() {
       }
     }
 
-    // Default case if no valid data is found
     return <PlaceHolderImage />;
   };
 
   const handleSectionClick = (index) => {
-    // Allow navigation only to visited steps or the next immediate step
     if (
       visitedSteps[index] ||
       index === 0 ||
@@ -529,33 +510,27 @@ export default function MegaEditor() {
   const [isGeneratedVideoPresent, setIsGeneratedVideoPresent] = useState(false);
 
   const downloadButtonRef = useRef(null);
+  var Scrolled = false
 
-  // Add this useEffect to check for the presence of the generatedvideo element
   useEffect(() => {
     const checkGeneratedVideo = () => {
       const generatedVideoElement = document.getElementById('generatedvideo');
       setIsGeneratedVideoPresent(!!generatedVideoElement);
 
-      if (generatedVideoElement && downloadButtonRef.current) {
-        // Add a 2-second delay before scrolling and highlighting
+      if (generatedVideoElement && downloadButtonRef.current && !Scrolled) {
+        Scrolled = true
         setTimeout(() => {
-          // Scroll to the download button
           downloadButtonRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
-          // Add another 2-second delay before applying the highlight
           setTimeout(() => {
-            // Run the highlight animation three times
             let highlightCount = 0;
             const runHighlight = () => {
-              // Highlight the button
               downloadButtonRef.current.classList.add('highlight-button');
 
-              // Remove the highlight after 1 second
               setTimeout(() => {
                 downloadButtonRef.current.classList.remove('highlight-button');
                 highlightCount++;
                 if (highlightCount < 3) {
-                  // If we haven't run 3 times yet, wait 1 second and run again
                   setTimeout(runHighlight, 1000);
                 }
               }, 1000);
@@ -581,13 +556,12 @@ export default function MegaEditor() {
       const videoSrc = videoElement.src;
       const link = document.createElement('a');
       link.href = videoSrc;
-      link.download = 'generated_video.mp4'; // You can customize the filename here
+      link.download = 'generated_video.mp4'; 
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
     } else {
       console.error('Generated video element not found');
-      // Optionally, you can show an error message to the user here
     }
   };
 
@@ -655,7 +629,7 @@ export default function MegaEditor() {
                       }}
                       controls
                       loop
-                      muted={true} // Initial mute state
+                      muted={true}
                       allowFullscreen
                       clickToPlay
                       doubleClickToFullscreen
