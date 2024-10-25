@@ -142,7 +142,7 @@ export default function CustomTab({
           onClick={() => setIsModalOpen(true)}
           className="mb-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
         >
-          Edit Subtitles
+          Add Emojis 👋
         </button>
 
         {isModalOpen && (
@@ -509,7 +509,7 @@ export default function CustomTab({
             <div className="relative" ref={bgColorPickerRef}>
               <button
                 type="button"
-                className=" relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1   sm:text-sm"
+                className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
                 onClick={() =>
                   setColorPickersVisible((prev) => ({ ...prev, bg: !prev.bg }))
                 }
@@ -517,17 +517,26 @@ export default function CustomTab({
                 <span className="flex items-center">
                   <span
                     className="h-6 w-6 rounded-full mr-3"
-                    style={{ backgroundColor: style.backgroundColor }}
+                    style={{ 
+                      backgroundColor: style.backgroundColor || 'transparent',
+                      border: '1px solid rgba(255, 255, 255, 0.2)',
+                      boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.1)'
+                    }}
                   ></span>
                   <span className="block truncate">
-                    {style.backgroundColor}
+                    {style.backgroundColor || 'Transparent'}
                   </span>
                 </span>
               </button>
               {colorPickersVisible.bg && (
                 <div className="absolute z-10 mt-2">
                   <ChromePicker
-                    color={style.backgroundColor}
+                    color={style.backgroundColor ? {
+                      r: parseInt(style.backgroundColor.split('(')[1].split(',')[0]),
+                      g: parseInt(style.backgroundColor.split(',')[1]),
+                      b: parseInt(style.backgroundColor.split(',')[2]),
+                      a: parseFloat(style.backgroundColor.split(',')[3]) || 1
+                    } : { r: 0, g: 0, b: 0, a: 1 }}
                     onChange={(color) =>
                       handleStyleChange(
                         'backgroundColor',
@@ -561,21 +570,6 @@ export default function CustomTab({
                 </option>
               ))}
             </select>
-          </div>
-
-          <div className="space-y-4">
-            <div className="flex items-center">
-              <input
-                id="zoom"
-                type="checkbox"
-                checked={style.zoom}
-                onChange={(e) => handleStyleChange('zoom', e.target.checked)}
-                className=" h-4 w-4 text-indigo-600 border-gray-300 rounded"
-              />
-              <label htmlFor="zoom" className="ml-3 block text-sm ">
-                Zoom Animation Effect
-              </label>
-            </div>
           </div>
         </div>
       </div>

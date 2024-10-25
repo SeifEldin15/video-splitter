@@ -1,30 +1,11 @@
 import React, { useState, useRef } from 'react';
 import {
-  FiDownload,
-  FiShare2,
-  FiSettings,
-  FiMusic,
   FiUpload,
   FiPlay,
   FiPause,
 } from 'react-icons/fi';
-import { blobToBase64 } from '../utils/blobUtils';
 import FFmpegGenerator from './FFmpegGenerator'; 
 import AudioPresetSelector from './AudioPresetSelector'; 
-
-const audioPresets = [
-  { id: 'none', name: 'None', src: null },
-  { id: '0923', name: '0923', src: '/music/0923.mp3' },
-  { id: 'audio5', name: 'audio5', src: '/music/audio5.mp3' },
-  { id: 'lazycow', name: 'lazycow', src: '/music/lazycow.mp3' },
-  { id: 'lofi', name: 'lofi', src: '/music/lofi.mp3' },
-  { id: 'relaxed', name: 'relaxed', src: '/music/relaxed.mp3' },
-  { id: 'smartlife', name: 'smartlife', src: '/music/smartlife.mp3' },
-  { id: 'soft', name: 'soft', src: '/music/soft.mp3' },
-  { id: 'sportstrap', name: 'sportstrap', src: '/music/sportstrap.mp3' },
-  { id: 'summer', name: 'summer', src: '/music/summer.mp3' },
-  { id: 'trapmafia', name: 'trapmafia', src: '/music/trapmafia.mp3' },
-];
 
 export default function GenerateVideo({
   videoData,
@@ -227,15 +208,25 @@ export default function GenerateVideo({
                 Background Audio Volume
               </label>
               <div className="flex items-center space-x-4">
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  value={audioVolume}
-                  onChange={handleVolumeChange}
-                  className="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
-                />
+                <div className="w-full h-2 bg-gray-200 rounded-lg relative">
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={audioVolume}
+                    onChange={handleVolumeChange}
+                    className="absolute w-full h-full opacity-0 cursor-pointer z-10"
+                  />
+                  <div 
+                    className="h-full bg-blue-600 rounded-lg relative"
+                    style={{ width: `${audioVolume * 100}%` }}
+                  >
+                    <div 
+                      className="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-blue-600 rounded-full shadow-md"
+                    />
+                  </div>
+                </div>
                 <span className="text-sm text-gray-600">
                   {Math.round(audioVolume * 100)}%
                 </span>
