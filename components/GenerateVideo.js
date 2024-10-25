@@ -273,6 +273,10 @@ export default function GenerateVideo({
           setGeneratedVideoUrl(videoUrl);
           setIsGenerating(false);
         }}
+        imageStyle={{
+          offsetX: 0,   // No horizontal offset; centered with subtitles
+          offsetY: -10, // Moves the image 10 pixels above the subtitles
+        }}
         onProgress={(progress) => setFfmpegProgress(progress)}
         onCancel={handleCancelGeneration}
       />
