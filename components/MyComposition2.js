@@ -19,6 +19,8 @@ import {
   Quickfox3,
   GreenToRedPair,
   GreenToRed,
+  quickfox5,
+  HormoziViralSentence4
 } from '../utils/CompositionAnimations';
 import EmojiOverlay from '../utils/EmojiOverlay';
 
@@ -288,6 +290,8 @@ export const MyComposition2 = ({
     Quickfox3,
     GreenToRedPair,
     GreenToRed,
+    quickfox5,
+    HormoziViralSentence4
   };
 
   return (

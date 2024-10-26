@@ -1,10 +1,10 @@
 import React from 'react';
 import { useCurrentFrame, useVideoConfig } from 'remotion';
 
-const COLORS = ['green', 'red', 'yellow'];
+const COLORS = ['#0BF431', '#f4310b', '#FFFF00'];  // For HormoziViralSentence
+const COLORS2 = ['#0BF431', '#f4310b', '#FFFF00', 'white'];  // For HormoziViralWord
+const COLORSREDGREEN = ['#0BF431', '#f4310b'];  // For GreenToRed component
 const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
-const COLORSREDGREEN = ['green', 'red'];
-const COLORS2 = ['green', 'red', 'yellow', 'white'];
 const WAVY_COLORS = ['#65FE08', 'yellow', '#0FF9EE', '#1FFFF7', 'red'];
 
 
@@ -58,48 +58,50 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
   
   
   export const Girlboss = ({ style, subtitles = [], groupColor = 'white' }) => {
-    const frame = useCurrentFrame();
-    const { fps } = useVideoConfig();
+      const frame = useCurrentFrame();
+      const { fps } = useVideoConfig();
+    
+      return (
+        <div className={`p-4 flex flex-col`} style={style}>
+          {subtitles.map((subtitle, index) => {
+            const words = subtitle.text.split(' ');
+            const subtitleDuration = subtitle.end - subtitle.start;
+            const wordsPerSecond = words.length / subtitleDuration;
+            const startFrame = subtitle.start * fps;
+    
+            return (
+              <p key={index} className="" style={{ margin: '5px 0' }}>
+                {words.map((word, wordIndex) => {
+                  const wordStartFrame =
+                    startFrame + (wordIndex / wordsPerSecond) * fps;
+                  const wordEndFrame =
+                    startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
+                  // Changed to only check if frame is past the start frame
+                  const isVisible = frame >= wordStartFrame;
   
-    return (
-      <div className={`p-4 flex flex-col`} style={style}>
-        {subtitles.map((subtitle, index) => {
-          const words = subtitle.text.split(' ');
-          const subtitleDuration = subtitle.end - subtitle.start;
-          const wordsPerSecond = words.length / subtitleDuration;
-          const startFrame = subtitle.start * fps;
+                  return (
+                    <span
+                      key={wordIndex}
+                      className=""
+                      style={{
+                        color: isVisible ? '#FF8FEC' : 'white', // Changed to pink
+                        display: 'inline-block',
+                        margin: '0 4px',
+                        transition: 'transform 0.3s',
+                      }}
+                    >
+                      {word}
+                    </span>
+                  );
+                })}
+              </p>
+            );
+          })}
+        </div>
+      );
+    };
+    
   
-          return (
-            <p key={index} className="" style={{ margin: '5px 0' }}>
-              {words.map((word, wordIndex) => {
-                const wordStartFrame =
-                  startFrame + (wordIndex / wordsPerSecond) * fps;
-                const wordEndFrame =
-                  startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
-                const isVisible = frame >= wordStartFrame && frame < wordEndFrame;
-  
-                return (
-                  <span
-                    key={wordIndex}
-                    className=""
-                    style={{
-                      color: isVisible ? 'rgb(255, 143, 236)' : 'white',
-                      display: 'inline-block',
-                      margin: '0 4px',
-                      // opacity: isVisible ? 1 : 0,
-                      transition: 'transform 0.3s',
-                    }}
-                  >
-                    {word}
-                  </span>
-                );
-              })}
-            </p>
-          );
-        })}
-      </div>
-    );
-  };
   
    export const HormoziViralSentence2 = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
@@ -240,6 +242,55 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       </div>
     );
   };
+ 
+  export const quickfox5 = ({ style, subtitles = [], groupColor = 'white' }) => {
+    const frame = useCurrentFrame();
+    const { fps } = useVideoConfig();
+  
+    return (
+      <div className={`p-4 flex flex-col`} style={style}>
+        {subtitles.map((subtitle, index) => {
+          const words = subtitle.text.split(' ');
+          const subtitleDuration = subtitle.end - subtitle.start;
+          const wordsPerSecond = words.length / subtitleDuration;
+          const startFrame = subtitle.start * fps;
+  
+          return (
+            <p key={index} className="" style={{ margin: '5px 0' }}>
+              {words.map((word, wordIndex) => {
+                const wordStartFrame =
+                  startFrame + (wordIndex / wordsPerSecond) * fps;
+                const wordEndFrame =
+                  startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
+                const isVisible = frame >= wordStartFrame && frame < wordEndFrame;
+                // console.log("wordsdsdadasdasdsa", isVisible);
+  
+                return (
+                  <span
+                    key={wordIndex}
+                    className=""
+                    style={{
+                      // Use COLORS array to color each word
+                      display: 'inline-block',
+                      margin: '0 4px',
+                      // color: isVisible ? 'yellow' : 'white',
+                      // color: isVisible ? 'white' : COLORS[wordIndex % COLORS.length],
+                      // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
+                      display: isVisible ? 'flex' : 'none',
+                      color:   'black' ,
+                      transition: 'opacity 0.3s, transform 0.3s',
+                    }}
+                  >
+                    {word}
+                  </span>
+                );
+              })}
+            </p>
+          );
+        })}
+      </div>
+    );
+  };
   export const Quickfox3 = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
@@ -285,87 +336,30 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       </div>
     );
   };
-  export const GreenToRed = ({ style, subtitles = [], groupColor = 'white' }) => {
-    const frame = useCurrentFrame();
-    const { fps } = useVideoConfig();
-  
-    return (
-      <div className={`p-4 flex flex-col`} style={style}>
-        {subtitles.map((subtitle, index) => {
-          // Split the text into pairs of words
-          const wordPairs = subtitle.text.match(/(\S+\s+\S+|\S+)\s*/g) || [];
-          const subtitleDuration = subtitle.end - subtitle.start;
-          const pairsPerSecond = wordPairs.length / subtitleDuration;
-          const startFrame = subtitle.start * fps;
-  
-          return (
-            <p key={index} className="" style={{ margin: '5px 0' }}>
-              {wordPairs.map((pair, pairIndex) => {
-                const pairStartFrame =
-                  startFrame + (pairIndex / pairsPerSecond) * fps;
-                const pairEndFrame =
-                  startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
-                const isVisible = frame >= pairStartFrame && frame < pairEndFrame;
-  
-                return (
-                  <span
-                    key={pairIndex}
-                    className=""
-                    style={{
-                      color: isVisible ? COLORSREDGREEN[pairIndex % COLORSREDGREEN.length] : 'white',
-                      backgroundColor: 'transparent',
-                      display: 'inline-block',
-                      margin: '0 4px',
-                      padding: '25px',
-                      transform: isVisible ? 'scale(1.1)' : 'scale(1)',
-                      transition: 'transform 0.3s',
-                    }}
-                  >
-                    {pair}
-                  </span>
-                );
-              })}
-            </p>
-          );
-        })}
-      </div>
-    );
-  };
+
   export const GreenToRedPair = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
   
+    // Match FFMPEG colors exactly
     const colors = {
-      green: '#65FF65', // Keeping base green the same
-      red: '#FF4040'    // Keeping base red the same
+      green: '#0BF431',
+      blue: '#f4310b'  // Changed red to blue to match FFMPEG
     };
     const glowColors = {
-      green: '#90FF90', // Darker green glow (from #B0FFB0)
-      red: '#FF9090'    // Darker red glow (from #FFB0B0)
+      green: '#2BFF51',
+      blue: '#f4310b'
     };
 
-    // Updated glow style function with stronger glow
+    // Updated glow style to match FFMPEG
     const getGlowStyle = (isGreen) => {
-      const baseColor = isGreen ? colors.green : colors.red;
-      const glowColor = isGreen ? glowColors.green : glowColors.red;
-      
-      const transparentGlow = (color) => {
-        const r = parseInt(color.slice(1,3), 16);
-        const g = parseInt(color.slice(3,5), 16);
-        const b = parseInt(color.slice(5,7), 16);
-        return `rgba(${r}, ${g}, ${b}, 0.5)`; // Increased opacity for stronger glow
-      };
+      const baseColor = isGreen ? colors.green : colors.blue;
+      const glowColor = isGreen ? glowColors.green : glowColors.blue;
+      const blurAmount = isGreen ? 8 : 5; // Different blur amounts for each color
 
       return `
-        8px 10px 15px rgba(0,0,0,0.3),
-        -8px 10px 15px rgba(0,0,0,0.3),
-        0 10px 15px rgba(0,0,0,0.3),
-        0 0 15px ${baseColor},
-        0 0 40px ${transparentGlow(glowColor)},
-        0 0 65px ${transparentGlow(glowColor)},
-        0 0 80px ${transparentGlow(glowColor)},
-        0 0 95px ${transparentGlow(glowColor)},
-        0 0 110px ${transparentGlow(glowColor)}
+        0 0 ${blurAmount}px ${baseColor},
+        0 0 ${blurAmount * 2}px ${glowColor}
       `;
     };
   
@@ -378,7 +372,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
           const startFrame = subtitle.start * fps;
   
           return (
-            <div key={index} className="" style={{ margin: '5px 0' }}>
+            <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
               {wordPairs.map((pair, pairIndex) => {
                 const pairStartFrame = startFrame + (pairIndex / pairsPerSecond) * fps;
                 const pairEndFrame = startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
@@ -388,17 +382,16 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                 return (
                   <span
                     key={pairIndex}
-                    className=""
+                    className="flex flex-col"
                     style={{
-                      color: isVisible ? (isGreen ? colors.green : colors.red) : 'white',
-                      // Change display to inline-block to prevent wrapping
+                      color: isVisible ? (isGreen ? colors.green : colors.blue) : 'white',
                       display: 'inline-block',
-                      margin: '4px 0',
+                      margin: '4px 8px',
                       padding: '25px',
-                      transform: isVisible ? 'scale(1.1)' : 'scale(1)', // Changed this line
-                      transition: 'all 0.3s',
+                      transform: isVisible ? 'scale(1.5)' : 'scale(1)',
+                      transition: 'all 0.2s',
                       textShadow: isVisible ? getGlowStyle(isGreen) : 'none',
-                      WebkitTextStroke: '1px black',
+                      WebkitTextStroke: '2px black',
                       fontWeight: 'bold',
                     }}
                   >
@@ -581,33 +574,5 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       </div>
     );
   };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ 
 

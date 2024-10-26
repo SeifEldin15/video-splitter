@@ -3,7 +3,7 @@ export const presets = [
     name: 'Fox 1',
     displayName: 'Default',
     style: {
-      fontSize: '28',
+      fontSize: '32',
       fontWeight: 1000,
       fontFamily: 'Luckiest Guy',
       color: '#FFFFFF',
@@ -19,34 +19,34 @@ export const presets = [
   },
  
   
-  {
-    name: 'Wavycolors',
-    displayName: 'Wavy colors',
-    style: {
-      fontWeight: 400,
-      verticalPosition: 50,
-      textAlign: 'center',
-      animation: 'Wavycolors',
-      color: '#FFFFFF',
-      fontFamily: "Bodoni Moda",
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
-      display: 'flex',
-      alignItems: 'center',
-      flexDirection: 'column',
-      marginTop: '24px',
-      textTransform: 'none',
-      textAlign: 'center',
-      textOutlineColor: '#000000',
-      fontStyle: 'italic',
-      textOutline: 'outline',
-      lineHeight: '1em',
-      textShadow: '15px 15px 20px #000000',
-      WebkitTextStroke: '2px rgb(0, 0, 0)',
-      letterSpacing: '0em',
-      textOutlineWidth: 0,
-    },
-  },
+  // {
+  //   name: 'Wavycolors',
+  //   displayName: 'Wavy colors',
+  //   style: {
+  //     fontWeight: 400,
+  //     verticalPosition: 50,
+  //     textAlign: 'center',
+  //     animation: 'Wavycolors',
+  //     color: '#FFFFFF',
+  //     fontFamily: "Bodoni Moda",
+  //     backgroundColor: 'rgba(0, 0, 0, 0)',
+  //     fontSize: '32',
+  //     display: 'flex',
+  //     alignItems: 'center',
+  //     flexDirection: 'column',
+  //     marginTop: '24px',
+  //     textTransform: 'none',
+  //     textAlign: 'center',
+  //     textOutlineColor: '#000000',
+  //     fontStyle: 'italic',
+  //     textOutline: 'outline',
+  //     lineHeight: '1em',
+  //     textShadow: '15px 15px 20px #000000',
+  //     WebkitTextStroke: '2px rgb(0, 0, 0)',
+  //     letterSpacing: '0em',
+  //     textOutlineWidth: 0,
+  //   },
+  // },
   {
     name: 'GreenToRedPair',
     displayName: 'Green To Red Pair',
@@ -58,8 +58,11 @@ export const presets = [
       color: '#FFFFFF',
       fontFamily: 'Luckiest Guy',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
+      fontSize: '27',
       textTransform: 'none',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
       textAlign: 'center',
       textOutlineColor: '#000000',
       fontStyle: 'italic',
@@ -83,7 +86,7 @@ export const presets = [
       color: '#FFFFFF',
       fontFamily: 'Luckiest Guy',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
+      fontSize: '32',
       textTransform: 'none',
       textAlign: 'center',
       textOutlineColor: '#000000',
@@ -93,7 +96,7 @@ export const presets = [
       textShadow: '5px 5px 10px #000000',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
       letterSpacing: '0em',
-      textOutlineWidth: 10,
+      textOutlineWidth: 5,
     },
   },
 
@@ -110,7 +113,7 @@ export const presets = [
       textAlign: 'center',
       fontFamily: 'Luckiest Guy',
       // backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
+      fontSize: '32',
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
@@ -130,7 +133,7 @@ export const presets = [
       textAlign: 'center',
       fontFamily: 'Luckiest Guy',
       // backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
+      fontSize: '32',
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
@@ -140,30 +143,30 @@ export const presets = [
       color: '#FFFFFF',
     },
   },
-  {
-    name: 'HormoziViralSentence4',
-    displayName: 'Hormozi Viral Sentence 4',
-    style: {
-      fontWeight: 1000,
-      verticalPosition: 50,
-      textAlign: 'center',
-      animation: 'HormoziViralSentence4',
-      color: '#FFFFFF',
-      fontFamily: 'Luckiest Guy',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
-      textTransform: 'none',
-      textAlign: 'center',
-      textOutlineColor: '#000000',
-      fontStyle: 'italic',
-      textOutline: 'outline',
-      lineHeight: '1em',
-      textShadow: '5px 5px 10px #000000',
-      WebkitTextStroke: '0px rgb(255, 255, 255)',
-      letterSpacing: '0em',
-      textOutlineWidth: 3
-    }
-  },
+  // {
+  //   name: 'HormoziViralSentence4',
+  //   displayName: 'Hormozi Viral 4',
+  //   style: {
+  //     fontWeight: 1000,
+  //     verticalPosition: 50,
+  //     textAlign: 'center',
+  //     animation: 'HormoziViralSentence4',
+  //     color: '#FFFFFF',
+  //     fontFamily: 'Luckiest Guy',
+  //     backgroundColor: 'rgba(0, 0, 0, 0)',
+  //     fontSize: '27',
+  //     textTransform: 'none',
+  //     textAlign: 'center',
+  //     textOutlineColor: '#000000',
+  //     fontStyle: 'italic',
+  //     textOutline: 'outline',
+  //     lineHeight: '1em',
+  //     textShadow: '5px 5px 10px #000000',
+  //     WebkitTextStroke: '0px rgb(255, 255, 255)',
+  //     letterSpacing: '0em',
+  //     textOutlineWidth: 3
+  //   }
+  // },
   {
     name: 'quickfox',
     displayName: 'Quick Fox',
@@ -174,7 +177,7 @@ export const presets = [
       fontFamily: 'Luckiest Guy',
       // backgroundColor: 'rgba(0, 0, 0, 0)',
       animation: 'quickfox',
-      fontSize: '28',
+      fontSize: '32',
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
@@ -185,29 +188,29 @@ export const presets = [
     },
   },
 
-  {
-    name: 'Quickfox3',
-    displayName: 'Quick Brown Fox',
-    style: {
-      fontWeight: 1000,
-      verticalPosition: 50,
-      textAlign: 'center',
-      fontFamily: 'Luckiest Guy',
-      // backgroundColor: 'rgba(0, 0, 0, 0)',
-      animation: 'Quickfox3',
-      fontSize: '28',
-      textAlign: 'center',
-      fontStyle: 'italic',
-      lineHeight: '1em',
-      textShadow: '0',
-      // WebkitTextStroke: '1px rgb(255, 255, 255)',
-      letterSpacing: '0em',
-      color: '#FFFFFF',
-      textOutline: 'outline',           // Added outline property
-      textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
-    },
-  },
+  // {
+  //   name: 'Quickfox3',
+  //   displayName: 'Quick Brown Fox',
+  //   style: {
+  //     fontWeight: 1000,
+  //     verticalPosition: 50,
+  //     textAlign: 'center',
+  //     fontFamily: 'Luckiest Guy',
+  //     // backgroundColor: 'rgba(0, 0, 0, 0)',
+  //     animation: 'Quickfox3',
+  //     fontSize: '32',
+  //     textAlign: 'center',
+  //     fontStyle: 'italic',
+  //     lineHeight: '1em',
+  //     textShadow: '0',
+  //     // WebkitTextStroke: '1px rgb(255, 255, 255)',
+  //     letterSpacing: '0em',
+  //     color: '#FFFFFF',
+  //     textOutline: 'outline',           // Added outline property
+  //     textOutlineColor: '#000000',      // Added outline color
+  //     textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
+  //   },
+  // },
 
   {
     name: 'quickfox4',
@@ -224,7 +227,7 @@ export const presets = [
       alignItems: 'center',
       fontFamily: 'Luckiest Guy',
       // backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
+      fontSize: '32',
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
@@ -234,7 +237,7 @@ export const presets = [
       color: '#FFFFFF',
       textOutline: 'outline',           // Added outline property
       textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
+      textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
     },
   },
   {
@@ -242,10 +245,10 @@ export const presets = [
     displayName: 'imanAds',
     style: {
       fontWeight: 100,
-      fontFamily: 'Garamond',
+      fontFamily: 'Montserrat Thin',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
-      animation: 'imanAds',
+      fontSize: '32',
+      animation: 'alternatingBoldThinAnimation',
       verticalPosition: 50,
       color: '#F8E71C',
       WebkitFontSmoothing: 'antialiased',
@@ -261,33 +264,33 @@ export const presets = [
       textOutline: 'outline',           // Added outline property
     },
   },
-  {
-    name: 'Gentlemen',
-    displayName: 'Gentlemen',
-    style: {
-      fontWeight: 200,
-      fontFamily: 'sans-serif',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
-      verticalPosition: 50,
-      animation: 'weakGlitch',
-      color: '#FFFFFF',
-      WebkitFontSmoothing: 'antialiased',
-      textAlign: 'center',
-      fontStyle: 'normal',
-      lineHeight: '1em',
-      textShadow: `
-            0 0 5px #FFFFFF, 
-            0 0 10px #FFFFFF  
-          `,
-      WebkitTextStroke: '1px rgb(255, 255, 255)',
-      letterSpacing: '0em',
+  // {
+  //   name: 'Gentlemen',
+  //   displayName: 'Gentlemen',
+  //   style: {
+  //     fontWeight: 200,
+  //     fontFamily: 'sans-serif',
+  //     backgroundColor: 'rgba(0, 0, 0, 0)',
+  //     fontSize: '32',
+  //     verticalPosition: 50,
+  //     animation: 'weakGlitch',
+  //     color: '#FFFFFF',
+  //     WebkitFontSmoothing: 'antialiased',
+  //     textAlign: 'center',
+  //     fontStyle: 'normal',
+  //     lineHeight: '1em',
+  //     textShadow: `
+  //           0 0 5px #FFFFFF, 
+  //           0 0 10px #FFFFFF  
+  //         `,
+  //     WebkitTextStroke: '1px rgb(255, 255, 255)',
+  //     letterSpacing: '0em',
 
-      textOutline: 'outline',           // Added outline property
-      textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke           // Added outline property
-    },
-  },
+  //     textOutline: 'outline',           // Added outline property
+  //     textOutlineColor: '#000000',      // Added outline color
+  //     textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke           // Added outline property
+  //   },
+  // },
   {
     name: 'Girlboss',
     displayName: 'Girlboss',
@@ -297,7 +300,7 @@ export const presets = [
       fontFamily: 'Luckiest Guy',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       color: '#FF8FEC',
-      fontSize: '28',
+      fontSize: '32',
       verticalPosition: 50,
       textAlign: 'center',
       fontStyle: 'italic',
@@ -310,14 +313,14 @@ export const presets = [
       letterSpacing: '0em',
       textOutline: 'outline',           // Added outline property
       textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
+      textOutlineWidth:  0,              // Added outline width to match WebkitTextStroke
     },
   },
   {
     name: 'Neon Glow',
     displayName: 'Neon Glow',
     style: {
-      fontSize: '28',
+      fontSize: '32',
       fontWeight: 1000,
       fontFamily: 'Luckiest Guy',
       color: '#FFFFFF',
@@ -332,94 +335,31 @@ export const presets = [
           `,
       textOutline: 'outline',
       textOutlineColor: '#000000',
-      textOutlineWidth: 10,
+      textOutlineWidth: 5,
     },
   },
   {
-    name: 'Neon Glow 2',
-    displayName: 'Neon Glow 2',
+    name: 'quickfox5',
+    displayName: 'Fox',
     style: {
-      fontSize: '28',
-      fontWeight: 1000,
+      verticalPosition: 50,
       fontFamily: 'Luckiest Guy',
-      color: '#FFFFFF',
+      fontSize: '32',
+      color: '#000000',      animation: 'quickfox5',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      animation: 'weakGlitch',
-      textTransform: 'uppercase',
       textAlign: 'center',
-      verticalPosition: 50,
-      textShadow: `
-            0 0 51px #FFFFFF, 
-            0 0 50px #FFFFFF  
-          `,
-      textOutline: 'outline',
-      textOutlineColor: '#000000',
-      textOutlineWidth: 10,
-    },
-  },
-  {
-    name: 'Warning',
-    displayName: 'Warning',
-    style: {
-      fontSize: '28',
-      fontWeight: 1000,
-      animation: 'weakGlitch',
-      fontFamily: 'Luckiest Guy',
-      color: '#F8E71C',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      textTransform: 'uppercase',
-      textAlign: 'center',
-      verticalPosition: 50,
-      textShadow: `
-          0 0 5px #F8E71C,  
-          0 0 10px #F8E71C
-        `,
-      textOutline: 'outline',
-      textOutlineColor: '#000000',
-      textOutlineWidth: 10,
-    },
-  },
-  {
-    name: 'TrendingAli',
-    displayName: 'Trending Ali',
-    style: {
-      fontFamily: 'sans-serif',
-      fontSize: '28',
-      animation: 'TrendingAli',
-      verticalPosition: 50,
-      animation: 'TrendingAli',
-      borderRadius: '3px',
-      color: '#000000',
-      textAlign: 'center',
-      fontStyle: 'normal',
-      textShadow: `
-          0 0 5px #FFFFFF,  
-          0 0 10px #FFFFFF
-        `,
-      textOutlineWidth: 10,
-      letterSpacing: '0em',
-    },
-  },
-  {
-    name: 'The Quick 1',
-    displayName: 'Ali Trending Bold',
-    style: {
-      fontSize: '28',
-      fontWeight: 1000,
-      fontFamily: 'Luckiest Guy',
-      color: '#F8E71C',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      textTransform: 'uppercase',
-      textAlign: 'center',
-      verticalPosition: 50,
       textShadow: '5px 5px 2px #000000',
-      animation: 'gush',
-      textOutline: 'outline',
-      textOutlineColor: '#000000',
-      textOutlineWidth: 1.4,
+      WebkitTextStroke: '0.8px rgb(255, 255, 255)',
+      letterSpacing: '0em',
+      textOutline: 'outline',           // Added outline property
+      textOutlineColor: '#FFFFFF',      // Added outline color
+      textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
     },
   },
-
+  
   {
     name: 'The Quick Brown Fox 1',
     displayName: 'The Quick Brown Fox',
@@ -443,14 +383,121 @@ export const presets = [
       overflowWrap: 'break-word',
       textOutline: 'outline',           // Added outline property
       textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
+      textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
     },
   },
+  {
+    name: 'Fox 2',
+    displayName: 'Fox',
+    style: {
+      color: '#1100FF',
+      fontFamily: 'Luckiest Guy',
+      fontSize: '32',
+      textOutline: 'rgb(133, 175, 255)',
+      verticalPosition: 50,
+      fontStyle: 'normal',
+      textAlign: 'center',
+      fontWeight: 1000,
+      textShadow: '5px 5px 2px #000000',
+      strokeWidth: '7px',
+      textTransform: 'uppercase',
+      WebkitTextStroke: '3.5px rgb(133, 175, 255)',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      textOutline: 'outline',           // Added outline property
+      textOutlineColor: '#000000',      // Added outline color
+      textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
+    },
+  },
+  {
+    name: 'Neon Glow 2',
+    displayName: 'Neon Glow 2',
+    style: {
+      fontSize: '28',
+      fontWeight: 1000,
+      fontFamily: 'Luckiest Guy',
+      color: '#FFFFFF',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      animation: 'weakGlitch',
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: `
+            0 0 51px #FFFFFF, 
+            0 0 50px #FFFFFF  
+          `,
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 5,
+    },
+  },
+  {
+    name: 'Warning',
+    displayName: 'Warning',
+    style: {
+      fontSize: '32',
+      fontWeight: 1000,
+      animation: 'weakGlitch',
+      fontFamily: 'Luckiest Guy',
+      color: '#F8E71C',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: `
+          0 0 5px #F8E71C,  
+          0 0 10px #F8E71C
+        `,
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 5,
+    },
+  },
+  {
+    name: 'TrendingAli',
+    displayName: 'Trending Ali',
+    style: {
+      fontFamily: 'sans-serif',
+      fontSize: '32',
+      animation: 'TrendingAli',
+      verticalPosition: 50,
+      animation: 'TrendingAli',
+      borderRadius: '3px',
+      color: '#000000',
+      textAlign: 'center',
+      fontStyle: 'normal',
+      textShadow: `
+          0 0 5px #FFFFFF,  
+          0 0 10px #FFFFFF
+        `,
+      textOutlineWidth: 5,
+      letterSpacing: '0em',
+    },
+  },
+  {
+    name: 'The Quick 1',
+    displayName: 'Ali Trending Bold',
+    style: {
+      fontSize: '32',
+      fontWeight: 1000,
+      fontFamily: 'Luckiest Guy',
+      color: '#F8E71C',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: '5px 5px 2px #000000',
+      animation: 'gush',
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 1.4,
+    },
+  },
+
   {
     name: 'The Quick Brown Fox 2',
     displayName: 'The Quick Brown Fox',
     style: {
-      fontSize: '28',
+      fontSize: '32',
       fontWeight: 1000,
       fontFamily: 'Luckiest Guy',
       color: '#8EFFD4',
@@ -466,14 +513,14 @@ export const presets = [
       overflowWrap: 'break-word',
       textOutline: 'outline',           // Added outline property
       textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
+      textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
     },
   },
   {
     name: 'The Quick 3',
     displayName: 'The Quick',
     style: {
-      fontSize: '28',
+      fontSize: '32',
       fontWeight: 1000,
       fontFamily: 'Luckiest Guy',
       color: '#FF0000',
@@ -490,19 +537,20 @@ export const presets = [
       overflowWrap: 'break-word',
       textOutline: 'outline',           // Added outline property
       textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
+      textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
     },
   },
   {
     name: 'The Quick 4',
-    displayName: 'The Quick',
+    displayName: 'PewDiePie',
     style: {
-      fontSize: '28',
+      fontSize: '32',
       fontWeight: 1000,
-      fontFamily: 'Luckiest Guy',
+      animation: 'PewDiePie',
+      fontFamily: 'Erica One',
       color: '#FFFFFF',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      textTransform: 'lowercase',
+      textTransform: 'uppercase',
       textAlign: 'center',
       verticalPosition: 50,
       textShadow: '5px 5px 2px #000000',
@@ -511,34 +559,13 @@ export const presets = [
       textOutlineWidth: 1.4,
     },
   },
-  {
-    name: 'Fox 2',
-    displayName: 'Fox',
-    style: {
-      color: '#1100FF',
-      fontFamily: 'Luckiest Guy',
-      fontSize: '28',
-      textOutline: 'rgb(133, 175, 255)',
-      verticalPosition: 50,
-      fontStyle: 'normal',
-      textAlign: 'center',
-      fontWeight: 1000,
-      textShadow: '5px 5px 2px #000000',
-      strokeWidth: '7px',
-      textTransform: 'uppercase',
-      WebkitTextStroke: '3.5px rgb(133, 175, 255)',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      textOutline: 'outline',           // Added outline property
-      textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
-    },
-  },
+  
   {
     name: 'The Quick Brown Fox 3',
     displayName: 'The Quick Brown Fox',
     style: {
       fontWeight: 1000,
-      fontSize: '28',
+      fontSize: '32',
       fontFamily: 'Luckiest Guy',
       verticalPosition: 50,
       color: '#2FFB00',
@@ -549,33 +576,16 @@ export const presets = [
       letterSpacing: '0em',
       textOutline: 'outline',           // Added outline property
       textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
+      textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
     },
   },
-  {
-    name: 'Fox 3',
-    displayName: 'Fox',
-    style: {
-      verticalPosition: 50,
-      fontFamily: 'Luckiest Guy',
-      fontSize: '28',
-      color: '#000000',
-      backgroundColor: 'rgba(0, 0, 0, 0)',
-      textAlign: 'center',
-      textShadow: '5px 5px 2px #000000',
-      WebkitTextStroke: '0.8px rgb(255, 255, 255)',
-      letterSpacing: '0em',
-      textOutline: 'outline',           // Added outline property
-      textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
-    },
-  },
+ 
   {
     name: 'The Quick Brown Fox 4',
     displayName: 'The Quick Brown Fox',
     style: {
       fontWeight: 1000,
-      fontSize: '28',
+      fontSize: '32',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       fontFamily: 'Luckiest Guy',
       color: '#FF7C00',
@@ -591,7 +601,7 @@ export const presets = [
     name: 'The Quick Brown Fox 5',
     displayName: 'The Quick Brown Fox',
     style: {
-      fontSize: '28',
+      fontSize: '32',
       fontWeight: 1000,
       fontFamily: 'Luckiest Guy',
       color: '#FFFFFF',
@@ -612,7 +622,7 @@ export const presets = [
       fontWeight: 1000,
       fontFamily: 'Luckiest Guy',
       backgroundColor: 'rgba(0, 0, 0, 0)',
-      fontSize: '28',
+      fontSize: '32',
       verticalPosition: 50,
       color: '#FF00B2',
       textAlign: 'center',
@@ -623,7 +633,7 @@ export const presets = [
       letterSpacing: '0em',
       textOutline: 'outline',           // Added outline property
       textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 10,              // Added outline width to match WebkitTextStroke
+      textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
     },
   },
 ];

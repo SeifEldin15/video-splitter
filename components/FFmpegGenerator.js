@@ -8,6 +8,8 @@ import {
   splitSubtitleIntoWords,
   revealWords,
   displayWords,
+  Girlboss,
+  fullDisplayColorsFill3,
   revealWordsOneByOne,
   generateColorSequence,
   alternatingColorsAnimation,
@@ -15,7 +17,9 @@ import {
   alternatingColorsAnimation2,
   alternatingColorsAnimation3
   ,
-  Wavycolors
+  alternatingBoldThinAnimation,
+  Wavycolors, 
+  revealWords2
   
 } from '../utils/ffmpegCustomAnimations';
 import { formatTime } from '../utils/timeUtils';
@@ -97,14 +101,23 @@ const generateASSFile = (subtitles, style, setError) => {
     if (style.animation === 'HormoziViralSentence2') {
       return alternatingColorsAnimation({ ...sub, text }, start, end);
     } 
+    if (style.animation === 'PewDiePie') {
+      return fullDisplayColorsFill3({ ...sub, text }, start, end);
+    } 
     if (style.animation === 'HormoziViralSentence4') {
       return alternatingColorsAnimation3({ ...sub, text }, start, end, style);
+    } 
+    if (style.animation === 'alternatingBoldThinAnimation') {
+      return alternatingBoldThinAnimation({ ...sub, text }, start, end);
     } 
     if (style.animation === 'Wavycolors') {
       return Wavycolors({ ...sub, text }, start, end);
     } 
     if (style.animation === 'quickfox') {
       return alternatingColorsAnimation2({ ...sub, text }, start, end);
+    }
+    if (style.animation === 'Girlboss') {
+      return Girlboss({ ...sub, text }, start, end, style);
     }
 
     else if (style.animation === 'GreenToRedPair') {
@@ -118,11 +131,17 @@ const generateASSFile = (subtitles, style, setError) => {
         
         return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWord}`;
       });
-    } else if (style.animation === 'HormoziViralSentence') {
+    } 
+    else if ( style.animation === 'quickfox5') {
+      return revealWords2({ ...sub, text }, start, end, style);
+    }
+    else if (style.animation === 'HormoziViralSentence') {
       return revealWords({ ...sub, text }, start, end, style);
     } else if (style.animation === 'HormoziViralWord' || style.animation === 'quickfox4') {
       return revealWordsOneByOne({ ...sub, text }, start, end, style);
-    } else {
+    } 
+    
+    else {
       // Apply animation override tags
       let animationTags = [];
       if (style.animation !== 'none') {
@@ -169,27 +188,47 @@ const getQualitySettings = (quality) => {
   switch (quality) {
     case 'low':
       return {
-        width: 854,    // 480p
+        width: 854,
         bitrate: '1M',
-        crf: '28'
+        crf: '28',
+        colorspace: 'bt709',
+        colorPrimaries: 'bt709',
+        colorTrc: 'bt709',
+        colorRange: 'tv',
+        pixelFormat: 'yuv420p'  // Add pixel format
       };
     case 'medium':
       return {
-        width: 1280,   // 720p
+        width: 1280,
         bitrate: '2M',
-        crf: '23'
+        crf: '23',
+        colorspace: 'bt709',
+        colorPrimaries: 'bt709',
+        colorTrc: 'bt709',
+        colorRange: 'pc',
+        pixelFormat: 'yuv420p'
       };
     case 'high':
       return {
         width: 1920,   // 1080p
         bitrate: '4M',
-        crf: '18'
+        crf: '18',
+        colorspace: 'bt709',
+        colorPrimaries: 'bt709',
+        colorTrc: 'bt709',
+        colorRange: 'pc',
+        pixelFormat: 'yuv420p'
       };
     case 'ultra':
       return {
         width: 3840,   // 4K
         bitrate: '8M',
-        crf: '16'
+        crf: '16',
+        colorspace: 'bt709',
+        colorPrimaries: 'bt709',
+        colorTrc: 'bt709',
+        colorRange: 'pc',
+        pixelFormat: 'yuv420p'
       };
     default:
       return {
@@ -276,6 +315,8 @@ export default function FFmpegGenerator({
         'Noto Color Emoji': '/fonts/NotoColorEmoji.ttf',
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
         'Bodoni Moda': '/fonts/Bodoni Moda.ttf',
+        'Erica One': '/fonts/Erica One.ttf',
+        'Montserrat Thin': '/fonts/Montserrat Thin.ttf',
         'ArialBlack': '/fonts/ArialBlack.ttf',
         'BookmanOldStyle': '/fonts/BookmanOldStyle.ttf',
         'ComicSansMS': '/fonts/ComicSansMS.ttf',
@@ -613,14 +654,27 @@ export default function FFmpegGenerator({
       );
 
       // Add quality-specific parameters
-      if (outputCodec.video === 'libx264' || outputCodec.video === 'libvpx') {
+      if (outputCodec.video === 'libx264') {
         ffmpegArgs.push(
-          '-b:v',
-          qualitySettings.bitrate,
-          '-crf',
-          qualitySettings.crf,
-          '-preset',
-          'ultrafast'  // Changed from ultrafast for better quality
+          '-b:v', qualitySettings.bitrate,
+          '-crf', qualitySettings.crf,
+          '-preset', 'ultrafast',
+          '-pix_fmt', qualitySettings.pixelFormat,  // Add pixel format
+          '-colorspace', qualitySettings.colorspace,
+          '-color_primaries', qualitySettings.colorPrimaries,
+          '-color_trc', qualitySettings.colorTrc,
+          '-color_range', qualitySettings.colorRange,
+          '-x264opts', `colorprim=${qualitySettings.colorPrimaries}:transfer=${qualitySettings.colorTrc}:colormatrix=${qualitySettings.colorspace}`
+        );
+      } else if (outputCodec.video === 'libvpx') {
+        ffmpegArgs.push(
+          '-b:v', qualitySettings.bitrate,
+          '-crf', qualitySettings.crf,
+          '-pix_fmt', qualitySettings.pixelFormat,  // Add pixel format
+          '-colorspace', qualitySettings.colorspace,
+          '-color_primaries', qualitySettings.colorPrimaries,
+          '-color_trc', qualitySettings.colorTrc,
+          '-color_range', qualitySettings.colorRange
         );
       } else if (outputCodec.video === 'prores_ks') {
         ffmpegArgs.push(

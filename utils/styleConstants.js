@@ -7,12 +7,14 @@ export const fontFamilies = [
     'Bookman Old Style',
     'Bodoni Moda',
     'Comic Sans MS',
+    'Montserrat Thin',
     'Georgia',
     'Helvetica',
     'Impact',
     'Palatino Linotype',
     'sigmar',
     'Sora',
+    'Erica One',
   ];
   
   export const textCaseOptions = [

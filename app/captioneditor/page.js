@@ -86,6 +86,8 @@ export default function CaptionEditor() {
 
   const fonts = [
     'Arial',
+    'Erica One',  
+    'Montserrat Thin',
     'Verdana',
     'Helvetica',
     'Times New Roman',

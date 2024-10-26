@@ -5,7 +5,7 @@
 @import url('./animations.css');
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat Thin:ital,wght@0,100..900;1,100..900&display=swap');
 
 @font-face {
   font-family: 'Garamond';
@@ -23,6 +23,14 @@
 @font-face {
   font-family: 'Bodoni Moda';
   src: url('../public/fonts/Bodoni Moda.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Erica One';
+  src: url('../public/fonts/Erica One.ttf') format('truetype');
+}
+@font-face {
+  font-family: 'Montserrat Thin';
+  src: url('../public/fonts/Montserrat Thin.ttf') format('truetype');
 }
 @font-face {
   font-family: 'Luckiest Guy';
