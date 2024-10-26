@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload, FiX } from 'react-icons/fi';
+import { FaPlay } from "react-icons/fa";
+
 import { mapAnimationToASS } from '../utils/mapAnimationToASS';
 import {
   splitSubtitleIntoWords,
@@ -681,17 +683,18 @@ export default function FFmpegGenerator({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 flex flex-col items-center ">
       {!isGenerating && (
         <button
           onClick={generateVideo}
-          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200"
+          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 flex items-center gap-2"
         >
-          Generate Video with FFmpeg
+          Generate Video
+          <FaPlay style={{ width: '14px', height: '14px', marginLeft: '4px',  }} />
         </button>
       )}
       {isGenerating && (
-        <div>
+        <div className="w-full"> {/* Added w-full here */}
           <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
             <div
               className="bg-blue-600 h-2.5 rounded-full"
