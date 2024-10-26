@@ -422,11 +422,11 @@ export default function Transcribe({
   };
 
   const renderTimeInput = (timeType, index) => (
-    <div className="flex items-center space-x-1 flex-wrap">
-      <span className="text-sm whitespace-nowrap">
-        {timeType === 'start' ? 'From' : 'To'}:
+    <div className="flex items-center space-x-2">
+      <span className="text-sm text-gray-400  mb-2">
+        {timeType === 'start' ? 'From' : 'To'}
       </span>
-      <div className="flex items-center space-x-1">
+      <div className="flex items-center bg-gray-700 rounded  mb-2">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'hours')}
@@ -438,17 +438,12 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="flex justify-center w-7 py-0.5 text-sm border rounded bg-gray-700 text-white border-gray-600"
+          className="max-w-[21px] bg-transparent text-white focus:outline-none text-center pl-1 pr-0 mr-[2px]"
         />
-        <span className="text-sm">h</span>
-      </div>
-      <div className="flex items-center space-x-1">
+        <span className="text-gray-400 ">:</span>
         <input
           type="text"
-          value={formatTimecodeField(
-            parsedSubtitles[index][timeType],
-            'minutes'
-          )}
+          value={formatTimecodeField(parsedSubtitles[index][timeType], 'minutes')}
           onChange={(e) =>
             handleTimecodeChange(
               index,
@@ -457,17 +452,12 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="flex justify-center w-7 py-0.5 text-sm border rounded bg-gray-700 text-white border-gray-600"
+          className="max-w-[21px] pl-1 pr-0 mr-[2px] bg-transparent text-white focus:outline-none text-center"
         />
-        <span className="text-sm">m</span>
-      </div>
-      <div className="flex items-center space-x-1">
+        <span className="text-gray-400">:</span>
         <input
           type="text"
-          value={formatTimecodeField(
-            parsedSubtitles[index][timeType],
-            'seconds'
-          )}
+          value={formatTimecodeField(parsedSubtitles[index][timeType], 'seconds')}
           onChange={(e) =>
             handleTimecodeChange(
               index,
@@ -476,17 +466,12 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="flex justify-center w-7 py-0.5 text-sm border rounded bg-gray-700 text-white border-gray-600"
+          className="max-w-[21px] pl-1 pr-0 mr-[2px] bg-transparent text-white focus:outline-none text-center"
         />
-        <span className="text-sm">s</span>
-      </div>
-      <div className="flex items-center space-x-1">
+        <span className="text-gray-400">:</span>
         <input
           type="text"
-          value={formatTimecodeField(
-            parsedSubtitles[index][timeType],
-            'milliseconds'
-          )}
+          value={formatTimecodeField(parsedSubtitles[index][timeType], 'milliseconds')}
           onChange={(e) =>
             handleTimecodeChange(
               index,
@@ -495,9 +480,8 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="max-w-9 flex justify-center text-sm border rounded bg-gray-700 text-white border-gray-600"
+          className="max-w-[21px] pl-1 pr-0 mr-[5px] bg-transparent text-white focus:outline-none text-center"
         />
-        <span className="text-sm">ms</span>
       </div>
     </div>
   );
@@ -696,8 +680,8 @@ export default function Transcribe({
                 {isTranscribing ? (
                   <>
                     <svg
-                      className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                      xmlns="http://www.w3.org/2000/svg"
+                className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                xmlns="http://www.w3.org/2000/svg"
                       fill="none"
                       viewBox="0 0 24 24"
                     >
