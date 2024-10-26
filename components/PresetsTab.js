@@ -14,6 +14,8 @@ import {
   GreenToRedPair,
   GreenToRed,
   ImanAds,
+  quickfox5,
+  HormoziViralSentence4
 } from '../utils/presetAnimationsJs/presetAnimationsJs';
 
 const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePresetSelection, selectedPreset, handlePresetsPrevPage, handlePresetsNextPage }) => {
@@ -30,6 +32,8 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
       'GreenToRedPair': GreenToRedPair,
       'GreenToRed': GreenToRed,
       'ImanAds': ImanAds,
+      'quickfox5': quickfox5,
+      'HormoziViralSentence4': HormoziViralSentence4,
       'HormoziViralWord': HormoziViralWord,
     };
 
@@ -63,7 +67,7 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
     <div className="relative">
       <div className="flex items-center">
         <div className="w-full relative">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 p-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4  p-5">
             {presets
               .slice(
                 presetsCurrentPage * presetsItemsPerPage,
