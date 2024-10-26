@@ -221,11 +221,7 @@ export default function GenerateVideo({
                   <div 
                     className="h-full bg-blue-600 rounded-lg relative"
                     style={{ width: `${audioVolume * 100}%` }}
-                  >
-                    <div 
-                      className="absolute right-0 top-1/2 transform translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-blue-600 rounded-full shadow-md"
-                    />
-                  </div>
+                  />
                 </div>
                 <span className="text-sm text-gray-600">
                   {Math.round(audioVolume * 100)}%
