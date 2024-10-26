@@ -786,7 +786,7 @@ export default function Transcribe({
                   onChange={(e) =>
                     setChunkLength(Math.max(1, parseInt(e.target.value)))
                   }
-                  className="mt-1 block w-full rounded-md  border-gray-700 text-white px-3 py-2 sm:text-sm"
+                  className="mt-2 block w-full rounded-md  border-gray-700 text-white px-3 py-2 sm:text-sm bg-gray-700 max-w-[97%] mx-auto"
                   min="1"
                 />
               </div>
