@@ -607,7 +607,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       WebkitTextStroke: '2px black',
                       fontFamily: 'Montserrat Black',
                       fontWeight: 1000,
-                      WebkitTextStroke: '3px black', // Increased outline thickness
+                      WebkitTextStroke: '6px rgba(0,0,0,0.5)', // Increased outline thickness
                       textShadow: color !== 'white' ? getGlowStyle(color) : '5px 5px 10px #000000',
                       letterSpacing: '0em',
                       lineHeight: '1em',

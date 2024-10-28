@@ -141,7 +141,7 @@ export const presets = [
   },
   {
     name: 'HormoziViralSentence2',
-    displayName: 'Hormozi Viral Sentence 2',
+    displayName: 'Hormozi Viral 2',
     wordsPerRow: 4,
     style: {
       fontWeight: '200',
