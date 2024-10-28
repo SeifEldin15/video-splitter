@@ -4,16 +4,17 @@ import { convertColorToASS } from './colorUtils';
 let colorIndex = 0;
 
 const getScaledOutlineWidth = (style, scaleFactor = 0.75) => {
-  return style && style.textOutlineWidth ? style.textOutlineWidth * scaleFactor : 2;
+  return style && style.textOutlineWidth ? style.textOutlineWidth * scaleFactor : 0;
 };
 console.log("aasadsgvwe", getScaledOutlineWidth);
 export const HormoziAlternatingColors = () => {
   const colors = [
-    '1628FF',
-    'H0007FF2E',  
-    '02E7FA', 
-    'FFFFFF' 
+    '0BF431', 
+    'FFFFFF' , // Green
+    '2BFF51',  // Blue
+    '1914B3'   // Yellow
   ];
+
   const color = colors[colorIndex];
   colorIndex = (colorIndex + 1) % colors.length;
   
@@ -34,38 +35,101 @@ export const splitSubtitleIntoWords = (subtitle, start, end) => {
 
 export const revealWords = (subtitle, start, end, style) => {
   const words = subtitle.text.split(' ');
-  const totalDuration = end - start; 
-  const timePerWord = totalDuration / words.length; 
+  const totalDuration = end - start;
+  const timePerWord = totalDuration / words.length;
   
-  const colors = generateColorSequence(words.length);
-  
-  let events = []; 
+  let events = [];
 
   const outlineWidth = getScaledOutlineWidth(style);
-
   const outlineColor = style?.textOutlineColor || '&H000000&';
+  
+  const HormoziViralColors = ['0BF431', '2121FF', '1DE0FE', 'FFFF00'];
+  const glowColors = {
+    '0BF431': '2BFF51',  // Green glow
+    '2121FF': '1914B3',  // Blue glow
+    '1DE0FE': '1DE0FE',  // Cyan glow
+    'FFFF00': 'FFFF00'   // Yellow glow
+  };
+  const glowAlphas = {
+    '0BF431': '&HE5&',
+    '2121FF': '&HE0&',
+    '1DE0FE': '&HE3&',
+    'FFFF00': '&HE5&'
+  };
+  const glowBlur = {
+    '0BF431': 3,
+    '2121FF': 3,
+    '1DE0FE': 3,
+    'FFFF00': 3
+  };
+  const whiteASS = convertColorToASS('#FFFFFF');
+  const whiteGlowColor = 'FFFFFF';
+  const whiteGlowAlpha = '&HC0&'; // Adjust this value to control white glow intensity
 
   words.forEach((word, index) => {
-    const wordStart = start + index * timePerWord; 
-    const wordEnd = start + (index + 1) * timePerWord; 
+    const wordStart = start + index * timePerWord;
+    const wordEnd = start + (index + 1) * timePerWord;
 
-    const colorASS = convertColorToASS(`#${colors[index]}`);
-    const whiteASS = convertColorToASS('#FFFFFF'); 
+    if (style && style.animation === 'HormoziViralSentence') {
+      const colorIndex = index % HormoziViralColors.length;
+      const color = HormoziViralColors[colorIndex];
+      const glowColor = glowColors[color];
+      
+      // Main text layer
+      const coloredText = words.map((w, i) => {
+        if (i < index) {
+          // Previous words: solid white with no blur
+          return `{\\c${whiteASS}\\3c&H${whiteGlowColor}&\\bord${outlineWidth}\\blur0\\3a&HC0&}${w}`;
+        } else if (i === index) {
+          // Active word: solid color with no blur
+          return `{\\alpha&HFF&\\t(0,300,\\alpha&H00&)\\c&H${color}&\\3c&H${glowColor}&\\bord${outlineWidth}\\blur0\\3a&HC0&}${w}`;
+        } else {
+          return `{\\alpha&HFF&}${w}`;
+        }
+      }).join(' ');
+      
+      // Glow layer
+      const glowText = words.map((w, i) => {
+        if (i < index) {
+          // Previous words: white glow
+          return `{\\c&H${whiteGlowColor}&\\bord${outlineWidth * 2}\\blur3\\alpha&HC0&}${w}`;
+        } else if (i === index) {
+          // Active word: colored glow
+          return `{\\alpha&HFF&\\t(0,300,\\alpha&H00&)\\c&H${glowColor}&\\bord${outlineWidth * 2}\\blur3\\alpha&HC0&}${w}`;
+        }
+        return `{\\alpha&HFF&}${w}`;
+      }).join(' ');
+      
+      // Add glow layer first (lower layer)
+      events.push(`Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${glowText}`);
+      // Add main text layer on top
+      events.push(`Dialogue: 1,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredText}`);
+    }
 
+    // Main text layer
     const coloredText = words.map((w, i) => {
       if (i < index) {
-        return `{\\c${whiteASS}\\3c${outlineColor}\\bord${outlineWidth}}${w}`; 
+        // Previous words are white with glow - removed alpha setting to ensure full opacity
+        return `{\\c${whiteASS}\\3c${outlineColor}\\bord${outlineWidth}\\blur2\\3c&H${whiteGlowColor}&\\3a${whiteGlowAlpha}\\4c&H${whiteGlowColor}&\\4a${whiteGlowAlpha}}${w}`;
       } else if (i === index) {
-        return `{\\c${colorASS}\\3c${outlineColor}\\bord${outlineWidth}\\alpha&HFF&\\t(0,100,\\alpha&H00&)}${w}`; 
+        if (style && style.animation === 'HormoziViralSentence') {
+          const colorIndex = index % HormoziViralColors.length;
+          const color = HormoziViralColors[colorIndex];
+          // Fade in from transparent to fully opaque
+          return `{\\alpha&HFF&\\t(0,300,\\alpha&H00&)\\c&H${color}&\\3c${outlineColor}\\bord${outlineWidth}}${w}`;
+        }
+        // Fade in from transparent to fully opaque for non-viral style
+        return `{\\c${whiteASS}\\3c${outlineColor}\\bord${outlineWidth}\\alpha&HFF&\\t(0,300,\\alpha&H00&)}${w}`;
       } else {
-        return `{\\alpha&HFF&}${w}`; 
+        // Future words remain hidden
+        return `{\\c${whiteASS}\\3c${outlineColor}\\bord${outlineWidth}\\alpha&HFF&}${w}`;
       }
     }).join(' ');
     
-    events.push(`Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredText}`);
+    events.push(`Dialogue: 1,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredText}`);
   });
   
-  return events.join('\n'); 
+  return events.join('\n');
 };
 
 export const revealWords2 = (subtitle, start, end, style) => {
@@ -124,35 +188,45 @@ export const revealWordsOneByOne = (subtitle, start, end, style) => {
   const outlineWidth = getScaledOutlineWidth(style);
   const outlineColor = style?.textOutlineColor || '&H000000&';
 
+  const shadowColor = style?.shadowColor ? convertColorToASS(style.shadowColor) : '&H000000&';
+  const shadowBlur = Math.round((style?.shadowBlur || 0) / 2);
+  const shadowX = Math.round(style?.shadowOffsetX || 0);
+  const shadowY = Math.round(style?.shadowOffsetY || 0);
+
+  // Add HormoziViral colors
+  const HormoziViralColors = ['0BF431', '2121FF', '1DE0FE', 'FFFF00'];
+  const glowColors = {
+    '0BF431': '2BFF51',  // Green glow
+    '2121FF': '1914B3',  // Blue glow
+    '1DE0FE': '1DE0FE',  // Cyan glow
+    'FFFF00': 'FFFF00'   // Yellow glow
+  };
+
   return words.map((word, index) => {
     const wordStart = start + index * timePerWord;
     const wordEnd = start + (index + 1) * timePerWord;
     
-    let newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\3c${outlineColor}\\bord${outlineWidth}}${word}`;
+    let newWord = word;
     
-    if (style && style.animation === 'HormoziViralSentence') {
-      const orderedColor = HormoziAlternatingColors();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${orderedColor}&\\3c${outlineColor}\\bord${outlineWidth}}${word}`;
-    } else if (style && style.animation === 'quickfox') {
-      const yellowColor = 'rgba(248, 231, 28, 1)';
-      const yellowColorASS = convertColorToASS(yellowColor);
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}\\3c${outlineColor}\\bord${outlineWidth}}${word}`;
-    } else if (style && style.animation === 'HormoziViralWord') {
-      const randomColor = HormoziAlternatingColors();
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${randomColor}&\\3c${outlineColor}\\bord${outlineWidth}}${word}`;
-    } else if (style && style.animation === 'quickfox4') {
-      const yellowColor = 'rgba(248, 231, 28, 1)';
-      const yellowColorASS = convertColorToASS(yellowColor);
-      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c${yellowColorASS}\\3c${outlineColor}\\bord${outlineWidth}}${word}`;
-    } 
-    
-    else if (style && style.animation === 'Wavycolors') {
-      const colors = ['30FF30', 'FFFF00', 'FF0000']; 
-      newWord = word.split('').map((char, charIndex) => {
-        const colorIndex = Math.floor(charIndex / 3) % colors.length;
-        return `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${colors[colorIndex]}&\\3c${outlineColor}\\bord${outlineWidth}}${char}`;
-      }).join('');
+    if (style && style.animation === 'HormoziViralWord') {
+      const colorIndex = index % HormoziViralColors.length;
+      const color = HormoziViralColors[colorIndex];
+      const glowColor = glowColors[color];
+      
+      // Add two layers - one for the glow effect and one for the main text
+      const glowLayer = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${glowColor}&\\bord${outlineWidth * 2}\\blur3\\3a&HC0&}${word}`;
+      const mainLayer = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\c&H${color}&\\3c&H${glowColor}&\\bord${outlineWidth}\\blur0\\shad${shadowBlur}\\xshad${shadowX}\\yshad${shadowY}\\4c${shadowColor}}${word}`;
+      
+      // Return both layers with different Dialogue numbers (0 for glow, 1 for main text)
+      return [
+        `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${glowLayer}`,
+        `Dialogue: 1,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${mainLayer}`
+      ].join('\n');
+    } else {
+      // Keep existing effects for other animations
+      newWord = `{\\alpha&HFF&\\t(0,100,\\alpha&H00&)\\3c${outlineColor}\\bord${outlineWidth}\\shad${shadowBlur}\\xshad${shadowX}\\yshad${shadowY}\\4c${shadowColor}}${word}`;
     }
+    
     return `Dialogue: 0,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${newWord}`;
   }).join('\n');
 };
@@ -172,7 +246,13 @@ export const alternatingColorsAnimation = (subtitle, start, end) => {
   const totalDuration = end - start; 
   const timePerWord = totalDuration / words.length; 
   
-  const colors = generateColorSequence(words.length);
+  // Using the exact same colors from alternatingColorsAnimation3
+  const colors = [
+    '0BF431',  // Green
+    '1DE0FE',  // Blue
+    'FFFF00',
+    '2BFF51'   // Yellow
+  ];
   
   let events = []; 
 
@@ -180,7 +260,7 @@ export const alternatingColorsAnimation = (subtitle, start, end) => {
     const wordStart = start + index * timePerWord; 
     const wordEnd = start + (index + 1) * timePerWord; 
 
-    const colorASS = convertColorToASS(`#${colors[index]}`);
+    const colorASS = convertColorToASS(`#${colors[index % colors.length]}`);
     const whiteASS = convertColorToASS('#FFFFFF'); 
 
     const coloredText = words.map((w, i) =>
@@ -219,6 +299,40 @@ export const alternatingColorsAnimation2 = (subtitle, start, end) => {
   return events.join('\n'); 
 };
 
+
+
+export const Girlboss = (subtitle, start, end) => {
+  const words = subtitle.text.split(' ');
+  const totalDuration = end - start;
+  const timePerWord = totalDuration / words.length;
+  
+  const pinkColorASS = convertColorToASS('#F361D8');
+  const lightGlowColorASS = 'FF40FF';
+  
+  // Increased alpha values to make glow more transparent (E0->F0, D0->E0)
+  const events = [`Dialogue: 0,${formatTime(start)},${formatTime(end)},Default,,0,0,0,,{\\c${pinkColorASS}\\bord0\\blur3\\3c${lightGlowColorASS}\\4c${lightGlowColorASS}\\4a&HF0&\\3a&HE0&}${subtitle.text}`];
+  
+  events.push(`Dialogue: 1,${formatTime(start)},${formatTime(end)},Default,,0,0,0,,{\\c&HFFFFFF&\\shad0}${subtitle.text}`);
+  
+  words.forEach((word, index) => {
+    const wordStart = start + index * timePerWord;
+    const wordEnd = start + (index + 1) * timePerWord;
+    
+    const coloredWords = words.map((w, i) => {
+      if (i === index || i < index) {
+        return `{\\c${pinkColorASS}\\shad0}${w}`;
+      } else {
+        return `{\\c&HFFFFFF&\\shad0}${w}`;
+      }
+    }).join(' ');
+    
+    events.push(`Dialogue: 2,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWords}`);
+  });
+  
+  return events.join('\n');
+};
+
+ 
 export const alternatingColorsPairAnimation = (subtitle, start, end, style) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
@@ -284,47 +398,6 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style) => {
   
   return events.join('\n'); 
 };
-
- 
-export const alternatingBoldThinAnimation = (subtitle, start, end, style) => {
-  const words = subtitle.text.split(' ');
-  const totalDuration = end - start;
-  const wordPairs = [];
-  
-  for (let i = 0; i < words.length; i += 2) {
-    if (i + 1 < words.length) {
-      wordPairs.push(words[i] + ' ' + words[i + 1]);
-    } else {
-      wordPairs.push(words[i]); 
-    }
-  }
-
-  const timePerPair = totalDuration / wordPairs.length;
-  const outlineWidth = getScaledOutlineWidth(style);
-  const outlineColor = style?.textOutlineColor || '&H000000&';
-  
-  let events = []; 
-
-  wordPairs.forEach((pair, index) => {
-    const pairStart = start + index * timePerPair; 
-    const pairEnd = start + (index + 1) * timePerPair; 
-
-    const coloredText = wordPairs.map((w, i) => {
-      if (i === index) {
-        // Bold text with larger size
-        return `{\\b1\\fscx150\\fscy150\\3c${outlineColor}\\bord${outlineWidth}}${w}`;
-      }
-      // Normal weight text with normal size
-      return `{\\b0\\fscx100\\fscy100\\3c${outlineColor}\\bord${outlineWidth}}${w}`;
-    }).join(' ');
-    
-    events.push(`Dialogue: 0,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${coloredText}`);
-  });
-  
-  return events.join('\n'); 
-};
-
-// ... existing code ...
 
 export const alternatingColorsAnimation3 = (subtitle, start, end, style) => {
   const words = subtitle.text.split(' ');
@@ -421,37 +494,6 @@ export const alternatingColorsAnimation3 = (subtitle, start, end, style) => {
   return events.join('\n'); 
 };
 
-export const Girlboss = (subtitle, start, end) => {
-  const words = subtitle.text.split(' ');
-  const totalDuration = end - start;
-  const timePerWord = totalDuration / words.length;
-  
-  const pinkColorASS = convertColorToASS('#F361D8');
-  const lightGlowColorASS = 'FF40FF';
-  
-  // Increased alpha values to make glow more transparent (E0->F0, D0->E0)
-  const events = [`Dialogue: 0,${formatTime(start)},${formatTime(end)},Default,,0,0,0,,{\\c${pinkColorASS}\\bord0\\blur3\\3c${lightGlowColorASS}\\4c${lightGlowColorASS}\\4a&HF0&\\3a&HE0&}${subtitle.text}`];
-  
-  events.push(`Dialogue: 1,${formatTime(start)},${formatTime(end)},Default,,0,0,0,,{\\c&HFFFFFF&\\shad0}${subtitle.text}`);
-  
-  words.forEach((word, index) => {
-    const wordStart = start + index * timePerWord;
-    const wordEnd = start + (index + 1) * timePerWord;
-    
-    const coloredWords = words.map((w, i) => {
-      if (i === index || i < index) {
-        return `{\\c${pinkColorASS}\\shad0}${w}`;
-      } else {
-        return `{\\c&HFFFFFF&\\shad0}${w}`;
-      }
-    }).join(' ');
-    
-    events.push(`Dialogue: 2,${formatTime(wordStart)},${formatTime(wordEnd)},Default,,0,0,0,,${coloredWords}`);
-  });
-  
-  return events.join('\n');
-};
-
 export const fullDisplayColorsFill3 = (subtitle, start, end) => {
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
@@ -480,6 +522,85 @@ export const fullDisplayColorsFill3 = (subtitle, start, end) => {
   
   return events.join('\n');
 };
+export const alternatingBoldThinAnimation = (subtitle, start, end, style) => {
+  const words = subtitle.text.split(' ');
+  const totalDuration = end - start;
+  const timePerWord = totalDuration / words.length;
+  
+  let events = [];
+  
+  // Convert the yellow color to ASS format
+  const yellowColor = convertColorToASS('#FEFD02');
+  const yellowGlowColor = convertColorToASS('#FEFD02');
+  
+  words.forEach((word, wordIndex) => {
+    const wordStart = start + wordIndex * timePerWord;
+    const timePerChar = timePerWord / word.length;
+    const isInBoldPair = Math.floor(wordIndex / 2) % 2 === 1;
+    
+    [...word].forEach((char, charIndex) => {
+      const charStart = wordStart + (charIndex * timePerChar);
+      const charEnd = wordStart + ((charIndex + 1) * timePerChar);
+      
+      const fontStyle = isInBoldPair 
+        ? '\\fn@Montserrat' 
+        : '\\fn@Montserrat Thin';
+      const fadeInDuration = 200;
+      
+      const glowText = words.map((w, wIndex) => {
+        if (wIndex < wordIndex) {
+          return `{\\c${yellowColor}${Math.floor(wIndex / 2) % 2 === 1 
+            ? `\\fn@Montserrat\\blur4\\bord3\\3c${yellowGlowColor}\\4c${yellowGlowColor}\\3a&HB0&\\4a&HB0&`
+            : `\\fn@Montserrat Thin\\blur2\\bord1.5\\3c${yellowGlowColor}\\4c${yellowGlowColor}\\3a&HC5&\\4a&HC5&`}\\shad0}${w}`;
+        } else if (wIndex === wordIndex) {
+          const currentChars = [...w];
+          return currentChars.map((c, cIndex) => {
+            if (cIndex < charIndex) {
+              return `{\\c${yellowColor}${fontStyle}${isInBoldPair 
+                ? `\\blur4\\bord3\\3c${yellowGlowColor}\\4c${yellowGlowColor}\\3a&HB0&\\4a&HB0&`
+                : `\\blur2\\bord1.5\\3c${yellowGlowColor}\\4c${yellowGlowColor}\\3a&HC5&\\4a&HC5&`}\\shad0}${c}`;
+            } else if (cIndex === charIndex) {
+              return `{\\an5\\c${yellowColor}${fontStyle}\\bord0\\blur0\\alpha&HFF&\\t(0,${fadeInDuration},\\alpha&H00&)\\t(${fadeInDuration},${fadeInDuration + 1},${isInBoldPair 
+                ? `\\blur4\\bord3\\3c${yellowGlowColor}\\4c${yellowGlowColor}\\3a&HB0&\\4a&HB0&`
+                : `\\blur2\\bord1.5\\3c${yellowGlowColor}\\4c${yellowGlowColor}\\3a&HC5&\\4a&HC5&`})}${c}`;
+            } else {
+              return `{\\alpha&HFF&}${c}`;
+            }
+          }).join('');
+        } else {
+          return `{\\alpha&HFF&}${w}`;
+        }
+      }).join(' ');
+      
+      events.push(`Dialogue: 0,${formatTime(charStart)},${formatTime(charEnd)},Default,,0,0,0,,${glowText}`);
+    });
+  });
+  
+  return events.join('\n');
+};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

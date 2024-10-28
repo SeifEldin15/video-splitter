@@ -1,73 +1,39 @@
 import React from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { getAnimationClass } from '../utils/animationUtils';
-import {
-  QuickFox1,
-  HormoziViralText,
-  HormoziViralWord,
-  Wavycolors,
-  HormoziViralSentence2,
-  Girlboss,
-  QuickFox4,
-  Quickfox3,
-  TrendingAli,
-  GreenToRedPair,
-  GreenToRed,
-  ImanAds,
-  quickfox5,
-  HormoziViralSentence4
-} from '../utils/presetAnimationsJs/presetAnimationsJs';
 
-const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePresetSelection, selectedPreset, handlePresetsPrevPage, handlePresetsNextPage }) => {
-  const renderPresetName = (preset) => {
-    const presetComponents = {
-      'Hormozi Viral Sentence': HormoziViralText,
-      'HormoziViralSentence2': HormoziViralSentence2,
-      'Girlboss': Girlboss,
-      'quickfox': QuickFox1,
-      'Wavycolors': Wavycolors,
-      'quickfox4': QuickFox4,
-      'Quickfox3': Quickfox3,
-      'TrendingAli': TrendingAli,
-      'GreenToRedPair': GreenToRedPair,
-      'GreenToRed': GreenToRed,
-      'ImanAds': ImanAds,
-      'quickfox5': quickfox5,
-      'HormoziViralSentence4': HormoziViralSentence4,
-      'HormoziViralWord': HormoziViralWord,
-    };
+import ProcessSRT from './ProcessSRT';
 
-    const PresetComponent = presetComponents[preset.name];
-    if (PresetComponent) {
-      return (
-        <PresetComponent
-          style={{
-            ...preset.style,
-            fontSize: `${parseInt(preset.style.fontSize) / 1.5}px`,
-          }}
-        >
-          {preset.displayName}
-        </PresetComponent>
-      );
-    }
+const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePresetSelection, selectedPreset, handlePresetsPrevPage, handlePresetsNextPage, subtitles, setSubtitles }) => {
+  const renderPresetVideo = (preset) => {
     return (
-      <span
-        className={getAnimationClass(preset.style.animation)}
+      <video 
+        className="w-full h-full object-contain "
         style={{
-          ...preset.style,
-          fontSize: `${parseInt(preset.style.fontSize) / 1.5}px`,
+          transform: 'scale(1.5)'
         }}
+        autoPlay
+        muted
+        loop
+        playsInline
       >
-        Quick Brown Fox
-      </span>
+        <source src={`/presets/${preset.name}.mp4`} type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
     );
   };
 
   return (
     <div className="relative">
+      <ProcessSRT 
+        subtitles={subtitles} 
+        setSubtitles={setSubtitles} 
+        preset={selectedPreset ? presets.find(p => p.name === selectedPreset) : null}
+      />
+      
       <div className="flex items-center">
         <div className="w-full relative">
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4  p-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 p-5">
             {presets
               .slice(
                 presetsCurrentPage * presetsItemsPerPage,
@@ -76,34 +42,18 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
               .map((preset) => (
                 <div
                   key={preset.name}
-                  className={`cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 text-xl ${
-                    selectedPreset === preset.name
-                      ? 'ring-2 custom-border'
-                      : ''
+                  className={`p-2 cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
+                    selectedPreset === preset.name ? 'ring-2 custom-border' : ''
                   }`}
                   onClick={() => handlePresetSelection(preset)}
                 >
-                  <div
-                    className="h-20 bg-gray-800 flex items-center justify-center font-bold"
-                    style={{
-                      alignItems:
-                        preset.style.verticalPosition === 100
-                          ? 'flex-end'
-                          : preset.style.verticalPosition === 50
-                            ? 'center'
-                            : 'flex-start',
-                    }}
-                  >
-                    {renderPresetName(preset)}
+                  <div className="h-24 bg-gray-800 relative overflow-hidden">
+                    {renderPresetVideo(preset)}
                   </div>
-                  <div className="p-2">
-                    <p
-                      className={`text-sm font-medium ${
-                        selectedPreset === preset.name
-                          ? 'text-indigo-600'
-                          : ''
-                      }`}
-                    >
+                  <div className="p-1">
+                    <p className={`text-sm font-medium ${
+                      selectedPreset === preset.name ? 'text-indigo-600' : ''
+                    }`}>
                       {preset.displayName}
                     </p>
                   </div>

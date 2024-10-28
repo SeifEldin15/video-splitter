@@ -295,8 +295,8 @@ export function getAnimationClass(animation) {
       return 'animate-wormholeTraversal';
     case 'zoomIn':
       return 'animate-zoomIn';
-    case 'imanAds':
-      return 'animate-imanAds';
+    case 'FoucsBoost':
+      return 'animate-FoucsBoost';
     default:
       return '';
   }

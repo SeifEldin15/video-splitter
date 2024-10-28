@@ -174,7 +174,11 @@ const shadowColorPickerRef = useRef(null);
     'Luckiest Guy',
     'Arial Black',
     'Erica One',
+    'Montserrat',
     'Montserrat Thin',
+    
+    'Montserrat Black',
+    'Montserrat Bold',
     'Bodoni Moda',
     'Bookman Old Style',
     'Comic Sans MS',
@@ -263,6 +267,8 @@ const shadowColorPickerRef = useRef(null);
               selectedPreset={selectedPreset}
               handlePresetsPrevPage={handlePresetsPrevPage}
               handlePresetsNextPage={handlePresetsNextPage}
+              subtitles={subtitles}      
+              setSubtitles={setSubtitles}   
             />
           )}
           {activeTab === 'animationPresets' && (

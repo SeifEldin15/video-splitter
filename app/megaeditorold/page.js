@@ -136,6 +136,7 @@ export default function MegaEditor() {
   const [subtitleStyle, setSubtitleStyle] = useState({
     fontSize: 42,
     verticalPosition: 30,
+    
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
@@ -309,9 +310,13 @@ export default function MegaEditor() {
       color: '#FFFFFF',
       backgroundColor: '#00000000',
       textOutlineColor: '#000000',
+      shadowBlur: 10,
+      shadowOffsetX: 0,
+      shadowOffsetY: 0,
       fontSize: 64,
       textAlign: 'center',
       textTransform: 'none',
+
       textOutline: 'outline',
       textOutlineWidth: 2,
       verticalPosition: 50,

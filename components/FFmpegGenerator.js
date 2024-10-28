@@ -55,7 +55,9 @@ const mapTextAlignToASSAlignment = (textAlign) => {
 const generateASSFile = (subtitles, style, setError) => {
   if (subtitles.length === 0) return null; 
 
-  let fontColorASS, bgColorASS, outlineColorASS;
+  console.log("Current animation:", style.animation);  // Add this line
+
+  let fontColorASS, bgColorASS, outlineColorASS, shadowColorASS;
 
   try {
     fontColorASS = convertColorToASS(style.color);
@@ -65,15 +67,21 @@ const generateASSFile = (subtitles, style, setError) => {
     outlineColorASS = style.textOutlineColor
       ? convertColorToASS(style.textOutlineColor)
       : '&H00000000&';
+    shadowColorASS = style.shadowColor
+      ? convertColorToASS(style.shadowColor)
+      : '&H000000&';
   } catch (err) {
     setError(`Color conversion error: ${err.message}`);
     throw err;
   }
 
   const alignment = mapTextAlignToASSAlignment(style.textAlign);
-  // Adjust marginV to move subtitles down
   const marginV = Math.round((720 * (100 - style.verticalPosition)) / 100);
 
+  // Calculate shadow values
+  const shadowX = Math.round(style.shadowOffsetX || 0);
+  const shadowY = Math.round(style.shadowOffsetY || 0);
+  const shadowBlur = Math.round((style.shadowBlur || 0) / 2); // Divide by 2 for better ASS compatibility
   const header = `[Script Info]
     ScriptType: v4.00+
     PlayResX: 1280
@@ -82,7 +90,7 @@ const generateASSFile = (subtitles, style, setError) => {
 
     [V4+ Styles]
     Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-    Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${bgColorASS},0,0,0,0,100,100,0,0,1,${style.textOutlineWidth / 2.2},2,${alignment},10,10,${marginV},1
+    Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${shadowColorASS},0,0,0,0,100,100,0,0,1,${style.textOutlineWidth / 2.2},${shadowBlur},${alignment},10,10,${marginV},1
 
     [Events]
     Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -135,7 +143,7 @@ const generateASSFile = (subtitles, style, setError) => {
     else if ( style.animation === 'quickfox5') {
       return revealWords2({ ...sub, text }, start, end, style);
     }
-    else if (style.animation === 'HormoziViralSentence') {
+    else if (style.animation === 'HormoziViralSentence' || style.animation == "weakGlitch") {
       return revealWords({ ...sub, text }, start, end, style);
     } else if (style.animation === 'HormoziViralWord' || style.animation === 'quickfox4') {
       return revealWordsOneByOne({ ...sub, text }, start, end, style);
@@ -205,7 +213,7 @@ const getQualitySettings = (quality) => {
         colorspace: 'bt709',
         colorPrimaries: 'bt709',
         colorTrc: 'bt709',
-        colorRange: 'pc',
+        colorRange: 'tv',
         pixelFormat: 'yuv420p'
       };
     case 'high':
@@ -216,7 +224,7 @@ const getQualitySettings = (quality) => {
         colorspace: 'bt709',
         colorPrimaries: 'bt709',
         colorTrc: 'bt709',
-        colorRange: 'pc',
+        colorRange: 'tv',
         pixelFormat: 'yuv420p'
       };
     case 'ultra':
@@ -227,7 +235,7 @@ const getQualitySettings = (quality) => {
         colorspace: 'bt709',
         colorPrimaries: 'bt709',
         colorTrc: 'bt709',
-        colorRange: 'pc',
+        colorRange: 'tv',
         pixelFormat: 'yuv420p'
       };
     default:
@@ -246,13 +254,13 @@ export default function FFmpegGenerator({
     color: '#FFFFFF',
     backgroundColor: '#00000000',
     textOutlineColor: '#000000',
-    fontSize: 64,
+    fontSize: 50,
     textAlign: 'center',
     textTransform: 'none',
-    textOutline: 'outline',
-    textOutlineWidth: 2,
+    textOutline: 'none',
+    textOutlineWidth: 0,
     verticalPosition: 50,
-    fontFamily: 'ArialBlack', // Ensure default fontFamily is set
+    fontFamily: 'Luckiest Guy', // Ensure default fontFamily is set
     bold: false,
     italic: false,
     underline: false,
@@ -304,6 +312,32 @@ export default function FFmpegGenerator({
 
   const loadFont = async () => {
     try {
+      // Load both Montserrat variants if using alternatingBoldThinAnimation
+      if (subtitleStyle.animation === 'alternatingBoldThinAnimation') {
+        const thinFontResponse = await fetch('/fonts/Montserrat Thin.ttf');
+        const boldFontResponse = await fetch('/fonts/Montserrat.ttf');
+        
+        if (!thinFontResponse.ok || !boldFontResponse.ok) {
+          throw new Error('Failed to fetch Montserrat font variants');
+        }
+
+        const thinFontData = new Uint8Array(await thinFontResponse.arrayBuffer());
+        const boldFontData = new Uint8Array(await boldFontResponse.arrayBuffer());
+
+        try {
+          ffmpeg.current.FS('mkdir', '/fonts');
+        } catch (err) {
+          // Directory might already exist
+        }
+
+        ffmpeg.current.FS('writeFile', '/fonts/Montserrat-Thin.ttf', thinFontData);
+        ffmpeg.current.FS('writeFile', '/fonts/Montserrat-Black.ttf', boldFontData);
+        
+        fontLoaded.current = true;
+        return;
+      }
+
+      // Original font loading logic for other animations
       if (!subtitleStyle.fontFamily) return;
 
       const fontUrlMap = {
@@ -316,7 +350,10 @@ export default function FFmpegGenerator({
         'Luckiest Guy': '/fonts/luckiestguy.ttf',
         'Bodoni Moda': '/fonts/Bodoni Moda.ttf',
         'Erica One': '/fonts/Erica One.ttf',
-        'Montserrat Thin': '/fonts/Montserrat Thin.ttf',
+        'Montserrat': '/fonts/Montserrat.ttf',
+        'Montserrat Black': '/fonts/Montserrat Black.ttf',
+        'Montserrat Bold': '/fonts/Montserrat Bold.ttf',
+        'Montserrat Thin': '/fonts/Montserrat Thin.ttf',   
         'ArialBlack': '/fonts/ArialBlack.ttf',
         'BookmanOldStyle': '/fonts/BookmanOldStyle.ttf',
         'ComicSansMS': '/fonts/ComicSansMS.ttf',
