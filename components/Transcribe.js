@@ -557,6 +557,120 @@ export default function Transcribe({
     );
   };
 
+  // Add this useEffect to handle transcription type changes for uploaded SRT
+  useEffect(() => {
+    if (transcriptionMethod === 'upload' && srtContent) {
+      let newSubtitles;
+      const parsed = parseSRT(srtContent);
+      
+      if (transcriptionType === 'word') {
+        // Split each subtitle's text into words
+        newSubtitles = parsed.flatMap(subtitle => {
+          const words = subtitle.text.split(/\s+/);
+          const timePerWord = (subtitle.end - subtitle.start) / words.length;
+          
+          return words.map((word, idx) => ({
+            start: subtitle.start + (idx * timePerWord),
+            end: subtitle.start + ((idx + 1) * timePerWord),
+            text: word,
+            type: 'word'
+          }));
+        });
+      } else if (transcriptionType === 'chunk') {
+        // Group words into chunks
+        const allWords = parsed.flatMap(subtitle => {
+          const words = subtitle.text.split(/\s+/);
+          const timePerWord = (subtitle.end - subtitle.start) / words.length;
+          
+          return words.map((word, idx) => ({
+            text: word,
+            start: subtitle.start + (idx * timePerWord),
+            end: subtitle.start + ((idx + 1) * timePerWord)
+          }));
+        });
+
+        newSubtitles = [];
+        for (let i = 0; i < allWords.length; i += chunkLength) {
+          const chunk = allWords.slice(i, i + chunkLength);
+          newSubtitles.push({
+            start: chunk[0].start,
+            end: chunk[chunk.length - 1].end,
+            text: chunk.map(w => w.text).join(' '),
+            type: 'chunk'
+          });
+        }
+      } else {
+        // Sentence-based (default)
+        newSubtitles = parsed;
+      }
+
+      setParsedSubtitles(newSubtitles);
+      setSubtitles(newSubtitles);
+      setSrtContent(generateSRT(newSubtitles));
+    }
+  }, [transcriptionType, chunkLength, srtContent, transcriptionMethod]);
+
+  // Add the transcription type selector UI for uploaded SRT files
+  const renderTranscriptionTypeSelector = () => (
+    <div className="rounded-lg overflow-hidden">
+      <div className="p-6">
+        <h3 className="text-xl font-semibold text-white mb-4">
+          Transcription Type
+        </h3>
+        <div className="flex flex-col lg:flex-row gap-4">
+          <button
+            onClick={() => setTranscriptionType('sentence')}
+            className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+              transcriptionType === 'sentence'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-800  hover:bg-gray-700'
+            }`}
+          >
+            <FiAlignLeft className="text-2xl mr-2" />
+            <span className="text-base font-medium">Sentence-based</span>
+          </button>
+          <button
+            onClick={() => setTranscriptionType('word')}
+            className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+              transcriptionType === 'word'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-800  hover:bg-gray-700'
+            }`}
+          >
+            <FiEdit3 className="text-2xl mr-2" />
+            <span className="text-base font-medium">Word-by-word</span>
+          </button>
+          <button
+            onClick={() => setTranscriptionType('chunk')}
+            className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
+              transcriptionType === 'chunk'
+                ? 'bg-blue-500 text-white'
+                : 'bg-gray-800  hover:bg-gray-700'
+            }`}
+          >
+            <FiList className="text-2xl mr-2" />
+            <span className="text-base font-medium">Chunked</span>
+          </button>
+        </div>
+        {transcriptionType === 'chunk' && (
+          <div className="mt-4">
+            <label htmlFor="chunkLength" className="block text-sm font-medium">
+              Words per chunk:
+            </label>
+            <input
+              type="number"
+              id="chunkLength"
+              value={chunkLength}
+              onChange={(e) => setChunkLength(Math.max(1, parseInt(e.target.value)))}
+              className="mt-2 block w-full rounded-md border-gray-700 text-white px-3 py-2 sm:text-sm bg-gray-700 max-w-[97%] mx-auto"
+              min="1"
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
       <div className=" overflow-hidden">
@@ -870,6 +984,9 @@ export default function Transcribe({
           </div>
         </div>
       )}
+
+      {/* Add the transcription type selector after SRT upload */}
+      {transcriptionMethod === 'upload' && srtContent && renderTranscriptionTypeSelector()}
     </div>
   );
 }

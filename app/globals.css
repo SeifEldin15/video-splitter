@@ -5,7 +5,7 @@
 @import url('./animations.css');
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600&display=swap');
 
-@import url('https://fonts.googleapis.com/css2?family=Montserrat Thin:ital,wght@0,100..900;1,100..900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap');
 
 @font-face {
   font-family: 'Garamond';
@@ -29,8 +29,28 @@
   src: url('../public/fonts/Erica One.ttf') format('truetype');
 }
 @font-face {
+  font-family: 'Montserrat';
+  src: url('../public/fonts/Montserrat.ttf') format('truetype');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Montserrat Black';
+  src: url('../public/fonts/Montserrat Black.ttf') format('truetype');
+  font-weight: 1000;
+}
+@font-face {
+  font-family: 'Montserrat ExtraBold';
+  src: url('../public/fonts/Montserrat ExtraBold.ttf') format('truetype');
+  font-weight: 1000;
+  font-display: swap;
+}
+
+@font-face {
   font-family: 'Montserrat Thin';
   src: url('../public/fonts/Montserrat Thin.ttf') format('truetype');
+  font-weight: 200;
+  font-display: swap;
 }
 @font-face {
   font-family: 'Luckiest Guy';

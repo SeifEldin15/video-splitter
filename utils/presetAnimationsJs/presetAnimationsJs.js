@@ -346,7 +346,7 @@ export const GreenToRed  = ({ style }) => {
 export const Girlboss = ({ style }) => {
   const [activeIndex, setActiveIndex] = useState(0);
   const words = ['Quick', 'Fox'];
-  const pinkColor = '#FF8FEC'; // Hot pink color
+  const pinkColor = '#FF8FEC';
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -357,16 +357,16 @@ export const Girlboss = ({ style }) => {
   }, []);
 
   return (
-    <p className={`p-4 animate-hormoziViral`} style={style}>
+    <p className={`p-4 animate-hormoziViral `} style={style}>
       {words.map((word, index) => (
         <span
           key={index}
           className={`hormozi-viral-word ${index === activeIndex ? 'active' : ''}`}
           style={{
-            color: index <= activeIndex ? pinkColor : 'white', // Changed to use <= instead of === for permanent color
+            color: index <= activeIndex ? pinkColor : 'white',
             transition: 'color 0.5s ease',
             opacity: index === activeIndex ? 1 : 0,
-            ...defaultOutlineStyle,
+            // Removed defaultOutlineStyle
           }}
         >
           {word} &nbsp;
@@ -377,7 +377,7 @@ export const Girlboss = ({ style }) => {
 };
 
   
-export const ImanAds = ({ style }) => {
+export const FoucsBoost = ({ style }) => {
     const [displayText, setDisplayText] = useState('Sample');
     const [textOpacity, setTextOpacity] = useState(0.5);
   
@@ -620,6 +620,7 @@ export const TrendingAli = ({ style }) => {
     </p>
   );
 };
+
 
 
 

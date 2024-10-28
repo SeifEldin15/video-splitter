@@ -9,6 +9,7 @@ import {
 import { AnimationStyleWrapper } from './getAnimationStyle';
 import {
   Girlboss,
+  alternatingBoldThinAnimation,
   HormoziViralWord,
   Quickfox,
   Wavycolors,
@@ -20,7 +21,8 @@ import {
   GreenToRedPair,
   GreenToRed,
   quickfox5,
-  HormoziViralSentence4
+  HormoziViralSentence4,
+  Default
 } from '../utils/CompositionAnimations';
 import EmojiOverlay from '../utils/EmojiOverlay';
 
@@ -29,6 +31,27 @@ const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
 const COLORSREDGREEN = ['#30FF30', 'red'];
 
 const COLORS2 = ['green', 'red', 'yellow', 'white'];
+
+const getScaledTextShadow = (textShadow, glowIntensity = 1) => {
+  if (!textShadow) return '';
+  
+  // If textShadow is a string, split it into individual shadow definitions
+  const shadows = textShadow.split(',').map(shadow => shadow.trim());
+  
+  // Scale each shadow based on glowIntensity
+  return shadows.map(shadow => {
+    // Parse the shadow values
+    const parts = shadow.split(' ');
+    // Find the pixel values and scale them
+    return parts.map(part => {
+      if (part.includes('px')) {
+        const pixelValue = parseFloat(part);
+        return `${pixelValue * glowIntensity}px`;
+      }
+      return part;
+    }).join(' ');
+  }).join(', ');
+};
 
 export const MyComposition2 = ({
   videoData = { videos: [] },
@@ -207,12 +230,21 @@ export const MyComposition2 = ({
     return subtitles.map((subtitle, index) => {
       const { parsedText, emoji } = parseEmojiCodes(subtitle.text);
 
+      const getScaledTextShadow = (textShadow, glowIntensity = 1) => {
+        if (!textShadow) return 'none';
+        
+        return textShadow.replace(/\d+px/g, (match) => {
+          const value = parseInt(match);
+          return `${value * glowIntensity}px`;
+        });
+      };
+
       const textStyle = {
         display: 'inline-block',
         color: subtitleStyle.color || 'white',
         fontSize: `${subtitleStyle.fontSize}px` || '24px',
         fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-        textShadow: subtitleStyle.textShadow || 'none',
+        textShadow: getScaledTextShadow(subtitleStyle.textShadow, subtitleStyle.glowIntensity),
         fontWeight: subtitleStyle.bold ? 'bold' : 'normal',
         fontStyle: subtitleStyle.italic ? 'italic' : 'normal',
         textDecoration: [
@@ -288,10 +320,12 @@ export const MyComposition2 = ({
     Quickfox4,
     Girlboss,
     Quickfox3,
+    alternatingBoldThinAnimation,
     GreenToRedPair,
     GreenToRed,
     quickfox5,
-    HormoziViralSentence4
+    HormoziViralSentence4,
+    Default
   };
 
   return (
@@ -349,7 +383,7 @@ export const MyComposition2 = ({
                       fontSize: `${subtitleStyle.fontSize}px` || '24px',
                       fontFamily:
                         subtitleStyle.fontFamily || 'Arial, sans-serif',
-                      textShadow: subtitleStyle.textShadow || 'none',
+                      textShadow: getScaledTextShadow(subtitleStyle.textShadow, subtitleStyle.glowIntensity),
                       // Add text outline styles
                       ...(subtitleStyle.textOutline === 'outline' && {
                         WebkitTextStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
