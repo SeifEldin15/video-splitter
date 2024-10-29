@@ -280,7 +280,7 @@ export default function CustomTab({
           </div>
 
           {/* New options */}
-          <div className="space-y-4">
+          {/* <div className="space-y-4">
             <div className="flex items-center space-x-4">
               <label className="inline-flex items-center">
                 <input
@@ -325,9 +325,9 @@ export default function CustomTab({
                 <span className="ml-2">StrikeOut</span>
               </label>
             </div>
-          </div>
+          </div>*/}
         </div>
-      </div>
+      </div> 
 
       <div className="custom-border p-6 rounded-lg shadow-inner">
         <h4 className="text-xl font-semibold mb-6">Text Effects</h4>
