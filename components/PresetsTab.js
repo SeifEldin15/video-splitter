@@ -28,6 +28,17 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
     );
   };
 
+  const handlePresetClick = (preset) => {
+    const presetWithAnimation2 = {
+      ...preset,
+      style: {
+        ...preset.style,
+        animation2: preset.style.animation2 || 'none'
+      }
+    };
+    handlePresetSelection(presetWithAnimation2);
+  };
+
   return (
     <div className="relative">
       <ProcessSRT 
@@ -50,7 +61,7 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
                   className={`p-2 cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
                     selectedPreset === preset.name ? 'ring-2 custom-border' : ''
                   }`}
-                  onClick={() => handlePresetSelection(preset)}
+                  onClick={() => handlePresetClick(preset)}
                 >
                   <div className="h-24 bg-gray-800 relative overflow-hidden">
                     {renderPresetVideo(preset)}

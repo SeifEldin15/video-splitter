@@ -278,54 +278,6 @@ export default function CustomTab({
               ))}
             </select>
           </div>
-
-          {/* New options */}
-          {/* <div className="space-y-4">
-            <div className="flex items-center space-x-4">
-              <label className="inline-flex items-center">
-                <input
-                  type="checkbox"
-                  checked={style.bold}
-                  onChange={(e) => handleStyleChange('bold', e.target.checked)}
-                  className="form-checkbox h-5 w-5 text-blue-600"
-                />
-                <span className="ml-2">Bold</span>
-              </label>
-              <label className="inline-flex items-center">
-                <input
-                  type="checkbox"
-                  checked={style.italic}
-                  onChange={(e) =>
-                    handleStyleChange('italic', e.target.checked)
-                  }
-                  className="form-checkbox h-5 w-5 text-blue-600"
-                />
-                <span className="ml-2">Italic</span>
-              </label>
-              <label className="inline-flex items-center">
-                <input
-                  type="checkbox"
-                  checked={style.underline}
-                  onChange={(e) =>
-                    handleStyleChange('underline', e.target.checked)
-                  }
-                  className="form-checkbox h-5 w-5 text-blue-600"
-                />
-                <span className="ml-2">Underline</span>
-              </label>
-              <label className="inline-flex items-center">
-                <input
-                  type="checkbox"
-                  checked={style.strikeOut}
-                  onChange={(e) =>
-                    handleStyleChange('strikeOut', e.target.checked)
-                  }
-                  className="form-checkbox h-5 w-5 text-blue-600"
-                />
-                <span className="ml-2">StrikeOut</span>
-              </label>
-            </div>
-          </div>*/}
         </div>
       </div> 
 
@@ -553,17 +505,18 @@ export default function CustomTab({
 
       <div className="custom-border p-6 rounded-lg shadow-inner">
         <h4 className="text-xl font-semibold  mb-6">Animation & Effects</h4>
-        <div className="flex justify-between flex-col md:flex-row lg:flex-row gap-10">
+        <div className="flex flex-col gap-6">
           <div className="space-y-2">
-            <label htmlFor="animation" className="block text-sm font-medium ">
+            <label htmlFor="animation2" className="block text-sm font-medium ">
               Animation
             </label>
             <select
-              id="animation"
-              value={style.animation}
-              onChange={(e) => handleStyleChange('animation', e.target.value)}
-              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none   sm:text-sm rounded-md"
+              id="animation2"
+              value={style.animation2 || 'none'}
+              onChange={(e) => handleStyleChange('animation2', e.target.value)}
+              className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none sm:text-sm rounded-md"
             >
+              <option value="none">None</option>
               {animations.map((anim) => (
                 <option key={anim.value} value={anim.value}>
                   {anim.name}

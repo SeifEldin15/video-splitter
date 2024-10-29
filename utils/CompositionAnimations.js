@@ -40,9 +40,95 @@ const getWhiteGlowEffect = () => {
   `;
 };
 
+// At the top of the file, add a helper function to extract styles
+const extractStyles = (style) => {
+  return {
+    outlineColor: style?.outlineColor || 'black',
+    outlineWidth: style?.outlineWidth || '2px',
+    textColor: style?.textColor || 'white',
+    backgroundColor: style?.backgroundColor || 'transparent',
+    // Preserve any other style properties
+    ...style
+  };
+};
+
 export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
+    const styles = extractStyles(style);
+  
+    // Add CSS keyframes animation style with slower timing
+    const shakeKeyframes = `
+      @keyframes shake {
+        0% { transform: translate(0, 0); }
+        25% { transform: translate(10px, 0); }
+        50% { transform: translate(10px, 5px); }
+        75% { transform: translate(-10px, 0); }
+        100% { transform: translate(-10px, -5px); }
+      }
+    `;
+  
+    return (
+      <>
+        <style>{shakeKeyframes}</style>
+        <div className={`p-4 flex flex-col`} style={style}>
+          {subtitles.map((subtitle, index) => {
+            const words = subtitle.text.split(' ');
+            const subtitleDuration = subtitle.end - subtitle.start;
+            const wordsPerSecond = words.length / subtitleDuration;
+            const startFrame = subtitle.start * fps;
+            const isSubtitleActive = frame >= startFrame;
+    
+            return (
+              <p 
+                key={index} 
+                className="" 
+                style={{ 
+                  margin: '5px 0',
+                  animation: isSubtitleActive ? 'shake 3.2s ease-in-out infinite' : 'none'
+                }}
+              >
+                {words.map((word, wordIndex) => {
+                  const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
+                  const wordEndFrame = startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
+                  const isVisible = frame >= wordStartFrame;
+                  const isVisibleColor = frame >= wordStartFrame && frame < wordEndFrame;
+                  const currentColor = isVisibleColor ? COLORS[wordIndex % COLORS.length] : styles.textColor;
+    
+                  return (
+                    <span
+                      key={wordIndex}
+                      className=""
+                      style={{
+                        color: currentColor,
+                        backgroundColor: styles.backgroundColor,
+                        WebkitTextStroke: `${styles.outlineWidth} ${styles.outlineColor}`,
+                        display: 'inline-block',
+                        margin: '0 4px',
+                        opacity: isVisible ? 1 : 0,
+                        transition: 'opacity 0.3s',
+                        textShadow: isVisibleColor ? getGlowEffect(currentColor) : getWhiteGlowEffect(),
+                      }}
+                    >
+                      {word}
+                    </span>
+                  );
+                })}
+              </p>
+            );
+          })}
+        </div>
+      </>
+    );
+  };
+  
+  
+  
+  export const Girlboss = ({ style, subtitles = [], groupColor = 'white' }) => {
+    const frame = useCurrentFrame();
+    const { fps } = useVideoConfig();
+    const styles = extractStyles(style);
+    const colors = style.animationColors || ANIMATION_COLORS.girlboss;
   
     return (
       <div className={`p-4 flex flex-col`} style={style}>
@@ -59,21 +145,19 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                   startFrame + (wordIndex / wordsPerSecond) * fps;
                 const wordEndFrame =
                   startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
-                const isVisible = frame >= wordStartFrame ;
-                const isVisibleColor = frame >= wordStartFrame && frame < wordEndFrame;
-                const currentColor = COLORS[wordIndex % COLORS.length];
-  
+                const isVisible = frame >= wordStartFrame;
+
                 return (
                   <span
                     key={wordIndex}
                     className=""
                     style={{
-                      color: isVisibleColor ? currentColor : 'white',
+                      color: isVisible ? styles.textColor : 'white',
+                      backgroundColor: styles.backgroundColor,
+                      WebkitTextStroke: `${styles.outlineWidth} ${styles.outlineColor}`,
                       display: 'inline-block',
                       margin: '0 4px',
-                      opacity: isVisible ? 1 : 0,
-                      transition: 'opacity 0.3s, transform 0.3s',
-                      textShadow: isVisibleColor ? getGlowEffect(currentColor) : getWhiteGlowEffect(),
+                      transition: 'transform 0.3s',
                     }}
                   >
                     {word}
@@ -86,52 +170,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       </div>
     );
   };
-  
-  
-  
-  export const Girlboss = ({ style, subtitles = [], groupColor = 'white' }) => {
-      const frame = useCurrentFrame();
-      const { fps } = useVideoConfig();
-    
-      return (
-        <div className={`p-4 flex flex-col`} style={style}>
-          {subtitles.map((subtitle, index) => {
-            const words = subtitle.text.split(' ');
-            const subtitleDuration = subtitle.end - subtitle.start;
-            const wordsPerSecond = words.length / subtitleDuration;
-            const startFrame = subtitle.start * fps;
-    
-            return (
-              <p key={index} className="" style={{ margin: '5px 0' }}>
-                {words.map((word, wordIndex) => {
-                  const wordStartFrame =
-                    startFrame + (wordIndex / wordsPerSecond) * fps;
-                  const wordEndFrame =
-                    startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
-                  // Changed to only check if frame is past the start frame
-                  const isVisible = frame >= wordStartFrame;
-  
-                  return (
-                    <span
-                      key={wordIndex}
-                      className=""
-                      style={{
-                        color: isVisible ? '#FF8FEC' : 'white', // Changed to pink
-                        display: 'inline-block',
-                        margin: '0 4px',
-                        transition: 'transform 0.3s',
-                      }}
-                    >
-                      {word}
-                    </span>
-                  );
-                })}
-              </p>
-            );
-          })}
-        </div>
-      );
-    };
     
   
    export const HormoziViralSentence2 = ({ style, subtitles = [], groupColor = 'white' }) => {
@@ -182,7 +220,8 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
   export const Quickfox = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
-  
+    const styles = extractStyles(style);
+
     return (
       <div className={`p-4 flex flex-col`} style={style}>
         {subtitles.map((subtitle, index) => {
@@ -205,7 +244,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                     key={wordIndex}
                     className=""
                     style={{
-                      color: isVisible ? 'yellow' : 'white',
+                      color: isVisible ? styles.textColor : 'white',
                       display: 'inline-block',
                       margin: '0 4px',
                       // opacity: isVisible ? 1 : 0,
@@ -236,7 +275,8 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
           const subtitleDuration = subtitle.end - subtitle.start;
           const wordsPerSecond = words.length / subtitleDuration;
           const startFrame = subtitle.start * fps;
-  
+          const styles = extractStyles(style);
+
           return (
             <p key={index} className="" style={{ margin: '5px 0' }}>
               {words.map((word, wordIndex) => {
@@ -259,7 +299,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       // color: isVisible ? 'white' : COLORS[wordIndex % COLORS.length],
                       // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
                       display: isVisible ? 'flex' : 'none',
-                      color:   'yellow' ,
+                      color:   styles.textColor ,
                       transition: 'opacity 0.3s, transform 0.3s',
                     }}
                   >
@@ -277,7 +317,8 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
   export const quickfox5 = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
-  
+    const styles = extractStyles(style);
+
     return (
       <div className={`p-4 flex flex-col`} style={style}>
         {subtitles.map((subtitle, index) => {
@@ -308,7 +349,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       // color: isVisible ? 'white' : COLORS[wordIndex % COLORS.length],
                       // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
                       display: isVisible ? 'flex' : 'none',
-                      color:   'black' ,
+                      color:   styles.textColor ,
                       transition: 'opacity 0.3s, transform 0.3s',
                     }}
                   >
@@ -325,7 +366,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
   export const Quickfox3 = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
-  
+    const styles = extractStyles(style);
     return (
       <div className={`p-4 flex flex-col`} style={style}>
         {subtitles.map((subtitle, index) => {
@@ -348,8 +389,8 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                     key={wordIndex}
                     className=""
                     style={{
-                      color: isVisible ? 'black' : 'white',
-                      backgroundColor: isVisible ? 'white' : 'transparent',
+                      color: isVisible ? styles.textColor : 'white',
+                      backgroundColor: isVisible ? styles.textColor : 'transparent',
                       display: 'inline-block',
                       margin: '0 4px',
                       padding: '25px',
@@ -482,6 +523,8 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
   export const HormoziViralWord = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
+    const styles = extractStyles(style);
+    const colors = style.animationColors?.colors || ANIMATION_COLORS.hormozi.colors;
   
     return (
       <div className={`p-4 flex flex-col`} style={style}>
@@ -500,7 +543,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                   startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
                 const isVisible = frame >= wordStartFrame && frame < wordEndFrame;
                 // console.log("wordsdsdadasdasdsa", isVisible);
-                const currentColor = COLORS2[wordIndex % COLORS2.length];
+                const currentColor = colors[wordIndex % colors.length];
   
                 return (
                   <span
@@ -700,15 +743,17 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
   export const alternatingBoldThinAnimation = ({ style, subtitles = [] }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
+    const styles = extractStyles(style);
+    const shadow = styles.textShadow ? styles.textShadow : 'none';
     const thinFont = {
       fontFamily: 'Montserrat Thin',
       fontWeight: 200,
-      color: 'yellow'
+      color: styles.textColor
     };
     const boldFont = {
       fontFamily: 'Montserrat',
       fontWeight: 800,
-      color: 'yellow'
+      color: styles.textColor
     };
     return (
       <div className={`p-4 flex flex-col`} style={style}>
@@ -736,6 +781,8 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                             ...fontStyle,
                             display: 'inline-block',
                             opacity: isVisible ? 1 : 0,
+                            color: styles.textColor,
+                            textShadow: shadow,
                             transition: 'opacity 0.3s',
                           }}
                         >
@@ -774,6 +821,87 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
             >
               {subtitle.text}
             </p>
+          );
+        })}
+      </div>
+    );
+  };
+
+  export const ThinToBold = ({ style, subtitles = [] }) => {
+    const frame = useCurrentFrame();
+    const { fps } = useVideoConfig();
+    const styles = extractStyles(style);
+    const textColor = styles.textColor ? styles.textColor : '#FFFFFF';
+    return (
+      <div className={`p-4 flex flex-col`} style={style}>
+        {subtitles.map((subtitle, index) => {
+          const words = subtitle.text.split(' ');
+          const wordPairs = [];
+          
+          // Group words into pairs
+          for (let i = 0; i < words.length; i += 2) {
+            if (i + 1 < words.length) {
+              wordPairs.push(words[i] + ' ' + words[i + 1]);
+            } else {
+              wordPairs.push(words[i]);
+            }
+          }
+
+          const subtitleDuration = subtitle.end - subtitle.start;
+          const pairsPerSecond = wordPairs.length / subtitleDuration;
+          const startFrame = subtitle.start * fps;
+
+          return (
+            <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
+              {wordPairs.map((pair, pairIndex) => {
+                const pairStartFrame = startFrame + (pairIndex / pairsPerSecond) * fps;
+                const pairEndFrame = startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
+                const isActivePair = frame >= pairStartFrame && frame < pairEndFrame;
+
+                // Create two layers for each pair - glow and text
+                return (
+                  <div key={pairIndex} style={{ position: 'relative' }}>
+                    {/* Glow layer */}
+                    <span
+                      style={{
+                        position: 'absolute',
+                        display: 'inline-block',
+                        margin: '4px 8px',
+                        padding: '25px',
+                        color: textColor,
+                        fontFamily: isActivePair ? 'Montserrat' : 'Montserrat Thin',
+                        transform: isActivePair ? 'scale(1.5)' : 'scale(1)',
+                        filter: isActivePair ? 'blur(4px)' : 'blur(0)',
+                        opacity: isActivePair ? 0.5 : 0.1,
+                        transition: '',
+                        textShadow: isActivePair 
+                          ? '0 0 10px rgba(255,255,255,0.7), 0 0 20px rgba(255,255,255,0.5)'
+                          : 'none',
+                      }}
+                    >
+                      {pair}
+                    </span>
+                    
+                    {/* Main text layer */}
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        margin: '4px 8px',
+                        padding: '25px',
+                        color: textColor,
+                        fontFamily: isActivePair ? 'Montserrat' : 'Montserrat Thin',
+                        fontWeight: isActivePair ? 800 : 200,
+                        transform: isActivePair ? 'scale(1.5)' : 'scale(1)',
+                        transition: '',
+                        WebkitTextStroke: isActivePair ? '1px rgba(255,255,255,0.2)' : 'none',
+                      }}
+                    >
+                      {pair}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           );
         })}
       </div>
