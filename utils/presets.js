@@ -2,7 +2,7 @@ export const presets = [
   {
     name: 'Default',
     displayName: 'Default',
-    wordsPerRow: 3, // Add this property to presets that need specific word counts
+    wordsPerRow: 'auto',
     style: {
       fontSize: '28',
       fontWeight: 1000,
@@ -115,6 +115,7 @@ export const presets = [
   {
     name: 'HormoziViralWord',
     displayName: 'Hormozi Viral Word',
+    wordsPerRow: 4,
     style: {
 
       fontWeight: '200',
@@ -147,6 +148,7 @@ export const presets = [
       fontWeight: '200',
       fontFamily: 'Montserrat',
       animation: 'HormoziViralSentence2',
+      animation2: 'testslidein',
       verticalPosition: 50,
       textAlign: 'center',
       // backgroundColor: 'rgba(0, 0, 0, 0)',
@@ -171,6 +173,7 @@ export const presets = [
       verticalPosition: 50,
       textAlign: 'center',
       animation: 'HormoziViralSentence4',
+      animation2: 'testslidein',
       color: '#FFFFFF',
       fontFamily: 'Montserrat',
       backgroundColor: 'rgba(0, 0, 0, 0)',
@@ -190,6 +193,7 @@ export const presets = [
   {
     name: 'quickfox',
     displayName: 'Quick Fox',
+    wordsPerRow: 4,
     style: {
       fontWeight: 1000,
       verticalPosition: 50,
@@ -236,6 +240,7 @@ export const presets = [
   {
     name: 'quickfox4',
     displayName: 'Quick Fox',
+    wordsPerRow: 1,
     style: {
       fontWeight: 1000,
       animation: 'quickfox4',
@@ -247,19 +252,19 @@ export const presets = [
       flexDirection: 'column',
       alignItems: 'center',
       fontFamily: 'Luckiest Guy',
-      // backgroundColor: 'rgba(0, 0, 0, 0)',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
       fontSize: '28',
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
       textShadow: '5px 5px 10px #000000',
-      WebkitTextStroke: '2px #000000',  // Added black outline
+      WebkitTextStroke: '2px #000000',  
       letterSpacing: '0em',
-      color: '#FFFFFF',
-      textOutline: 'outline',           // Added outline property
-      textOutlineColor: '#000000',      // Added outline color
-      textOutlineWidth: 5,              // Added outline width to match WebkitTextStroke
-      glowIntensity: 1,  // Add this line
+      color: '#FFFF00',
+      textOutline: 'outline',         
+      textOutlineColor: '#000000',     
+      textOutlineWidth: 5,            
+      glowIntensity: 1,
     },
   },
   {
@@ -318,6 +323,7 @@ export const presets = [
   {
     name: 'Girlboss',
     displayName: 'Girlboss',
+    wordsPerRow: 4,
     style: {
       fontWeight: '200',
       fontFamily: 'Montserrat',     
@@ -346,6 +352,7 @@ export const presets = [
   {
     name: 'quickfox5',
     displayName: 'Fox',
+    wordsPerRow: 1,
     style: {
       verticalPosition: 50,
       fontFamily: 'Luckiest Guy',
@@ -397,6 +404,7 @@ export const presets = [
   {
     name: 'The Quick 4',
     displayName: 'PewDiePie',
+    wordsPerRow: 1,
     style: {
       fontSize: '28',
       fontWeight: 1000,
@@ -415,7 +423,27 @@ export const presets = [
     },
   },
   
-  
+  {
+    name: 'ThinToBold',
+    displayName: 'ThinToBold',
+    wordsPerRow: 4,
+    style: {
+      fontSize: '28',
+      fontWeight: 1000,
+      animation: 'ThinToBold',
+      fontFamily: 'Erica One',
+      color: '#FFFFFF',
+      backgroundColor: 'rgba(0, 0, 0, 0)',
+      textTransform: 'none',
+      textAlign: 'center',
+      verticalPosition: 50,
+      textShadow: '5px 5px 2px #000000',
+      textOutline: 'outline',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 1.4,
+      glowIntensity: 1,  // Add this line
+    },
+  },
   {
     name: 'The Quick Brown Fox 1',
     displayName: 'The Quick Brown Fox',
