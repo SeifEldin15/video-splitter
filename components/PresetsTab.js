@@ -8,14 +8,19 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
   const renderPresetVideo = (preset) => {
     return (
       <video 
-        className="w-full h-full object-contain "
+        className="w-full h-full object-contain"
         style={{
           transform: 'scale(1.5)'
         }}
-        autoPlay
+        autoPlay={false}
         muted
         loop
         playsInline
+        onMouseEnter={(e) => e.target.play()}
+        onMouseLeave={(e) => {
+          e.target.pause();
+          e.target.currentTime = 0;
+        }}
       >
         <source src={`/presets/${preset.name}.mp4`} type="video/mp4" />
         Your browser does not support the video tag.
