@@ -1,26 +1,32 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { getAnimationClass } from '../utils/animationUtils';
 
 import ProcessSRT from './ProcessSRT';
 
 const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePresetSelection, selectedPreset, handlePresetsPrevPage, handlePresetsNextPage, subtitles, setSubtitles }) => {
+  const videoRefs = useRef({});
+
+  useEffect(() => {
+    Object.values(videoRefs.current).forEach(video => {
+      if (video) {
+        video.play().catch(e => console.log("Autoplay prevented:", e));
+      }
+    });
+  }, [presetsCurrentPage]);
+
   const renderPresetVideo = (preset) => {
     return (
       <video 
+        ref={el => videoRefs.current[preset.name] = el}
         className="w-full h-full object-contain"
         style={{
           transform: 'scale(1.5)'
         }}
-        autoPlay={false}
+        autoPlay={true}
         muted
         loop
         playsInline
-        onMouseEnter={(e) => e.target.play()}
-        onMouseLeave={(e) => {
-          e.target.pause();
-          e.target.currentTime = 0;
-        }}
       >
         <source src={`/presets/${preset.name}.mp4`} type="video/mp4" />
         Your browser does not support the video tag.
