@@ -2,7 +2,7 @@ export const presets = [
   {
     name: 'Default',
     displayName: 'Default',
-    wordsPerRow: 'auto',
+    wordsPerRow: 6,
     style: {
       fontSize: '28',
       fontWeight: 1000,
@@ -53,7 +53,7 @@ export const presets = [
   {
     name: 'GreenToRedPair',
     displayName: 'Green To Red Pair',
-    wordsPerRow: 4, // This preset will show 2 words per row
+    wordsPerRow: 4,
     style: {
       fontWeight: '800',
       fontFamily: 'Montserrat Black',
@@ -72,12 +72,15 @@ export const presets = [
       textOutlineColor: '#000000',
       fontStyle: 'italic',
       textOutline: 'none',
+      // glowIntensity: 2,
       lineHeight: '1em',
       textShadow: '5px 5px 10px #000000',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
       letterSpacing: '0em',
       textOutlineWidth: 2,
-      glowIntensity: 1,  // Add this line
+      shadowStrength: 0.5,  // Add initial shadow strength
+      alternateColors: ['#11FF21', '#f4310b'],
+      alternateShadowColors: ['#11FF21', '#f4310b'],
     },
   },
   
@@ -92,7 +95,6 @@ export const presets = [
       verticalPosition: 50,
       textAlign: 'center',
       animation: 'HormoziViralSentence',
-      color: '#FFFFFF',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       fontSize: '28',
       textTransform: 'uppercase',
@@ -110,6 +112,8 @@ export const presets = [
       shadowOffsetY: 0,
       shadowBlur: 0,  // Adjust this value to control shadow intensity
       glowIntensity: 1,  // Add this line
+      alternateColors: ['#11FF21', '#f4310b', '#FFFF00'],  // Default text colors
+      alternateShadowColors: ['#11FF21', '#f4310b', '#FFFF00'],  // Default shadow colors (can be different)
     },
   },
 
@@ -119,7 +123,7 @@ export const presets = [
     wordsPerRow: 4,
     style: {
 
-      fontWeight: '200',
+      fontWeight: '800',
       fontFamily: 'Montserrat',
       animation: 'HormoziViralWord',
       verticalPosition: 50,
@@ -127,6 +131,9 @@ export const presets = [
       flexDirection: 'column',
       alignItems: 'center',
       textAlign: 'center',
+      textOutline: 'none',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 0,
       fontFamily: 'Montserrat',
       // backgroundColor: 'rgba(0, 0, 0, 0)',
       fontSize: '28',
@@ -139,6 +146,9 @@ export const presets = [
       color: '#FFFFFF',
       textTransform: 'uppercase',
       glowIntensity: 1,  // Add this line
+      alternateColors: ['#30FF30', '#f4310b', '#ffff00'],
+      alternateShadowColors:  ['#30FF30', '#f4310b', '#ffff00'],  // Default shadow colors
+
     },
   },
   {
@@ -149,20 +159,27 @@ export const presets = [
       fontWeight: '200',
       fontFamily: 'Montserrat',
       animation: 'HormoziViralSentence2',
-      animation2: 'Shake',
+      animation2: 'none',
       verticalPosition: 50,
       textAlign: 'center',
-      // backgroundColor: 'rgba(0, 0, 0, 0)',
+      color: '#FFFFFF',
       fontSize: '28',
       textAlign: 'center',
       fontStyle: 'italic',
       lineHeight: '1em',
       textShadow: '5px 5px 10px #000000',
-      // WebkitTextStroke: '1px rgb(255, 255, 255)',
       letterSpacing: '0em',
-      color: '#FFFFFF',
+      textOutline: 'none',
+      textOutlineColor: '#000000',
+      textOutlineWidth: 0,
       textTransform: 'uppercase',
-      glowIntensity: 1,  // Add this line
+      glowIntensity: 5,  // Controls the intensity of the glow effect
+      alternateColors: ['#65FE08', '#F22E19', '#1DE0FE', '#FFFF00'],
+      alternateShadowColors: ['#65FE08', '#F22E19', '#1DE0FE', '#FFFF00'],  // Match the text colors
+      shadowColor: null,  // If null, uses the text color
+      shadowOffsetX: 0,
+      shadowOffsetY: 0,
+      shadowBlur: 5,  // Adjust this value to control shadow intensity
     },
   },
   {
@@ -188,7 +205,9 @@ export const presets = [
       textShadow: '5px 5px 10px #000000',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
       letterSpacing: '0em',
-      textOutlineWidth: 3
+      textOutlineWidth: 3,
+      alternateColors: ['#65FE08', '#F22E19', '#1DE0FE', '#FFFF00'],
+      glowIntensity: 1,
     }
   },
   {
@@ -198,6 +217,7 @@ export const presets = [
     style: {
       fontWeight: 1000,
       verticalPosition: 50,
+      color: '#FFFF00',
       textAlign: 'center',
       fontFamily: 'Luckiest Guy',
       // backgroundColor: 'rgba(0, 0, 0, 0)',
@@ -209,8 +229,8 @@ export const presets = [
       textShadow: '5px 5px 10px #000000',
       textOutline: 'none',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
+      alternateColors: ['#FFFF00', '#FFFF00'],
       letterSpacing: '0em',
-      color: '#FFFF00',
       glowIntensity: 1,  // Add this line
     },
   },
@@ -329,25 +349,26 @@ export const presets = [
     style: {
       fontWeight: '200',
       fontFamily: 'Montserrat',     
-       animation: 'Girlboss',
+      animation: 'Girlboss',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       color: '#FF8FEC',
       fontSize: '28',
       verticalPosition: 50,
-      animation2: 'Shake',  
       textAlign: 'center',
       fontStyle: 'italic',
       textTransform: 'none',
       textOutline: 'none',
       textShadow: `
-          0 0 0px #FF8FEC, 
-          0 0 0px #FF8FEC  
-        `,
+        0 0 10px #FF8FEC,
+        0 0 20px #FF8FEC,
+        0 0 30px #FF8FEC,
+        0 0 40px #FF8FEC
+      `,
       lineHeight: '1em',
       letterSpacing: '0em',
       textOutlineColor: '#000000',
       textOutlineWidth: 0,
-      glowIntensity: 1,  // Add this line
+      glowIntensity: 1,
 },
   },
 
