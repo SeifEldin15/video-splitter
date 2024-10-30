@@ -19,7 +19,10 @@ import {
   ,
   alternatingBoldThinAnimation,
   Wavycolors, 
-  revealWords2
+  revealWords2,
+  revealWords3 ,
+  revealWordsOneByOne2,
+  ThinToBold
   
 } from '../utils/ffmpegCustomAnimations';
 import { formatTime } from '../utils/timeUtils';
@@ -96,6 +99,10 @@ const generateASSFile = (subtitles, style, setError) => {
     Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     `;
 
+  // Calculate total duration from first to last subtitle
+  const totalDuration = subtitles[subtitles.length - 1].end - subtitles[0].start;
+  let lastPosition = null;
+
   const events = subtitles.flatMap((sub) => {
     const start = sub.start;
     const end = sub.end;
@@ -107,30 +114,112 @@ const generateASSFile = (subtitles, style, setError) => {
     else if (style.textTransform === 'lowercase') text = text.toLowerCase();
 
     if (style.animation === 'HormoziViralSentence2') {
-      return alternatingColorsAnimation({ ...sub, text }, start, end);
+      const result = alternatingColorsAnimation(
+        { ...sub, text }, 
+        start, 
+        end, 
+        style, 
+        lastPosition
+      );
+      lastPosition = result.lastPosition;
+      return result.events;
     } 
-    if (style.animation === 'PewDiePie') {
-      return fullDisplayColorsFill3({ ...sub, text }, start, end);
+    if (style.animation === 'PewDiePie' ) {
+      if (style.animation2 === 'Shake') {
+        const result = revealWords3(
+          { ...sub, text }, 
+          start, 
+          end, 
+          style,
+          lastPosition
+        );
+        lastPosition = result.lastPosition;
+        return result.events;
+      }
+      else {
+        return revealWords3({ ...sub, text }, start, end, style);
+      }
     } 
+    if (style.animation === 'quickfox4' ) {
+      if (style.animation2 === 'Shake') {
+      const result = revealWordsOneByOne2(
+        { ...sub, text }, 
+        start, 
+        end, 
+        style,
+        lastPosition
+      );
+      lastPosition = result.lastPosition;
+      return result.events;
+      }
+      else {
+        return revealWordsOneByOne2({ ...sub, text }, start, end, style);
+      }
+    } 
+    
     if (style.animation === 'HormoziViralSentence4') {
-      return alternatingColorsAnimation3({ ...sub, text }, start, end, style);
+      const result = alternatingColorsAnimation3(
+        { ...sub, text }, 
+        start, 
+        end, 
+        style,
+        lastPosition
+      );
+      console.log("result.lastPosition", style.animation2);
+      lastPosition = result.lastPosition;
+      return result.events;
     } 
     if (style.animation === 'alternatingBoldThinAnimation') {
-      return alternatingBoldThinAnimation({ ...sub, text }, start, end);
+      return alternatingBoldThinAnimation({ ...sub, text }, start, end, style);
     } 
     if (style.animation === 'Wavycolors') {
       return Wavycolors({ ...sub, text }, start, end);
     } 
     if (style.animation === 'quickfox') {
-      return alternatingColorsAnimation2({ ...sub, text }, start, end);
+      if (style.animation2 === 'Shake') {
+      const result = alternatingColorsAnimation2(
+        { ...sub, text }, 
+        start, 
+        end, 
+        style,
+        lastPosition
+      );
+      lastPosition = result.lastPosition;
+      return result.events;
+      }
+      else {
+        return alternatingColorsAnimation2({ ...sub, text }, start, end, style);
+      }
     }
     if (style.animation === 'Girlboss') {
-      return Girlboss({ ...sub, text }, start, end, style);
+      if (style.animation2 === 'Shake') {
+      const result = Girlboss(
+        { ...sub, text }, 
+        start, 
+        end, 
+        style,
+        lastPosition
+      );
+      lastPosition = result.lastPosition;
+      return result.events;
+      }
+      else {
+        return Girlboss({ ...sub, text }, start, end, style);
+      }
     }
 
     else if (style.animation === 'GreenToRedPair') {
-      return alternatingColorsPairAnimation({ ...sub, text }, start, end);
-    } else if (style.animation === 'hormoziViral') {
+      const result = alternatingColorsPairAnimation(
+        { ...sub, text }, 
+        start, 
+        end, 
+        style,
+        lastPosition
+      );
+      lastPosition = result.lastPosition;
+      return result.events;
+    } 
+    else if (style.animation === 'hormoziViral') {
       const words = splitSubtitleIntoWords(sub, start, end);
       
       return words.map(({ word, start: wordStart, end: wordEnd }) => {
@@ -141,11 +230,53 @@ const generateASSFile = (subtitles, style, setError) => {
       });
     } 
     else if ( style.animation === 'quickfox5') {
-      return revealWords2({ ...sub, text }, start, end, style);
+      if (style.animation2 === 'Shake') {
+      const result = revealWords2(
+        { ...sub, text }, 
+        start, 
+        end, 
+        style,
+        lastPosition
+      );
+      lastPosition = result.lastPosition;
+      return result.events;
+      }
+      else {
+        return revealWords2({ ...sub, text }, start, end, style);
+      }
+    } 
+    else if (style.animation === 'ThinToBold') {
+      if (style.animation2 === 'Shake') {
+      const result = ThinToBold(
+        { ...sub, text }, 
+        start, 
+        end, 
+        style,
+        lastPosition
+      );
+      lastPosition = result.lastPosition;
+      return result.events;
+      }
+      else {
+        return ThinToBold({ ...sub, text }, start, end, style);
+      }
     }
     else if (style.animation === 'HormoziViralSentence' || style.animation == "weakGlitch") {
-      return revealWords({ ...sub, text }, start, end, style);
-    } else if (style.animation === 'HormoziViralWord' || style.animation === 'quickfox4') {
+      if (style.animation2 === 'Shake') {
+        const result = revealWords(
+        { ...sub, text }, 
+        start, 
+        end, 
+        style,
+        lastPosition
+      );
+      lastPosition = result.lastPosition;
+      return result.events;
+      }
+      else {
+        return revealWords({ ...sub, text }, start, end, style);
+      }
+    } else if (style.animation === 'HormoziViralWord' ) {
       return revealWordsOneByOne({ ...sub, text }, start, end, style);
     } 
     
@@ -153,7 +284,9 @@ const generateASSFile = (subtitles, style, setError) => {
       // Apply animation override tags
       let animationTags = [];
       if (style.animation !== 'none') {
-        const tag = mapAnimationToASS(style.animation, 500, { y: 50 });
+        const tag = mapAnimationToASS(style.animation, 500, { 
+          y: marginV // Use the calculated margin vertical
+        });
         if (tag) animationTags.push(tag);
       }
 
@@ -312,8 +445,8 @@ export default function FFmpegGenerator({
 
   const loadFont = async () => {
     try {
-      // Load both Montserrat variants if using alternatingBoldThinAnimation
-      if (subtitleStyle.animation === 'alternatingBoldThinAnimation') {
+      // Load both Montserrat variants if using alternatingBoldThinAnimation or ThinToBold
+      if (subtitleStyle.animation === 'alternatingBoldThinAnimation' || subtitleStyle.animation === 'ThinToBold') {
         const thinFontResponse = await fetch('/fonts/Montserrat Thin.ttf');
         const boldFontResponse = await fetch('/fonts/Montserrat.ttf');
         

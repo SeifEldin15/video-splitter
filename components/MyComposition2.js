@@ -22,7 +22,8 @@ import {
   GreenToRed,
   quickfox5,
   HormoziViralSentence4,
-  Default
+  Default,
+  ThinToBold
 } from '../utils/CompositionAnimations';
 import EmojiOverlay from '../utils/EmojiOverlay';
 
@@ -325,7 +326,24 @@ export const MyComposition2 = ({
     GreenToRed,
     quickfox5,
     HormoziViralSentence4,
-    Default
+    Default,
+    ThinToBold
+  };
+
+  const ANIMATION_COLORS = {
+    girlboss: {
+      primary: 'rgb(255, 143, 236)',
+      secondary: 'white'
+    },
+    hormozi: {
+      colors: ['#30FF30', 'red', 'yellow']
+    },
+    redGreen: {
+      colors: ['#30FF30', 'red']
+    },
+    default: {
+      colors: ['green', 'red', 'yellow', 'white']
+    }
   };
 
   return (
@@ -373,22 +391,22 @@ export const MyComposition2 = ({
           speed={speed}
         >
           {(() => {
-            const AnimationComponent =
-              animationComponents[subtitleStyle.animation];
+            const AnimationComponent = animationComponents[subtitleStyle.animation];
             if (AnimationComponent) {
               return (
                 <>
                   <AnimationComponent
                     style={{
                       fontSize: `${subtitleStyle.fontSize}px` || '24px',
-                      fontFamily:
-                        subtitleStyle.fontFamily || 'Arial, sans-serif',
+                      fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
                       textShadow: getScaledTextShadow(subtitleStyle.textShadow, subtitleStyle.glowIntensity),
-                      // Add text outline styles
-                      ...(subtitleStyle.textOutline === 'outline' && {
-                        WebkitTextStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
-                        textStroke: `${subtitleStyle.textOutlineWidth}px ${subtitleStyle.textOutlineColor}`,
-                      }),
+                      // Add the color configurations
+                      textColor: subtitleStyle.color || 'white',
+                      outlineColor: subtitleStyle.textOutlineColor,
+                      outlineWidth: subtitleStyle.textOutlineWidth,
+                      backgroundColor: subtitleStyle.backgroundColor,
+                      // Animation-specific colors
+                      animationColors: ANIMATION_COLORS[subtitleStyle.animation.toLowerCase()] || ANIMATION_COLORS.default
                     }}
                     subtitles={currentSubGroupObj.group.map((sub) => ({
                       ...sub,

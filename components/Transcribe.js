@@ -828,7 +828,7 @@ export default function Transcribe({
         </div>
       )}
 
-      {transcriptionMethod === 'transcribe' && (
+      {((transcriptionMethod === 'transcribe') || (transcriptionMethod === 'upload' && srtContent)) && (
         <div className="rounded-lg overflow-hidden">
           <div className="p-6">
             <h3 className="text-xl font-semibold text-white mb-4">
@@ -984,9 +984,6 @@ export default function Transcribe({
           </div>
         </div>
       )}
-
-      {/* Add the transcription type selector after SRT upload */}
-      {transcriptionMethod === 'upload' && srtContent && renderTranscriptionTypeSelector()}
     </div>
   );
 }

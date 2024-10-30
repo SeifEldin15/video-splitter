@@ -8,19 +8,35 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
   const renderPresetVideo = (preset) => {
     return (
       <video 
-        className="w-full h-full object-contain "
+        className="w-full h-full object-contain"
         style={{
           transform: 'scale(1.5)'
         }}
-        autoPlay
+        autoPlay={false}
         muted
         loop
         playsInline
+        onMouseEnter={(e) => e.target.play()}
+        onMouseLeave={(e) => {
+          e.target.pause();
+          e.target.currentTime = 0;
+        }}
       >
         <source src={`/presets/${preset.name}.mp4`} type="video/mp4" />
         Your browser does not support the video tag.
       </video>
     );
+  };
+
+  const handlePresetClick = (preset) => {
+    const presetWithAnimation2 = {
+      ...preset,
+      style: {
+        ...preset.style,
+        animation2: preset.style.animation2 || 'none'
+      }
+    };
+    handlePresetSelection(presetWithAnimation2);
   };
 
   return (
@@ -45,7 +61,7 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
                   className={`p-2 cursor-pointer custom-border rounded-lg overflow-hidden box-custom-shadow duration-300 ${
                     selectedPreset === preset.name ? 'ring-2 custom-border' : ''
                   }`}
-                  onClick={() => handlePresetSelection(preset)}
+                  onClick={() => handlePresetClick(preset)}
                 >
                   <div className="h-24 bg-gray-800 relative overflow-hidden">
                     {renderPresetVideo(preset)}
