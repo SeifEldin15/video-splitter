@@ -33,8 +33,24 @@ const COLORSREDGREEN = ['#30FF30', 'red'];
 
 const COLORS2 = ['green', 'red', 'yellow', 'white'];
 
-const getScaledTextShadow = (textShadow, glowIntensity = 1) => {
+const getScaledTextShadow = (textShadow, glowIntensity = 1, isFirstColor = true, style = {}) => {
   if (!textShadow) return '';
+  
+  // Enhanced shadow calculation
+  const shadowBlur = style.shadowBlur || 20;
+  const offsetX = style.shadowOffsetX || 0;
+  const offsetY = style.shadowOffsetY || 0;
+  const intensity = glowIntensity || 10;
+  
+  if (style.animation === 'HormoziViralSentence2' || style.animation === 'HormoziViralWord') {
+    const shadowColor = style.alternateShadowColors?.[isFirstColor ? 0 : 1] || style.shadowColor || '#000000';
+    return `
+      ${offsetX}px ${offsetY}px ${shadowBlur * intensity * 0.2}px ${shadowColor},
+      ${offsetX}px ${offsetY}px ${shadowBlur * intensity * 0.4}px ${shadowColor},
+      ${offsetX}px ${offsetY}px ${shadowBlur * intensity * 0.6}px ${shadowColor},
+      ${offsetX}px ${offsetY}px ${shadowBlur * intensity * 0.8}px ${shadowColor}
+    `;
+  }
   
   // If textShadow is a string, split it into individual shadow definitions
   const shadows = textShadow.split(',').map(shadow => shadow.trim());
@@ -231,9 +247,34 @@ export const MyComposition2 = ({
     return subtitles.map((subtitle, index) => {
       const { parsedText, emoji } = parseEmojiCodes(subtitle.text);
 
-      const getScaledTextShadow = (textShadow, glowIntensity = 1) => {
+      const getScaledTextShadow = (textShadow, glowIntensity = 1, isFirstColor = true, style = {}) => {
         if (!textShadow) return 'none';
         
+        // For GreenToRedPair animation, use alternateShadowColors
+        if (style.animation === 'GreenToRedPair' && style.alternateShadowColors) {
+          const shadowColor = style.alternateShadowColors[isFirstColor ? 0 : 1];
+          const intensity = style.glowIntensity || 1;
+          return `
+            0 0 ${10 * intensity}px ${shadowColor},
+            0 0 ${20 * intensity}px ${shadowColor},
+            0 0 ${30 * intensity}px ${shadowColor},
+            0 0 ${40 * intensity}px ${shadowColor}
+          `;
+        }
+
+        // For other animations with shadow colors
+        if (style.alternateShadowColors && Array.isArray(style.alternateShadowColors)) {
+          const shadowColor = style.alternateShadowColors[isFirstColor ? 0 : 1];
+          const intensity = style.glowIntensity || 1;
+          return `
+            0 0 ${10 * intensity}px ${shadowColor},
+            0 0 ${20 * intensity}px ${shadowColor},
+            0 0 ${30 * intensity}px ${shadowColor},
+            0 0 ${40 * intensity}px ${shadowColor}
+          `;
+        }
+
+        // Default shadow behavior
         return textShadow.replace(/\d+px/g, (match) => {
           const value = parseInt(match);
           return `${value * glowIntensity}px`;
@@ -341,6 +382,9 @@ export const MyComposition2 = ({
     redGreen: {
       colors: ['#30FF30', 'red']
     },
+    greenToRedPair: {
+      colors: ['#11FF21', '#f4310b']
+    },
     default: {
       colors: ['green', 'red', 'yellow', 'white']
     }
@@ -397,16 +441,22 @@ export const MyComposition2 = ({
                 <>
                   <AnimationComponent
                     style={{
+                      ...subtitleStyle,
                       fontSize: `${subtitleStyle.fontSize}px` || '24px',
                       fontFamily: subtitleStyle.fontFamily || 'Arial, sans-serif',
-                      textShadow: getScaledTextShadow(subtitleStyle.textShadow, subtitleStyle.glowIntensity),
-                      // Add the color configurations
-                      textColor: subtitleStyle.color || 'white',
-                      outlineColor: subtitleStyle.textOutlineColor,
-                      outlineWidth: subtitleStyle.textOutlineWidth,
-                      backgroundColor: subtitleStyle.backgroundColor,
-                      // Animation-specific colors
-                      animationColors: ANIMATION_COLORS[subtitleStyle.animation.toLowerCase()] || ANIMATION_COLORS.default
+                      textShadow: getScaledTextShadow(
+                        subtitleStyle.textShadow, 
+                        subtitleStyle.glowIntensity,
+                        true,
+                        subtitleStyle
+                      ),
+                      // Make sure these are properly passed through
+                      alternateColors: subtitleStyle.alternateColors,
+                      alternateShadowColors: subtitleStyle.alternateShadowColors,
+                      shadowBlur: subtitleStyle.shadowBlur || 20,
+                      shadowOffsetX: subtitleStyle.shadowOffsetX || 0,
+                      shadowOffsetY: subtitleStyle.shadowOffsetY || 0,
+                      glowIntensity: subtitleStyle.glowIntensity || 10,
                     }}
                     subtitles={currentSubGroupObj.group.map((sub) => ({
                       ...sub,

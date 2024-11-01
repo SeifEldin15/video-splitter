@@ -208,7 +208,7 @@ const shadowColorPickerRef = useRef(null);
           >
             <option value="custom">Custom</option>
             <option value="presets">Presets</option>
-            <option value="animationPresets">Animation Presets</option>
+            {/* <option value="animationPresets">Animation Presets</option> */}
           </select>
         </div>
         <div className="hidden sm:block">
@@ -236,7 +236,7 @@ const shadowColorPickerRef = useRef(null);
                 <FiGrid className="mr-2 h-5 w-5 inline-block" />
                 Presets
               </button>
-              <button
+              {/* <button
                 className={`${
                   activeTab === 'animationPresets'
                     ? 'custom-text-color2'
@@ -246,7 +246,7 @@ const shadowColorPickerRef = useRef(null);
               >
                 <FiType className="mr-2 h-5 w-5 inline-block" />
                 Animation Presets
-              </button>
+              </button> */}
             </nav>
           </div>
 

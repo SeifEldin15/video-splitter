@@ -114,6 +114,7 @@ const generateASSFile = (subtitles, style, setError) => {
     else if (style.textTransform === 'lowercase') text = text.toLowerCase();
 
     if (style.animation === 'HormoziViralSentence2') {
+      if (style.animation2 === 'Shake') {
       const result = alternatingColorsAnimation(
         { ...sub, text }, 
         start, 
@@ -123,6 +124,10 @@ const generateASSFile = (subtitles, style, setError) => {
       );
       lastPosition = result.lastPosition;
       return result.events;
+      }
+      else {
+        return alternatingColorsAnimation({ ...sub, text }, start, end, style);
+      }
     } 
     if (style.animation === 'PewDiePie' ) {
       if (style.animation2 === 'Shake') {

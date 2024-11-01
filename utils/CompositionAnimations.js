@@ -53,21 +53,169 @@ const extractStyles = (style) => {
 };
 
 export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'white' }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const styles = extractStyles(style);
+  
+  const firstSubtitleStart = subtitles[0]?.start || 0;
+  const firstStartFrame = firstSubtitleStart * fps;
+
+  // Get colors and shadow colors
+  const colors = style?.alternateColors || COLORS;
+  const shadowColors = style?.alternateShadowColors || colors; // Default to text colors if no shadow colors
+  const intensity = style?.shadowStrength || 1;
+
+  // Updated getGlowEffect to use intensity and shadow colors
+  const getGlowEffect = (colorIndex) => {
+    const shadowColor = shadowColors[colorIndex % shadowColors.length];
+
+    // Convert the color to rgba with different opacity levels
+    const getRGBA = (color, opacity) => {
+      if (color.startsWith('rgb')) {
+        return color.replace('rgb', 'rgba').replace(')', `, ${opacity})`);
+      }
+      const r = parseInt(color.slice(1, 3), 16);
+      const g = parseInt(color.slice(3, 5), 16);
+      const b = parseInt(color.slice(5, 7), 16);
+      return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+    };
+
+    return `
+      0 0 ${5 * intensity}px ${getRGBA(shadowColor, 0.8)},
+      0 0 ${10 * intensity}px ${getRGBA(shadowColor, 0.6)},
+      0 0 ${20 * intensity}px ${getRGBA(shadowColor, 0.4)},
+      0 0 ${30 * intensity}px ${getRGBA(shadowColor, 0.2)}
+    `;
+  };
+
+  // Add CSS keyframes animation style with slower timing
+  const shakeKeyframes = `
+    @keyframes shake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(20px, 0); }
+      40% { transform: translate(20px, 20px); }
+      60% { transform: translate(-20px, 0); }
+      80% { transform: translate(-20px, -20px); }
+      100% { transform: translate(0, 0); }
+    }
+  `;
+
+  const getWhiteGlowEffect2 = (intensity) => {
+    return  `
+     0 0 ${5 * intensity}px rgba(255, 255, 255, 0.8),
+     0 0 ${10 * intensity}px rgba(255, 255, 255, 0.6),
+     0 0 ${20 * intensity}px rgba(255, 255, 255, 0.4),
+     0 0 ${30 * intensity}px rgba(255, 255, 255, 0.2)
+   `;
+     }
+
+  return (
+    <>
+        <style>{shakeKeyframes}</style>
+      <div className={`p-4 flex flex-col`} style={style}>
+        {subtitles.map((subtitle, index) => {
+          const words = subtitle.text.split(' ');
+          const subtitleDuration = subtitle.end - subtitle.start;
+          const wordsPerSecond = words.length / subtitleDuration;
+          const startFrame = subtitle.start * fps;
+          const isSubtitleActive = frame >= startFrame;
+  
+          return (
+            <p 
+              key={index} 
+              className="" 
+              style={{ 
+                margin: '5px 0',
+                // Base animation on first subtitle's start time instead of individual subtitle
+                animation: frame >= firstStartFrame ? 'none' : 'none'
+              }}
+            >
+              {words.map((word, wordIndex) => {
+                const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
+                const wordEndFrame = startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
+                const isVisible = frame >= wordStartFrame;
+                const isVisibleColor = frame >= wordStartFrame && frame < wordEndFrame;
+                const currentColor = isVisibleColor ? colors[wordIndex % colors.length] : styles.textColor;
+  
+            return (
+            <span
+              key={wordIndex}
+              className=""
+              style={{
+                color: currentColor,
+                backgroundColor: styles.backgroundColor,
+                WebkitTextStroke: `${styles.outlineWidth} ${styles.outlineColor}`,
+                display: 'inline-block',
+                margin: '0 4px',
+                opacity: isVisible ? 1 : 0,
+                transition: 'opacity 0.1s',
+                textShadow: isVisibleColor ? getGlowEffect(wordIndex) : getWhiteGlowEffect2(intensity),
+              }}
+            >
+              {word}
+            </span>
+            );
+          })}
+        </p>
+      );
+    })}
+  </div>
+</>
+);
+};
+
+  
+  export const HormoziViralSentence2 = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     const styles = extractStyles(style);
-  
-    // Add CSS keyframes animation style with slower timing
+    
+    // Get the start time of the first subtitle for continuous animation
+    const firstSubtitleStart = subtitles[0]?.start || 0;
+    const firstStartFrame = firstSubtitleStart * fps;
+
+    // Use style.alternateColors if provided, otherwise fallback to COLORS
+    const colors = style?.alternateColors || COLORS;
+    // Get shadow colors from style or default to text colors
+    const shadowColors = style?.alternateShadowColors || colors;
+    // Get shadow strength from style or default to 1
+    const intensity = style?.shadowStrength || 1;
+
+    // Updated getGlowEffect to use intensity and shadow colors
+    const getGlowEffect = (colorIndex) => {
+      const shadowColor = shadowColors[colorIndex % shadowColors.length];
+      
+      // Convert the color to rgba with different opacity levels
+      const getRGBA = (color, opacity) => {
+        if (color.startsWith('rgb')) {
+          return color.replace('rgb', 'rgba').replace(')', `, ${opacity})`);
+        }
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+      };
+
+      return `
+        0 0 ${5 * intensity}px ${getRGBA(shadowColor, 0.8)},
+        0 0 ${10 * intensity}px ${getRGBA(shadowColor, 0.6)},
+        0 0 ${20 * intensity}px ${getRGBA(shadowColor, 0.4)},
+        0 0 ${30 * intensity}px ${getRGBA(shadowColor, 0.2)}
+      `;
+    };
+
+    // Add CSS keyframes animation style
     const shakeKeyframes = `
       @keyframes shake {
         0% { transform: translate(0, 0); }
-        25% { transform: translate(10px, 0); }
-        50% { transform: translate(10px, 5px); }
-        75% { transform: translate(-10px, 0); }
-        100% { transform: translate(-10px, -5px); }
+        20% { transform: translate(20px, 0); }
+        40% { transform: translate(20px, 20px); }
+        60% { transform: translate(-20px, 0); }
+        80% { transform: translate(-20px, -20px); }
+        100% { transform: translate(0, 0); }
       }
     `;
-  
+
     return (
       <>
         <style>{shakeKeyframes}</style>
@@ -77,37 +225,35 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
             const subtitleDuration = subtitle.end - subtitle.start;
             const wordsPerSecond = words.length / subtitleDuration;
             const startFrame = subtitle.start * fps;
-            const isSubtitleActive = frame >= startFrame;
-    
+
             return (
               <p 
                 key={index} 
                 className="" 
                 style={{ 
                   margin: '5px 0',
-                  animation: isSubtitleActive ? 'shake 3.2s ease-in-out infinite' : 'none'
+                  animation: frame >= firstStartFrame ? 'shake 5.2s ease-in-out infinite' : 'none'
                 }}
               >
                 {words.map((word, wordIndex) => {
-                  const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
-                  const wordEndFrame = startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
-                  const isVisible = frame >= wordStartFrame;
-                  const isVisibleColor = frame >= wordStartFrame && frame < wordEndFrame;
-                  const currentColor = isVisibleColor ? COLORS[wordIndex % COLORS.length] : styles.textColor;
-    
+                  const wordStartFrame =
+                    startFrame + (wordIndex / wordsPerSecond) * fps;
+                  const wordEndFrame =
+                    startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
+                  const isVisible = frame >= wordStartFrame && frame < wordEndFrame;
+                  const currentColor = colors[wordIndex % colors.length];
+
                   return (
                     <span
                       key={wordIndex}
                       className=""
                       style={{
-                        color: currentColor,
-                        backgroundColor: styles.backgroundColor,
-                        WebkitTextStroke: `${styles.outlineWidth} ${styles.outlineColor}`,
                         display: 'inline-block',
                         margin: '0 4px',
-                        opacity: isVisible ? 1 : 0,
-                        transition: 'opacity 0.3s',
-                        textShadow: isVisibleColor ? getGlowEffect(currentColor) : getWhiteGlowEffect(),
+                        color: isVisible ? currentColor : 'white',
+                        transition: 'transform 0.3s',
+                        textShadow: isVisible ? getGlowEffect(wordIndex) : getWhiteGlowEffect(),
+                        WebkitTextStroke: `${styles.outlineWidth} ${styles.outlineColor}`,
                       }}
                     >
                       {word}
@@ -122,14 +268,405 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     );
   };
   
+  export const HormoziViralSentence4 = ({ style, subtitles = [] }) => {
+    const frame = useCurrentFrame();
+    const { fps } = useVideoConfig();
+
+    // Extract outline properties from style
+    const outlineWidth = style?.textOutlineWidth || '2px';
+    const outlineColor = style?.textOutlineColor || 'black';
+
+    const firstSubtitleStart = subtitles[0]?.start || 0;
+    const firstStartFrame = firstSubtitleStart * fps;
+
+    const shakeKeyframes = `
+      @keyframes shake {
+        0% { transform: translate(0, 0); }
+        20% { transform: translate(20px, 0); }
+        40% { transform: translate(20px, 30px); }
+        60% { transform: translate(-20px, 0); }
+        80% { transform: translate(-20px, -30px); }
+        100% { transform: translate(0, 0); }
+      }
+    `;
+
+    const defaultColorPairs = [
+      ['#65FE08', '#F22E19'],  // First pair: Green & Red
+      ['#1DE0FE', '#FFFF00']   // Second pair: Cyan & Yellow
+    ];
+    
+    const colorPairs = style?.alternateColors ? [
+      [style.alternateColors[0], style.alternateColors[1]],
+      [style.alternateColors[2], style.alternateColors[3]]
+    ] : defaultColorPairs;
+
+    // Get shadow colors from style or default to text colors
+    const shadowPairs = style?.alternateShadowColors ? [
+      [style.alternateShadowColors[0], style.alternateShadowColors[1]],
+      [style.alternateShadowColors[2], style.alternateShadowColors[3]]
+    ] : colorPairs;
+
+    const getGlowStyle = (colorIndex, pairIndex) => {
+      const color = colorPairs[pairIndex % 2][colorIndex % 2];
+      const shadowColor = shadowPairs[pairIndex % 2][colorIndex % 2];
+      const intensity = style?.shadowStrength || 1;
+
+      // Helper function to convert hex/rgb to rgba
+      const toRGBA = (color, alpha) => {
+        if (color.startsWith('rgb')) {
+          return color.replace('rgb', 'rgba').replace(')', `, ${alpha})`);
+        }
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      };
+
+      return `
+        0 0 ${30 * intensity}px ${toRGBA(shadowColor, 0.8)},
+        0 0 ${60 * intensity}px ${toRGBA(shadowColor, 0.6)},
+        0 0 ${90 * intensity}px ${toRGBA(shadowColor, 0.4)},
+        0 0 ${120 * intensity}px ${toRGBA(shadowColor, 0.2)}
+      `;
+    };
+
+    return (
+      <>
+        <style>{shakeKeyframes}</style>
+        <div className={`p-4 flex flex-col`} 
+             style={{
+               ...style,
+               animation: frame >= firstStartFrame ? 'shake 5s ease-in-out infinite' : 'none'
+             }}>
+          {subtitles.map((subtitle, index) => {
+            const words = subtitle.text.split(' ');
+            const wordPairs = [];
+            
+            // Group words into pairs
+            for (let i = 0; i < words.length; i += 2) {
+              wordPairs.push(words.slice(i, i + 2).join(' '));
+            }
+
+            const subtitleDuration = subtitle.end - subtitle.start;
+            const pairsPerSecond = wordPairs.length / (2 * subtitleDuration); // Slowed down
+            const startFrame = subtitle.start * fps;
+
+            return (
+              <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
+                {wordPairs.map((pair, pairIndex) => {
+                  const groupIndex = Math.floor(pairIndex / 2);
+                  const isFirstInGroup = pairIndex % 2 === 0;
+                  
+                  const groupStartFrame = startFrame + (groupIndex / pairsPerSecond) * fps;
+                  const groupEndFrame = groupStartFrame + (fps / pairsPerSecond);
+                  
+                  const isGroupVisible = frame >= groupStartFrame && frame < groupEndFrame;
+                  const isTransitionPhase = frame >= groupStartFrame + (fps / (pairsPerSecond * 2));
+                  
+                  let color = 'white';
+                  let scale = 1;
+                  if (isGroupVisible) {
+                    if (isFirstInGroup) {
+                      color = isTransitionPhase ? 'white' : colorPairs[groupIndex % 2][0];
+                      scale = isTransitionPhase ? 1 : 1.5; // Add scale when colored
+                    } else {
+                      color = isTransitionPhase ? colorPairs[groupIndex % 2][1] : 'white';
+                      scale = isTransitionPhase ? 1.5 : 1; // Add scale when colored
+                    }
+                  }
+
+                  return (
+                    <span
+                      key={pairIndex}
+                      style={{
+                        color: color,
+                        display: isGroupVisible ? 'inline-block' : 'none',
+                        margin: '4px 8px',
+                        padding: '25px',
+                        transform: `scale(${scale})`,
+                        transition: '',
+                        textShadow: color !== 'white' ? getGlowStyle(isFirstInGroup ? 0 : 1, groupIndex) : '5px 5px 10px #000000',
+                        WebkitTextStroke: `${outlineWidth}px ${outlineColor}`, // Apply outline styling here
+                        fontFamily: 'Montserrat Black',
+                        fontWeight: 1000,
+                        letterSpacing: '0em',
+                        lineHeight: '1em',
+                      }}
+                    >
+                      {pair}
+                    </span>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+  };
+
+
+  export const ThinToBold = ({ style, subtitles = [] }) => {
+    const frame = useCurrentFrame();
+    const { fps } = useVideoConfig();
+    const styles = extractStyles(style);
+    const textColor = style.textColor ? style.textColor : '#FFFFFF';
+    
+    // Get shadow color and strength from style
+    const shadowColor = style.shadowColor || textColor;
+    const shadowStrength = style.shadowStrength || 1; // Get shadowStrength from style props
+
+    // Updated getGlowStyle function with shadowStrength
+    const getGlowStyle = (isActive) => {
+      if (!isActive) return 'none';
+      
+      // Apply shadowStrength to all shadow values
+      return `
+        0 0 ${10 * shadowStrength}px ${shadowColor},
+        0 0 ${20 * shadowStrength}px ${shadowColor},
+        0 0 ${30 * shadowStrength}px ${shadowColor},
+        0 0 ${40 * shadowStrength}px ${shadowColor}
+      `;
+    };
+
+    // Get the start time of the first subtitle for continuous animation
+    const firstSubtitleStart = subtitles[0]?.start || 0;
+    const firstStartFrame = firstSubtitleStart * fps;
+
+    // Add CSS keyframes animation style
+    const shakeKeyframes = `
+      @keyframes shake {
+        0% { transform: translate(0, 0); }
+        20% { transform: translate(20px, 0); }
+        40% { transform: translate(20px, 20px); }
+        60% { transform: translate(-20px, 0); }
+        80% { transform: translate(-20px, -20px); }
+        100% { transform: translate(0, 0); }
+      }
+    `;
+
+    return (
+      <>
+        <style>{shakeKeyframes}</style>
+        <div className={`p-4 flex flex-col`} 
+             style={{
+               ...style,
+               animation: frame >= firstStartFrame ? 'shake 5.2s ease-in-out infinite' : 'none'
+             }}>
+          {subtitles.map((subtitle, index) => {
+            const words = subtitle.text.split(' ');
+            const wordPairs = [];
+            
+            // Group words into pairs
+            for (let i = 0; i < words.length; i += 2) {
+              if (i + 1 < words.length) {
+                wordPairs.push(words[i] + ' ' + words[i + 1]);
+              } else {
+                wordPairs.push(words[i]);
+              }
+            }
+
+            const subtitleDuration = subtitle.end - subtitle.start;
+            const pairsPerSecond = wordPairs.length / subtitleDuration;
+            const startFrame = subtitle.start * fps;
+
+            return (
+              <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
+                {wordPairs.map((pair, pairIndex) => {
+                  const pairStartFrame = startFrame + (pairIndex / pairsPerSecond) * fps;
+                  const pairEndFrame = startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
+                  const isActivePair = frame >= pairStartFrame && frame < pairEndFrame;
+
+                  // Create two layers for each pair - glow and text
+                  return (
+                    <div key={pairIndex} style={{ position: 'relative' }}>
+                      {/* Glow layer with updated blur based on shadowStrength */}
+                      <span
+                        style={{
+                          position: 'absolute',
+                          display: 'inline-block',
+                          margin: '4px 8px',
+                          padding: '25px',
+                          color: textColor,
+                          fontFamily: isActivePair ? 'Montserrat' : 'Montserrat Thin',
+                          transform: isActivePair ? 'scale(1.5)' : 'scale(1)',
+                          filter: isActivePair ? `blur(${4 * shadowStrength}px)` : 'blur(0)', // Scale blur with shadowStrength
+                          opacity: isActivePair ? 0.5 : 0.1,
+                          transition: '',
+                          textShadow: getGlowStyle(isActivePair),
+                        }}
+                      >
+                        {pair}
+                      </span>
+                      
+                      {/* Main text layer */}
+                      <span
+                        style={{
+                          display: 'inline-block',
+                          margin: '4px 8px',
+                          padding: '25px',
+                          color: textColor,
+                          fontFamily: isActivePair ? 'Montserrat' : 'Montserrat Thin',
+                          fontWeight: isActivePair ? 800 : 200,
+                          transform: isActivePair ? 'scale(1.5)' : 'scale(1)',
+                          transition: '',
+                          WebkitTextStroke: isActivePair ? `${shadowStrength}px rgba(255,255,255,0.2)` : 'none', // Scale stroke with shadowStrength
+                        }}
+                      >
+                        {pair}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+  };
+
+  export const GreenToRedPair = ({ style, subtitles = [], groupColor = 'white' }) => {
+    const frame = useCurrentFrame();
+    const { fps } = useVideoConfig();
+    
+    // Get the start time of the first subtitle for continuous animation
+    const firstSubtitleStart = subtitles[0]?.start || 0;
+    const firstStartFrame = firstSubtitleStart * fps;
+  
+    // Add CSS keyframes animation style
+    const shakeKeyframes = `
+      @keyframes shake {
+        0% { transform: translate(0, 0); }
+        20% { transform: translate(20px, 0); }
+        40% { transform: translate(20px, 20px); }
+        60% { transform: translate(-20px, 0); }
+        80% { transform: translate(-20px, -20px); }
+        100% { transform: translate(0, 0); }
+      }
+    `;
+  
+    // Use style.alternateColors if available, otherwise use defaults
+    const defaultColors = {
+      first: '#11FF21',
+      second: '#f4310b'
+    };
+    // Get colors from style or use defaults
+    const firstColor = style.alternateColors?.[0] || defaultColors.first;
+    const secondColor = style.alternateColors?.[1] || defaultColors.second;
+  
+    // Get shadow colors from style or default to text colors
+    const firstShadowColor = style.alternateShadowColors?.[0] || firstColor;
+    const secondShadowColor = style.alternateShadowColors?.[1] || secondColor;
+  
+    const getGlowStyle = (isFirstColor) => {
+      const intensity = style.shadowStrength || 6.5;
+      
+      const shadowColor = isFirstColor ? firstShadowColor : secondShadowColor;
+      
+      // Convert color to rgba with much lower opacity values
+      const toRGBA = (color, opacity) => {
+        if (color.startsWith('rgb')) {
+          return color.replace('rgb', 'rgba').replace(')', `, ${opacity})`);
+        }
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+      };
+  
+      return `
+        0 0 ${5 * intensity}px ${toRGBA(shadowColor, 0.4)},
+        0 0 ${10 * intensity}px ${toRGBA(shadowColor, 0.4)},
+        0 0 ${15 * intensity}px ${toRGBA(shadowColor, 0.4)},
+        0 0 ${20 * intensity}px ${toRGBA(shadowColor, 0.4)}
+      `;
+    };
+  
+    return (
+      <>
+        <style>{shakeKeyframes}</style>
+        <div className={`p-4 flex flex-col`} 
+             style={{
+               ...style,
+               animation: frame >= firstStartFrame ? 'shake 5.2s ease-in-out infinite' : 'none'
+             }}>
+          {subtitles.map((subtitle, index) => {
+            const wordPairs = subtitle.text.match(/(\S+\s+\S+|\S+)\s*/g) || [];
+            const subtitleDuration = subtitle.end - subtitle.start;
+            const pairsPerSecond = wordPairs.length / subtitleDuration;
+            const startFrame = subtitle.start * fps;
+  
+            return (
+              <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
+                {wordPairs.map((pair, pairIndex) => {
+                  const pairStartFrame = startFrame + (pairIndex / pairsPerSecond) * fps;
+                  const pairEndFrame = startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
+                  const isVisible = frame >= pairStartFrame && frame < pairEndFrame;
+                  const isFirstColor = pairIndex % 2 === 0;
+                  
+                  return (
+                    <span
+                      key={pairIndex}
+                      className="flex flex-col"
+                      style={{
+                        color: isVisible ? (isFirstColor ? firstColor : secondColor) : 'white',
+                        display: 'inline-block',
+                        margin: '4px 8px',
+                        padding: '25px',
+                        transform: isVisible ? 'scale(1.3)' : 'scale(1)',
+                        textShadow: isVisible ? getGlowStyle(isFirstColor) : 'none',
+                        WebkitTextStroke: `${style.textOutlineWidth + 1}px ${style.textOutlineColor}`, // Fixed outline syntax
+                        fontWeight: 'bold',
+                      }}
+                    >
+                      {pair}
+                    </span>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </div>
+      </>
+    );
+  };
+
   
   
   export const Girlboss = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     const styles = extractStyles(style);
-    const colors = style.animationColors || ANIMATION_COLORS.girlboss;
-  
+    
+    // Get shadow color and strength from style
+    const shadowColor = style.shadowColor || style.textColor;
+    const shadowStrength = style.shadowStrength || 1;
+
+    // Updated getGlowStyle function with more transparency
+    const getGlowStyle = (isVisible) => {
+      if (!isVisible) return 'none';
+      
+      // Convert color to rgba with lower opacity values
+      const toRGBA = (color, opacity) => {
+        if (color.startsWith('rgb')) {
+          return color.replace('rgb', 'rgba').replace(')', `, ${opacity})`);
+        }
+        // Convert hex to rgba
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+      };
+
+      return `
+        0 0 ${10 * shadowStrength}px ${toRGBA(shadowColor, 0.4)},
+        0 0 ${20 * shadowStrength}px ${toRGBA(shadowColor, 0.3)},
+        0 0 ${30 * shadowStrength}px ${toRGBA(shadowColor, 0.2)},
+        0 0 ${40 * shadowStrength}px ${toRGBA(shadowColor, 0.1)}
+      `;
+    };
+
     return (
       <div className={`p-4 flex flex-col`} style={style}>
         {subtitles.map((subtitle, index) => {
@@ -137,7 +674,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
           const subtitleDuration = subtitle.end - subtitle.start;
           const wordsPerSecond = words.length / subtitleDuration;
           const startFrame = subtitle.start * fps;
-  
+
           return (
             <p key={index} className="" style={{ margin: '5px 0' }}>
               {words.map((word, wordIndex) => {
@@ -152,12 +689,14 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                     key={wordIndex}
                     className=""
                     style={{
-                      color: isVisible ? styles.textColor : 'white',
+                      color: isVisible ? style.textColor : 'white',
                       backgroundColor: styles.backgroundColor,
                       WebkitTextStroke: `${styles.outlineWidth} ${styles.outlineColor}`,
                       display: 'inline-block',
-                      margin: '0 4px',
+                      margin: '0 12px',
                       transition: 'transform 0.3s',
+                      textShadow: getGlowStyle(isVisible),
+                      filter: isVisible ? `blur(${2 * shadowStrength}px)` : 'none',
                     }}
                   >
                     {word}
@@ -171,52 +710,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     );
   };
     
-  
-   export const HormoziViralSentence2 = ({ style, subtitles = [], groupColor = 'white' }) => {
-    const frame = useCurrentFrame();
-    const { fps } = useVideoConfig();
-  
-    return (
-      <div className={`p-4 flex flex-col`} style={style}>
-        {subtitles.map((subtitle, index) => {
-          const words = subtitle.text.split(' ');
-          const subtitleDuration = subtitle.end - subtitle.start;
-          const wordsPerSecond = words.length / subtitleDuration;
-          const startFrame = subtitle.start * fps;
-  
-          return (
-            <p key={index} className="" style={{ margin: '5px 0' }}>
-              {words.map((word, wordIndex) => {
-                const wordStartFrame =
-                  startFrame + (wordIndex / wordsPerSecond) * fps;
-                const wordEndFrame =
-                  startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
-                const isVisible = frame >= wordStartFrame && frame < wordEndFrame;
-                const currentColor = COLORS[wordIndex % COLORS.length];
-  
-                return (
-                  <span
-                    key={wordIndex}
-                    className=""
-                    style={{
-                      display: 'inline-block',
-                      margin: '0 4px',
-                      color: isVisible ? currentColor : 'white',
-                      transition: 'transform 0.3s',
-                      textShadow: isVisible ? getGlowEffect(currentColor) : getWhiteGlowEffect(),
-                    }}
-                  >
-                    {word}
-                  </span>
-                );
-              })}
-            </p>
-          );
-        })}
-      </div>
-    );
-  };
-  
   export const Quickfox = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
@@ -244,7 +737,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                     key={wordIndex}
                     className=""
                     style={{
-                      color: isVisible ? styles.textColor : 'white',
+                      color: isVisible ? style.textColor : 'white',
                       display: 'inline-block',
                       margin: '0 4px',
                       // opacity: isVisible ? 1 : 0,
@@ -299,7 +792,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       // color: isVisible ? 'white' : COLORS[wordIndex % COLORS.length],
                       // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
                       display: isVisible ? 'flex' : 'none',
-                      color:   styles.textColor ,
+                      color:   style.textColor ,
                       transition: 'opacity 0.3s, transform 0.3s',
                     }}
                   >
@@ -349,7 +842,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       // color: isVisible ? 'white' : COLORS[wordIndex % COLORS.length],
                       // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
                       display: isVisible ? 'flex' : 'none',
-                      color:   styles.textColor ,
+                      color:   style.textColor ,
                       transition: 'opacity 0.3s, transform 0.3s',
                     }}
                   >
@@ -409,74 +902,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     );
   };
 
-  export const GreenToRedPair = ({ style, subtitles = [], groupColor = 'white' }) => {
-    const frame = useCurrentFrame();
-    const { fps } = useVideoConfig();
-  
-    // Match FFMPEG colors exactly
-    const colors = {
-      green: '#11FF21',  // Updated green color
-      blue: '#f4310b'  // Changed red to blue to match FFMPEG
-    };
-    const glowColors = {
-      green: '#2BFF51',  // You might want to adjust this glow color to match the new green
-      blue: '#f4310b'
-    };
-
-    // Updated glow style to match FFMPEG
-    const getGlowStyle = (isGreen) => {
-      const baseColor = isGreen ? colors.green : colors.blue;
-      const glowColor = isGreen ? glowColors.green : glowColors.blue;
-      const blurAmount = isGreen ? 8 : 5; // Different blur amounts for each color
-
-      return `
-        0 0 ${blurAmount}px ${baseColor},
-        0 0 ${blurAmount * 2}px ${glowColor}
-      `;
-    };
-  
-    return (
-      <div className={`p-4 flex flex-col`} style={style}>
-        {subtitles.map((subtitle, index) => {
-          const wordPairs = subtitle.text.match(/(\S+\s+\S+|\S+)\s*/g) || [];
-          const subtitleDuration = subtitle.end - subtitle.start;
-          const pairsPerSecond = wordPairs.length / subtitleDuration;
-          const startFrame = subtitle.start * fps;
-  
-          return (
-            <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
-              {wordPairs.map((pair, pairIndex) => {
-                const pairStartFrame = startFrame + (pairIndex / pairsPerSecond) * fps;
-                const pairEndFrame = startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
-                const isVisible = frame >= pairStartFrame && frame < pairEndFrame;
-                const isGreen = pairIndex % 2 === 0;
-                
-                return (
-                  <span
-                    key={pairIndex}
-                    className="flex flex-col"
-                    style={{
-                      color: isVisible ? (isGreen ? colors.green : colors.blue) : 'white',
-                      display: 'inline-block',
-                      margin: '4px 8px',
-                      padding: '25px',
-                      transform: isVisible ? 'scale(1.5)' : 'scale(1)',
-                      transition: 'all 0.2s',
-                      textShadow: isVisible ? getGlowStyle(isGreen) : 'none',
-                      WebkitTextStroke: '2px black',
-                      fontWeight: 'bold',
-                    }}
-                  >
-                    {pair}
-                  </span>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
   export const TrendingAli = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
@@ -524,8 +949,40 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     const styles = extractStyles(style);
-    const colors = style.animationColors?.colors || ANIMATION_COLORS.hormozi.colors;
-  
+    const outlineWidth = style?.textOutlineWidth || '2px';
+    const outlineColor = style?.textOutlineColor;
+    // Use style.alternateColors if provided, otherwise fallback to COLORS2
+    const colors = style?.alternateColors || COLORS2;
+    // Get shadow colors from style or default to text colors
+    const shadowColors = style?.alternateShadowColors || colors;
+    // Get shadow strength from style or default to 1
+    const shadowStrength = style?.shadowStrength || 1;
+
+    // Enhanced glow effect with transparency and shadow strength
+    const getEnhancedGlow = (colorIndex) => {
+      const color = colors[colorIndex % colors.length];
+      const shadowColor = shadowColors[colorIndex % shadowColors.length];
+      
+      // Convert color to rgba with transparency
+      const toRGBA = (color, alpha) => {
+        if (color.startsWith('rgb')) {
+          return color.replace('rgb', 'rgba').replace(')', `, ${alpha})`);
+        }
+        // Convert hex to rgba
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+      };
+
+      return `
+        0 0 ${10 * shadowStrength}px ${toRGBA(shadowColor, 0.8)},
+        0 0 ${20 * shadowStrength}px ${toRGBA(shadowColor, 0.6)},
+        0 0 ${30 * shadowStrength}px ${toRGBA(shadowColor, 0.4)},
+        0 0 ${40 * shadowStrength}px ${toRGBA(shadowColor, 0.2)}
+      `;
+    };
+
     return (
       <div className={`p-4 flex flex-col`} style={style}>
         {subtitles.map((subtitle, index) => {
@@ -533,33 +990,29 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
           const subtitleDuration = subtitle.end - subtitle.start;
           const wordsPerSecond = words.length / subtitleDuration;
           const startFrame = subtitle.start * fps;
-  
+
           return (
             <p key={index} className="" style={{ margin: '5px 0' }}>
               {words.map((word, wordIndex) => {
-                const wordStartFrame =
-                  startFrame + (wordIndex / wordsPerSecond) * fps;
-                const wordEndFrame =
-                  startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
+                const wordStartFrame = startFrame + (wordIndex / wordsPerSecond) * fps;
+                const wordEndFrame = startFrame + ((wordIndex + 1) / wordsPerSecond) * fps;
                 const isVisible = frame >= wordStartFrame && frame < wordEndFrame;
-                // console.log("wordsdsdadasdasdsa", isVisible);
                 const currentColor = colors[wordIndex % colors.length];
-  
+
                 return (
                   <span
                     key={wordIndex}
                     className=""
                     style={{
-                      // Use COLORS array to color each word
-                      display: 'inline-block',
-                      margin: '0 4px',
-                      // color: isVisible ? 'yellow' : 'white',
-                      // color: isVisible ? 'white' : COLORS[wordIndex % COLORS.length],
-                      // color: isVisible ?   COLORS[wordIndex % COLORS.length] : 'white',
                       display: isVisible ? 'flex' : 'none',
-                      color: currentColor,
+                      fontFamily: 'Montserrat',
+                      fontWeight: 1000,
+                      color: currentColor,      WebkitTextStroke: `${outlineWidth}px ${outlineColor}`,
+
                       transition: 'opacity 0.3s, transform 0.3s',
-                      textShadow: isVisible ? getGlowEffect(currentColor) : getWhiteGlowEffect(),
+                      textShadow: isVisible ? getEnhancedGlow(wordIndex) : 'none',
+                       margin: '0 4px',
+                      transform: isVisible ? 'scale(1.2)' : 'scale(1)',
                     }}
                   >
                     {word}
@@ -572,102 +1025,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       </div>
     );
   };
-
-  export const HormoziViralSentence4 = ({ style, subtitles = [] }) => {
-    const frame = useCurrentFrame();
-    const { fps } = useVideoConfig();
-
-    // Match FFMPEG colors exactly
-    const colorPairs = [
-      ['#65FE08', '#F22E19'],  // First pair: Green & Blue
-      ['#1DE0FE', '#FFFF00']   // Second pair: Cyan & Yellow
-    ];
-
-    const getGlowStyle = (color) => {
-      const glowColors = {
-        '#65FE08': '#65FE08',
-        '#F22E19': '#F22E19',
-        '#1DE0FE': '#1DE0FE',
-        '#FFFF00': '#FFFF00'
-      };
-
-      return `
-        0 0 20px ${color},
-        0 0 30px ${glowColors[color]}
-      `;
-    };
-
-    return (
-      <div className={`p-4 flex flex-col`} style={style}>
-        {subtitles.map((subtitle, index) => {
-          const words = subtitle.text.split(' ');
-          const wordPairs = [];
-          
-          // Group words into pairs
-          for (let i = 0; i < words.length; i += 2) {
-            wordPairs.push(words.slice(i, i + 2).join(' '));
-          }
-
-          const subtitleDuration = subtitle.end - subtitle.start;
-          const pairsPerSecond = wordPairs.length / (2 * subtitleDuration); // Slowed down
-          const startFrame = subtitle.start * fps;
-
-          return (
-            <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
-              {wordPairs.map((pair, pairIndex) => {
-                const groupIndex = Math.floor(pairIndex / 2);
-                const isFirstInGroup = pairIndex % 2 === 0;
-                
-                const groupStartFrame = startFrame + (groupIndex / pairsPerSecond) * fps;
-                const groupEndFrame = groupStartFrame + (fps / pairsPerSecond);
-                
-                const isGroupVisible = frame >= groupStartFrame && frame < groupEndFrame;
-                const isTransitionPhase = frame >= groupStartFrame + (fps / (pairsPerSecond * 2));
-                
-                let color = 'white';
-                let scale = 1;
-                if (isGroupVisible) {
-                  if (isFirstInGroup) {
-                    color = isTransitionPhase ? 'white' : colorPairs[groupIndex % 2][0];
-                    scale = isTransitionPhase ? 1 : 1.5; // Add scale when colored
-                  } else {
-                    color = isTransitionPhase ? colorPairs[groupIndex % 2][1] : 'white';
-                    scale = isTransitionPhase ? 1.5 : 1; // Add scale when colored
-                  }
-                }
-
-                return (
-                  <span
-                    key={pairIndex}
-                    style={{
-                      color: color,
-                      display: isGroupVisible ? 'inline-block' : 'none',
-                      margin: '4px 8px',
-                      padding: '25px',
-                      transform: `scale(${scale})`,
-                      transition: '',
-                      textShadow: color !== 'white' ? getGlowStyle(color) : 'none',
-                      WebkitTextStroke: '2px black',
-                      fontFamily: 'Montserrat Black',
-                      fontWeight: 1000,
-                      WebkitTextStroke: '6px rgba(0,0,0,0.5)', // Increased outline thickness
-                      textShadow: color !== 'white' ? getGlowStyle(color) : '5px 5px 10px #000000',
-                      letterSpacing: '0em',
-                      lineHeight: '1em',
-                    }}
-                  >
-                    {pair}
-                  </span>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
-
 
 
   export const Wavycolors = ({ style, subtitles = [], groupColor = 'white' }) => {
@@ -781,9 +1138,9 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                             ...fontStyle,
                             display: 'inline-block',
                             opacity: isVisible ? 1 : 0,
-                            color: styles.textColor,
+                            color: style.textColor,
                             textShadow: shadow,
-                            transition: 'opacity 0.3s',
+                            transition: 'opacity 0.2s',
                           }}
                         >
                           {char}
@@ -827,84 +1184,4 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     );
   };
 
-  export const ThinToBold = ({ style, subtitles = [] }) => {
-    const frame = useCurrentFrame();
-    const { fps } = useVideoConfig();
-    const styles = extractStyles(style);
-    const textColor = styles.textColor ? styles.textColor : '#FFFFFF';
-    return (
-      <div className={`p-4 flex flex-col`} style={style}>
-        {subtitles.map((subtitle, index) => {
-          const words = subtitle.text.split(' ');
-          const wordPairs = [];
-          
-          // Group words into pairs
-          for (let i = 0; i < words.length; i += 2) {
-            if (i + 1 < words.length) {
-              wordPairs.push(words[i] + ' ' + words[i + 1]);
-            } else {
-              wordPairs.push(words[i]);
-            }
-          }
-
-          const subtitleDuration = subtitle.end - subtitle.start;
-          const pairsPerSecond = wordPairs.length / subtitleDuration;
-          const startFrame = subtitle.start * fps;
-
-          return (
-            <div key={index} className="flex flex-col" style={{ margin: '5px 0' }}>
-              {wordPairs.map((pair, pairIndex) => {
-                const pairStartFrame = startFrame + (pairIndex / pairsPerSecond) * fps;
-                const pairEndFrame = startFrame + ((pairIndex + 1) / pairsPerSecond) * fps;
-                const isActivePair = frame >= pairStartFrame && frame < pairEndFrame;
-
-                // Create two layers for each pair - glow and text
-                return (
-                  <div key={pairIndex} style={{ position: 'relative' }}>
-                    {/* Glow layer */}
-                    <span
-                      style={{
-                        position: 'absolute',
-                        display: 'inline-block',
-                        margin: '4px 8px',
-                        padding: '25px',
-                        color: textColor,
-                        fontFamily: isActivePair ? 'Montserrat' : 'Montserrat Thin',
-                        transform: isActivePair ? 'scale(1.5)' : 'scale(1)',
-                        filter: isActivePair ? 'blur(4px)' : 'blur(0)',
-                        opacity: isActivePair ? 0.5 : 0.1,
-                        transition: '',
-                        textShadow: isActivePair 
-                          ? '0 0 10px rgba(255,255,255,0.7), 0 0 20px rgba(255,255,255,0.5)'
-                          : 'none',
-                      }}
-                    >
-                      {pair}
-                    </span>
-                    
-                    {/* Main text layer */}
-                    <span
-                      style={{
-                        display: 'inline-block',
-                        margin: '4px 8px',
-                        padding: '25px',
-                        color: textColor,
-                        fontFamily: isActivePair ? 'Montserrat' : 'Montserrat Thin',
-                        fontWeight: isActivePair ? 800 : 200,
-                        transform: isActivePair ? 'scale(1.5)' : 'scale(1)',
-                        transition: '',
-                        WebkitTextStroke: isActivePair ? '1px rgba(255,255,255,0.2)' : 'none',
-                      }}
-                    >
-                      {pair}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
+ 

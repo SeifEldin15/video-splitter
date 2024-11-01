@@ -1,8 +1,8 @@
 export const animations = [
-  { name: 'None', value: 'none' },
-  { name: 'Fade In', value: 'fadeIn' },
-  { name: 'Slide In', value: 'slideIn' },
-  { name: 'Shake', value: 'Shake' },
+  // { name: 'Fade In', value: 'fadeIn' },
+  // { name: 'Slide In', value: 'slideIn' },
+  // { name: 'Shake', value: 'Shake' },
+  { name: 'Animate', value: 'Shake' },
 
   // { name: 'Bounce', value: 'bounce' },
   // { name: 'Zoom In', value: 'zoomIn' },
