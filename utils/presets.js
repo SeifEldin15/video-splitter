@@ -56,7 +56,7 @@ export const presets = [
     wordsPerRow: 4,
     style: {
       fontWeight: '800',
-      fontFamily: 'Montserrat Black',
+      fontFamily: 'Luckiest Guy',
       verticalPosition: 50,
       textAlign: 'center',
       animation: 'GreenToRedPair',
@@ -76,8 +76,8 @@ export const presets = [
       textShadow: '5px 5px 10px #000000',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
       letterSpacing: '0em',
-      textOutlineWidth: 5,
-      shadowStrength:6.5,  // Add initial shadow strength
+      textOutlineWidth:1,
+      shadowStrength: 1,  // Add initial shadow strength
       alternateColors: ['#11FF21', '#f4310b'],
       alternateShadowColors: ['#0BF431', '#FF2121'],
     },
@@ -194,10 +194,10 @@ export const presets = [
       animation: 'HormoziViralSentence4',
       animation2: 'Shake',
       color: '#FFFFFF',
-      fontFamily: 'Montserrat',
+      fontFamily: 'Luckiest Guy',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       fontSize: '27',
-      textTransform: 'none',
+      textTransform: 'uppercase',
       textAlign: 'center',
       textOutlineColor: '#000000',
       textOutline: 'outline',
@@ -205,10 +205,10 @@ export const presets = [
       textShadow: '5px 5px 10px #000000',
       WebkitTextStroke: '0px rgb(255, 255, 255)',
       letterSpacing: '0em',
-      textOutlineWidth: 3,
+      textOutlineWidth: 5,
       alternateColors: ['#65FE08', '#F22E19', '#1DE0FE', '#FFFF00'],
       alternateShadowColors: ['#65FE08', '#F22E19', '#1DE0FE', '#FFFF00'],
-      shadowStrength: 1,
+      shadowStrength: 2,
     }
   },
   {
