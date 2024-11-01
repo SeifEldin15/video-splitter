@@ -350,10 +350,10 @@ export const Girlboss = (subtitle, start, end, style, lastPosition = null) => {
   const totalDuration = end - start;
   const timePerWord = totalDuration / words.length;
   const textColor = style.color ? convertColorToASS(style.color) : convertColorToASS('#F361D8');
-  const lightGlowColorASS = convertColorToASS(style.shadowColor);
+  const lightGlowColorASS = convertColorToASS(style.shadowColor) || convertColorToASS('#F361D8');
   
   // Calculate shadow/glow intensity based on shadowStrength
-  const shadowStrength = style.shadowStrength > 1 ? style.shadowStrength + 0.2 : style.shadowStrength;
+  const shadowStrength = style.shadowStrength > 1 ? style.shadowStrength + 0.2 : 1;
   const shadowAlpha = Math.round(133 - (shadowStrength * 24)); // 133 -> 85 as strength goes 0->2
   const blurAlpha = Math.round(96 - (shadowStrength * 28));    // 96 -> 40 as strength goes 0->2
   

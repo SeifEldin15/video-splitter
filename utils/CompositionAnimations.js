@@ -148,7 +148,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                 display: 'inline-block',
                 margin: '0 4px',
                 opacity: isVisible ? 1 : 0,
-                transition: 'opacity 0.1s',
+                transition: 'opacity 0.05s',
                 textShadow: isVisibleColor ? getGlowEffect(wordIndex) : getWhiteGlowEffect2(intensity),
               }}
             >
@@ -738,6 +738,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                     className=""
                     style={{
                       color: isVisible ? style.textColor : 'white',
+                      WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
                       display: 'inline-block',
                       margin: '0 4px',
                       // opacity: isVisible ? 1 : 0,
