@@ -32,10 +32,10 @@ export default function CustomTab({
   const updateTextShadow = () => {
     const shadowColor = style.shadowColor || style.color || '#FFFFFF';
     const newTextShadow = `
-      0 0 ${10 * shadowStrength}px ${shadowColor},
-      0 0 ${20 * shadowStrength}px ${shadowColor},
-      0 0 ${30 * shadowStrength}px ${shadowColor},
-      0 0 ${40 * shadowStrength}px ${shadowColor}
+      0 0 ${0 * shadowStrength}px ${shadowColor},
+      0 0 ${0 * shadowStrength}px ${shadowColor},
+      0 0 ${0 * shadowStrength}px ${shadowColor},
+      0 0 ${0 * shadowStrength}px ${shadowColor}
     `;
     handleStyleChange('textShadow', newTextShadow);
   };
@@ -156,11 +156,11 @@ export default function CustomTab({
         setActiveShadowColors(style.alternateShadowColors || ['#11FF21', '#f4310b']);
         break;
       case 'HormoziViralSentence':
-        setShadowPickerCount(4);
-        setActiveShadowColors(style.alternateShadowColors || ['#30FF30', 'red', 'yellow']);
+        setShadowPickerCount(3);
+        setActiveShadowColors(style.alternateShadowColors || ['#30FF30', '#30FF30', '#30FF30']);
         break;
       case 'HormoziViralWord':
-        setShadowPickerCount(4);
+        setShadowPickerCount(3);
         setActiveShadowColors(style.alternateShadowColors || ['#30FF30', 'red', 'yellow']);
         break;
       case 'HormoziViralSentence4':
@@ -652,7 +652,9 @@ export default function CustomTab({
                 step="0.1"
                 value={shadowStrength}
                 onChange={(e) => {
-                  setShadowStrength(parseFloat(e.target.value));
+                  const newStrength = parseFloat(e.target.value);
+                  setShadowStrength(newStrength);
+                  handleStyleChange('shadowStrength', newStrength);
                   updateTextShadow();
                 }}
                 className="flex-grow range-slider"

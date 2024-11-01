@@ -63,12 +63,12 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
   // Get colors and shadow colors
   const colors = style?.alternateColors || COLORS;
   const shadowColors = style?.alternateShadowColors || colors; // Default to text colors if no shadow colors
-  const intensity = style?.glowIntensity || 1;
+  const intensity = style?.shadowStrength || 1;
 
   // Updated getGlowEffect to use intensity and shadow colors
   const getGlowEffect = (colorIndex) => {
     const shadowColor = shadowColors[colorIndex % shadowColors.length];
-    
+
     // Convert the color to rgba with different opacity levels
     const getRGBA = (color, opacity) => {
       if (color.startsWith('rgb')) {
@@ -100,7 +100,14 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     }
   `;
 
-  
+  const getWhiteGlowEffect2 = (intensity) => {
+    return  `
+     0 0 ${5 * intensity}px rgba(255, 255, 255, 0.8),
+     0 0 ${10 * intensity}px rgba(255, 255, 255, 0.6),
+     0 0 ${20 * intensity}px rgba(255, 255, 255, 0.4),
+     0 0 ${30 * intensity}px rgba(255, 255, 255, 0.2)
+   `;
+     }
 
   return (
     <>
@@ -142,7 +149,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                 margin: '0 4px',
                 opacity: isVisible ? 1 : 0,
                 transition: 'opacity 0.1s',
-                textShadow: isVisibleColor ? getGlowEffect(wordIndex) : getWhiteGlowEffect(),
+                textShadow: isVisibleColor ? getGlowEffect(wordIndex) : getWhiteGlowEffect2(intensity),
               }}
             >
               {word}
@@ -163,16 +170,16 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     const { fps } = useVideoConfig();
     const styles = extractStyles(style);
     
+    // Get the start time of the first subtitle for continuous animation
+    const firstSubtitleStart = subtitles[0]?.start || 0;
+    const firstStartFrame = firstSubtitleStart * fps;
+
     // Use style.alternateColors if provided, otherwise fallback to COLORS
     const colors = style?.alternateColors || COLORS;
     // Get shadow colors from style or default to text colors
     const shadowColors = style?.alternateShadowColors || colors;
-    // Get glow intensity from style or default to 1
-    const intensity = style?.glowIntensity || 1;
-
-    // Get the start time of the first subtitle for continuous animation
-    const firstSubtitleStart = subtitles[0]?.start || 0;
-    const firstStartFrame = firstSubtitleStart * fps;
+    // Get shadow strength from style or default to 1
+    const intensity = style?.shadowStrength || 1;
 
     // Updated getGlowEffect to use intensity and shadow colors
     const getGlowEffect = (colorIndex) => {
@@ -265,11 +272,13 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
 
-    // Get the start time of the first subtitle for continuous animation
+    // Extract outline properties from style
+    const outlineWidth = style?.textOutlineWidth || '2px';
+    const outlineColor = style?.textOutlineColor || 'black';
+
     const firstSubtitleStart = subtitles[0]?.start || 0;
     const firstStartFrame = firstSubtitleStart * fps;
 
-    // Add CSS keyframes animation style
     const shakeKeyframes = `
       @keyframes shake {
         0% { transform: translate(0, 0); }
@@ -281,7 +290,6 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       }
     `;
 
-    // Use style.alternateColors if provided, otherwise use default color pairs
     const defaultColorPairs = [
       ['#65FE08', '#F22E19'],  // First pair: Green & Red
       ['#1DE0FE', '#FFFF00']   // Second pair: Cyan & Yellow
@@ -292,31 +300,33 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       [style.alternateColors[2], style.alternateColors[3]]
     ] : defaultColorPairs;
 
-    const getGlowStyle = (color) => {
+    // Get shadow colors from style or default to text colors
+    const shadowPairs = style?.alternateShadowColors ? [
+      [style.alternateShadowColors[0], style.alternateShadowColors[1]],
+      [style.alternateShadowColors[2], style.alternateShadowColors[3]]
+    ] : colorPairs;
+
+    const getGlowStyle = (colorIndex, pairIndex) => {
+      const color = colorPairs[pairIndex % 2][colorIndex % 2];
+      const shadowColor = shadowPairs[pairIndex % 2][colorIndex % 2];
+      const intensity = style?.shadowStrength || 1;
+
       // Helper function to convert hex/rgb to rgba
       const toRGBA = (color, alpha) => {
         if (color.startsWith('rgb')) {
           return color.replace('rgb', 'rgba').replace(')', `, ${alpha})`);
         }
-        // Convert hex to rgba
         const r = parseInt(color.slice(1, 3), 16);
         const g = parseInt(color.slice(3, 5), 16);
         const b = parseInt(color.slice(5, 7), 16);
         return `rgba(${r}, ${g}, ${b}, ${alpha})`;
       };
 
-      const glowColors = {
-        '#65FE08': 'rgba(101, 254, 8, 0.01)',    // Green with 50% transparency
-        '#F22E19': 'rgba(242, 46, 25, 0.01)',    // Red with 50% transparency
-        '#1DE0FE': 'rgba(29, 224, 254, 0.01)',   // Cyan with 50% transparency
-        '#FFFF00': 'rgba(255, 255, 0, 0.01)'     // Yellow with 50% transparency
-      };
-
       return `
-        0 0 90px ${color},
-        0 0 90px ${glowColors[color]},
-        0 0 90px ${glowColors[color]},
-        0 0 90px ${glowColors[color]}
+        0 0 ${30 * intensity}px ${toRGBA(shadowColor, 0.8)},
+        0 0 ${60 * intensity}px ${toRGBA(shadowColor, 0.6)},
+        0 0 ${90 * intensity}px ${toRGBA(shadowColor, 0.4)},
+        0 0 ${120 * intensity}px ${toRGBA(shadowColor, 0.2)}
       `;
     };
 
@@ -375,12 +385,10 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                         padding: '25px',
                         transform: `scale(${scale})`,
                         transition: '',
-                        textShadow: color !== 'white' ? getGlowStyle(color) : 'none',
-                        WebkitTextStroke: '2px black',
+                        textShadow: color !== 'white' ? getGlowStyle(isFirstInGroup ? 0 : 1, groupIndex) : '5px 5px 10px #000000',
+                        WebkitTextStroke: `${outlineWidth}px ${outlineColor}`, // Apply outline styling here
                         fontFamily: 'Montserrat Black',
                         fontWeight: 1000,
-                        WebkitTextStroke: '6px rgba(0,0,0,0.5)', // Increased outline thickness
-                        textShadow: color !== 'white' ? getGlowStyle(color) : '5px 5px 10px #000000',
                         letterSpacing: '0em',
                         lineHeight: '1em',
                       }}
@@ -404,6 +412,23 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     const styles = extractStyles(style);
     const textColor = style.textColor ? style.textColor : '#FFFFFF';
     
+    // Get shadow color and strength from style
+    const shadowColor = style.shadowColor || textColor;
+    const shadowStrength = style.shadowStrength || 1; // Get shadowStrength from style props
+
+    // Updated getGlowStyle function with shadowStrength
+    const getGlowStyle = (isActive) => {
+      if (!isActive) return 'none';
+      
+      // Apply shadowStrength to all shadow values
+      return `
+        0 0 ${10 * shadowStrength}px ${shadowColor},
+        0 0 ${20 * shadowStrength}px ${shadowColor},
+        0 0 ${30 * shadowStrength}px ${shadowColor},
+        0 0 ${40 * shadowStrength}px ${shadowColor}
+      `;
+    };
+
     // Get the start time of the first subtitle for continuous animation
     const firstSubtitleStart = subtitles[0]?.start || 0;
     const firstStartFrame = firstSubtitleStart * fps;
@@ -455,7 +480,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                   // Create two layers for each pair - glow and text
                   return (
                     <div key={pairIndex} style={{ position: 'relative' }}>
-                      {/* Glow layer */}
+                      {/* Glow layer with updated blur based on shadowStrength */}
                       <span
                         style={{
                           position: 'absolute',
@@ -465,12 +490,10 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                           color: textColor,
                           fontFamily: isActivePair ? 'Montserrat' : 'Montserrat Thin',
                           transform: isActivePair ? 'scale(1.5)' : 'scale(1)',
-                          filter: isActivePair ? 'blur(4px)' : 'blur(0)',
+                          filter: isActivePair ? `blur(${4 * shadowStrength}px)` : 'blur(0)', // Scale blur with shadowStrength
                           opacity: isActivePair ? 0.5 : 0.1,
                           transition: '',
-                          textShadow: isActivePair 
-                            ? '0 0 10px rgba(255,255,255,0.7), 0 0 20px rgba(255,255,255,0.5)'
-                            : 'none',
+                          textShadow: getGlowStyle(isActivePair),
                         }}
                       >
                         {pair}
@@ -487,7 +510,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                           fontWeight: isActivePair ? 800 : 200,
                           transform: isActivePair ? 'scale(1.5)' : 'scale(1)',
                           transition: '',
-                          WebkitTextStroke: isActivePair ? '1px rgba(255,255,255,0.2)' : 'none',
+                          WebkitTextStroke: isActivePair ? `${shadowStrength}px rgba(255,255,255,0.2)` : 'none', // Scale stroke with shadowStrength
                         }}
                       >
                         {pair}
@@ -503,16 +526,14 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     );
   };
 
-
   export const GreenToRedPair = ({ style, subtitles = [], groupColor = 'white' }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
-    const styles = extractStyles(style);
     
     // Get the start time of the first subtitle for continuous animation
     const firstSubtitleStart = subtitles[0]?.start || 0;
     const firstStartFrame = firstSubtitleStart * fps;
-
+  
     // Add CSS keyframes animation style
     const shakeKeyframes = `
       @keyframes shake {
@@ -530,17 +551,17 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       first: '#11FF21',
       second: '#f4310b'
     };
-
     // Get colors from style or use defaults
     const firstColor = style.alternateColors?.[0] || defaultColors.first;
     const secondColor = style.alternateColors?.[1] || defaultColors.second;
-
+  
     // Get shadow colors from style or default to text colors
     const firstShadowColor = style.alternateShadowColors?.[0] || firstColor;
     const secondShadowColor = style.alternateShadowColors?.[1] || secondColor;
-
+  
     const getGlowStyle = (isFirstColor) => {
-      const intensity = 2.5;
+      const intensity = style.shadowStrength || 6.5;
+      
       const shadowColor = isFirstColor ? firstShadowColor : secondShadowColor;
       
       // Convert color to rgba with much lower opacity values
@@ -553,7 +574,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
         const b = parseInt(color.slice(5, 7), 16);
         return `rgba(${r}, ${g}, ${b}, ${opacity})`;
       };
-
+  
       return `
         0 0 ${5 * intensity}px ${toRGBA(shadowColor, 0.4)},
         0 0 ${10 * intensity}px ${toRGBA(shadowColor, 0.4)},
@@ -593,9 +614,9 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                         display: 'inline-block',
                         margin: '4px 8px',
                         padding: '25px',
-                        transform: isVisible ? 'scale(1.5)' : 'scale(1)',
+                        transform: isVisible ? 'scale(1.3)' : 'scale(1)',
                         textShadow: isVisible ? getGlowStyle(isFirstColor) : 'none',
-                        WebkitTextStroke: `${styles.outlineWidth} ${styles.outlineColor}`,
+                        WebkitTextStroke: `${style.textOutlineWidth + 1}px ${style.textOutlineColor}`, // Fixed outline syntax
                         fontWeight: 'bold',
                       }}
                     >
@@ -617,6 +638,34 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     const styles = extractStyles(style);
+    
+    // Get shadow color and strength from style
+    const shadowColor = style.shadowColor || style.textColor;
+    const shadowStrength = style.shadowStrength || 1;
+
+    // Updated getGlowStyle function with more transparency
+    const getGlowStyle = (isVisible) => {
+      if (!isVisible) return 'none';
+      
+      // Convert color to rgba with lower opacity values
+      const toRGBA = (color, opacity) => {
+        if (color.startsWith('rgb')) {
+          return color.replace('rgb', 'rgba').replace(')', `, ${opacity})`);
+        }
+        // Convert hex to rgba
+        const r = parseInt(color.slice(1, 3), 16);
+        const g = parseInt(color.slice(3, 5), 16);
+        const b = parseInt(color.slice(5, 7), 16);
+        return `rgba(${r}, ${g}, ${b}, ${opacity})`;
+      };
+
+      return `
+        0 0 ${10 * shadowStrength}px ${toRGBA(shadowColor, 0.4)},
+        0 0 ${20 * shadowStrength}px ${toRGBA(shadowColor, 0.3)},
+        0 0 ${30 * shadowStrength}px ${toRGBA(shadowColor, 0.2)},
+        0 0 ${40 * shadowStrength}px ${toRGBA(shadowColor, 0.1)}
+      `;
+    };
 
     return (
       <div className={`p-4 flex flex-col`} style={style}>
@@ -644,9 +693,10 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       backgroundColor: styles.backgroundColor,
                       WebkitTextStroke: `${styles.outlineWidth} ${styles.outlineColor}`,
                       display: 'inline-block',
-                      margin: '0 4px',
+                      margin: '0 12px',
                       transition: 'transform 0.3s',
-                      textShadow: isVisible ? styles.textShadow : 'none',
+                      textShadow: getGlowStyle(isVisible),
+                      filter: isVisible ? `blur(${2 * shadowStrength}px)` : 'none',
                     }}
                   >
                     {word}
@@ -899,15 +949,16 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     const styles = extractStyles(style);
-    
+    const outlineWidth = style?.textOutlineWidth || '2px';
+    const outlineColor = style?.textOutlineColor;
     // Use style.alternateColors if provided, otherwise fallback to COLORS2
     const colors = style?.alternateColors || COLORS2;
     // Get shadow colors from style or default to text colors
     const shadowColors = style?.alternateShadowColors || colors;
-    // Get glow intensity from style or default to 1
-    const intensity = style?.glowIntensity || 1;
+    // Get shadow strength from style or default to 1
+    const shadowStrength = style?.shadowStrength || 1;
 
-    // Enhanced glow effect with transparency and intensity
+    // Enhanced glow effect with transparency and shadow strength
     const getEnhancedGlow = (colorIndex) => {
       const color = colors[colorIndex % colors.length];
       const shadowColor = shadowColors[colorIndex % shadowColors.length];
@@ -925,10 +976,10 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       };
 
       return `
-        0 0 ${10 * intensity}px ${toRGBA(shadowColor, 0.2)},
-        0 0 ${20 * intensity}px ${toRGBA(shadowColor, 0.2)},
-        0 0 ${30 * intensity}px ${toRGBA(shadowColor, 0.2)},
-        0 0 ${40 * intensity}px ${toRGBA(shadowColor, 0.2)}
+        0 0 ${10 * shadowStrength}px ${toRGBA(shadowColor, 0.8)},
+        0 0 ${20 * shadowStrength}px ${toRGBA(shadowColor, 0.6)},
+        0 0 ${30 * shadowStrength}px ${toRGBA(shadowColor, 0.4)},
+        0 0 ${40 * shadowStrength}px ${toRGBA(shadowColor, 0.2)}
       `;
     };
 
@@ -956,11 +1007,11 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                       display: isVisible ? 'flex' : 'none',
                       fontFamily: 'Montserrat',
                       fontWeight: 1000,
-                      color: currentColor,
+                      color: currentColor,      WebkitTextStroke: `${outlineWidth}px ${outlineColor}`,
+
                       transition: 'opacity 0.3s, transform 0.3s',
                       textShadow: isVisible ? getEnhancedGlow(wordIndex) : 'none',
-                      WebkitTextStroke: '2px black',
-                      margin: '0 4px',
+                       margin: '0 4px',
                       transform: isVisible ? 'scale(1.2)' : 'scale(1)',
                     }}
                   >
