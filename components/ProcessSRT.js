@@ -6,6 +6,8 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
       if (!subtitles[0].processed) {
         subtitles.forEach(sub => {
           sub.originalText = sub.text;
+          sub.originalStart = sub.start;
+          sub.originalEnd = sub.end;
         });
       }
 
@@ -17,6 +19,8 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
             const markedSubtitles = subtitles.map(sub => ({
               ...sub,
               text: sub.originalText || sub.text,
+              start: sub.originalStart || sub.start,
+              end: sub.originalEnd || sub.end,
               processed: true,
               lastPreset: 'auto'
             }));
@@ -28,6 +32,8 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
           const markedSubtitles = subtitles.map(sub => ({
             ...sub,
             text: sub.originalText || sub.text,
+            start: sub.originalStart || sub.start,
+            end: sub.originalEnd || sub.end,
             processed: true,
             lastPreset: null
           }));
@@ -46,10 +52,14 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
       const timePerWord = (subtitle.end - subtitle.start) / words.length;
       
       words.forEach((word, idx) => {
+        const wordStart = subtitle.start + (timePerWord * idx);
+        const wordEnd = subtitle.start + (timePerWord * (idx + 1));
+        
         allWords.push({
           text: word,
-          start: subtitle.start + (timePerWord * idx),
-          end: subtitle.start + (timePerWord * (idx + 1))
+          start: wordStart,
+          end: wordEnd,
+          duration: wordEnd - wordStart
         });
       });
     });
@@ -58,11 +68,15 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
     for (let i = 0; i < allWords.length; i += wordsPerRow) {
       const chunk = allWords.slice(i, Math.min(i + wordsPerRow, allWords.length));
       if (chunk.length > 0) {
+        const chunkStart = chunk[0].start;
+        const chunkEnd = chunk[chunk.length - 1].end;
+        
         newSubtitles.push({
-          start: chunk[0].start,
-          end: chunk[chunk.length - 1].end,
+          start: chunkStart,
+          end: chunkEnd,
           text: chunk.map(w => w.text).join(' '),
-          type: 'chunk'
+          type: 'chunk',
+          duration: chunkEnd - chunkStart
         });
       }
     }
@@ -70,6 +84,8 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
     const processedSubtitles = newSubtitles.map(sub => ({
       ...sub,
       originalText: originalSubtitles[0].originalText,
+      originalStart: originalSubtitles[0].originalStart,
+      originalEnd: originalSubtitles[0].originalEnd,
       processed: true,
       lastPreset: wordsPerRow
     }));
