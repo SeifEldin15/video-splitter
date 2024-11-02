@@ -163,6 +163,7 @@ const generateASSFile = (subtitles, style, setError) => {
     } 
     
     if (style.animation === 'HormoziViralSentence4') {
+      if (style.animation2 === 'Shake') {
       const result = alternatingColorsAnimation3(
         { ...sub, text }, 
         start, 
@@ -173,6 +174,10 @@ const generateASSFile = (subtitles, style, setError) => {
       console.log("result.lastPosition", style.animation2);
       lastPosition = result.lastPosition;
       return result.events;
+      }
+      else {
+        return alternatingColorsAnimation3({ ...sub, text }, start, end, style);
+      }
     } 
     if (style.animation === 'alternatingBoldThinAnimation') {
       return alternatingBoldThinAnimation({ ...sub, text }, start, end, style);
