@@ -6,7 +6,6 @@ const COLORS2 = ['#11FF21', '#f4310b', '#FFFF00', 'white'];  // For HormoziViral
 const COLORSREDGREEN = ['#11FF21', '#f4310b'];  // For GreenToRed component
 const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
 const WAVY_COLORS = ['#65FE08', 'yellow', '#0FF9EE', '#1FFFF7', 'red'];
-
 // For HormoziViralSentence
 const getGlowEffect = (color) => {
   // Convert the color to rgba with different opacity levels
@@ -90,7 +89,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
 
   // Add CSS keyframes animation style with slower timing
   const shakeKeyframes = `
-    @keyframes shake {
+    @keyframes shake2 {
       0% { transform: translate(0, 0); }
       20% { transform: translate(20px, 0); }
       40% { transform: translate(20px, 20px); }
@@ -204,9 +203,10 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
       `;
     };
 
-    // Add CSS keyframes animation style
-    const shakeKeyframes = `
-      @keyframes shake {
+    let shakeKeyframes = '';
+    if (style.animation2 === 'Shake') {
+    shakeKeyframes = `
+      @keyframes shake2 {
         0% { transform: translate(0, 0); }
         20% { transform: translate(20px, 0); }
         40% { transform: translate(20px, 20px); }
@@ -215,6 +215,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
         100% { transform: translate(0, 0); }
       }
     `;
+}
 
     return (
       <>
@@ -232,7 +233,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
                 className="" 
                 style={{ 
                   margin: '5px 0',
-                  animation: frame >= firstStartFrame ? 'shake 5.2s ease-in-out infinite' : 'none'
+                  animation: frame >= firstStartFrame ? 'shake2 5.2s ease-in-out infinite' : 'none'
                 }}
               >
                 {words.map((word, wordIndex) => {
@@ -273,14 +274,15 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     const { fps } = useVideoConfig();
 
     // Extract outline properties from style
-    const outlineWidth = style?.textOutlineWidth  || '2px';
+    const outlineWidth = style?.textOutlineWidth * 0.5  || '2px';
     const outlineColor = style?.textOutlineColor || 'black';
 console.log("outlineWiddsfgth", outlineWidth);
     const firstSubtitleStart = subtitles[0]?.start || 0;
     const firstStartFrame = firstSubtitleStart * fps;
-
-    const shakeKeyframes = `
-      @keyframes shake {
+    let shakeKeyframes = '';
+    if (style.animation2 === 'Shake') {
+    shakeKeyframes = `
+      @keyframes shake2 {
         0% { transform: translate(0, 0); }
         20% { transform: translate(20px, 0); }
         40% { transform: translate(20px, 30px); }
@@ -289,7 +291,7 @@ console.log("outlineWiddsfgth", outlineWidth);
         100% { transform: translate(0, 0); }
       }
     `;
-
+}
     const defaultColorPairs = [
       ['#65FE08', '#F22E19'],  // First pair: Green & Red
       ['#1DE0FE', '#FFFF00']   // Second pair: Cyan & Yellow
@@ -337,7 +339,7 @@ console.log("outlineWiddsfgth", outlineWidth);
         <div className={`p-4 flex flex-col`} 
              style={{
                ...style,
-               animation: frame >= firstStartFrame ? 'shake 5s ease-in-out infinite' : 'none'
+               animation: frame >= firstStartFrame ? 'shake2 5s ease-in-out infinite' : 'none'
              }}>
           {subtitles.map((subtitle, index) => {
             const words = subtitle.text.split(' ');
@@ -382,15 +384,13 @@ console.log("outlineWiddsfgth", outlineWidth);
                       style={{
                         color: color,
                         display: isGroupVisible ? 'inline-block' : 'none',
-                        margin: '4px 8px',
                         padding: '25px',
                         transform: `scale(${scale})`,
                         transition: '',
                         textShadow: color !== 'white' ? getGlowStyle(isFirstInGroup ? 0 : 1, groupIndex) : '5px 5px 10px #000000',
                         WebkitTextStroke: `${outlineWidth}px ${outlineColor}`, // Apply outline styling here
-                        fontFamily: 'Montserrat Black',
+                        fontFamily: style.fontFamily,
                         fontWeight: 1000,
-                        letterSpacing: '0em',
                         lineHeight: '1em',
                       }}
                     >
@@ -435,8 +435,10 @@ console.log("outlineWiddsfgth", outlineWidth);
     const firstStartFrame = firstSubtitleStart * fps;
 
     // Add CSS keyframes animation style
-    const shakeKeyframes = `
-      @keyframes shake {
+    let shakeKeyframes = '';
+    if (style.animation2 === 'Shake') {
+    shakeKeyframes = `
+      @keyframes shake2 {
         0% { transform: translate(0, 0); }
         20% { transform: translate(20px, 0); }
         40% { transform: translate(20px, 20px); }
@@ -445,14 +447,14 @@ console.log("outlineWiddsfgth", outlineWidth);
         100% { transform: translate(0, 0); }
       }
     `;
-
+    }
     return (
       <>
         <style>{shakeKeyframes}</style>
         <div className={`p-4 flex flex-col`} 
              style={{
                ...style,
-               animation: frame >= firstStartFrame ? 'shake 5.2s ease-in-out infinite' : 'none'
+               animation: frame >= firstStartFrame ? 'shake2 5.2s ease-in-out infinite' : 'none'
              }}>
           {subtitles.map((subtitle, index) => {
             const words = subtitle.text.split(' ');
@@ -536,8 +538,10 @@ console.log("outlineWiddsfgth", outlineWidth);
     const firstStartFrame = firstSubtitleStart * fps;
   
     // Add CSS keyframes animation style
-    const shakeKeyframes = `
-      @keyframes shake {
+    let shakeKeyframes = '';
+    if (style.animation2 === 'Shake') {
+    shakeKeyframes = `
+      @keyframes shake2 {
         0% { transform: translate(0, 0); }
         20% { transform: translate(20px, 0); }
         40% { transform: translate(20px, 20px); }
@@ -546,6 +550,7 @@ console.log("outlineWiddsfgth", outlineWidth);
         100% { transform: translate(0, 0); }
       }
     `;
+    }
   
     // Use style.alternateColors if available, otherwise use defaults
     const defaultColors = {
@@ -590,7 +595,7 @@ console.log("outlineWiddsfgth", outlineWidth);
         <div className={`p-4 flex flex-col`} 
              style={{
                ...style,
-               animation: frame >= firstStartFrame ? 'shake 5.2s ease-in-out infinite' : 'none'
+               animation: frame >= firstStartFrame ? 'shake2 5.2s ease-in-out infinite' : 'none'
              }}>
           {subtitles.map((subtitle, index) => {
             const wordPairs = subtitle.text.match(/(\S+\s+\S+|\S+)\s*/g) || [];

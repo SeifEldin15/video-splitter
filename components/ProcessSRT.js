@@ -46,10 +46,25 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
   const processSubtitles = (subs, wordsPerRow) => {
     const originalSubtitles = [...subs];
     let allWords = [];
+    let newSubtitles = [];
+    const GAP_THRESHOLD = 0.5; // seconds
     
     subs.forEach(subtitle => {
       const words = subtitle.text.split(/\s+/);
       const timePerWord = (subtitle.end - subtitle.start) / words.length;
+      
+      // Check for gaps between subtitles
+      if (allWords.length > 0) {
+        const gap = subtitle.start - allWords[allWords.length - 1].end;
+        if (gap > GAP_THRESHOLD) {
+          // Create a new group when there's a significant gap
+          const currentWords = [...allWords];
+          if (currentWords.length > 0) {
+            createNewSubtitleGroup(currentWords, newSubtitles, wordsPerRow, originalSubtitles);
+            allWords = [];
+          }
+        }
+      }
       
       words.forEach((word, idx) => {
         const wordStart = subtitle.start + (timePerWord * idx);
@@ -61,24 +76,19 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
           end: wordEnd,
           duration: wordEnd - wordStart
         });
+        
+        // Check if word ends a sentence
+        if (word.match(/[.!?]$/)) {
+          const currentWords = [...allWords];
+          createNewSubtitleGroup(currentWords, newSubtitles, wordsPerRow, originalSubtitles);
+          allWords = [];
+        }
       });
     });
 
-    const newSubtitles = [];
-    for (let i = 0; i < allWords.length; i += wordsPerRow) {
-      const chunk = allWords.slice(i, Math.min(i + wordsPerRow, allWords.length));
-      if (chunk.length > 0) {
-        const chunkStart = chunk[0].start;
-        const chunkEnd = chunk[chunk.length - 1].end;
-        
-        newSubtitles.push({
-          start: chunkStart,
-          end: chunkEnd,
-          text: chunk.map(w => w.text).join(' '),
-          type: 'chunk',
-          duration: chunkEnd - chunkStart
-        });
-      }
+    // Handle any remaining words
+    if (allWords.length > 0) {
+      createNewSubtitleGroup(allWords, newSubtitles, wordsPerRow, originalSubtitles);
     }
 
     const processedSubtitles = newSubtitles.map(sub => ({
@@ -96,6 +106,22 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
     });
 
     setSubtitles(processedSubtitles);
+  };
+
+  // Helper function to create new subtitle groups
+  const createNewSubtitleGroup = (words, newSubtitles, wordsPerRow, originalSubtitles) => {
+    for (let i = 0; i < words.length; i += wordsPerRow) {
+      const chunk = words.slice(i, Math.min(i + wordsPerRow, words.length));
+      if (chunk.length > 0) {
+        newSubtitles.push({
+          start: chunk[0].start,
+          end: chunk[chunk.length - 1].end,
+          text: chunk.map(w => w.text).join(' '),
+          type: 'chunk',
+          duration: chunk[chunk.length - 1].end - chunk[0].start
+        });
+      }
+    }
   };
 
   return null;

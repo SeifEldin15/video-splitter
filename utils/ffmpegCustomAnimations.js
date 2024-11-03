@@ -232,7 +232,7 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style, last
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
   const wordGroups = [];
-  const outlineWidth = getScaledOutlineWidth(style) * 1.2;
+  const outlineWidth = getScaledOutlineWidth(style) * 4;
   console.log("aasadsgvwe", outlineWidth);
   
   // Calculate shadow intensity based on shadowStrength

@@ -202,13 +202,13 @@ export default function CustomTab({
     <div className="space-y-10">
       <div className="custom-border p-6 rounded-lg shadow-inner">
         <h4 className="text-xl font-semibold mb-6">Text Appearance</h4>
-        <button
+        {/* <button
           type="button"
           onClick={() => setIsModalOpen(true)}
           className="mb-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
         >
           Add Emojis 👋
-        </button>
+        </button> */}
 
         {isModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
