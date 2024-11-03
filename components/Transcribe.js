@@ -310,13 +310,52 @@ export default function Transcribe({
     } else if (transcriptionType === 'chunk') {
       newSubtitles = createChunkedSubtitles(rawTranscript.words, chunkLength);
     } else {
-      // Sentence-based
-      newSubtitles = rawTranscript.utterances.map((utterance) => ({
-        start: utterance.start / 1000,
-        end: utterance.end / 1000,
-        text: utterance.text,
-        type: 'sentence',
-      }));
+      // Sentence-based with gap detection
+      newSubtitles = [];
+      let currentSentence = [];
+      const GAP_THRESHOLD = 0.5; // Define a gap threshold in seconds
+      
+      rawTranscript.words.forEach((word, index) => {
+        // Check if there's a significant gap between this word and the previous one
+        if (currentSentence.length > 0) {
+          const previousWord = rawTranscript.words[index - 1];
+          const gap = (word.start - previousWord.end) / 1000; // Convert to seconds
+          
+          if (gap > GAP_THRESHOLD) {
+            // If there's a significant gap, end the current sentence
+            newSubtitles.push({
+              start: currentSentence[0].start / 1000,
+              end: currentSentence[currentSentence.length - 1].end / 1000,
+              text: currentSentence.map(w => w.text).join(' ').trim(),
+              type: 'sentence',
+            });
+            currentSentence = [];
+          }
+        }
+        
+        currentSentence.push(word);
+        
+        // Check if word ends with sentence-ending punctuation
+        if (word.text.match(/[.!?]$/)) {
+          newSubtitles.push({
+            start: currentSentence[0].start / 1000,
+            end: currentSentence[currentSentence.length - 1].end / 1000,
+            text: currentSentence.map(w => w.text).join(' ').trim(),
+            type: 'sentence',
+          });
+          currentSentence = [];
+        }
+      });
+
+      // Add any remaining words as a final sentence
+      if (currentSentence.length > 0) {
+        newSubtitles.push({
+          start: currentSentence[0].start / 1000,
+          end: currentSentence[currentSentence.length - 1].end / 1000,
+          text: currentSentence.map(w => w.text).join(' ').trim(),
+          type: 'sentence',
+        });
+      }
     }
 
     setParsedSubtitles(newSubtitles);
