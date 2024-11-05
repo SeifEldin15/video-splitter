@@ -99,7 +99,7 @@ export const presets = [
       textTransform: 'uppercase',
       textAlign: 'center',
       textOutlineColor: '#000000',
-      fontStyle: 'italic',
+      fontStyle: '',
       textOutline: 'none',
       lineHeight: '1em',
       textShadow: '0px 0px 0px #000000',
@@ -112,8 +112,8 @@ export const presets = [
       shadowOffsetY: 0,
       shadowBlur: 0,  // Adjust this value to control shadow intensity
       shadowStrength: 1,  // Add this line
-      alternateColors: ['#11FF21', '#f4310b', '#FFFF00'],  // Default text colors
-      alternateShadowColors: ['#11FF21', '#f4310b', '#FFFF00'],  // Default shadow colors (can be different)
+      alternateColors: ['#65FE08', '#F22E19', '#1DE0FE', '#FFFF00'],
+      alternateShadowColors: ['#65FE08', '#F22E19', '#1DE0FE', '#FFFF00'],
     },
   },
 
@@ -138,7 +138,7 @@ export const presets = [
       // backgroundColor: 'rgba(0, 0, 0, 0)',
       fontSize: '28',
       textAlign: 'center',
-      fontStyle: 'italic',
+      fontStyle: '',
       lineHeight: '1em',
       textShadow: '5px 5px 10px #000000',
       // WebkitTextStroke: '1px rgb(255, 255, 255)',
@@ -165,7 +165,7 @@ export const presets = [
       color: '#FFFFFF',
       fontSize: '28',
       textAlign: 'center',
-      fontStyle: 'italic',
+      fontStyle: '',
       lineHeight: '1em',
       textShadow: '5px 5px 10px #000000',
       letterSpacing: '0em',
@@ -401,16 +401,18 @@ export const presets = [
       animation: 'ThinToBold',
       animation2: 'Shake',
       fontFamily: 'Erica One',
-      color: '#FFFFFF',
       backgroundColor: 'rgba(0, 0, 0, 0)',
       textTransform: 'none',
       textAlign: 'center',
+      color: '#FFFFFF',
+      shadowColor: '#FFFFFF',
       verticalPosition: 50,
       textShadow: '5px 5px 2px #000000',
       textOutline: 'outline',
       textOutlineColor: '#000000',
       textOutlineWidth: 1.4,
       glowIntensity: 1,  // Add this line
+      shadowStrength: 1,
     },
   },
   // // {

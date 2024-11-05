@@ -232,7 +232,7 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style, last
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
   const wordGroups = [];
-  const outlineWidth = getScaledOutlineWidth(style) * 4;
+  const outlineWidth = getScaledOutlineWidth(style) * 1;
   console.log("aasadsgvwe", outlineWidth);
   
   // Calculate shadow intensity based on shadowStrength
@@ -377,8 +377,8 @@ export const alternatingColorsPairAnimation = (subtitle, start, end, style, last
         }
         return `{${moveTag}\\alpha&HE0&\\c&HFFFFFF&\\bord-1\\blur${0 * shadowStrength}\\3c&HFFFFFF&\\3a&H${shadowAlpha.toString(16)}&\\4c&HFFFFFF&\\4a&H${blurAlpha.toString(16)}&\\fscx100\\fscy100}${w}`;
       }).join('\\N');
-      events.push(`Dialogue: 0,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${coloredText}`);
-      events.push(`Dialogue: 1,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${glowText}`);
+      events.push(`Dialogue: 0,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${glowText}`);
+      events.push(`Dialogue: 1,${formatTime(pairStart)},${formatTime(pairEnd)},Default,,0,0,0,,${coloredText}`);
 
     });
   });
@@ -458,6 +458,7 @@ export const Girlboss = (subtitle, start, end, style, lastPosition = null) => {
 
  
 export const ThinToBold = (subtitle, start, end, style, lastPosition = null) => {
+
   const words = subtitle.text.split(' ');
   const totalDuration = end - start;
   const wordPairs = [];
@@ -469,15 +470,14 @@ export const ThinToBold = (subtitle, start, end, style, lastPosition = null) => 
       wordPairs.push(words[i]); 
     }
   }
-
   const timePerPair = totalDuration / wordPairs.length;
   const outlineWidth = 0;
-  const textColor = convertColorToASS(style.color) ;
-  const shadowStrength = style.shadowStrength > 1 ? style.shadowStrength + 0.2 : style.shadowStrength;
-  console.log('textShadowColor', style.shadowStrength);
+  const textColor = convertColorToASS(style.color) || convertColorToASS('#FFFFFF') ;
 
-  const textShadowColor = convertColorToASS(style.shadowColor) ;
-  console.log('textColor', textColor);
+  const shadowStrength = style.shadowStrength ? style.shadowStrength + 0.2 : style.shadowStrength;
+
+  const textShadowColor = style.shadowColor? convertColorToASS(style.shadowColor) : convertColorToASS('#FFFFFF');
+  console.log('textShadowColor', textShadowColor);
   let currentPosition = lastPosition || { x: 670, y: 0 };
   let events = []; 
 

@@ -354,12 +354,12 @@ export default function CustomTab({
       <div className="custom-border p-6 rounded-lg shadow-inner">
         <h4 className="text-xl font-semibold mb-6">Text Effects</h4>
         <div className="flex flex-col gap-10">
-          <button
+          {/* <button
             onClick={() => setIsShadowModalOpen(true)}
             className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 max-w-[250px]"
           >
             Advanced Shadow Settings
-          </button>
+          </button> */}
 
           <div className="space-y-2">
             <label

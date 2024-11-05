@@ -47,7 +47,7 @@ export default function ProcessSRT({ subtitles, setSubtitles, preset }) {
     const originalSubtitles = [...subs];
     let allWords = [];
     let newSubtitles = [];
-    const GAP_THRESHOLD = 0.5; // seconds
+    const GAP_THRESHOLD = 1.0; // seconds
     
     subs.forEach(subtitle => {
       const words = subtitle.text.split(/\s+/);
