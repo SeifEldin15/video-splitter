@@ -313,7 +313,7 @@ export default function Transcribe({
       // Sentence-based with gap detection
       newSubtitles = [];
       let currentSentence = [];
-      const GAP_THRESHOLD = 0.5; // Define a gap threshold in seconds
+      const GAP_THRESHOLD = 1.0; // Define a gap threshold in seconds
       
       rawTranscript.words.forEach((word, index) => {
         // Check if there's a significant gap between this word and the previous one

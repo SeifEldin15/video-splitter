@@ -333,6 +333,17 @@ console.log("outlineWiddsfgth", outlineWidth);
       `;
     };
 
+    // Add text-shadow based outline
+    const getTextOutline = (color = 'black') => {
+      const width = outlineWidth * 2 || '6px';
+      return `
+        -${width}px -${width}px 0 ${color},
+        ${width}px -${width}px 0 ${color},
+        -${width}px ${width}px 0 ${color},
+        ${width}px ${width}px 0 ${color}
+      `;
+    };
+
     return (
       <>
         <style>{shakeKeyframes}</style>
@@ -387,10 +398,12 @@ console.log("outlineWiddsfgth", outlineWidth);
                         padding: '25px',
                         transform: `scale(${scale})`,
                         transition: '',
-                        textShadow: color !== 'white' ? getGlowStyle(isFirstInGroup ? 0 : 1, groupIndex) : '5px 5px 10px #000000',
-                        WebkitTextStroke: `${outlineWidth}px ${outlineColor}`, // Apply outline styling here
-                        fontFamily: style.fontFamily,
+                        textShadow: `${getTextOutline(outlineColor)}, ${color !== 'white' ? getGlowStyle(isFirstInGroup ? 0 : 1, groupIndex) : '5px 5px 10px #000000'}`,
                         fontWeight: 1000,
+                        letterSpacing: '8px',
+                        WebkitFontSmoothing: 'antialiased',
+                        MozOsxFontSmoothing: 'grayscale',
+                        fontFamily: style.fontFamily,
                         lineHeight: '1em',
                       }}
                     >
@@ -533,6 +546,33 @@ console.log("outlineWiddsfgth", outlineWidth);
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     
+    // Extract outline and shadow properties
+    const outlineWidth = style.textOutlineWidth || '2px';
+    const outlineColor = style.textOutlineColor || 'black';
+    const textShadow = style.textShadow || '2px 4px 4px rgba(0,0,0,0.7)';
+
+    // Add text-shadow based outline function with text shadow
+    const getTextOutline = (color = 'black') => {
+      return `
+        -${outlineWidth}px -${outlineWidth}px 0 ${color},
+        ${outlineWidth}px -${outlineWidth}px 0 ${color},
+        -${outlineWidth}px ${outlineWidth}px 0 ${color},
+        ${outlineWidth}px ${outlineWidth}px 0 ${color},
+        ${textShadow}
+      `;
+    };
+
+    // Separate function for inactive state
+    const getInactiveTextShadow = (color = 'black') => {
+      return `
+        -${outlineWidth}px -${outlineWidth}px 0 ${color},
+        ${outlineWidth}px -${outlineWidth}px 0 ${color},
+        -${outlineWidth}px ${outlineWidth}px 0 ${color},
+        ${outlineWidth}px ${outlineWidth}px 0 ${color},
+        ${textShadow}
+      `;
+    };
+
     // Get the start time of the first subtitle for continuous animation
     const firstSubtitleStart = subtitles[0]?.start || 0;
     const firstStartFrame = firstSubtitleStart * fps;
@@ -620,11 +660,14 @@ console.log("outlineWiddsfgth", outlineWidth);
                         display: 'inline-block',
                         margin: '4px 8px',
                         padding: '25px',
-                        fontFamily:style.fontFamily,
+                        fontFamily: style.fontFamily,
                         transform: isVisible ? 'scale(1.3)' : 'scale(1)',
-                        textShadow: isVisible ? getGlowStyle(isFirstColor) : 'none',
-                        WebkitTextStroke: `${style.textOutlineWidth + 1}px ${style.textOutlineColor}`, // Fixed outline syntax
-                        fontWeight: 'bold',
+                        textShadow: isVisible 
+                          ? `${getTextOutline(outlineColor)}, ${getGlowStyle(isFirstColor)}` 
+                          : getInactiveTextShadow(outlineColor),
+                        fontWeight: 1000,
+                        WebkitFontSmoothing: 'antialiased',
+                        MozOsxFontSmoothing: 'grayscale',
                       }}
                     >
                       {pair}
