@@ -61,7 +61,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
 
   // Get colors and shadow colors
   const colors = style?.alternateColors || COLORS;
-  const shadowColors = style?.alternateShadowColors || colors; // Default to text colors if no shadow colors
+  const shadowColors = style?.alternateColors || colors; // Default to text colors if no shadow colors
   const intensity = style?.shadowStrength || 1;
 
   // Updated getGlowEffect to use intensity and shadow colors
@@ -176,7 +176,7 @@ export const HormoziViralSentence = ({ style, subtitles = [], groupColor = 'whit
     // Use style.alternateColors if provided, otherwise fallback to COLORS
     const colors = style?.alternateColors || COLORS;
     // Get shadow colors from style or default to text colors
-    const shadowColors = style?.alternateShadowColors || colors;
+    const shadowColors = style?.alternateColors || colors;
     // Get shadow strength from style or default to 1
     const intensity = style?.shadowStrength || 1;
 
@@ -303,9 +303,9 @@ console.log("outlineWiddsfgth", outlineWidth);
     ] : defaultColorPairs;
 
     // Get shadow colors from style or default to text colors
-    const shadowPairs = style?.alternateShadowColors ? [
-      [style.alternateShadowColors[0], style.alternateShadowColors[1]],
-      [style.alternateShadowColors[2], style.alternateShadowColors[3]]
+    const shadowPairs = style?.alternateColors ? [
+      [style.alternateColors[0], style.alternateColors[1]],
+      [style.alternateColors[2], style.alternateColors[3]]
     ] : colorPairs;
 
     const getGlowStyle = (colorIndex, pairIndex) => {
@@ -424,10 +424,10 @@ console.log("outlineWiddsfgth", outlineWidth);
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
     const styles = extractStyles(style);
-    const textColor = style.textColor ? style.textColor : '#FFFFFF';
+    const textColor = style.color ? style.color : '#FFFFFF';
     
     // Get shadow color and strength from style
-    const shadowColor = style.shadowColor || textColor;
+    const shadowColor = style.color || textColor;
     const shadowStrength = style.shadowStrength || 1; // Get shadowStrength from style props
 
     // Updated getGlowStyle function with shadowStrength
@@ -602,8 +602,8 @@ console.log("outlineWiddsfgth", outlineWidth);
     const secondColor = style.alternateColors?.[1] || defaultColors.second;
   
     // Get shadow colors from style or default to text colors
-    const firstShadowColor = style.alternateShadowColors?.[0] || firstColor;
-    const secondShadowColor = style.alternateShadowColors?.[1] || secondColor;
+    const firstShadowColor = style.alternateColors?.[0] || firstColor;
+    const secondShadowColor = style.alternateColors?.[1] || secondColor;
   
     const getGlowStyle = (isFirstColor) => {
       const intensity  = style.shadowStrength || 6.5;
@@ -690,7 +690,7 @@ console.log("outlineWiddsfgth", outlineWidth);
     const styles = extractStyles(style);
     
     // Get shadow color and strength from style
-    const shadowColor = style.shadowColor || style.textColor;
+    const shadowColor = style.color || style.textColor;
     const shadowStrength = style.shadowStrength || 1;
 
     // Updated getGlowStyle function with more transparency
@@ -1005,7 +1005,7 @@ console.log("outlineWiddsfgth", outlineWidth);
     // Use style.alternateColors if provided, otherwise fallback to COLORS2
     const colors = style?.alternateColors || COLORS2;
     // Get shadow colors from style or default to text colors
-    const shadowColors = style?.alternateShadowColors || colors;
+    const shadowColors = style?.alternateColors || colors;
     // Get shadow strength from style or default to 1
     const shadowStrength = style?.shadowStrength || 1;
 
@@ -1151,18 +1151,27 @@ console.log("outlineWiddsfgth", outlineWidth);
   export const alternatingBoldThinAnimation = ({ style, subtitles = [] }) => {
     const frame = useCurrentFrame();
     const { fps } = useVideoConfig();
-    const styles = extractStyles(style);
-    const shadow = styles.textShadow ? styles.textShadow : 'none';
+    
+    // Get text color and shadow intensity from style
+    const textColor = style.textColor || style.color || '#ffffff';
+    const shadowIntensity = style.glowIntensity || 1;
+    
+    // Create shadow using text color
+    const shadow = `
+      0 0 ${51 * shadowIntensity}px ${textColor},
+      0 0 ${10 * shadowIntensity}px ${textColor}
+    `;
+
     const thinFont = {
       fontFamily: 'Montserrat Thin',
       fontWeight: 200,
-      color: styles.textColor
     };
+    
     const boldFont = {
       fontFamily: 'Montserrat',
       fontWeight: 800,
-      color: styles.textColor
     };
+
     return (
       <div className={`p-4 flex flex-col`} style={style}>
         {subtitles.map((subtitle, index) => {
@@ -1189,7 +1198,7 @@ console.log("outlineWiddsfgth", outlineWidth);
                             ...fontStyle,
                             display: 'inline-block',
                             opacity: isVisible ? 1 : 0,
-                            color: style.textColor,
+                            color: textColor,
                             textShadow: shadow,
                             transition: 'opacity 0.2s',
                           }}
