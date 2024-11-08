@@ -213,40 +213,39 @@ const shadowColorPickerRef = useRef(null);
         </div>
         <div className="hidden sm:block">
           <div className="border-b custom-border2">
-            <nav className="-mb-px flex space-x-8" aria-label="Tabs">
-              <button
-                className={`${
-                  activeTab === 'custom'
-                    ? 'custom-text-color2'
-                    : 'border-transparent text-gray-500 hover:border-gray-300'
-                } space-nowrap py-4 px-1 font-medium text-sm`}
-                onClick={() => setActiveTab('custom')}
-              >
-                <FiSliders className="mr-2 h-5 w-5 inline-block" />
-                Custom
-              </button>
-              <button
-                className={`${
-                  activeTab === 'presets'
-                    ? 'custom-text-color2'
-                    : 'border-transparent text-gray-500 hover:border-gray-300'
-                } space-nowrap py-4 px-1 font-medium text-sm`}
-                onClick={() => setActiveTab('presets')}
-              >
-                <FiGrid className="mr-2 h-5 w-5 inline-block" />
-                Presets
-              </button>
-              {/* <button
-                className={`${
-                  activeTab === 'animationPresets'
-                    ? 'custom-text-color2'
-                    : 'border-transparent text-gray-500 hover:border-gray-300'
-                } space-nowrap py-4 px-1 font-medium text-sm`}
-                onClick={() => setActiveTab('animationPresets')}
-              >
-                <FiType className="mr-2 h-5 w-5 inline-block" />
-                Animation Presets
-              </button> */}
+            <nav className="-mb-px flex justify-between items-center" aria-label="Tabs">
+              <div className="flex space-x-8">
+                <button
+                  className={`${
+                    activeTab === 'custom'
+                      ? 'custom-text-color2'
+                      : 'border-transparent text-gray-500 hover:border-gray-300'
+                  } space-nowrap py-4 px-1 font-medium text-sm`}
+                  onClick={() => setActiveTab('custom')}
+                >
+                  <FiSliders className="mr-2 h-5 w-5 inline-block" />
+                  Custom
+                </button>
+                <button
+                  className={`${
+                    activeTab === 'presets'
+                      ? 'custom-text-color2'
+                      : 'border-transparent text-gray-500 hover:border-gray-300'
+                  } space-nowrap py-4 px-1 font-medium text-sm`}
+                  onClick={() => setActiveTab('presets')}
+                >
+                  <FiGrid className="mr-2 h-5 w-5 inline-block" />
+                  Presets
+                </button>
+              </div>
+
+              <div className="flex items-center space-x-2">
+                <span className="text-sm">Emojis?</span>
+                <label className="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" className="sr-only peer" />
+                  <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                </label>
+              </div>
             </nav>
           </div>
 
