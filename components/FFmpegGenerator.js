@@ -894,7 +894,6 @@ export default function FFmpegGenerator({
           const nextInput = index === lottieAnimations.length - 1 ? '[v_with_lottie]' : `[v_with_lottie_${index}]`;
           const verticalOffset = 120 + subtitleStyle.fontSize * 2;
           
-          // Get position based on the subtitle index
           const subtitleIndex = subtitles.findIndex(sub => sub.start === animation.startTime);
           const position = getAlternatingPosition(
             subtitleIndex, 
@@ -902,7 +901,12 @@ export default function FFmpegGenerator({
             verticalOffset
           );
 
-          filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB[lottie_timed_${index}];`; 
+          // Add pop effect using scale filter with corrected expression syntax
+          filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB,` +
+            `scale='if(gte(t-${animation.startTime},0),min(iw,iw*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':` +
+            `'if(gte(t-${animation.startTime},0),min(ih,ih*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':eval=frame` +
+            `[lottie_timed_${index}];`;
+
           filterComplex += `${currentInput}[lottie_timed_${index}]overlay=${position.x}:${position.y}:` +
             `enable='between(t,${animation.startTime},${animation.endTime})'${nextInput}`;
           
