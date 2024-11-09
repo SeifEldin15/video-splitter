@@ -291,7 +291,7 @@ export const presets = [
   },
   {
     name: 'alternatingBoldThinAnimation',
-    displayName: 'FoucsBoost',
+    displayName: 'FocusBoost',
     wordsPerRow: 4, // This preset will show 2 words per row
     style: {
       fontWeight: '200',

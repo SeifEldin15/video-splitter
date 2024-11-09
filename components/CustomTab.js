@@ -202,52 +202,71 @@ export default function CustomTab({
     <div className="space-y-10">
       <div className="custom-border p-6 rounded-lg shadow-inner">
         <h4 className="text-xl font-semibold mb-6">Text Appearance</h4>
-        {/* <button
-          type="button"
-          onClick={() => setIsModalOpen(true)}
-          className="mb-4 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
-        >
-          Add Emojis 👋
-        </button> */}
-
-        {isModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-            <div className="bg-gray-800 rounded-lg shadow-lg w-11/12 md:w-2/3 lg:w-1/2 h-3/4 p-6 relative flex flex-col">
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="absolute top-3 right-3 text-red-500 hover:text-red-700"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              </button>
-
-              <h2 className="text-2xl font-semibold mb-4">Edit Subtitles</h2>
-              <div className="flex-grow overflow-y-auto">
-                <SubtitleEditor
-                  subtitles={subtitles}
-                  setSubtitles={setSubtitles}
-                  setSrtContent={setSrtContent}
-                />
-              </div>
-            </div>
-          </div>
-        )}
 
         <div className="flex flex-col gap-10">
           <div className="space-y-2">
-            <label htmlFor="font-size" className="block text-sm font-medium ">
+            <label className="block text-sm font-medium">Text Alignment</label>
+            <div className="flex rounded-md shadow-sm">
+              <button
+                type="button"
+                onClick={() => handleStyleChange('textAlign', 'left')}
+                className={`${
+                  style.textAlign === 'left' ? 'custom-bg-2 text-' : ' '
+                } relative flex-1 inline-flex items-center justify-center px-4 py-2  custom-border text-sm font-medium`}
+              >
+                <FiAlignLeft className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStyleChange('textAlign', 'center')}
+                className={`${
+                  style.textAlign === 'center' ? 'custom-bg-2 text-' : ' '
+                } relative flex-1 inline-flex items-center justify-center px-4 py-2 custom-border text-sm font-medium `}
+              >
+                <FiAlignCenter className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleStyleChange('textAlign', 'right')}
+                className={`${
+                  style.textAlign === 'right' ? 'custom-bg-2 text-' : ' '
+                } relative flex-1 inline-flex items-center justify-center px-4 py-2  custom-border text-sm font-medium  `}
+              >
+                <FiAlignRight className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="vertical-position"
+              className="block text-sm font-medium"
+            >
+              Vertical Position
+            </label>
+            <div className="flex items-center space-x-4">
+              <input
+                type="range"
+                id="vertical-position"
+                min="0"
+                max="100"
+                value={style.verticalPosition}
+                onChange={(e) =>
+                  handleStyleChange(
+                    'verticalPosition',
+                    parseInt(e.target.value)
+                  )
+                }
+                className="flex-grow range-slider custom-shadow-4"
+              />
+              <span className="w-16 text-center custom-border rounded-md py-2 text-sm">
+                {style.verticalPosition}%
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label htmlFor="font-size" className="block text-sm font-medium">
               Font Size
             </label>
             <div className="flex items-center space-x-4">
@@ -349,7 +368,7 @@ export default function CustomTab({
             </select>
           </div>
         </div>
-      </div> 
+      </div>
 
       <div className="custom-border p-6 rounded-lg shadow-inner">
         <h4 className="text-xl font-semibold mb-6">Text Effects</h4>
@@ -455,121 +474,55 @@ export default function CustomTab({
                   </span>
                 </div>
               </div>
+
+              <div className="space-y-2">
+                <label htmlFor="bg-color" className="block text-sm font-medium ">
+                  Background Color
+                </label>
+                <div className="relative" ref={bgColorPickerRef}>
+                  <button
+                    type="button"
+                    className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
+                    onClick={() =>
+                      setColorPickersVisible((prev) => ({ ...prev, bg: !prev.bg }))
+                    }
+                  >
+                    <span className="flex items-center">
+                      <span
+                        className="h-6 w-6 rounded-full mr-3"
+                        style={{ 
+                          backgroundColor: style.backgroundColor || 'transparent',
+                          border: '1px solid rgba(255, 255, 255, 0.2)',
+                          boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.1)'
+                        }}
+                      ></span>
+                      <span className="block truncate">
+                        {style.backgroundColor || 'Transparent'}
+                      </span>
+                    </span>
+                  </button>
+                  {colorPickersVisible.bg && (
+                    <div className="absolute z-10 mt-2">
+                      <ChromePicker
+                        color={style.backgroundColor ? {
+                          r: parseInt(style.backgroundColor.split('(')[1].split(',')[0]),
+                          g: parseInt(style.backgroundColor.split(',')[1]),
+                          b: parseInt(style.backgroundColor.split(',')[2]),
+                          a: parseFloat(style.backgroundColor.split(',')[3]) || 1
+                        } : { r: 0, g: 0, b: 0, a: 1 }}
+                        onChange={(color) =>
+                          handleStyleChange(
+                            'backgroundColor',
+                            `rgba(${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}, ${color.rgb.a})`
+                          )
+                        }
+                      />
+                    </div>
+                  )}
+                </div>
+              </div>
             </>
           )}
-        </div>
-      </div>
-
-      <div className="custom-border p-6 rounded-lg shadow-inner">
-        <h4 className="text-xl font-semibold  mb-6">Layout & Background</h4>
-        <div className="flex flex-col gap-10">
-          <div className="space-y-2">
-            <label className="block text-sm font-medium ">Text Alignment</label>
-            <div className="flex rounded-md shadow-sm">
-              <button
-                type="button"
-                onClick={() => handleStyleChange('textAlign', 'left')}
-                className={`${
-                  style.textAlign === 'left' ? 'custom-bg-2 text-' : ' '
-                } relative flex-1 inline-flex items-center justify-center px-4 py-2  custom-border text-sm font-medium`}
-              >
-                <FiAlignLeft className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleStyleChange('textAlign', 'center')}
-                className={`${
-                  style.textAlign === 'center' ? 'custom-bg-2 text-' : ' '
-                } relative flex-1 inline-flex items-center justify-center px-4 py-2 custom-border text-sm font-medium `}
-              >
-                <FiAlignCenter className="h-5 w-5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleStyleChange('textAlign', 'right')}
-                className={`${
-                  style.textAlign === 'right' ? 'custom-bg-2 text-' : ' '
-                } relative flex-1 inline-flex items-center justify-center px-4 py-2  custom-border text-sm font-medium  `}
-              >
-                <FiAlignRight className="h-5 w-5" />
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label
-              htmlFor="vertical-position"
-              className="block text-sm font-medium "
-            >
-              Vertical Position
-            </label>
-            <div className="flex items-center space-x-4">
-              <input
-                type="range"
-                id="vertical-position"
-                min="0"
-                max="100"
-                value={style.verticalPosition}
-                onChange={(e) =>
-                  handleStyleChange(
-                    'verticalPosition',
-                    parseInt(e.target.value)
-                  )
-                }
-                className="flex-grow range-slider custom-shadow-4"
-              />
-              <span className="w-16 text-center  custom-border rounded-md py-2 text-sm ">
-                {style.verticalPosition}%
-              </span>
-            </div>
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="bg-color" className="block text-sm font-medium ">
-              Background Color
-            </label>
-            <div className="relative" ref={bgColorPickerRef}>
-              <button
-                type="button"
-                className="relative w-full custom-border rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-default focus:outline-none focus:ring-1 sm:text-sm"
-                onClick={() =>
-                  setColorPickersVisible((prev) => ({ ...prev, bg: !prev.bg }))
-                }
-              >
-                <span className="flex items-center">
-                  <span
-                    className="h-6 w-6 rounded-full mr-3"
-                    style={{ 
-                      backgroundColor: style.backgroundColor || 'transparent',
-                      border: '1px solid rgba(255, 255, 255, 0.2)',
-                      boxShadow: 'inset 0 0 0 1px rgba(0,0,0,0.1)'
-                    }}
-                  ></span>
-                  <span className="block truncate">
-                    {style.backgroundColor || 'Transparent'}
-                  </span>
-                </span>
-              </button>
-              {colorPickersVisible.bg && (
-                <div className="absolute z-10 mt-2">
-                  <ChromePicker
-                    color={style.backgroundColor ? {
-                      r: parseInt(style.backgroundColor.split('(')[1].split(',')[0]),
-                      g: parseInt(style.backgroundColor.split(',')[1]),
-                      b: parseInt(style.backgroundColor.split(',')[2]),
-                      a: parseFloat(style.backgroundColor.split(',')[3]) || 1
-                    } : { r: 0, g: 0, b: 0, a: 1 }}
-                    onChange={(color) =>
-                      handleStyleChange(
-                        'backgroundColor',
-                        `rgba(${color.rgb.r}, ${color.rgb.g}, ${color.rgb.b}, ${color.rgb.a})`
-                      )
-                    }
-                  />
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       </div>
 
@@ -600,6 +553,7 @@ export default function CustomTab({
       <div className="custom-border p-6 rounded-lg shadow-inner">
         <h4 className="text-xl font-semibold mb-6">Shadow Settings</h4>
         <div className="space-y-4">
+          {/* Commented out shadow colors section
           {Array.from({ length: shadowPickerCount }).map((_, index) => (
             <div key={index} className="space-y-2">
               <label className="block text-sm font-medium">
@@ -639,6 +593,7 @@ export default function CustomTab({
               </div>
             </div>
           ))}
+          */}
           
           <div className="space-y-2">
             <label className="block text-sm font-medium">

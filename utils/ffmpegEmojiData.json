@@ -1,0 +1,119 @@
+[
+    {
+      "emoji_name": "Face with Tears of Joy",
+      "file_name": "face_with_tears_of_joy.json",
+      "tags": ["laugh", "joy", "happy", "funny", "LOL"]
+    },
+    {
+      "emoji_name": "Red Heart",
+      "file_name": "red_heart.json",
+      "tags": ["love", "heart", "affection", "romance", "like"]
+    },
+    {
+      "emoji_name": "Rolling on the Floor Laughing",
+      "file_name": "rolling_on_the_floor_laughing.json",
+      "tags": ["ROFL", "laugh", "funny", "hilarious", "joy"]
+    },
+    {
+      "emoji_name": "Pleading Face",
+      "file_name": "pleading_face.json",
+      "tags": ["please", "beg", "sad", "puppy eyes", "hope"]
+    },
+    {
+      "emoji_name": "Smiling Face with Smiling Eyes",
+      "file_name": "smiling_face_with_smiling_eyes.json",
+      "tags": ["happy", "smile", "content", "kind", "friendly"]
+    },
+    {
+      "emoji_name": "Folded Hands",
+      "file_name": "folded_hands.json",
+      "tags": ["pray", "thanks", "please", "gratitude", "hope"]
+    },
+    {
+      "emoji_name": "Heart Eyes",
+      "file_name": "heart_eyes.json",
+      "tags": ["love", "romance", "crush", "adoration", "happy"]
+    },
+    {
+      "emoji_name": "Smiling Face with Hearts",
+      "file_name": "smiling_face_with_hearts.json",
+      "tags": ["love", "affection", "happy", "warm", "adoring"]
+    },
+    {
+      "emoji_name": "Loudly Crying Face",
+      "file_name": "loudly_crying_face.json",
+      "tags": ["cry", "crying", "sad", "tears", "emotional", "pain"]
+    },
+    {
+      "emoji_name": "Face Blowing a Kiss",
+      "file_name": "face_blowing_a_kiss.json",
+      "tags": ["kiss", "love", "affection", "flirt", "romance"]
+    }
+ ,  {
+    "emoji_name": "Grinning Face with Sweat",
+    "file_name": "grinning_face_with_sweat.json",
+    "tags": ["awkward", "nervous", "relief", "oops", "sweat"]
+  },
+  {
+    "emoji_name": "Thumbs Up",
+    "file_name": "thumbs_up.json",
+    "tags": ["approval", "like", "good", "agree", "yes"]
+  },
+  {
+    "emoji_name": "Two Hearts",
+    "file_name": "two_hearts.json",
+    "tags": ["love", "romance", "affection", "together", "hearts"]
+  },
+  {
+    "emoji_name": "Smirking Face",
+    "file_name": "smirking_face.json",
+    "tags": ["smirk", "flirty", "mischievous", "sly", "teasing"]
+  },
+  {
+    "emoji_name": "Victory Hand",
+    "file_name": "victory_hand.json",
+    "tags": ["victory", "peace", "success", "two", "win"]
+  },
+  {
+    "emoji_name": "Face Savoring Food",
+    "file_name": "face_savoring_food.json",
+    "tags": ["delicious", "yummy", "food", "savor", "taste"]
+  },
+  {
+    "emoji_name": "Party Popper",
+    "file_name": "party_popper.json",
+    "tags": ["celebration", "party", "congrats", "fun", "birthday"]
+  },
+  {
+    "emoji_name": "Thinking Face",
+    "file_name": "thinking_face.json",
+    "tags": ["think", "hmm", "ponder", "question", "doubt"]
+  },
+  {
+    "emoji_name": "Partying Face",
+    "file_name": "partying_face.json",
+    "tags": ["party", "celebration", "fun", "festive", "cheer"]
+  },
+  {
+    "emoji_name": "Smiling Face with Sunglasses",
+    "file_name": "smiling_face_with_sunglasses.json",
+    "tags": ["cool", "chill", "confident", "sunglasses", "stylish"]
+  },
+  {
+    "emoji_name": "Broken Heart",
+    "file_name": "broken_heart.json",
+    "tags": ["heartbreak", "sad", "pain", "love", "loss"]
+  },
+  {
+    "emoji_name": "Neutral Face",
+    "file_name": "neutral_face.json",
+    "tags": ["meh", "neutral", "indifferent", "blank", "unimpressed"]
+  },
+  {
+    "emoji_name": "Relieved Face",
+    "file_name": "relieved_face.json",
+    "tags": ["relief", "calm", "sigh", "peaceful", "comfortable"]
+  }
+]
+
+  

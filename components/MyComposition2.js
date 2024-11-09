@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   AbsoluteFill,
   Video,
@@ -26,6 +26,9 @@ import {
   ThinToBold
 } from '../utils/CompositionAnimations';
 import EmojiOverlay from '../utils/EmojiOverlay';
+import { Lottie } from '@remotion/lottie';
+import animationData from '../public/lottie/red_heart.json';
+import emojiData from '../utils/ffmpegEmojiData.json';
 
 const COLORS = ['#30FF30', 'red', 'yellow'];
 const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
@@ -70,12 +73,18 @@ const getScaledTextShadow = (textShadow, glowIntensity = 1, isFirstColor = true,
   }).join(', ');
 };
 
+// Create position tracking outside component to persist across renders
+const emojiPositions = new Map();
+
 export const MyComposition2 = ({
   videoData = { videos: [] },
   subtitles = [],
   subtitleStyle,
   speed = 1,
+  hasLottie = false,
 }) => {
+  console.log('MyComposition2 - hasLottie value:', hasLottie);
+
   const { width, height, fps } = useVideoConfig();
   const frame = useCurrentFrame();
   const adjustedFrame = frame * speed;
@@ -390,6 +399,79 @@ export const MyComposition2 = ({
     }
   };
 
+  // Find matching emojis in current subtitle group
+  const findMatchingEmojis = useMemo(() => {
+    const currentSubtitle = currentSubGroupObj.group[0]?.text || '';
+    const words = currentSubtitle.toLowerCase().split(' ');
+    const matchedWords = new Set();
+    const matches = [];
+
+    words.forEach(word => {
+      if (matchedWords.has(word)) return;
+
+      const matchingEmoji = emojiData.find(emoji => 
+        emoji.tags.some(tag => {
+          if (word.includes(tag.toLowerCase())) {
+            matchedWords.add(word);
+            // Assign position when we find a new emoji
+            if (!emojiPositions.has(emoji.file_name)) {
+              emojiPositions.set(emoji.file_name, emojiPositions.size);
+            }
+            return true;
+          }
+          return false;
+        })
+      );
+
+      if (matchingEmoji && !matches.some(m => m.file_name === matchingEmoji.file_name)) {
+        matches.push(matchingEmoji);
+      }
+    });
+    
+    return matches;
+  }, [currentSubGroupObj]);
+
+  // Get position based on emoji's unique position index
+  const getLottiePosition = (fileName) => {
+    const verticalPos = subtitleStyle.verticalPosition || 10;
+    const lottieSize = subtitleStyle.fontSize * 2;
+    const offset = 10 * subtitleStyle.fontSize / 80;
+    
+    const positionIndex = emojiPositions.get(fileName);
+    console.log(`Getting position for ${fileName}: ${positionIndex}`);
+    
+    const positions = {
+      0: { // Top Left
+        bottom: `${verticalPos + offset}%`,
+        left: '20%',
+        transform: 'translate(-50%, 0)',
+      },
+      1: { // Top Right
+        bottom: `${verticalPos + offset}%`,
+        right: '20%',
+        transform: 'translate(50%, 0)',
+      },
+      2: { // Bottom Left
+        bottom: `${verticalPos - offset}%`,
+        left: '20%',
+        transform: 'translate(-50%, 0)',
+      },
+      3: { // Bottom Right
+        bottom: `${verticalPos - offset}%`,
+        right: '20%',
+        transform: 'translate(50%, 0)',
+      },
+    };
+
+    return {
+      position: 'absolute',
+      width: `${lottieSize}px`,
+      height: `${lottieSize}px`,
+      zIndex: 1,
+      ...positions[positionIndex % 4],
+    };
+  };
+
   return (
     <AbsoluteFill>
       <svg width="0" height="0">
@@ -405,6 +487,22 @@ export const MyComposition2 = ({
           ))}
         </defs>
       </svg>
+
+      {hasLottie && findMatchingEmojis.map((emoji) => {
+        console.log(`Rendering ${emoji.file_name} with position ${emojiPositions.get(emoji.file_name)}`);
+        return (
+          <div key={emoji.file_name} style={getLottiePosition(emoji.file_name)}>
+            <Lottie
+              animationData={require(`../public/lottie/${emoji.file_name}`)}
+              loop={true}
+              style={{
+                width: '100%',
+                height: '100%',
+              }}
+            />
+          </div>
+        );
+      })}
 
       {videoData.videos.map(renderVideo)}
       {currentSubGroupObj.group.length > 0 && (

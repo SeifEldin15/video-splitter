@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createFFmpeg, fetchFile } from '@ffmpeg/ffmpeg';
 import { FiDownload, FiX } from 'react-icons/fi';
 import { FaPlay } from "react-icons/fa";
+import lottie from 'lottie-web';
 
 import { mapAnimationToASS } from '../utils/mapAnimationToASS';
 import {
@@ -27,6 +28,7 @@ import {
 } from '../utils/ffmpegCustomAnimations';
 import { formatTime } from '../utils/timeUtils';
 import { convertColorToASS } from '../utils/colorUtils';
+import emojiData from '../utils/ffmpegEmojiData.json';
 
 let colorIndex = 0;
 
@@ -390,6 +392,139 @@ const getQualitySettings = (quality) => {
   }
 };
 
+// Modify convertLottieToFrames to handle multiple matches
+const convertLottieToFrames = async (style, subtitles) => {
+  try {
+    const animations = [];
+    let wordPositionIndex = 0; // Add a counter for word positions
+    
+    // Find all matching subtitles and emojis
+    for (const sub of subtitles) {
+      const words = sub.text.toLowerCase().split(/\s+/);
+      const usedWords = new Set(); // Track which words have been matched
+      
+      // Find matching emojis for this subtitle
+      for (const word of words) {
+        if (usedWords.has(word)) continue; // Skip if word already matched
+        
+        // Find first matching emoji for this word
+        const matchingEmoji = emojiData.find(emoji => 
+          emoji.tags.some(tag => tag.toLowerCase() === word)
+        );
+        
+        if (matchingEmoji) {
+          usedWords.add(word); // Mark word as matched
+          
+          const container = document.createElement('div');
+          container.style.width = `${style.fontSize * 3}px`;
+          container.style.height = `${style.fontSize * 3}px`;
+          container.style.position = 'absolute';
+          container.style.left = '0';
+          container.style.top = '0';
+          document.body.appendChild(container);
+
+          const lottiePath = `/lottie/${matchingEmoji.file_name}`;
+          
+          let lottieData;
+          try {
+            const response = await fetch(lottiePath);
+            if (!response.ok) {
+              throw new Error(`Failed to load ${lottiePath}`);
+            }
+            lottieData = await response.json();
+          } catch (err) {
+            console.error(`Failed to load Lottie animation from ${lottiePath}, skipping`);
+            document.body.removeChild(container);
+            continue;
+          }
+
+          const animation = lottie.loadAnimation({
+            container,
+            renderer: 'canvas',
+            loop: false,
+            autoplay: false,
+            animationData: lottieData
+          });
+
+          const frameRate = animation.frameRate || 30;
+          
+          await new Promise((resolve) => {
+            animation.addEventListener('DOMLoaded', resolve);
+          });
+
+          const frames = [];
+          const totalFrames = animation.totalFrames;
+
+          for (let i = 0; i < totalFrames; i++) {
+            animation.goToAndStop(i, true);
+            await new Promise(resolve => setTimeout(resolve, 10));
+            const canvas = container.querySelector('canvas');
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            frames.push(blob);
+          }
+
+          document.body.removeChild(container);
+
+          animations.push({
+            frames,
+            frameRate,
+            totalFrames,
+            startTime: sub.start,
+            endTime: sub.end,
+            tag: word, // Store the matching word for reference
+            positionIndex: wordPositionIndex++ // Add position index for this word
+          });
+        }
+      }
+    }
+
+    return animations;
+  } catch (err) {
+    console.error('Error converting Lottie to frames:', err);
+    throw err;
+  }
+};
+
+// Update the getAlternatingPosition function
+const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize) => {
+  // Calculate total vertical offset including font size
+  const totalOffset = verticalOffset + fontSize * 2;
+  
+  // Log the current index and position for debugging
+  console.log("Index:", index, "Position:", index % 4);
+  
+  // Ensure we're using the correct position based on the index
+  const position = index % 4;  // This ensures we cycle through 0,1,2,3
+  
+  switch (position) {
+    case 0: // Top left
+      return { 
+        x: `(W/4-overlay_w/2)`, 
+        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
+      };
+    case 1: // Top right
+      return { 
+        x: `(3*W/4-overlay_w/2)`, 
+        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
+      };
+    case 2: // Bottom left
+      return { 
+        x: `(W/4-overlay_w/2)`, 
+        y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${totalOffset})` 
+      };
+    case 3: // Bottom right
+      return { 
+        x: `(3*W/4-overlay_w/2)`, 
+        y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${totalOffset})` 
+      };
+    default: // Fallback to top left if something goes wrong
+      return { 
+        x: `(W/4-overlay_w/2)`, 
+        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
+      };
+  }
+};
+
 export default function FFmpegGenerator({
   videoData,
   subtitles = [], // Default to empty array
@@ -419,7 +554,9 @@ export default function FFmpegGenerator({
   onGenerate,
   audioStatus,
   onCancel, // Add this new prop
+  hasLottie, // Add this new prop
 }) {
+  console.log('FFmpegGenerator - hasLottie value:', hasLottie);
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
@@ -733,26 +870,74 @@ export default function FFmpegGenerator({
         }
       }
 
-      if (emojiTimings.length > 0) {
-        let lastOutput = 'v_with_subs';
-        emojiTimings.forEach((timing, index) => {
-          const baseFontSize = 64; // Base font size for 720p
-          const scaleFactor = qualitySettings.width / 1280; // Scale factor based on video width
-          const imageSize = Math.round((subtitleStyle.fontSize * 3 + 12) * scaleFactor);
-          const verticalPosition = Math.round((qualitySettings.width * 9/16 * subtitleStyle.verticalPosition) / 1200);
-          const verticalOffset = Math.round(18 * scaleFactor); // Scaled vertical offset
-          
-          filterComplex += `; [${inputs + index}:v]scale=${imageSize}:${imageSize}[scaled_image${index}]; ` +
-                           `[${lastOutput}][scaled_image${index}]overlay=(main_w-overlay_w)/2:${qualitySettings.width * 9/16 - verticalPosition - verticalOffset}:` +
-                           `enable='between(t,${timing.start},${timing.end})'[v_with_emoji${index}]`;
-          
-          lastOutput = `v_with_emoji${index}`;
-        });
+      // Only process Lottie if hasLottie is true
+      if (hasLottie) {
+        const lottieAnimations = await convertLottieToFrames(subtitleStyle, subtitles);
         
-        filterComplex += `; [${lastOutput}]format=yuv420p[v_final]`;
+        // Write all frame sequences to FFmpeg
+        for (let animIndex = 0; animIndex < lottieAnimations.length; animIndex++) {
+          const animation = lottieAnimations[animIndex];
+          
+          // Create frame list for this animation
+          const frameList = animation.frames.map((_, index) => {
+            return `file 'lottie_${animIndex}_${index.toString().padStart(4, '0')}.png'`;
+          }).join('\n');
+          
+          ffmpeg.current.FS('writeFile', `frames_${animIndex}.txt`, frameList);
+
+          // Write frames for this animation
+          for (let i = 0; i < animation.frames.length; i++) {
+            const frameData = new Uint8Array(await animation.frames[i].arrayBuffer());
+            ffmpeg.current.FS('writeFile', `lottie_${animIndex}_${i.toString().padStart(4, '0')}.png`, frameData);
+          }
+
+          // Add frame sequence input
+          ffmpegArgs.push(
+            '-f', 'concat',
+            '-safe', '0',
+            '-stream_loop', '-1',
+            '-r', animation.frameRate.toString(),
+            '-i', `frames_${animIndex}.txt`
+          );
+        }
+
+        // Update filter complex to handle multiple overlays
+        let currentInput = '[v_with_subs]';
+        
+        lottieAnimations.forEach((animation, index) => {
+          const nextInput = index === lottieAnimations.length - 1 ? '[v_with_lottie]' : `[v_with_lottie_${index}]`;
+          const verticalOffset = 120 + subtitleStyle.fontSize * 2;
+          
+          // Use the animation's positionIndex instead of the loop index
+          const position = getAlternatingPosition(
+            animation.positionIndex, // Use the stored position index
+            subtitleStyle.verticalPosition, 
+            verticalOffset,
+            subtitleStyle.fontSize
+          );
+
+          // Add pop effect using scale filter with corrected expression syntax
+          filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB,` +
+            `scale='if(gte(t-${animation.startTime},0),min(iw,iw*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':` +
+            `'if(gte(t-${animation.startTime},0),min(ih,ih*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':eval=frame` +
+            `[lottie_timed_${index}];`;
+
+          filterComplex += `${currentInput}[lottie_timed_${index}]overlay=${position.x}:${position.y}:` +
+            `enable='between(t,${animation.startTime},${animation.endTime})'${nextInput}`;
+          
+          currentInput = nextInput;
+        });
+
+        // Add final format conversion
+        filterComplex += '; [v_with_lottie]format=yuv420p[v_final]';
       } else {
-        filterComplex += `; [v_with_subs]format=yuv420p[v_final]`;
+        filterComplex += '; [v_with_subs]format=yuv420p[v_final]';
       }
+
+      // Add emoji inputs after Lottie frames
+      emojiTimings.forEach(timing => {
+        ffmpegArgs.push('-i', `${timing.emoji}.png`);
+      });
 
       let audioFilterComplex = '';
       let containsAudio = false;
@@ -874,10 +1059,6 @@ export default function FFmpegGenerator({
         durationSeconds.toString(),
         `output.${outputExtension}`
       );
-
-      emojiTimings.forEach(timing => {
-        ffmpegArgs.push('-i', `${timing.emoji}.png`);
-      });
 
       // Modify the ffmpeg.run call to check for cancellation
       await new Promise((resolve, reject) => {

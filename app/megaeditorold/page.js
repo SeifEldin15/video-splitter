@@ -136,7 +136,7 @@ export default function MegaEditor() {
   const [subtitleStyle, setSubtitleStyle] = useState({
     fontSize: 42,
     verticalPosition: 30,
-    
+    hasEmoji: false,
   });
   const [playerRef, setPlayerRef] = useState(null);
   const [audioSettings, setAudioSettings] = useState(null);
@@ -380,6 +380,7 @@ export default function MegaEditor() {
             overlayImage="art.png"
             onComplete={() => handleStepCompletion(3)}
             audioStatus={audioStatus}
+            hasLottie={subtitleStyle.hasEmoji}
           />
         );
       default:
@@ -445,6 +446,7 @@ export default function MegaEditor() {
               fontSize: scaleFontSize(subtitleStyle.fontSize), 
             },
             audioSettings,
+            hasLottie: subtitleStyle.hasEmoji,
           }}
           controls
           loop
@@ -631,6 +633,7 @@ export default function MegaEditor() {
                           fontSize: scaleFontSize(subtitleStyle.fontSize),
                         },
                         audioSettings,
+                        hasLottie: subtitleStyle.hasEmoji,
                       }}
                       controls
                       loop

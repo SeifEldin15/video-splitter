@@ -12,6 +12,7 @@ export default function GenerateVideo({
   subtitles,
   subtitleStyle,
   audioStatus,
+  hasLottie,
 }) {
   const [videoFormat, setVideoFormat] = useState('mp4');
   const [videoQuality, setVideoQuality] = useState('high');
@@ -109,6 +110,8 @@ export default function GenerateVideo({
     setFfmpegProgress(0);
     setFfmpegError(null);
   };
+
+  console.log('GenerateVideo - hasLottie value:', hasLottie);
 
   return (
     <div className="space-y-8">
@@ -254,6 +257,7 @@ export default function GenerateVideo({
         audioSettings={audioSettings}
         videoFormat={videoFormat}
         audioStatus={audioStatus}
+        hasLottie={hasLottie}
         videoQuality={videoQuality} // Ensure this prop is passed
         includeSubtitles={includeSubtitles} // Pass this prop as well
         onGenerate={(videoUrl) => {
