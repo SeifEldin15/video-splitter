@@ -396,6 +396,7 @@ const getQualitySettings = (quality) => {
 const convertLottieToFrames = async (style, subtitles) => {
   try {
     const animations = [];
+    let wordPositionIndex = 0; // Add a counter for word positions
     
     // Find all matching subtitles and emojis
     for (const sub of subtitles) {
@@ -470,7 +471,8 @@ const convertLottieToFrames = async (style, subtitles) => {
             totalFrames,
             startTime: sub.start,
             endTime: sub.end,
-            tag: word // Store the matching word for reference
+            tag: word, // Store the matching word for reference
+            positionIndex: wordPositionIndex++ // Add position index for this word
           });
         }
       }
@@ -485,32 +487,40 @@ const convertLottieToFrames = async (style, subtitles) => {
 
 // Update the getAlternatingPosition function
 const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize) => {
-  // Create a 2x2 grid pattern in the correct order
-  console.log("Position index:", index % 4); // Add this for debugging
-  
   // Calculate total vertical offset including font size
   const totalOffset = verticalOffset + fontSize * 2;
   
-  switch (index % 4) {
-    case 0: // Top left (1st)
+  // Log the current index and position for debugging
+  console.log("Index:", index, "Position:", index % 4);
+  
+  // Ensure we're using the correct position based on the index
+  const position = index % 4;  // This ensures we cycle through 0,1,2,3
+  
+  switch (position) {
+    case 0: // Top left
       return { 
         x: `(W/4-overlay_w/2)`, 
         y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
       };
-    case 1: // Top right (2nd)
+    case 1: // Top right
       return { 
         x: `(3*W/4-overlay_w/2)`, 
         y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
       };
-    case 2: // Bottom left (3rd)
+    case 2: // Bottom left
       return { 
         x: `(W/4-overlay_w/2)`, 
         y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${totalOffset})` 
       };
-    case 3: // Bottom right (4th)
+    case 3: // Bottom right
       return { 
         x: `(3*W/4-overlay_w/2)`, 
         y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${totalOffset})` 
+      };
+    default: // Fallback to top left if something goes wrong
+      return { 
+        x: `(W/4-overlay_w/2)`, 
+        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
       };
   }
 };
@@ -898,9 +908,9 @@ export default function FFmpegGenerator({
           const nextInput = index === lottieAnimations.length - 1 ? '[v_with_lottie]' : `[v_with_lottie_${index}]`;
           const verticalOffset = 120 + subtitleStyle.fontSize * 2;
           
-          const subtitleIndex = subtitles.findIndex(sub => sub.start === animation.startTime);
+          // Use the animation's positionIndex instead of the loop index
           const position = getAlternatingPosition(
-            subtitleIndex, 
+            animation.positionIndex, // Use the stored position index
             subtitleStyle.verticalPosition, 
             verticalOffset,
             subtitleStyle.fontSize
