@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   AbsoluteFill,
   Video,
@@ -26,6 +26,9 @@ import {
   ThinToBold
 } from '../utils/CompositionAnimations';
 import EmojiOverlay from '../utils/EmojiOverlay';
+import { Lottie } from '@remotion/lottie';
+import animationData from '../public/lottie/red_heart.json';
+import emojiData from '../utils/ffmpegEmojiData.json';
 
 const COLORS = ['#30FF30', 'red', 'yellow'];
 const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
@@ -390,6 +393,30 @@ export const MyComposition2 = ({
     }
   };
 
+  const findMatchingEmoji = useMemo(() => {
+    const currentSubtitle = currentSubGroupObj.group[0]?.text || '';
+    const words = currentSubtitle.toLowerCase().split(' ');
+    
+    return emojiData.find(emoji => 
+      emoji.tags.some(tag => 
+        words.some(word => word.includes(tag.toLowerCase()))
+      )
+    );
+  }, [currentSubGroupObj]);
+
+  const getLottieData = () => {
+    if (findMatchingEmoji) {
+      try {
+        // Dynamic import of the Lottie file based on the matched emoji
+        return require(`../public/lottie/${findMatchingEmoji.file_name}`);
+      } catch (error) {
+        console.error('Failed to load Lottie animation:', error);
+        return null;
+      }
+    }
+    return null;
+  };
+
   return (
     <AbsoluteFill>
       <svg width="0" height="0">
@@ -405,6 +432,22 @@ export const MyComposition2 = ({
           ))}
         </defs>
       </svg>
+
+      {findMatchingEmoji && (
+        <AbsoluteFill style={{ zIndex: 1 }}>
+          <Lottie
+            animationData={getLottieData()}
+            loop={true}
+            style={{
+              width: '100%',
+              height: '100%',
+              position: 'absolute',
+              top: 0,
+              left: 0,
+            }}
+          />
+        </AbsoluteFill>
+      )}
 
       {videoData.videos.map(renderVideo)}
       {currentSubGroupObj.group.length > 0 && (
