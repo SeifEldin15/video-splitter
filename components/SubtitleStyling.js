@@ -71,6 +71,7 @@ export default function SubtitleStyling({
       shadowOffsetX: 0,
       shadowOffsetY: 0,
       shadowBlur: 0,
+      hasEmoji: false,
     }
   );
   const [bgPos, setBgPos] = useState({ x: 0, y: 0 });
@@ -92,6 +93,8 @@ const shadowColorPickerRef = useRef(null);
   const textColorPickerRef = useRef(null);
   const bgColorPickerRef = useRef(null);
   const outlineColorPickerRef = useRef(null);
+
+  const [hasEmoji, setHasEmoji] = useState(false);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -242,7 +245,20 @@ const shadowColorPickerRef = useRef(null);
               <div className="flex items-center space-x-2">
                 <span className="text-sm">Emojis?</span>
                 <label className="relative inline-flex items-center cursor-pointer">
-                  <input type="checkbox" className="sr-only peer" />
+                  <input 
+                    type="checkbox" 
+                    className="sr-only peer" 
+                    checked={style.hasEmoji}
+                    onChange={(e) => {
+                      const newStyle = {
+                        ...style,
+                        hasEmoji: e.target.checked
+                      };
+                      setStyle(newStyle);
+                      setSubtitleStyle(newStyle);
+                      console.log('SubtitleStyling - hasEmoji changed to:', e.target.checked);
+                    }}
+                  />
                   <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                 </label>
               </div>
