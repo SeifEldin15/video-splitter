@@ -484,30 +484,33 @@ const convertLottieToFrames = async (style, subtitles) => {
 };
 
 // Update the getAlternatingPosition function
-const getAlternatingPosition = (index, verticalPosition, verticalOffset) => {
+const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize) => {
   // Create a 2x2 grid pattern in the correct order
   console.log("Position index:", index % 4); // Add this for debugging
+  
+  // Calculate total vertical offset including font size
+  const totalOffset = verticalOffset + fontSize * 2;
   
   switch (index % 4) {
     case 0: // Top left (1st)
       return { 
         x: `(W/4-overlay_w/2)`, 
-        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${verticalOffset})` 
+        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
       };
     case 1: // Top right (2nd)
       return { 
         x: `(3*W/4-overlay_w/2)`, 
-        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${verticalOffset})` 
+        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
       };
     case 2: // Bottom left (3rd)
       return { 
         x: `(W/4-overlay_w/2)`, 
-        y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${verticalOffset})` 
+        y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${totalOffset})` 
       };
     case 3: // Bottom right (4th)
       return { 
         x: `(3*W/4-overlay_w/2)`, 
-        y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${verticalOffset})` 
+        y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${totalOffset})` 
       };
   }
 };
@@ -541,8 +544,9 @@ export default function FFmpegGenerator({
   onGenerate,
   audioStatus,
   onCancel, // Add this new prop
-  hasAnimation = true, // Add this new prop
+  hasLottie, // Add this new prop
 }) {
+  console.log('FFmpegGenerator - hasLottie value:', hasLottie);
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
@@ -856,8 +860,8 @@ export default function FFmpegGenerator({
         }
       }
 
-      // Only process Lottie if hasAnimation is true
-      if (hasAnimation) {
+      // Only process Lottie if hasLottie is true
+      if (hasLottie) {
         const lottieAnimations = await convertLottieToFrames(subtitleStyle, subtitles);
         
         // Write all frame sequences to FFmpeg
@@ -898,7 +902,8 @@ export default function FFmpegGenerator({
           const position = getAlternatingPosition(
             subtitleIndex, 
             subtitleStyle.verticalPosition, 
-            verticalOffset
+            verticalOffset,
+            subtitleStyle.fontSize
           );
 
           // Add pop effect using scale filter with corrected expression syntax
