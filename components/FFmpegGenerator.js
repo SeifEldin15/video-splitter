@@ -910,17 +910,14 @@ export default function FFmpegGenerator({
           
           // Use the animation's positionIndex instead of the loop index
           const position = getAlternatingPosition(
-            animation.positionIndex, // Use the stored position index
+            animation.positionIndex,
             subtitleStyle.verticalPosition, 
             verticalOffset,
             subtitleStyle.fontSize
           );
 
-          // Add pop effect using scale filter with corrected expression syntax
-          filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB,` +
-            `scale='if(gte(t-${animation.startTime},0),min(iw,iw*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':` +
-            `'if(gte(t-${animation.startTime},0),min(ih,ih*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':eval=frame` +
-            `[lottie_timed_${index}];`;
+          // Remove scaling effect and simply set the timing
+          filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB[lottie_timed_${index}];`;
 
           filterComplex += `${currentInput}[lottie_timed_${index}]overlay=${position.x}:${position.y}:` +
             `enable='between(t,${animation.startTime},${animation.endTime})'${nextInput}`;
