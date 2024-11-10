@@ -84,6 +84,12 @@ export const MyComposition2 = ({
   speed = 1,
   hasLottie = false,
 }) => {
+  const [isLottieEnabled, setIsLottieEnabled] = useState(hasLottie);
+
+  useEffect(() => {
+    setIsLottieEnabled(hasLottie);
+  }, [hasLottie]);
+
   console.log('MyComposition2 - hasLottie value:', hasLottie);
 
   const { width, height, fps } = useVideoConfig();
@@ -521,7 +527,7 @@ export const MyComposition2 = ({
         </defs>
       </svg>
 
-      {hasLottie && findMatchingEmojis.map((emoji) => {
+      {isLottieEnabled && findMatchingEmojis.map((emoji) => {
         console.log(`Rendering ${emoji.file_name} with position ${emojiPositions.get(emoji.file_name)}`);
         return (
           <div key={emoji.file_name} style={getLottiePosition(emoji.file_name)}>
