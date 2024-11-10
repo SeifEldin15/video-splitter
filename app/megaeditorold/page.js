@@ -331,6 +331,14 @@ export default function MegaEditor() {
     setShowVideoInPreview(true);
   };
 
+  const handleSubtitleStyleChange = (newStyle) => {
+    setSubtitleStyle(prevStyle => ({
+      ...prevStyle,
+      ...newStyle,
+      hasEmoji: newStyle.hasEmoji ?? prevStyle.hasEmoji,
+    }));
+  };
+
   const renderStep = () => {
     switch (currentStep) {
       case 0:
@@ -364,7 +372,7 @@ export default function MegaEditor() {
             videoData={videoData}
             subtitles={subtitles}
             setSubtitles={setSubtitles}
-            setSubtitleStyle={setSubtitleStyle}
+            setSubtitleStyle={handleSubtitleStyleChange}
             state={subtitleStylingState}
             setState={setSubtitleStylingState}
             onComplete={() => handleStepCompletion(2)}
