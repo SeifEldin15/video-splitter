@@ -65,8 +65,8 @@ export default function Transcribe({
   state,
   setState,
 }) {
-  const [transcriptionType, setTranscriptionType] = useState('sentence');
-  const [chunkLength, setChunkLength] = useState(10);
+  const [transcriptionType, setTranscriptionType] = useState('chunk');
+  const [chunkLength, setChunkLength] = useState(4);
 
   const [transcriptionMethod, setTranscriptionMethod] = useState(
     state?.transcriptionMethod || 'transcribe'
