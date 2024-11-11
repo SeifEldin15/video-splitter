@@ -393,17 +393,36 @@ const getQualitySettings = (quality) => {
 };
 
 // Modify convertLottieToFrames to handle multiple matches
-const convertLottieToFrames = async (style, subtitles) => {
+const convertLottieToFrames = async (style, subtitles, videoQuality) => {
   try {
     const animations = [];
     let wordPositionIndex = 0;
     
-    // Create a hidden container outside the viewport
     const hiddenContainer = document.createElement('div');
     hiddenContainer.style.position = 'fixed';
     hiddenContainer.style.left = '-9999px';
     hiddenContainer.style.top = '-9999px';
     document.body.appendChild(hiddenContainer);
+    
+    // Get quality settings to determine resolution
+    const qualitySettings = getQualitySettings(videoQuality);
+    const resolutionWidth = qualitySettings.width;
+    
+    // Scale emoji size based on resolution
+    const getEmojiSize = () => {
+      switch (resolutionWidth) {
+        case 3840: // 4K
+          return style.fontSize * 4;
+        case 1920: // 1080p
+          return style.fontSize * 3;
+        case 1280: // 720p
+          return style.fontSize * 2.5;
+        default: // 480p or other
+          return style.fontSize * 2;
+      }
+    };
+
+    const emojiSize = getEmojiSize();
     
     for (const sub of subtitles) {
       const words = sub.text.toLowerCase().split(/\s+/);
@@ -420,9 +439,9 @@ const convertLottieToFrames = async (style, subtitles) => {
           usedWords.add(word);
           
           const container = document.createElement('div');
-          container.style.width = `${style.fontSize * 2}px`;
-          container.style.height = `${style.fontSize * 2}px`;
-          hiddenContainer.appendChild(container); // Append to hidden container instead of body
+          container.style.width = `${emojiSize}px`;
+          container.style.height = `${emojiSize}px`;
+          hiddenContainer.appendChild(container);
 
           const lottiePath = `/lottie/${matchingEmoji.file_name}`;
           
@@ -488,44 +507,107 @@ const convertLottieToFrames = async (style, subtitles) => {
   }
 };
 
-const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize, animation) => {
+const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize, animation, videoQuality) => {
   const isLargeOffset = animation === 'HormoziViralSentence4' || animation === 'GreenToRedPair' || animation === 'ThinToBold';
- 
-  const multplier = isLargeOffset ? 2 : 1;
-
-  const newmultplier = fontSize > 37 ? 7  : 3 + multplier;
-  const baseOffset = verticalOffset + (fontSize / 1.5);
-  const totalOffset =  ( fontSize  * newmultplier) ;
-  const totalOffset2 = (baseOffset + fontSize );
-
-  console.log("Index:", index, "Position:", index % 4);
   
-  const position = index % 4; 
+  // Get quality settings to determine resolution
+  const qualitySettings = getQualitySettings(videoQuality);
+  const resolutionWidth = qualitySettings.width;
+  
+  // Scale multiplier based on resolution
+  const getScaleMultiplier = () => {
+    switch (resolutionWidth) {
+      case 3840: // 4K
+        return isLargeOffset ? 4 : 2;
+      case 1920: // 1080p
+        return isLargeOffset ? 3 : 1.5;
+      case 1280: // 720p
+        return isLargeOffset ? 2.5 : 1.25;
+      default: // 480p or other
+        return isLargeOffset ? 2 : 1;
+    }
+  };
+
+  const multiplier = getScaleMultiplier();
+  
+  // Scale font size multiplier based on resolution
+  const getFontMultiplier = () => {
+    if (fontSize > 37) {
+      switch (resolutionWidth) {
+        case 3840: return 14;
+        case 1920: return 10;
+        case 1280: return 8;
+        default: return 7;
+      }
+    } else {
+      switch (resolutionWidth) {
+        case 3840: return 8;
+        case 1920: return 6;
+        case 1280: return 4;
+        default: return 3;
+      }
+    }
+  };
+
+  // Get bottom offset multiplier based on resolution
+  const getBottomOffsetMultiplier = () => {
+    switch (resolutionWidth) {
+      case 3840: // 4K
+        return 1.10; // Increases bottom position (moves emojis down more)
+      case 1920: // 1080p
+        return 1.10;
+      case 1280: // 720p
+        return 1.10;
+      default: // 480p or other
+        return 1.10;
+    }
+  };
+
+  const newMultiplier = getFontMultiplier() + multiplier;
+  const baseOffset = verticalOffset + (fontSize / 1.5);
+  const totalOffset = (fontSize * newMultiplier);
+  const bottomOffsetMultiplier = getBottomOffsetMultiplier();
+
+  // Scale horizontal spacing based on resolution
+  const getHorizontalPosition = (fraction) => {
+    switch (resolutionWidth) {
+      case 3840: // 4K
+        return `(${fraction}*W/4-overlay_w/2)`;
+      case 1920: // 1080p
+        return `(${fraction}*W/3.5-overlay_w/2)`;
+      case 1280: // 720p
+        return `(${fraction}*W/3.25-overlay_w/2)`;
+      default: // 480p or other
+        return `(${fraction}*W/4-overlay_w/2)`;
+    }
+  };
+
+  const position = index % 4;
   
   switch (position) {
     case 0: // Top left
       return { 
-        x: `(W/4-overlay_w/2)`, 
+        x: getHorizontalPosition(1), 
         y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
       };
     case 1: // Top right
       return { 
-        x: `(3*W/4-overlay_w/2)`, 
+        x: getHorizontalPosition(3), 
         y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
       };
     case 2: // Bottom left
       return { 
-        x: `(W/4-overlay_w/2)`, 
-        y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${totalOffset})` 
+        x: getHorizontalPosition(1), 
+        y: `(H*${bottomOffsetMultiplier}*(${(93-verticalPosition)/100})-overlay_h/2+${totalOffset})` 
       };
     case 3: // Bottom right
       return { 
-        x: `(3*W/4-overlay_w/2)`, 
-        y: `(H*${(93-verticalPosition)/100}-overlay_h/2+${totalOffset})` 
+        x: getHorizontalPosition(3), 
+        y: `(H*${bottomOffsetMultiplier}*(${(93-verticalPosition)/100})-overlay_h/2+${totalOffset})` 
       };
-    default: // Fallback to top left if something goes wrong
+    default:
       return { 
-        x: `(W/4-overlay_w/2)`, 
+        x: getHorizontalPosition(1), 
         y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
       };
   }
@@ -903,7 +985,7 @@ export default function FFmpegGenerator({
 
       // Only process Lottie if hasLottie is true
       if (hasLottie) {
-        const lottieAnimations = await convertLottieToFrames(subtitleStyle, subtitles);
+        const lottieAnimations = await convertLottieToFrames(subtitleStyle, subtitles, videoQuality);
         
         // Write all frame sequences to FFmpeg
         for (let animIndex = 0; animIndex < lottieAnimations.length; animIndex++) {
@@ -945,7 +1027,8 @@ export default function FFmpegGenerator({
             subtitleStyle.verticalPosition, 
             verticalOffset,
             subtitleStyle.fontSize,
-            subtitleStyle.animation
+            subtitleStyle.animation,
+            videoQuality
           );
 
           // Remove scaling effect and simply set the timing
