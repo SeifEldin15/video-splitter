@@ -455,12 +455,12 @@ export const MyComposition2 = ({
     const fontSizeMultiplier = (subtitleStyle.fontSize || 90) / 110;
     
     // Only reduce offsets if not GreenToRedPair or HormoziViralSentence4
-    const topVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4') 
+    const topVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4' || subtitleStyle.animation === 'ThinToBold') 
       ? 20 
-      : 12) * fontSizeMultiplier * 0.8;
-    const bottomVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4')
+      : 12) * fontSizeMultiplier * 0.9;
+    const bottomVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4' || subtitleStyle.animation === 'ThinToBold')
       ? 12
-      : 12) * fontSizeMultiplier * 0.8;
+      : 12) * fontSizeMultiplier * 0.9;
     
     const positionIndex = emojiPositions.get(fileName);
     console.log(`Getting position for ${fileName}: ${positionIndex}`);
