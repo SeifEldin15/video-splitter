@@ -493,7 +493,7 @@ const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSiz
  
   const multplier = isLargeOffset ? 2 : 1;
 
-  const newmultplier = fontSize > 37 ? 7  : 4 + multplier;
+  const newmultplier = fontSize > 37 ? 7  : 3 + multplier;
   const baseOffset = verticalOffset + (fontSize / 1.5);
   const totalOffset =  ( fontSize  * newmultplier) ;
   const totalOffset2 = (baseOffset + fontSize );
