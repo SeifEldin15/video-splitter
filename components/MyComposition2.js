@@ -450,8 +450,17 @@ export const MyComposition2 = ({
     const verticalPos = subtitleStyle.verticalPosition || 10;
     const lottieSize = subtitleStyle.fontSize * 2;
     const horizontalOffset = 20; // percentage from left/right edges
-    const topVerticalOffset = 16; // reduced from 20 to 12
-    const bottomVerticalOffset = 9; // decreased offset for bottom positions
+    
+    // Calculate font size multiplier (assuming base font size of 60)
+    const fontSizeMultiplier = (subtitleStyle.fontSize || 90) / 110;
+    
+    // Only reduce offsets if not GreenToRedPair or HormoziViralSentence4
+    const topVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4') 
+      ? 20 
+      : 12) * fontSizeMultiplier * 0.8;
+    const bottomVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4')
+      ? 12
+      : 12) * fontSizeMultiplier * 0.8;
     
     const positionIndex = emojiPositions.get(fileName);
     console.log(`Getting position for ${fileName}: ${positionIndex}`);
