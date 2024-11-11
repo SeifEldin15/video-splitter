@@ -416,8 +416,8 @@ const convertLottieToFrames = async (style, subtitles) => {
           usedWords.add(word); // Mark word as matched
           
           const container = document.createElement('div');
-          container.style.width = `${style.fontSize * 3}px`;
-          container.style.height = `${style.fontSize * 3}px`;
+          container.style.width = `${style.fontSize * 2}px`;
+          container.style.height = `${style.fontSize * 2}px`;
           container.style.position = 'absolute';
           container.style.left = '0';
           container.style.top = '0';
@@ -485,16 +485,19 @@ const convertLottieToFrames = async (style, subtitles) => {
   }
 };
 
-// Update the getAlternatingPosition function
-const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize) => {
-  // Calculate total vertical offset including font size
-  const totalOffset = verticalOffset + fontSize * 2;
-  
-  // Log the current index and position for debugging
+const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize, animation) => {
+  const isLargeOffset = animation === 'HormoziViralSentence4' || animation === 'GreenToRedPair';
+ 
+  const multplier = isLargeOffset ? 2 : 1;
+
+  const newmultplier = fontSize > 37 ? 7  : 4 + multplier;
+  const baseOffset = verticalOffset + (fontSize / 1.5);
+  const totalOffset =  ( fontSize  * newmultplier) ;
+  const totalOffset2 = (baseOffset + fontSize );
+
   console.log("Index:", index, "Position:", index % 4);
   
-  // Ensure we're using the correct position based on the index
-  const position = index % 4;  // This ensures we cycle through 0,1,2,3
+  const position = index % 4; 
   
   switch (position) {
     case 0: // Top left
@@ -913,11 +916,15 @@ export default function FFmpegGenerator({
             animation.positionIndex,
             subtitleStyle.verticalPosition, 
             verticalOffset,
-            subtitleStyle.fontSize
+            subtitleStyle.fontSize,
+            subtitleStyle.animation
           );
 
           // Remove scaling effect and simply set the timing
           filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB[lottie_timed_${index}];`;
+            `scale='if(gte(t-${animation.startTime},0),min(iw,iw*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':` +
+            `'if(gte(t-${animation.startTime},0),min(ih,ih*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':eval=frame` +
+            `[lottie_timed_${index}];`;
 
           filterComplex += `${currentInput}[lottie_timed_${index}]overlay=${position.x}:${position.y}:` +
             `enable='between(t,${animation.startTime},${animation.endTime})'${nextInput}`;
