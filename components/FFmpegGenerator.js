@@ -574,6 +574,28 @@ export default function FFmpegGenerator({
 
   console.log("FFmpeg32 audio status:", audioStatus);
 
+  // Add new state for tracking Lottie loading progress
+  const [lottieProgress, setLottieProgress] = useState(0);
+  const [totalProgress, setTotalProgress] = useState(0);
+
+  const [loadingDots, setLoadingDots] = useState('');
+
+  useEffect(() => {
+    let dotsInterval;
+    if (isGenerating && totalProgress < 20) {
+      dotsInterval = setInterval(() => {
+        setLoadingDots(prev => {
+          if (prev === '...') return '';
+          return prev + '.';
+        });
+      }, 500); // Adjust speed of dots animation here
+    }
+
+    return () => {
+      if (dotsInterval) clearInterval(dotsInterval);
+    };
+  }, [isGenerating, totalProgress]);
+
   const loadFFmpegInstance = async () => {
     ffmpeg.current = createFFmpeg({
       log: true,
@@ -584,7 +606,10 @@ export default function FFmpegGenerator({
       coreOptions: ['-s', 'USE_PTHREADS=0'],
       arguments: ['-threads', '1'],
       worker: false,
-      progress: ({ ratio }) => setProgress(Math.round(ratio * 100)),
+      progress: ({ ratio }) => {
+        // FFmpeg progress now accounts for 80% of total progress
+        setTotalProgress(Math.round((ratio * 80) + lottieProgress));
+      },
     });
     try {
       await ffmpeg.current.load();
@@ -1116,12 +1141,17 @@ export default function FFmpegGenerator({
         </button>
       )}
       {isGenerating && (
-        <div className="w-full"> {/* Added w-full here */}
+        <div className="w-full">
           <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
             <div
               className="bg-blue-600 h-2.5 rounded-full"
-              style={{ width: `${progress}%` }}
+              style={{ width: `${totalProgress}%` }}
             ></div>
+          </div>
+          <div className="text-sm text-gray-600 mt-1">
+            {totalProgress < 20 
+              ? `Loading animations${loadingDots}`
+              : 'Generating video...'}
           </div>
           <button
             onClick={cancelGeneration}
