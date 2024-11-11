@@ -274,7 +274,7 @@ export default function CustomTab({
                 type="range"
                 id="font-size"
                 min="12"
-                max="60"
+                max="40"
                 value={style.fontSize}
                 onChange={(e) =>
                   handleStyleChange('fontSize', parseInt(e.target.value))

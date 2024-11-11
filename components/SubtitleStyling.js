@@ -71,7 +71,7 @@ export default function SubtitleStyling({
       shadowOffsetX: 0,
       shadowOffsetY: 0,
       shadowBlur: 0,
-      hasEmoji: false,
+      hasEmoji: state?.style?.hasEmoji || false,
     }
   );
   const [bgPos, setBgPos] = useState({ x: 0, y: 0 });
@@ -146,8 +146,9 @@ const shadowColorPickerRef = useRef(null);
   }, [style.randomRotation, style.zoom]);
 
   useEffect(() => {
-    setState({ style });
-    setSubtitleStyle(style);
+    const newState = { style: { ...style } };
+    setState(newState);
+    setSubtitleStyle({ ...style });
   }, [style, setState, setSubtitleStyle]);
 
   const handleStyleChange = (property, value) => {

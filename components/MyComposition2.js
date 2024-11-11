@@ -75,6 +75,7 @@ const getScaledTextShadow = (textShadow, glowIntensity = 1, isFirstColor = true,
 
 // Create position tracking outside component to persist across renders
 const emojiPositions = new Map();
+let globalPositionCounter = 0;
 
 export const MyComposition2 = ({
   videoData = { videos: [] },
@@ -83,6 +84,12 @@ export const MyComposition2 = ({
   speed = 1,
   hasLottie = false,
 }) => {
+  const [isLottieEnabled, setIsLottieEnabled] = useState(hasLottie);
+
+  useEffect(() => {
+    setIsLottieEnabled(hasLottie);
+  }, [hasLottie]);
+
   console.log('MyComposition2 - hasLottie value:', hasLottie);
 
   const { width, height, fps } = useVideoConfig();
@@ -406,16 +413,23 @@ export const MyComposition2 = ({
     const matchedWords = new Set();
     const matches = [];
 
-    words.forEach(word => {
-      if (matchedWords.has(word)) return;
+    // Don't clear existing positions - let them persist across subtitle sections
+    // emojiPositions.clear(); // Remove this line
+
+    // Process words in their original order
+    for (const word of words) {
+      if (matchedWords.has(word)) continue;
 
       const matchingEmoji = emojiData.find(emoji => 
         emoji.tags.some(tag => {
           if (word.includes(tag.toLowerCase())) {
             matchedWords.add(word);
-            // Assign position when we find a new emoji
+            // Only assign position if it's a new emoji
             if (!emojiPositions.has(emoji.file_name)) {
-              emojiPositions.set(emoji.file_name, emojiPositions.size);
+              // Cycle through positions 0-3 using global counter
+              emojiPositions.set(emoji.file_name, globalPositionCounter % 4);
+              globalPositionCounter++; // Increment global counter
+              console.log(`Setting position for ${emoji.file_name}: ${globalPositionCounter % 4}`);
             }
             return true;
           }
@@ -426,7 +440,7 @@ export const MyComposition2 = ({
       if (matchingEmoji && !matches.some(m => m.file_name === matchingEmoji.file_name)) {
         matches.push(matchingEmoji);
       }
-    });
+    }
     
     return matches;
   }, [currentSubGroupObj]);
@@ -435,41 +449,75 @@ export const MyComposition2 = ({
   const getLottiePosition = (fileName) => {
     const verticalPos = subtitleStyle.verticalPosition || 10;
     const lottieSize = subtitleStyle.fontSize * 2;
-    const offset = 10 * subtitleStyle.fontSize / 80;
+    const horizontalOffset = 20; // percentage from left/right edges
+    
+    // Calculate font size multiplier (assuming base font size of 60)
+    const fontSizeMultiplier = (subtitleStyle.fontSize || 90) / 110;
+    
+    // Only reduce offsets if not GreenToRedPair or HormoziViralSentence4
+    const topVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4' || subtitleStyle.animation === 'ThinToBold') 
+      ? 20 
+      : 12) * fontSizeMultiplier * 0.9;
+    const bottomVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4' || subtitleStyle.animation === 'ThinToBold')
+      ? 12
+      : 12) * fontSizeMultiplier * 0.9;
     
     const positionIndex = emojiPositions.get(fileName);
     console.log(`Getting position for ${fileName}: ${positionIndex}`);
     
-    const positions = {
-      0: { // Top Left
-        bottom: `${verticalPos + offset}%`,
-        left: '20%',
-        transform: 'translate(-50%, 0)',
-      },
-      1: { // Top Right
-        bottom: `${verticalPos + offset}%`,
-        right: '20%',
-        transform: 'translate(50%, 0)',
-      },
-      2: { // Bottom Left
-        bottom: `${verticalPos - offset}%`,
-        left: '20%',
-        transform: 'translate(-50%, 0)',
-      },
-      3: { // Bottom Right
-        bottom: `${verticalPos - offset}%`,
-        right: '20%',
-        transform: 'translate(50%, 0)',
-      },
-    };
-
-    return {
-      position: 'absolute',
-      width: `${lottieSize}px`,
-      height: `${lottieSize}px`,
-      zIndex: 1,
-      ...positions[positionIndex % 4],
-    };
+    // Calculate positions based on index
+    switch (positionIndex) {
+      case 0: // Top Left
+        return {
+          position: 'absolute',
+          width: `${lottieSize}px`,
+          height: `${lottieSize}px`,
+          zIndex: 1,
+          bottom: `${verticalPos + topVerticalOffset}%`,
+          left: `${horizontalOffset}%`,
+          transform: 'translate(-50%, 0)',
+        };
+      case 1: // Top Right
+        return {
+          position: 'absolute',
+          width: `${lottieSize}px`,
+          height: `${lottieSize}px`,
+          zIndex: 1,
+          bottom: `${verticalPos + topVerticalOffset}%`,
+          right: `${horizontalOffset}%`,
+          transform: 'translate(50%, 0)',
+        };
+      case 2: // Bottom Left
+        return {
+          position: 'absolute',
+          width: `${lottieSize}px`,
+          height: `${lottieSize}px`,
+          zIndex: 1,
+          bottom: `${verticalPos - bottomVerticalOffset}%`,
+          left: `${horizontalOffset}%`,
+          transform: 'translate(-50%, 0)',
+        };
+      case 3: // Bottom Right
+        return {
+          position: 'absolute',
+          width: `${lottieSize}px`,
+          height: `${lottieSize}px`,
+          zIndex: 1,
+          bottom: `${verticalPos - bottomVerticalOffset}%`,
+          right: `${horizontalOffset}%`,
+          transform: 'translate(50%, 0)',
+        };
+      default:
+        return {
+          position: 'absolute',
+          width: `${lottieSize}px`,
+          height: `${lottieSize}px`,
+          zIndex: 1,
+          bottom: `${verticalPos}%`,
+          left: '50%',
+          transform: 'translate(-50%, 0)',
+        };
+    }
   };
 
   return (
@@ -488,7 +536,7 @@ export const MyComposition2 = ({
         </defs>
       </svg>
 
-      {hasLottie && findMatchingEmojis.map((emoji) => {
+      {isLottieEnabled && findMatchingEmojis.map((emoji) => {
         console.log(`Rendering ${emoji.file_name} with position ${emojiPositions.get(emoji.file_name)}`);
         return (
           <div key={emoji.file_name} style={getLottiePosition(emoji.file_name)}>

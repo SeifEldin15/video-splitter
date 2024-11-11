@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import { getAnimationClass } from '../utils/animationUtils';
 
@@ -7,13 +7,18 @@ import ProcessSRT from './ProcessSRT';
 const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePresetSelection, selectedPreset, handlePresetsPrevPage, handlePresetsNextPage, subtitles, setSubtitles }) => {
   const videoRefs = useRef({});
 
-  useEffect(() => {
-    Object.values(videoRefs.current).forEach(video => {
-      if (video) {
-        video.play().catch(e => console.log("Autoplay prevented:", e));
-      }
-    });
-  }, [presetsCurrentPage]);
+  const handleMouseEnter = (videoRef) => {
+    if (videoRef) {
+      videoRef.play().catch(e => console.log("Play prevented:", e));
+    }
+  };
+
+  const handleMouseLeave = (videoRef) => {
+    if (videoRef) {
+      videoRef.pause();
+      videoRef.currentTime = 0;
+    }
+  };
 
   const renderPresetVideo = (preset) => {
     return (
@@ -23,7 +28,6 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
         style={{
           transform: 'scale(1.5)'
         }}
-        autoPlay={true}
         muted
         loop
         playsInline
@@ -68,6 +72,8 @@ const PresetsTab = ({ presets, presetsCurrentPage, presetsItemsPerPage, handlePr
                     selectedPreset === preset.name ? 'ring-2 custom-border' : ''
                   }`}
                   onClick={() => handlePresetClick(preset)}
+                  onMouseEnter={() => handleMouseEnter(videoRefs.current[preset.name])}
+                  onMouseLeave={() => handleMouseLeave(videoRefs.current[preset.name])}
                 >
                   <div className="h-24 bg-gray-800 relative overflow-hidden">
                     {renderPresetVideo(preset)}

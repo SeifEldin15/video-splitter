@@ -113,6 +113,279 @@
     "emoji_name": "Relieved Face",
     "file_name": "relieved_face.json",
     "tags": ["relief", "calm", "sigh", "peaceful", "comfortable"]
+  },
+  {
+    "emoji_name": "Face with Monocle",
+    "file_name": "face_with_monocle.json",
+    "tags": ["curious", "inspect", "look", "question", "thinking"]
+  },
+  {
+    "emoji_name": "Face with Steam From Nose",
+    "file_name": "face_with_steam_from_nose.json",
+    "tags": ["angry", "frustrated", "determined", "annoyed", "steam"]
+  },
+  {
+    "emoji_name": "100",
+    "file_name": "100.json",
+    "tags": ["perfect", "score", "keep it real", "achievement", "high"]
+  },
+  {
+    "emoji_name": "Clapping Hands",
+    "file_name": "clapping_hands.json",
+    "tags": ["applause", "congrats", "well done", "bravo", "clap"]
+  },
+  {
+    "emoji_name": "Sparkles",
+    "file_name": "sparkles.json",
+    "tags": ["shine", "twinkle", "magic", "special", "glow"]
+  },
+  {
+    "emoji_name": "Eyes",
+    "file_name": "eyes.json",
+    "tags": ["look", "see", "stare", "watch", "observe"]
+  },
+  {
+    "emoji_name": "Rose",
+    "file_name": "rose.json",
+    "tags": ["flower", "love", "beauty", "romance", "nature"]
+  },
+
+  {
+    "emoji_name": "Upside-Down Face",
+    "file_name": "upside_down_face.json",
+    "tags": ["silly", "playful", "awkward", "funny", "upside-down"]
+  },
+  {
+    "emoji_name": "Crying Face",
+    "file_name": "crying_face.json",
+    "tags": ["sad", "tear", "upset", "emotional", "heartbreak"]
+  },
+
+  {
+    "emoji_name": "Birthday Cake",
+    "file_name": "birthday_cake.json",
+    "tags": ["birthday", "celebration", "party", "cake", "festive"]
+  },
+  {
+    "emoji_name": "Flexed Biceps",
+    "file_name": "flexed_biceps.json",
+    "tags": ["strength", "power", "muscle", "fitness", "strong"]
+  },
+  {
+    "emoji_name": "Tired Face",
+    "file_name": "tired_face.json",
+    "tags": ["tired", "exhausted", "sleepy", "drained", "done"]
+  },
+  {
+    "emoji_name": "Cooking",
+    "file_name": "cooking.json",
+    "tags": ["food", "cooking", "chef", "recipe", "meal"]
+  },
+  {
+    "emoji_name": "Coffee",
+    "file_name": "coffee.json",
+    "tags": ["coffee", "drink", "caffeine", "morning", "wake up"]
+  },
+  {
+    "emoji_name": "Wine",
+    "file_name": "wine.json",
+    "tags": ["alcohol", "wine"]
+  },
+  {
+    "emoji_name": "Beer",
+    "file_name": "beer.json",
+    "tags": ["Cheers", "beer"]
+  },
+  {
+    "emoji_name": "Plane",
+    "file_name": "plane.json",
+    "tags": ["travel", "airplane", "fly", "flight", "traveling"]
+  },
+
+  {
+    "emoji_name": "Rainbow",
+    "file_name": "rainbow.json",
+    "tags": ["color", "pride", "hope", "nature", "weather"]
+  },
+  {
+    "emoji_name": "Face with Head-Bandage",
+    "file_name": "face_with_head_bandage.json",
+    "tags": ["injured", "hurt", "accident", "ouch", "pain"]
+  },
+  {
+    "emoji_name": "Winking Face",
+    "file_name": "winking_face.json",
+    "tags": ["wink", "playful", "flirty", "tease", "friendly"]
+  },
+  {
+    "emoji_name": "Vomit",
+    "file_name": "vomit.json",
+    "tags": ["sick", "throw up", "barf", "nausea", "disgusting"]
+  },
+  {
+    "emoji_name": "Liar",
+    "file_name": "liar.json",
+    "tags": ["lying", "deception", "false", "cheat", "untrustworthy"]
+  },
+  {
+    "emoji_name": "Nerd",
+    "file_name": "nerd.json",
+    "tags": ["smart", "bookworm", "knowledge", "nerdy", "smartass"]
+  },
+  {
+    "emoji_name": "Skull",
+    "file_name": "skull.json",
+    "tags": ["death", "skull", "bone", "halloween", "creepy"]
+  },
+  {
+    "emoji_name": "Devil",
+    "file_name": "devil.json",
+    "tags": ["devil", "evil", "satan", "demonic", "devilish"]
+  },
+  {
+    "emoji_name": "Shit",
+    "file_name": "shit.json",
+    "tags": ["shit", "fart", "gross", "disgusting", "poop"]
+  },
+  {
+    "emoji_name": "Alien",
+    "file_name": "alien.json",
+    "tags": ["alien", "ufo", "space", "extraterrestrial", "mysterious"]
+  },
+  {
+    "emoji_name": "Clown",
+    "file_name": "clown.json",
+    "tags": ["clown", "funny", "circus", "entertainment", "joke"]
+  },
+    {
+    "emoji_name": "Money Face",
+    "file_name": "money_face.json",
+    "tags": ["rich", "wealth"]
+  },
+  {
+    "emoji_name": "Dollar",
+    "file_name": "dollar.json",
+    "tags": ["money", "cash", "dollar"]
+  },
+  {
+    "emoji_name": "Education",
+    "file_name": "education.json",
+    "tags": ["school", "learn", "knowledge", "education", "study", "college"]
+  },
+  {
+    "emoji_name": "Idea",
+    "file_name": "Idea.json",
+    "tags": ["idea", "think", "creative", "inspiration", "lightbulb"]
+  },
+  {
+    "emoji_name": "Soccer",
+    "file_name": "soccer.json",
+    "tags": ["football", "soccer", "sports", "game", "ball"]
+  },
+  {
+    "emoji_name": "Gift",
+    "file_name": "Gift.json",
+    "tags": ["gift", "present"]
+  },
+  {
+    "emoji_name": "Police",
+    "file_name": "Police.json",
+    "tags": ["police", "law", "order", "law enforcement", "security"]
+  },
+  {
+    "emoji_name": "Fire",
+    "file_name": "Fire.json",
+    "tags": ["fire", "burn", "hot", "flame", "fire extinguisher"]
+  },
+  {
+    "emoji_name": "Turtle",
+    "file_name": "Turtle.json",
+    "tags": ["turtle", "slow", "slowww"]
+  },
+  {
+    "emoji_name": "Scared",
+    "file_name": "Scared.json",
+    "tags": ["scared", "fear", "shock", "afraid", "panic"]
+  },
+  {
+    "emoji_name": "Surprised",
+    "file_name": "Surprised.json",
+    "tags": ["surprised", "shock", "surprise", "shocked", "surprised"]
+  }, 
+  {
+    "emoji_name": "Yawn",
+    "file_name": "Yawn.json",
+    "tags": [" yawn", "sleepy", "tired", "bored", "boring"]
+  } ,
+  {
+    "emoji_name": "Ghost",
+    "file_name": "Ghost.json",
+    "tags": ["ghost", "scary", "spooky", "haunted", "spook"]
+  },
+  {
+    "emoji_name": "Robot",
+    "file_name": "Robot.json",
+    "tags": ["robot", "android", "machine", "artificial intelligence", "tech"]
+  },
+  {
+    "emoji_name": "Cat",
+    "file_name": "Cat.json",
+    "tags": ["cat","meow"]
+  },
+  {
+    "emoji_name": "Pig",
+    "file_name": "Pig.json",
+    "tags": ["pig",  "piggy", "oink", "pork"]
+  },
+  {
+    "emoji_name": "Horse",
+    "file_name": "Horse.json",
+    "tags": ["horse", "horseback"]
+  },
+  {
+    "emoji_name": "Dog",
+    "file_name": "Dog.json",
+    "tags": ["dog", "bark", "woof"]
+  },
+  {
+    "emoji_name": "Bird",
+    "file_name": "Bird.json",
+    "tags": ["bird", "tweet", "chirp"]
+  },
+  {
+    "emoji_name": "Bowling",
+    "file_name": "Bowling.json",
+    "tags": ["bowling", "game", "ball", "sport", "fun"]
+  },
+  {
+    "emoji_name": "Music",
+    "file_name": "Music.json",
+    "tags": ["music", "song", "sing", "singer", "band"]
+  },
+  {
+    "emoji_name": "Flag",
+    "file_name": "Flag.json",
+    "tags": ["flag"]
+  },
+  {
+    "emoji_name": "Tennis",
+    "file_name": "Tennis.json",
+    "tags": ["tennis", "game", "sport", "ball", "play"]
+  },
+  {
+    "emoji_name": "Explosion",
+    "file_name": "Explosion.json",
+    "tags": ["explosion", "boom", "shock", "shockwave", "explode"]
+  },
+  {
+    "emoji_name": "Cowboy",
+    "file_name": "Cowboy.json",
+    "tags": ["cowboy", "cow", "cowgirl", "ranch", "western"]
+  },
+  {
+    "emoji_name": "Camera",
+    "file_name": "Camera.json",
+    "tags": ["camera",  "photography" ]
   }
 ]
 
