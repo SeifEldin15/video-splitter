@@ -396,32 +396,33 @@ const getQualitySettings = (quality) => {
 const convertLottieToFrames = async (style, subtitles) => {
   try {
     const animations = [];
-    let wordPositionIndex = 0; // Add a counter for word positions
+    let wordPositionIndex = 0;
     
-    // Find all matching subtitles and emojis
+    // Create a hidden container outside the viewport
+    const hiddenContainer = document.createElement('div');
+    hiddenContainer.style.position = 'fixed';
+    hiddenContainer.style.left = '-9999px';
+    hiddenContainer.style.top = '-9999px';
+    document.body.appendChild(hiddenContainer);
+    
     for (const sub of subtitles) {
       const words = sub.text.toLowerCase().split(/\s+/);
-      const usedWords = new Set(); // Track which words have been matched
+      const usedWords = new Set();
       
-      // Find matching emojis for this subtitle
       for (const word of words) {
-        if (usedWords.has(word)) continue; // Skip if word already matched
+        if (usedWords.has(word)) continue;
         
-        // Find first matching emoji for this word
         const matchingEmoji = emojiData.find(emoji => 
           emoji.tags.some(tag => tag.toLowerCase() === word)
         );
         
         if (matchingEmoji) {
-          usedWords.add(word); // Mark word as matched
+          usedWords.add(word);
           
           const container = document.createElement('div');
           container.style.width = `${style.fontSize * 2}px`;
           container.style.height = `${style.fontSize * 2}px`;
-          container.style.position = 'absolute';
-          container.style.left = '0';
-          container.style.top = '0';
-          document.body.appendChild(container);
+          hiddenContainer.appendChild(container); // Append to hidden container instead of body
 
           const lottiePath = `/lottie/${matchingEmoji.file_name}`;
           
@@ -434,7 +435,7 @@ const convertLottieToFrames = async (style, subtitles) => {
             lottieData = await response.json();
           } catch (err) {
             console.error(`Failed to load Lottie animation from ${lottiePath}, skipping`);
-            document.body.removeChild(container);
+            container.remove();
             continue;
           }
 
@@ -463,7 +464,7 @@ const convertLottieToFrames = async (style, subtitles) => {
             frames.push(blob);
           }
 
-          document.body.removeChild(container);
+          container.remove(); // Remove individual container
 
           animations.push({
             frames,
@@ -471,13 +472,15 @@ const convertLottieToFrames = async (style, subtitles) => {
             totalFrames,
             startTime: sub.start,
             endTime: sub.end,
-            tag: word, // Store the matching word for reference
-            positionIndex: wordPositionIndex++ // Add position index for this word
+            tag: word,
+            positionIndex: wordPositionIndex++
           });
         }
       }
     }
 
+    // Remove the hidden container after processing all animations
+    hiddenContainer.remove();
     return animations;
   } catch (err) {
     console.error('Error converting Lottie to frames:', err);
