@@ -486,7 +486,7 @@ const convertLottieToFrames = async (style, subtitles) => {
 };
 
 const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize, animation) => {
-  const isLargeOffset = animation === 'HormoziViralSentence4' || animation === 'GreenToRedPair';
+  const isLargeOffset = animation === 'HormoziViralSentence4' || animation === 'GreenToRedPair' || animation === 'ThinToBold';
  
   const multplier = isLargeOffset ? 2 : 1;
 
