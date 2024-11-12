@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  reactStrictMode: process.env.NODE_ENV === 'production',
+  output: 'standalone',
+  poweredByHeader: false,
+
   webpack: (config, { isServer }) => {
     config.experiments = {
       ...config.experiments,
@@ -11,11 +15,10 @@ const nextConfig = {
     }
 
     config.resolve.fallback = {
-      ...config.resolve.fallback,
       fs: false,
       net: false,
       tls: false,
-      crypto: false, // This tells webpack not to polyfill or mock crypto
+      crypto: false,
     };
 
     return config;
@@ -63,27 +66,16 @@ const nextConfig = {
 
   experimental: {
     serverComponentsExternalPackages: ['openai', 'ffmpeg-static'],
+    largePageDataBytes: 128 * 1024 * 1024, // 128MB for all environments
   },
 
   serverRuntimeConfig: {
     serverTimeout: 600000, // 10 minutes
   },
 
-  poweredByHeader: false,
-
   httpAgentOptions: {
     keepAlive: true,
   },
 };
-
-// Development-specific configuration
-if (process.env.NODE_ENV === 'development') {
-  nextConfig.reactStrictMode = false;
-} else {
-  // Production-specific configuration
-  nextConfig.reactStrictMode = true;
-  nextConfig.output = 'standalone';
-  nextConfig.experimental.largePageDataBytes = 128 * 1024 * 1024; // 128MB
-}
 
 export default nextConfig;
