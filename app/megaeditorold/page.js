@@ -16,6 +16,7 @@ import {
   FiMic,
   FiChevronRight,
   FiDownload, // Add this import
+  FiMaximize,
 } from 'react-icons/fi';
 
 const PlaceHolderImage = () => {
@@ -580,6 +581,44 @@ export default function MegaEditor() {
     }
   };
 
+  const requestFullscreen = (element) => {
+    if (element.requestFullscreen) {
+      element.requestFullscreen();
+    } else if (element.webkitRequestFullscreen) { // Safari
+      element.webkitRequestFullscreen();
+    } else if (element.msRequestFullscreen) { // IE11
+      element.msRequestFullscreen();
+    } else if (element.mozRequestFullScreen) { // Firefox
+      element.mozRequestFullScreen();
+    }
+  };
+
+  const exitFullscreen = () => {
+    if (document.exitFullscreen) {
+      document.exitFullscreen();
+    } else if (document.webkitExitFullscreen) { // Safari
+      document.webkitExitFullscreen();
+    } else if (document.msExitFullscreen) { // IE11
+      document.msExitFullscreen();
+    } else if (document.mozCancelFullScreen) { // Firefox
+      document.mozCancelFullScreen();
+    }
+  };
+
+  const toggleFullscreen = () => {
+    const playerContainer = document.querySelector('.player-container'); // Add this class to your Player wrapper
+    if (!playerContainer) return;
+
+    if (!document.fullscreenElement && 
+        !document.webkitFullscreenElement && 
+        !document.msFullscreenElement && 
+        !document.mozFullScreenElement) {
+      requestFullscreen(playerContainer);
+    } else {
+      exitFullscreen();
+    }
+  };
+
   return (
     <div className="main-content-container">
       <div className="min-h-screen">
@@ -619,37 +658,39 @@ export default function MegaEditor() {
               <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
                 {videoData ? (
                   <div className="flex-grow relative w-full">
-                    <Player
-                      ref={setPlayerRefCallback}
-                      component={MyComposition2}
-                      durationInFrames={durationInFrames}
-                      fps={30}
-                      compositionWidth={getCompositionDimensions().width}
-                      compositionHeight={getCompositionDimensions().height}
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        position: 'absolute',
-                        top: 0,
-                        left: 0,
-                      }}
-                      inputProps={{
-                        videoData,
-                        subtitles,
-                        subtitleStyle: {
-                          ...subtitleStyle,
-                          fontSize: scaleFontSize(subtitleStyle.fontSize),
-                        },
-                        audioSettings,
-                        hasLottie: subtitleStyle.hasEmoji,
-                      }}
-                      controls
-                      loop
-                      muted={true}
-                      allowFullscreen
-                      clickToPlay
-                      doubleClickToFullscreen
-                    />
+                    <div className="player-container relative w-full h-full">
+                      <Player
+                        ref={setPlayerRefCallback}
+                        component={MyComposition2}
+                        durationInFrames={durationInFrames}
+                        fps={30}
+                        compositionWidth={getCompositionDimensions().width}
+                        compositionHeight={getCompositionDimensions().height}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                        }}
+                        inputProps={{
+                          videoData,
+                          subtitles,
+                          subtitleStyle: {
+                            ...subtitleStyle,
+                            fontSize: scaleFontSize(subtitleStyle.fontSize),
+                          },
+                          audioSettings,
+                          hasLottie: subtitleStyle.hasEmoji,
+                        }}
+                        controls
+                        loop
+                        muted={true}
+                      />
+                      <button 
+                        onClick={toggleFullscreen}
+                        className="absolute bottom-4 right-4 z-10 p-2 bg-black bg-opacity-50 rounded-full text-white"
+                      >
+                        <FiMaximize size={20} />
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <p className="text-gray-500">No video data available</p>
