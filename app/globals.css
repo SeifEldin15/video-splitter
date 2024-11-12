@@ -1601,3 +1601,29 @@ html {
 .highlight-button {
   animation: highlight 1s ease-in-out 3;
 }
+.player-container {
+  &:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    background: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  &:-webkit-full-screen {
+    width: 100vw;
+    height: 100vh;
+    background: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  &:-moz-full-screen {
+    width: 100vw;
+    height: 100vh;
+    background: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
