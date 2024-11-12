@@ -16,11 +16,8 @@ import {
   alternatingColorsAnimation,
   alternatingColorsPairAnimation,
   alternatingColorsAnimation2,
-  alternatingColorsAnimation3
-  ,
+  alternatingColorsAnimation3,
   alternatingBoldThinAnimation,
-  Wavycolors, 
-  revealWords2,
   revealWords3 ,
   revealWordsOneByOne2,
   ThinToBold
