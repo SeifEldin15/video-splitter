@@ -111,7 +111,6 @@ export default function GenerateVideo({
     setFfmpegError(null);
   };
 
-  console.log('GenerateVideo - hasLottie value:', hasLottie);
 
   return (
     <div className="space-y-8">

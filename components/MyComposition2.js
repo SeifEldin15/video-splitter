@@ -89,7 +89,6 @@ export const MyComposition2 = ({
     setIsLottieEnabled(hasLottie);
   }, [hasLottie]);
 
-  console.log('MyComposition2 - hasLottie value:', hasLottie);
 
   const { width, height, fps } = useVideoConfig();
   const frame = useCurrentFrame();

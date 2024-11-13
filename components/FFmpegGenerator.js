@@ -641,7 +641,6 @@ export default function FFmpegGenerator({
   onCancel, // Add this new prop
   hasLottie, // Add this new prop
 }) {
-  console.log('FFmpegGenerator - hasLottie value:', hasLottie);
   const [ready, setReady] = useState(false);
   const [progress, setProgress] = useState(0);
   const [outputVideo, setOutputVideo] = useState(null);
@@ -651,7 +650,6 @@ export default function FFmpegGenerator({
   const ffmpeg = useRef(null);
   const fontLoaded = useRef(false);
 
-  console.log("FFmpeg32 audio status:", audioStatus);
 
   // Add new state for tracking Lottie loading progress
   const [lottieProgress, setLottieProgress] = useState(0);
