@@ -1,10 +1,10 @@
-name: Main Branch UAT Deployment
+name: UAT Branch Deployment
 
 on:
   pull_request:
     types: [closed]
     branches:
-      - main
+      - uat
   workflow_dispatch:
 
 jobs:
@@ -19,6 +19,10 @@ jobs:
         uses: actions/setup-node@v2
         with:
           node-version: '18'
+
+      - name: Create env file
+        run: |
+          echo "${{ secrets.UAT_ENV }}" > .env
 
       - name: Install dependencies
         run: npm ci
