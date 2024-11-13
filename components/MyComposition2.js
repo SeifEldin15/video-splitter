@@ -407,26 +407,16 @@ export const MyComposition2 = ({
   const findMatchingEmojis = useMemo(() => {
     const currentSubtitle = currentSubGroupObj.group[0]?.text || '';
     const words = currentSubtitle.toLowerCase().split(' ');
-    const matchedWords = new Set();
-    const matches = [];
-
-    // Don't clear existing positions - let them persist across subtitle sections
-    // emojiPositions.clear(); // Remove this line
-
-    // Process words in their original order
+    
+    // Only find the first matching emoji
     for (const word of words) {
-      if (matchedWords.has(word)) continue;
-
       const matchingEmoji = emojiData.find(emoji => 
         emoji.tags.some(tag => {
           if (word.includes(tag.toLowerCase())) {
-            matchedWords.add(word);
             // Only assign position if it's a new emoji
             if (!emojiPositions.has(emoji.file_name)) {
-              // Cycle through positions 0-3 using global counter
               emojiPositions.set(emoji.file_name, globalPositionCounter % 4);
-              globalPositionCounter++; // Increment global counter
-              console.log(`Setting position for ${emoji.file_name}: ${globalPositionCounter % 4}`);
+              globalPositionCounter++;
             }
             return true;
           }
@@ -434,12 +424,12 @@ export const MyComposition2 = ({
         })
       );
 
-      if (matchingEmoji && !matches.some(m => m.file_name === matchingEmoji.file_name)) {
-        matches.push(matchingEmoji);
+      if (matchingEmoji) {
+        return [matchingEmoji]; // Return array with single emoji
       }
     }
     
-    return matches;
+    return []; // Return empty array if no match found
   }, [currentSubGroupObj]);
 
   // Get position based on emoji's unique position index
@@ -534,7 +524,6 @@ export const MyComposition2 = ({
       </svg>
 
       {isLottieEnabled && findMatchingEmojis.map((emoji) => {
-        console.log(`Rendering ${emoji.file_name} with position ${emojiPositions.get(emoji.file_name)}`);
         return (
           <div key={emoji.file_name} style={getLottiePosition(emoji.file_name)}>
             <Lottie
