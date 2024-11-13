@@ -18,6 +18,8 @@ import {
   FiDownload, // Add this import
   FiMaximize,
 } from 'react-icons/fi';
+import { useSearchParams } from 'next/navigation';
+import { jwtDecode } from 'jwt-decode';
 
 const PlaceHolderImage = () => {
   return (
@@ -359,11 +361,12 @@ export default function MegaEditor() {
         return (
           <Transcribe
             videoData={videoData}
-            subtitles={subtitles}
             setSubtitles={setSubtitles}
             prevStep={prevStep}
             state={transcribeState}
             setState={setTranscribeState}
+            userSession={userSession}
+            setUserSession={setUserSession}
             onComplete={() => handleStepCompletion(1)}
           />
         );
@@ -396,7 +399,6 @@ export default function MegaEditor() {
         return null;
     }
   };
-  console.log('UploadAnsafsafdCrop audio sta222222tus:', audioStatus);
 
   const setPlayerRefCallback = useCallback((ref) => {
     setPlayerRef(ref);
@@ -642,6 +644,68 @@ export default function MegaEditor() {
     };
   }, []);
 
+  const [userSession, setUserSession] = useState(null);
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const checkTokenExpiration = (decodedToken) => {
+      const currentTime = Math.floor(Date.now() / 1000); // Convert to seconds
+      console.log('Token is expired, decodedToken.exp:', decodedToken.exp, 'currentTime:', currentTime);
+
+      if (decodedToken.exp && decodedToken.exp > currentTime) {
+        // Token is expired
+        localStorage.removeItem('sessionToken');
+        window.location.href = 'http://localhost:3000/home';
+        return false;
+      }
+      return true;
+    };
+
+    const sessionToken = searchParams.get('sessiontoken');
+    if (sessionToken) {
+      try {
+        localStorage.setItem('sessionToken', sessionToken);
+        const decodedToken = jwtDecode(sessionToken);
+        
+        if (checkTokenExpiration(decodedToken)) {
+          setUserSession(decodedToken);
+          console.log('Decoded session:', decodedToken);
+        }
+      } catch (error) {
+        console.error('Error decoding session token:', error);
+      }
+    } else {
+      const storedToken = localStorage.getItem('sessionToken');
+      if (storedToken) {
+        try {
+          const decodedToken = jwtDecode(storedToken);
+          
+          if (checkTokenExpiration(decodedToken)) {
+            setUserSession(decodedToken);
+            console.log('Decoded session from storage:', decodedToken);
+          }
+        } catch (error) {
+          console.error('Error decoding stored token:', error);
+          localStorage.removeItem('sessionToken');
+        }
+      }
+    }
+  }, [searchParams]);
+
+  const renderCreditInfo = () => {
+    if (!userSession) return null;
+    const creditsNeeded = 1;
+    const remainingCredits = userSession.credits - creditsNeeded;
+
+    return (
+      <div className="credit-info custom-border">
+        <span>Your Credits: {userSession.credits}</span>
+        <span className="credits-needed">Credits Needed: {creditsNeeded}</span>
+        <span>Remaining Credits: {remainingCredits}</span>
+      </div>
+    );
+  };
+
   return (
     <div className="main-content-container">
       <div className="min-h-screen">
@@ -799,11 +863,7 @@ export default function MegaEditor() {
                       </div>
                     </div>
                   </div>
-                  <div className="credit-info custom-border">
-                    <span>Your Credits: 3910</span>
-                    <span className="credits-needed">Credits Needed: 1</span>
-                    <span>Remaining Credits: 3909</span>
-                  </div>
+                    {renderCreditInfo()}
                 </section>
               </div>
             </div>

@@ -17,6 +17,9 @@ import {
   FiRotateCcw,
 } from 'react-icons/fi';
 import axios from 'axios';
+import encode from 'jwt-encode';
+import { jwtDecode } from "jwt-decode";
+import https from 'https';
 
 const SrtDropzone = ({ onDrop }) => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -90,6 +93,27 @@ export default function Transcribe({
 
   const videoType = videoData?.videoType || 'single';
   const joinType = videoData?.joinType || null;
+
+  const [userSession, setUserSession] = useState(null);
+
+  useEffect(() => {
+    const storedToken = localStorage.getItem('sessionToken');
+    if (storedToken) {
+      try {
+        const decodedToken = jwtDecode(storedToken);
+        if (decodedToken) {
+          setUserSession(decodedToken);
+          console.log('ss session from storage:', decodedToken);
+        } else {
+          throw new Error('Failed to decode token');
+        }
+      } catch (error) {
+        console.error('Error decoding stored token:', error);
+        localStorage.removeItem('sessionToken'); // Remove invalid token
+        setUserSession(null);
+      }
+    }
+  }, []); // Empty dependency array means this runs once on component mount
 
   useEffect(() => {
     if (srtContent) {
@@ -168,10 +192,47 @@ export default function Transcribe({
   }, []);
 
   const handleTranscribe = async () => {
-    if (!process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY) {
-      alert(
-        'Error: AssemblyAI API key is missing. Please add your API key to the environment variables.'
+    console.log('ss session from storage when transcribe clicked:', userSession);
+
+    if (!userSession?.user_id) {
+      alert('Error: No user session found. Please log in again.');
+      return;
+    }
+
+    try {
+      const tokentest = {
+        user_id: userSession.user_id,
+        charge: 1,
+        charge_type: "transcribe"
+      }
+      const newToken = encode(tokentest, process.env.NEXT_PUBLIC_JWT_SECRET_KEY);
+      console.log('newToken:', newToken);
+      
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_HOST}/credits`,
+        {},  // Empty body
+        {
+          withCredentials: true,
+          headers: {
+            'Authorization': `Bearer ${newToken}`, 
+            'Content-Type': 'application/json'  
+          }
+        }
       );
+      
+      console.log('Credits API Response:', response.data);
+      
+    } catch (error) {
+      console.error('Error tracking transcription:', error);
+      if (error.response) {
+        console.error('Error Response Data:', error.response.data);
+        console.error('Error Response Status:', error.response.status);
+        console.error('Error Response Headers:', error.response.headers);  // Added headers logging
+      }
+    }
+
+    if (!process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY) {
+      alert('Error: AssemblyAI API key is missing. Please add your API key to the environment variables.');
       return;
     }
 
@@ -181,15 +242,14 @@ export default function Transcribe({
     }
 
     setIsTranscribing(true);
+    
     let videoFile;
 
     if (videoType === 'single') {
       if (videoData.videos && videoData.videos.length > 0) {
         videoFile = videoData.videos[0].file;
       } else {
-        alert(
-          'Error: No video file found in videoData. Please upload a video first.'
-        );
+        alert('Error: No video file found in videoData. Please upload a video first.');
         setIsTranscribing(false);
         return;
       }
@@ -200,9 +260,7 @@ export default function Transcribe({
       if (selectedVideoObj && selectedVideoObj.file) {
         videoFile = selectedVideoObj.file;
       } else {
-        alert(
-          'Error: Selected video not found or has no file. Please select a valid video.'
-        );
+        alert('Error: Selected video not found or has no file. Please select a valid video.');
         setIsTranscribing(false);
         return;
       }
