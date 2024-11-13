@@ -361,7 +361,7 @@ const getQualitySettings = (quality) => {
     case 'high':
       return {
         width: 1920,   // 1080p
-        bitrate: '4M',
+        bitrate: '2M',
         crf: '18',
         colorspace: 'bt709',
         colorPrimaries: 'bt709',
@@ -395,107 +395,111 @@ const convertLottieToFrames = async (style, subtitles, videoQuality) => {
     const animations = [];
     let wordPositionIndex = 0;
     
+    // Track which time blocks we've already processed
+    const processedTimeBlocks = new Set();
+    
     const hiddenContainer = document.createElement('div');
     hiddenContainer.style.position = 'fixed';
     hiddenContainer.style.left = '-9999px';
     hiddenContainer.style.top = '-9999px';
     document.body.appendChild(hiddenContainer);
     
-    // Get quality settings to determine resolution
     const qualitySettings = getQualitySettings(videoQuality);
     const resolutionWidth = qualitySettings.width;
     
-    // Scale emoji size based on resolution
     const getEmojiSize = () => {
       switch (resolutionWidth) {
-        case 3840: // 4K
-          return style.fontSize * 4;
-        case 1920: // 1080p
-          return style.fontSize * 3;
-        case 1280: // 720p
-          return style.fontSize * 2.5;
-        default: // 480p or other
-          return style.fontSize * 2;
+        case 3840: return style.fontSize * 4;
+        case 1920: return style.fontSize * 3;
+        case 1280: return style.fontSize * 2.5;
+        default: return style.fontSize * 2;
       }
     };
 
     const emojiSize = getEmojiSize();
     
-    for (const sub of subtitles) {
-      const words = sub.text.toLowerCase().split(/\s+/);
-      const usedWords = new Set();
+    // Sort subtitles by start time to ensure chronological processing
+    const sortedSubtitles = [...subtitles].sort((a, b) => a.start - b.start);
+    
+    for (const sub of sortedSubtitles) {
+      // Create a unique key for this time block
+      const timeBlockKey = `${sub.start}-${sub.end}`;
       
-      for (const word of words) {
-        if (usedWords.has(word)) continue;
+      // Skip if we've already processed this time block
+      if (processedTimeBlocks.has(timeBlockKey)) {
+        continue;
+      }
+      
+      const words = sub.text.toLowerCase().split(/\s+/);
+      
+      // Find the first matching emoji in this subtitle block
+      const matchingWord = words.find(word => 
+        emojiData.some(emoji => emoji.tags.some(tag => tag.toLowerCase() === word))
+      );
+      
+      if (matchingWord) {
+        // Mark this time block as processed
+        processedTimeBlocks.add(timeBlockKey);
         
         const matchingEmoji = emojiData.find(emoji => 
-          emoji.tags.some(tag => tag.toLowerCase() === word)
+          emoji.tags.some(tag => tag.toLowerCase() === matchingWord)
         );
         
-        if (matchingEmoji) {
-          usedWords.add(word);
-          
-          const container = document.createElement('div');
-          container.style.width = `${emojiSize}px`;
-          container.style.height = `${emojiSize}px`;
-          hiddenContainer.appendChild(container);
+        const container = document.createElement('div');
+        container.style.width = `${emojiSize}px`;
+        container.style.height = `${emojiSize}px`;
+        hiddenContainer.appendChild(container);
 
-          const lottiePath = `/lottie/${matchingEmoji.file_name}`;
-          
-          let lottieData;
-          try {
-            const response = await fetch(lottiePath);
-            if (!response.ok) {
-              throw new Error(`Failed to load ${lottiePath}`);
-            }
-            lottieData = await response.json();
-          } catch (err) {
-            console.error(`Failed to load Lottie animation from ${lottiePath}, skipping`);
-            container.remove();
-            continue;
+        const lottiePath = `/lottie/${matchingEmoji.file_name}`;
+        
+        let lottieData;
+        try {
+          const response = await fetch(lottiePath);
+          if (!response.ok) {
+            throw new Error(`Failed to load ${lottiePath}`);
           }
-
-          const animation = lottie.loadAnimation({
-            container,
-            renderer: 'canvas',
-            loop: false,
-            autoplay: false,
-            animationData: lottieData
-          });
-
-          const frameRate = animation.frameRate || 30;
-          
-          await new Promise((resolve) => {
-            animation.addEventListener('DOMLoaded', resolve);
-          });
-
-          const frames = [];
-          const totalFrames = animation.totalFrames;
-
-          for (let i = 0; i < totalFrames; i++) {
-            animation.goToAndStop(i, true);
-            await new Promise(resolve => setTimeout(resolve, 10));
-            const canvas = container.querySelector('canvas');
-            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-            frames.push(blob);
-          }
-
-          container.remove(); // Remove individual container
-
-          animations.push({
-            frames,
-            frameRate,
-            totalFrames,
-            startTime: sub.start,
-            endTime: sub.end,
-            tag: word,
-            positionIndex: wordPositionIndex++
-          });
+          lottieData = await response.json();
+        } catch (err) {
+          console.error(`Failed to load Lottie animation from ${lottiePath}, skipping`);
+          container.remove();
+          continue;
         }
+
+        const animation = lottie.loadAnimation({
+          container,
+          renderer: 'canvas',
+          loop: false,
+          autoplay: false,
+          animationData: lottieData
+        });
+
+        const frames = [];
+        const totalFrames = animation.totalFrames;
+
+        for (let i = 0; i < totalFrames; i += 2) {
+          animation.goToAndStop(i, true);
+          await new Promise(resolve => setTimeout(resolve, 10));
+          const canvas = container.querySelector('canvas');
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+          frames.push(blob);
+        }
+
+        const frameRate = (animation.frameRate || 30) / 2;
+
+        container.remove();
+
+        animations.push({
+          frames,
+          frameRate,
+          totalFrames,
+          startTime: sub.start,
+          endTime: sub.end,
+          tag: matchingWord,
+          positionIndex: wordPositionIndex++
+        });
       }
     }
 
-    // Remove the hidden container after processing all animations
     hiddenContainer.remove();
     return animations;
   } catch (err) {
@@ -515,13 +519,13 @@ const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSiz
   const getScaleMultiplier = () => {
     switch (resolutionWidth) {
       case 3840: // 4K
-        return isLargeOffset ? 4 : 2;
+        return isLargeOffset ? 6 : 2;
       case 1920: // 1080p
-        return isLargeOffset ? 3 : 1.5;
+        return isLargeOffset ? 4 : 1.5;
       case 1280: // 720p
-        return isLargeOffset ? 2.5 : 1.25;
+        return isLargeOffset ? 6.5 : 1.25;
       default: // 480p or other
-        return isLargeOffset ? 2 : 1;
+        return isLargeOffset ? 3 : 1;
     }
   };
 
@@ -539,7 +543,7 @@ const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSiz
     } else {
       switch (resolutionWidth) {
         case 3840: return 8;
-        case 1920: return 6;
+        case 1920: return 8;
         case 1280: return 4;
         default: return 3;
       }
@@ -550,9 +554,9 @@ const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSiz
   const getBottomOffsetMultiplier = () => {
     switch (resolutionWidth) {
       case 3840: // 4K
-        return 1.10; // Increases bottom position (moves emojis down more)
-      case 1920: // 1080p
         return 1.10;
+      case 1920: // 1080p
+        return 11.10;
       case 1280: // 720p
         return 1.10;
       default: // 480p or other
@@ -566,7 +570,20 @@ const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSiz
   const bottomOffsetMultiplier = getBottomOffsetMultiplier();
 
   // Scale horizontal spacing based on resolution
-  const getHorizontalPosition = (fraction) => {
+  const getHorizontalPosition = (fraction, isRight = false) => {
+    // Adjust right-side positions to be more centered for higher resolutions
+    if (isRight && resolutionWidth >= 1280) {
+      switch (resolutionWidth) {
+        case 3840: // 4K
+          return `(${fraction * 0.85}*W/4-overlay_w/2)`;
+        case 1920: // 1080p
+          return `(${fraction * 0.85}*W/3.5-overlay_w/2)`;
+        case 1280: // 720p
+          return `(${fraction * 0.85}*W/3.25-overlay_w/2)`;
+      }
+    }
+    
+    // Default positioning for left side and lower resolutions
     switch (resolutionWidth) {
       case 3840: // 4K
         return `(${fraction}*W/4-overlay_w/2)`;
@@ -585,12 +602,12 @@ const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSiz
     case 0: // Top left
       return { 
         x: getHorizontalPosition(1), 
-        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
+        y: `(H*${(100-verticalPosition)/105}-overlay_h/2-${totalOffset})` 
       };
     case 1: // Top right
       return { 
-        x: getHorizontalPosition(3), 
-        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
+        x: getHorizontalPosition(3, true), 
+        y: `(H*${(100-verticalPosition)/105}-overlay_h/2-${totalOffset})` 
       };
     case 2: // Bottom left
       return { 
@@ -599,7 +616,7 @@ const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSiz
       };
     case 3: // Bottom right
       return { 
-        x: getHorizontalPosition(3), 
+        x: getHorizontalPosition(3, true), 
         y: `(H*${bottomOffsetMultiplier}*(${(93-verticalPosition)/100})-overlay_h/2+${totalOffset})` 
       };
     default:
@@ -932,9 +949,13 @@ export default function FFmpegGenerator({
         );
 
         // For split videos, adjust the scale width based on the number of videos
-        const scaleWidth = videoData.videoType === 'split' ? Math.round(fixedWidth / 2) : fixedWidth;
+        let scaleWidth = videoData.videoType === 'split' ? Math.round(fixedWidth / 2) : fixedWidth;
+        
+        // Ensure width is even by rounding down to nearest even number
+        scaleWidth = Math.floor(scaleWidth / 2) * 2;
+        
         scaledInputs.push(
-          `[${croppedLabel}]scale=${scaleWidth}:-2,fps=${targetFps}[scaled${i}]`
+          `[${croppedLabel}]scale=${scaleWidth}:-2:flags=lanczos,fps=${targetFps}[scaled${i}]`
         );
       }
 
