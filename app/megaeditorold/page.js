@@ -707,6 +707,27 @@ export default function MegaEditor() {
     };
   }, []);
 
+  const [userSession, setUserSession] = useState(null);
+
+  useEffect(() => {
+    const storedToken = localStorage.getItem('sessionToken');
+    if (storedToken) {
+      try {
+        const decodedToken = jwtDecode(storedToken);
+        if (decodedToken) {
+          setUserSession(decodedToken);
+          console.log('Parent session from storage:', decodedToken);
+        } else {
+          throw new Error('Failed to decode token');
+        }
+      } catch (error) {
+        console.error('Error decoding stored token:', error);
+        localStorage.removeItem('sessionToken'); // Remove invalid token
+        setUserSession(null);
+      }
+    }
+  }, []); // Empty dependency array means this runs once on component mount
+
   return (
     <div className="main-content-container">
       <div className="min-h-screen">
