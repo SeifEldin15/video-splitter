@@ -138,10 +138,10 @@ const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
       const currentTime = Math.floor(Date.now() / 1000); // Convert to seconds
       console.log('Token is expired, decodedToken.exp:', decodedToken.exp, 'currentTime:', currentTime);
 
-      if (decodedToken.exp && decodedToken.exp > currentTime) {
+      if (decodedToken.exp && decodedToken.exp < currentTime) {
         // Token is expired
         localStorage.removeItem('sessionToken');
-        window.location.href = 'http://localhost:3000/home';
+        window.location.href = `${process.env.CLIPPERGOAT_LINK}`;
         return false;
       }
       return true;
