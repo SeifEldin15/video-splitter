@@ -999,68 +999,67 @@ export default function FFmpegGenerator({
         }
       }
 
-      // Only process Lottie if hasLottie is true
+      // Only process Lottie if hasLottie is true AND we have animations
       if (hasLottie) {
         const lottieAnimations = await convertLottieToFrames(subtitleStyle, subtitles, videoQuality);
         
-        // Write all frame sequences to FFmpeg
-        for (let animIndex = 0; animIndex < lottieAnimations.length; animIndex++) {
-          const animation = lottieAnimations[animIndex];
-          
-          // Create frame list for this animation
-          const frameList = animation.frames.map((_, index) => {
-            return `file 'lottie_${animIndex}_${index.toString().padStart(4, '0')}.png'`;
-          }).join('\n');
-          
-          ffmpeg.current.FS('writeFile', `frames_${animIndex}.txt`, frameList);
+        if (lottieAnimations.length > 0) {
+          // Write all frame sequences to FFmpeg
+          for (let animIndex = 0; animIndex < lottieAnimations.length; animIndex++) {
+            const animation = lottieAnimations[animIndex];
+            
+            // Create frame list for this animation
+            const frameList = animation.frames.map((_, index) => {
+              return `file 'lottie_${animIndex}_${index.toString().padStart(4, '0')}.png'`;
+            }).join('\n');
+            
+            ffmpeg.current.FS('writeFile', `frames_${animIndex}.txt`, frameList);
 
-          // Write frames for this animation
-          for (let i = 0; i < animation.frames.length; i++) {
-            const frameData = new Uint8Array(await animation.frames[i].arrayBuffer());
-            ffmpeg.current.FS('writeFile', `lottie_${animIndex}_${i.toString().padStart(4, '0')}.png`, frameData);
+            // Write frames for this animation
+            for (let i = 0; i < animation.frames.length; i++) {
+              const frameData = new Uint8Array(await animation.frames[i].arrayBuffer());
+              ffmpeg.current.FS('writeFile', `lottie_${animIndex}_${i.toString().padStart(4, '0')}.png`, frameData);
+            }
+
+            // Add frame sequence input
+            ffmpegArgs.push(
+              '-f', 'concat',
+              '-safe', '0',
+              '-stream_loop', '-1',
+              '-r', animation.frameRate.toString(),
+              '-i', `frames_${animIndex}.txt`
+            );
           }
 
-          // Add frame sequence input
-          ffmpegArgs.push(
-            '-f', 'concat',
-            '-safe', '0',
-            '-stream_loop', '-1',
-            '-r', animation.frameRate.toString(),
-            '-i', `frames_${animIndex}.txt`
-          );
+          // Update filter complex to handle multiple overlays
+          let currentInput = '[v_with_subs]';
+          
+          lottieAnimations.forEach((animation, index) => {
+            const nextInput = index === lottieAnimations.length - 1 ? '[v_with_lottie]' : `[v_with_lottie_${index}]`;
+            const verticalOffset = 120 + subtitleStyle.fontSize * 2;
+            
+            const position = getAlternatingPosition(
+              animation.positionIndex,
+              subtitleStyle.verticalPosition, 
+              verticalOffset,
+              subtitleStyle.fontSize,
+              subtitleStyle.animation,
+              videoQuality
+            );
+
+            filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB[lottie_timed_${index}];`;
+            filterComplex += `${currentInput}[lottie_timed_${index}]overlay=${position.x}:${position.y}:` +
+              `enable='between(t,${animation.startTime},${animation.endTime})'${nextInput}`;
+            
+            currentInput = nextInput;
+          });
+
+          // Add final format conversion
+          filterComplex += '; [v_with_lottie]format=yuv420p[v_final]';
+        } else {
+          // No Lottie animations found, use regular output
+          filterComplex += '; [v_with_subs]format=yuv420p[v_final]';
         }
-
-        // Update filter complex to handle multiple overlays
-        let currentInput = '[v_with_subs]';
-        
-        lottieAnimations.forEach((animation, index) => {
-          const nextInput = index === lottieAnimations.length - 1 ? '[v_with_lottie]' : `[v_with_lottie_${index}]`;
-          const verticalOffset = 120 + subtitleStyle.fontSize * 2;
-          
-          // Use the animation's positionIndex instead of the loop index
-          const position = getAlternatingPosition(
-            animation.positionIndex,
-            subtitleStyle.verticalPosition, 
-            verticalOffset,
-            subtitleStyle.fontSize,
-            subtitleStyle.animation,
-            videoQuality
-          );
-
-          // Remove scaling effect and simply set the timing
-          filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB[lottie_timed_${index}];`;
-            `scale='if(gte(t-${animation.startTime},0),min(iw,iw*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':` +
-            `'if(gte(t-${animation.startTime},0),min(ih,ih*(0.2+min(2.5*(t-${animation.startTime}),1.25))),0)':eval=frame` +
-            `[lottie_timed_${index}];`;
-
-          filterComplex += `${currentInput}[lottie_timed_${index}]overlay=${position.x}:${position.y}:` +
-            `enable='between(t,${animation.startTime},${animation.endTime})'${nextInput}`;
-          
-          currentInput = nextInput;
-        });
-
-        // Add final format conversion
-        filterComplex += '; [v_with_lottie]format=yuv420p[v_final]';
       } else {
         filterComplex += '; [v_with_subs]format=yuv420p[v_final]';
       }
