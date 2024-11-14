@@ -121,24 +121,16 @@ export default function Transcribe({
       setParsedSubtitles(parsed);
       setSubtitles(parsed);
     } else if (transcriptionMethod === 'create') {
-      // Initialize with one empty subtitle if creating manually
+      // Initialize with one empty subtitle starting at 0 with 1 second duration
       if (parsedSubtitles.length === 0) {
-        setParsedSubtitles([
-          {
-            start: 0,
-            end: 5,
-            text: '',
-            type: 'sentence',
-          },
-        ]);
-        setSubtitles([
-          {
-            start: 0,
-            end: 5,
-            text: '',
-            type: 'sentence',
-          },
-        ]);
+        const initialSubtitle = {
+          start: 0,
+          end: 1, // Changed from 5 to 1 second
+          text: '',
+          type: 'sentence',
+        };
+        setParsedSubtitles([initialSubtitle]);
+        setSubtitles([initialSubtitle]);
       }
     }
   }, [srtContent, setSubtitles, transcriptionMethod]);
@@ -443,7 +435,32 @@ export default function Transcribe({
 
   const handleSubtitleChange = (index, newText) => {
     const updatedSubtitles = [...parsedSubtitles];
-    updatedSubtitles[index].text = newText;
+    
+    // If we're in word or chunk mode and the text contains spaces
+    if ((transcriptionType === 'word' || transcriptionType === 'chunk') && newText.includes(' ')) {
+      // Split the new text into words
+      const words = newText.split(/\s+/).filter(word => word.length > 0);
+      
+      // Calculate time distribution
+      const startTime = updatedSubtitles[index].start;
+      const endTime = updatedSubtitles[index].end;
+      const timePerWord = (endTime - startTime) / words.length;
+      
+      // Create new subtitle entries for each word
+      const newSubtitles = words.map((word, wordIndex) => ({
+        start: startTime + (wordIndex * timePerWord),
+        end: startTime + ((wordIndex + 1) * timePerWord),
+        text: word,
+        type: transcriptionType
+      }));
+      
+      // Replace the current subtitle with the new ones
+      updatedSubtitles.splice(index, 1, ...newSubtitles);
+    } else {
+      // For sentence mode or single-word edits, just update the text
+      updatedSubtitles[index].text = newText;
+    }
+    
     setParsedSubtitles(updatedSubtitles);
     setSubtitles(updatedSubtitles);
     setSrtContent(generateSRT(updatedSubtitles));
@@ -491,17 +508,27 @@ export default function Transcribe({
 
   const handleAddSubtitle = (index) => {
     setParsedSubtitles((prevSubtitles) => {
+      const currentSubtitle = prevSubtitles[index];
       const newSubtitle = {
-        start: prevSubtitles[index].end,
-        end: prevSubtitles[index].end + 2,
+        start: currentSubtitle.end, // Start from the end of the current subtitle
+        end: currentSubtitle.end + 1, // Add 1 second duration
         text: '',
         type: prevSubtitles[index].type,
       };
+      
+      // Insert the new subtitle after the current one
       const updatedSubtitles = [
         ...prevSubtitles.slice(0, index + 1),
         newSubtitle,
         ...prevSubtitles.slice(index + 1),
       ];
+      
+      // Update the start times of all subsequent subtitles
+      for (let i = index + 2; i < updatedSubtitles.length; i++) {
+        updatedSubtitles[i].start = updatedSubtitles[i - 1].end;
+        updatedSubtitles[i].end = updatedSubtitles[i].start + 1;
+      }
+      
       return updatedSubtitles;
     });
   };
