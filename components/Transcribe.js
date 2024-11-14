@@ -574,10 +574,10 @@ export default function Transcribe({
 
   const renderTimeInput = (timeType, index) => (
     <div className="flex items-center space-x-2">
-      <span className="text-sm text-gray-400  mb-2">
+      <span className="text-sm text-gray-400 mb-2">
         {timeType === 'start' ? 'From' : 'To'}
       </span>
-      <div className="flex items-center bg-gray-700 rounded  mb-2">
+      <div className="flex items-center bg-gray-700 rounded mb-2">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'hours')}
@@ -589,9 +589,9 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="max-w-[21px] bg-transparent text-white focus:outline-none text-center pl-1 pr-0 mr-[2px]"
+          className="w-[2.5em] bg-transparent text-white focus:outline-none text-center"
         />
-        <span className="text-gray-400 ">:</span>
+        <span className="text-gray-400">:</span>
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'minutes')}
@@ -603,7 +603,7 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="max-w-[21px] pl-1 pr-0 mr-[2px] bg-transparent text-white focus:outline-none text-center"
+          className="w-[2.5em] bg-transparent text-white focus:outline-none text-center"
         />
         <span className="text-gray-400">:</span>
         <input
@@ -617,7 +617,7 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="max-w-[21px] pl-1 pr-0 mr-[2px] bg-transparent text-white focus:outline-none text-center"
+          className="w-[2.5em] bg-transparent text-white focus:outline-none text-center"
         />
         <span className="text-gray-400">:</span>
         <input
@@ -631,7 +631,7 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="max-w-[21px] pl-1 pr-0 mr-[5px] bg-transparent text-white focus:outline-none text-center"
+          className="w-[3.5em] bg-transparent text-white focus:outline-none text-center"
         />
       </div>
     </div>
