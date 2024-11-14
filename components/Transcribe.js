@@ -67,6 +67,7 @@ export default function Transcribe({
   prevStep,
   state,
   setState,
+  setCreditsNeeded,
 }) {
   const [transcriptionType, setTranscriptionType] = useState('chunk');
   const [chunkLength, setChunkLength] = useState(4);
@@ -794,6 +795,14 @@ export default function Transcribe({
       </div>
     </div>
   );
+
+  useEffect(() => {
+    if (transcriptionMethod === 'transcribe') {
+      setCreditsNeeded(1);
+    } else {
+      setCreditsNeeded(0);
+    }
+  }, [transcriptionMethod, setCreditsNeeded]);
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto">

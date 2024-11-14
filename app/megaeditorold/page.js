@@ -129,7 +129,7 @@ const steps = [
 ];
 
 // Create a new component for the credit info section
-const CreditInfoSection = () => {
+const CreditInfoSection = ({ creditsNeeded = 0 }) => {
   const searchParams = useSearchParams();
   const [userSession, setUserSession] = useState(null);
 
@@ -179,7 +179,6 @@ const CreditInfoSection = () => {
   }, [searchParams]);
 
   if (!userSession) return null;
-  const creditsNeeded = 1;
   const remainingCredits = userSession.credits - creditsNeeded;
 
   return (
@@ -431,6 +430,7 @@ export default function MegaEditor() {
             userSession={userSession}
             setUserSession={setUserSession}
             onComplete={() => handleStepCompletion(1)}
+            setCreditsNeeded={setCreditsNeeded}
           />
         );
       case 2:
@@ -728,6 +728,8 @@ export default function MegaEditor() {
     }
   }, []); // Empty dependency array means this runs once on component mount
 
+  const [creditsNeeded, setCreditsNeeded] = useState(0);
+
   return (
     <div className="main-content-container">
       <div className="min-h-screen">
@@ -886,7 +888,7 @@ export default function MegaEditor() {
                     </div>
                   </div>
                   <Suspense fallback={<div className="credit-info custom-border">Loading credits...</div>}>
-                    <CreditInfoSection />
+                    <CreditInfoSection creditsNeeded={creditsNeeded} />
                   </Suspense>
                 </section>
               </div>
