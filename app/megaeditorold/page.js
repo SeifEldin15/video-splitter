@@ -129,57 +129,79 @@ const steps = [
 ];
 
 // Create a new component for the credit info section
-const CreditInfoSection = () => {
+const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
   const searchParams = useSearchParams();
   const [userSession, setUserSession] = useState(null);
 
   useEffect(() => {
     const checkTokenExpiration = (decodedToken) => {
-      const currentTime = Math.floor(Date.now() / 1000); // Convert to seconds
-      console.log('Token is expired, decodedToken.exp:', decodedToken.exp, 'currentTime:', currentTime);
-
-      if (decodedToken.exp && decodedToken.exp > currentTime) {
-        // Token is expired
+      const currentTime = Math.floor(Date.now() / 1000);
+      
+      if (!decodedToken || !decodedToken.exp || decodedToken.exp < currentTime) {
+        // Token is missing, invalid, or expired
         localStorage.removeItem('sessionToken');
-        window.location.href = 'http://localhost:3000/home';
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
         return false;
       }
       return true;
     };
 
+    // First check sessiontoken from URL
     const sessionToken = searchParams.get('sessiontoken');
     if (sessionToken) {
       try {
-        localStorage.setItem('sessionToken', sessionToken);
         const decodedToken = jwtDecode(sessionToken);
-        
         if (checkTokenExpiration(decodedToken)) {
+          localStorage.setItem('sessionToken', sessionToken);
           setUserSession(decodedToken);
-          console.log('Decoded session:', decodedToken);
         }
       } catch (error) {
         console.error('Error decoding session token:', error);
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
       }
     } else {
+      // If no URL token, check localStorage
       const storedToken = localStorage.getItem('sessionToken');
-      if (storedToken) {
-        try {
-          const decodedToken = jwtDecode(storedToken);
-          
-          if (checkTokenExpiration(decodedToken)) {
-            setUserSession(decodedToken);
-            console.log('Decoded session from storage:', decodedToken);
-          }
-        } catch (error) {
-          console.error('Error decoding stored token:', error);
-          localStorage.removeItem('sessionToken');
+      if (!storedToken) {
+        // No token found at all
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
+        return;
+      }
+
+      try {
+        const decodedToken = jwtDecode(storedToken);
+        if (checkTokenExpiration(decodedToken)) {
+          setUserSession(decodedToken);
         }
+      } catch (error) {
+        console.error('Error decoding stored token:', error);
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
       }
     }
   }, [searchParams]);
 
+  // Update the credit update handler
+  useEffect(() => {
+    const handleCreditUpdate = (event) => {
+      if (event.detail && event.detail.credits !== undefined) {
+        setUserSession(prevSession => ({
+          ...prevSession,
+          credits: event.detail.credits
+        }));
+        
+        // Dispatch a global event for other components
+        const globalEvent = new CustomEvent('globalCreditsUpdated', {
+          detail: { credits: event.detail.credits }
+        });
+        window.dispatchEvent(globalEvent);
+      }
+    };
+
+    window.addEventListener('creditsUpdated', handleCreditUpdate);
+    return () => window.removeEventListener('creditsUpdated', handleCreditUpdate);
+  }, []);
+
   if (!userSession) return null;
-  const creditsNeeded = 1;
   const remainingCredits = userSession.credits - creditsNeeded;
 
   return (
@@ -192,6 +214,58 @@ const CreditInfoSection = () => {
 };
 
 export default function MegaEditor() {
+  const searchParams = useSearchParams();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const checkTokenExpiration = (decodedToken) => {
+      const currentTime = Math.floor(Date.now() / 1000);
+      return decodedToken && decodedToken.exp && decodedToken.exp > currentTime;
+    };
+
+    const validateToken = () => {
+      // First check sessiontoken from URL
+      const sessionToken = searchParams.get('sessiontoken');
+      if (sessionToken) {
+        try {
+          const decodedToken = jwtDecode(sessionToken);
+          if (checkTokenExpiration(decodedToken)) {
+            localStorage.setItem('sessionToken', sessionToken);
+            setIsAuthenticated(true);
+            return;
+          }
+        } catch (error) {
+          console.error('Error decoding session token:', error);
+        }
+      }
+
+      // If no URL token, check localStorage
+      const storedToken = localStorage.getItem('sessionToken');
+      if (storedToken) {
+        try {
+          const decodedToken = jwtDecode(storedToken);
+          if (checkTokenExpiration(decodedToken)) {
+            setIsAuthenticated(true);
+            return;
+          }
+        } catch (error) {
+          console.error('Error decoding stored token:', error);
+        }
+      }
+
+      // If we get here, no valid token was found
+      localStorage.removeItem('sessionToken');
+      window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
+    };
+
+    validateToken();
+  }, [searchParams]);
+
+  // Return early if not authenticated
+  if (!isAuthenticated) {
+    return null; // Or return a loading spinner if preferred
+  }
+
   const [calculatedValues, setCalculatedValues] = useState({});
   const [isVisible, setIsVisible] = useState(false);
   const [durationInFrames, setDurationInFrames] = useState(1); 
@@ -431,6 +505,7 @@ export default function MegaEditor() {
             userSession={userSession}
             setUserSession={setUserSession}
             onComplete={() => handleStepCompletion(1)}
+            setCreditsNeeded={setCreditsNeeded}
           />
         );
       case 2:
@@ -728,6 +803,8 @@ export default function MegaEditor() {
     }
   }, []); // Empty dependency array means this runs once on component mount
 
+  const [creditsNeeded, setCreditsNeeded] = useState(0);
+
   return (
     <div className="main-content-container">
       <div className="min-h-screen">
@@ -886,7 +963,7 @@ export default function MegaEditor() {
                     </div>
                   </div>
                   <Suspense fallback={<div className="credit-info custom-border">Loading credits...</div>}>
-                    <CreditInfoSection />
+                    <CreditInfoSection creditsNeeded={creditsNeeded} />
                   </Suspense>
                 </section>
               </div>
