@@ -1,6 +1,11 @@
 'use client';
+import { Suspense } from 'react';
 import Image from 'next/image';
-import React, { useState, useCallback, useEffect, useRef, Suspense } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
+const SearchParamsHandler = ({ children }) => {
+  const searchParams = useSearchParams();
+  return children(searchParams);
+};
 import { Player } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';
@@ -130,12 +135,14 @@ const steps = [
 
 // Create a new component for the credit info section
 const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
-  const searchParams = useSearchParams();
   const [userSession, setUserSession] = useState(null);
 
-  useEffect(() => {
-    const checkTokenExpiration = (decodedToken) => {
-      const currentTime = Math.floor(Date.now() / 1000);
+  return (
+    <Suspense fallback={<div className="credit-info custom-border">Loading credits...</div>}>
+      <SearchParamsHandler>
+        {(searchParams) => {
+          useEffect(() => {
+            const checkTokenExpiration = (decodedToken) => {      const currentTime = Math.floor(Date.now() / 1000);
       
       if (!decodedToken || !decodedToken.exp || decodedToken.exp < currentTime) {
         // Token is missing, invalid, or expired
@@ -211,12 +218,18 @@ const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
       <span>Remaining Credits: {remainingCredits}</span>
     </div>
   );
+}}
+</SearchParamsHandler>
+</Suspense>
+);
 };
 
 export default function MegaEditor() {
-  const searchParams = useSearchParams();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SearchParamsHandler>
+        {(searchParams) => {
+          const [isAuthenticated, setIsAuthenticated] = useState(false);
   useEffect(() => {
     const checkTokenExpiration = (decodedToken) => {
       const currentTime = Math.floor(Date.now() / 1000);
@@ -972,5 +985,9 @@ export default function MegaEditor() {
         </div>
       </div>
     </div>
-  );
+        );
+      }}
+    </SearchParamsHandler>
+  </Suspense>
+);
 }
