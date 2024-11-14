@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useRef, Suspense } from 'react';
 import { Player } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';
@@ -127,6 +127,69 @@ const steps = [
   { name: 'Subtitle Styling', icon: FiEdit2 },
   { name: 'Generate', icon: FiVideo },
 ];
+
+// Create a new component for the credit info section
+const CreditInfoSection = () => {
+  const searchParams = useSearchParams();
+  const [userSession, setUserSession] = useState(null);
+
+  useEffect(() => {
+    const checkTokenExpiration = (decodedToken) => {
+      const currentTime = Math.floor(Date.now() / 1000); // Convert to seconds
+      console.log('Token is expired, decodedToken.exp:', decodedToken.exp, 'currentTime:', currentTime);
+
+      if (decodedToken.exp && decodedToken.exp > currentTime) {
+        // Token is expired
+        localStorage.removeItem('sessionToken');
+        window.location.href = 'http://localhost:3000/home';
+        return false;
+      }
+      return true;
+    };
+
+    const sessionToken = searchParams.get('sessiontoken');
+    if (sessionToken) {
+      try {
+        localStorage.setItem('sessionToken', sessionToken);
+        const decodedToken = jwtDecode(sessionToken);
+        
+        if (checkTokenExpiration(decodedToken)) {
+          setUserSession(decodedToken);
+          console.log('Decoded session:', decodedToken);
+        }
+      } catch (error) {
+        console.error('Error decoding session token:', error);
+      }
+    } else {
+      const storedToken = localStorage.getItem('sessionToken');
+      if (storedToken) {
+        try {
+          const decodedToken = jwtDecode(storedToken);
+          
+          if (checkTokenExpiration(decodedToken)) {
+            setUserSession(decodedToken);
+            console.log('Decoded session from storage:', decodedToken);
+          }
+        } catch (error) {
+          console.error('Error decoding stored token:', error);
+          localStorage.removeItem('sessionToken');
+        }
+      }
+    }
+  }, [searchParams]);
+
+  if (!userSession) return null;
+  const creditsNeeded = 1;
+  const remainingCredits = userSession.credits - creditsNeeded;
+
+  return (
+    <div className="credit-info custom-border">
+      <span>Your Credits: {userSession.credits}</span>
+      <span className="credits-needed">Credits Needed: {creditsNeeded}</span>
+      <span>Remaining Credits: {remainingCredits}</span>
+    </div>
+  );
+};
 
 export default function MegaEditor() {
   const [calculatedValues, setCalculatedValues] = useState({});
@@ -644,68 +707,6 @@ export default function MegaEditor() {
     };
   }, []);
 
-  const [userSession, setUserSession] = useState(null);
-  const searchParams = useSearchParams();
-
-  useEffect(() => {
-    const checkTokenExpiration = (decodedToken) => {
-      const currentTime = Math.floor(Date.now() / 1000); // Convert to seconds
-      console.log('Token is expired, decodedToken.exp:', decodedToken.exp, 'currentTime:', currentTime);
-
-      if (decodedToken.exp && decodedToken.exp > currentTime) {
-        // Token is expired
-        localStorage.removeItem('sessionToken');
-        window.location.href = 'http://localhost:3000/home';
-        return false;
-      }
-      return true;
-    };
-
-    const sessionToken = searchParams.get('sessiontoken');
-    if (sessionToken) {
-      try {
-        localStorage.setItem('sessionToken', sessionToken);
-        const decodedToken = jwtDecode(sessionToken);
-        
-        if (checkTokenExpiration(decodedToken)) {
-          setUserSession(decodedToken);
-          console.log('Decoded session:', decodedToken);
-        }
-      } catch (error) {
-        console.error('Error decoding session token:', error);
-      }
-    } else {
-      const storedToken = localStorage.getItem('sessionToken');
-      if (storedToken) {
-        try {
-          const decodedToken = jwtDecode(storedToken);
-          
-          if (checkTokenExpiration(decodedToken)) {
-            setUserSession(decodedToken);
-            console.log('Decoded session from storage:', decodedToken);
-          }
-        } catch (error) {
-          console.error('Error decoding stored token:', error);
-          localStorage.removeItem('sessionToken');
-        }
-      }
-    }
-  }, [searchParams]);
-
-  const renderCreditInfo = () => {
-    if (!userSession) return null;
-    const creditsNeeded = 1;
-    const remainingCredits = userSession.credits - creditsNeeded;
-
-    return (
-      <div className="credit-info custom-border">
-        <span>Your Credits: {userSession.credits}</span>
-        <span className="credits-needed">Credits Needed: {creditsNeeded}</span>
-        <span>Remaining Credits: {remainingCredits}</span>
-      </div>
-    );
-  };
-
   return (
     <div className="main-content-container">
       <div className="min-h-screen">
@@ -863,7 +864,9 @@ export default function MegaEditor() {
                       </div>
                     </div>
                   </div>
-                    {renderCreditInfo()}
+                  <Suspense fallback={<div className="credit-info custom-border">Loading credits...</div>}>
+                    <CreditInfoSection />
+                  </Suspense>
                 </section>
               </div>
             </div>
