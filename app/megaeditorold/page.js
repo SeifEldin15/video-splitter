@@ -141,7 +141,7 @@ const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
       if (decodedToken.exp && decodedToken.exp < currentTime) {
         // Token is expired
         localStorage.removeItem('sessionToken');
-        window.location.href = `${process.env.CLIPPERGOAT_LINK}`;
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
         return false;
       }
       return true;
