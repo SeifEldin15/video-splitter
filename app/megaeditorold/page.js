@@ -129,7 +129,7 @@ const steps = [
 ];
 
 // Create a new component for the credit info section
-const CreditInfoSection = ({ creditsNeeded = 0 }) => {
+const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
   const searchParams = useSearchParams();
   const [userSession, setUserSession] = useState(null);
 
@@ -177,6 +177,27 @@ const CreditInfoSection = ({ creditsNeeded = 0 }) => {
       }
     }
   }, [searchParams]);
+
+  // Update the credit update handler
+  useEffect(() => {
+    const handleCreditUpdate = (event) => {
+      if (event.detail && event.detail.credits !== undefined) {
+        setUserSession(prevSession => ({
+          ...prevSession,
+          credits: event.detail.credits
+        }));
+        
+        // Dispatch a global event for other components
+        const globalEvent = new CustomEvent('globalCreditsUpdated', {
+          detail: { credits: event.detail.credits }
+        });
+        window.dispatchEvent(globalEvent);
+      }
+    };
+
+    window.addEventListener('creditsUpdated', handleCreditUpdate);
+    return () => window.removeEventListener('creditsUpdated', handleCreditUpdate);
+  }, []);
 
   if (!userSession) return null;
   const remainingCredits = userSession.credits - creditsNeeded;

@@ -199,144 +199,170 @@ export default function Transcribe({
         charge_type: "transcribe"
       }
       const newToken = encode(tokentest, process.env.NEXT_PUBLIC_JWT_SECRET_KEY);
-      console.log('newToken:', newToken);
       
       const response = await axios.post(
         `${process.env.NEXT_PUBLIC_API_HOST}/credits`,
-        {},  // Empty body
+        {},
         {
           withCredentials: true,
           headers: {
-            'Authorization': `Bearer ${newToken}`, 
-            'Content-Type': 'application/json'  
+            'Authorization': `Bearer ${newToken}`,
+            'Content-Type': 'application/json'
           }
         }
       );
       
-      console.log('Credits API Response:', response.data);
+      if (response.data.success) {
+        // Update local storage and state
+        const sessionToken = localStorage.getItem('sessionToken');
+        if (sessionToken) {
+          const decodedToken = jwtDecode(sessionToken);
+          const updatedCredits = response.data.remaining_credits;
+          
+          // Update the credits in the decoded token
+          decodedToken.credits = updatedCredits;
+          
+          // Re-encode and store the updated token
+          const updatedToken = encode(decodedToken, process.env.NEXT_PUBLIC_JWT_SECRET_KEY);
+          localStorage.setItem('sessionToken', updatedToken);
+          
+          // Update the user session state
+          setUserSession(decodedToken);
+          
+          // Dispatch event to update credits display
+          const event = new CustomEvent('creditsUpdated', {
+            detail: { credits: updatedCredits }
+          });
+          window.dispatchEvent(event);
+        }
+      } else {
+        throw new Error('Failed to update credits');
+      }
       
+      // Continue with transcription...
+      setIsTranscribing(true);
+      
+      if (!process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY) {
+        alert('Error: AssemblyAI API key is missing. Please add your API key to the environment variables.');
+        return;
+      }
+
+      if (!videoData) {
+        alert('Error: No video file found. Please upload a video first.');
+        return;
+      }
+
+      let videoFile;
+
+      if (videoType === 'single') {
+        if (videoData.videos && videoData.videos.length > 0) {
+          videoFile = videoData.videos[0].file;
+        } else {
+          alert('Error: No video file found in videoData. Please upload a video first.');
+          setIsTranscribing(false);
+          return;
+        }
+      } else {
+        const selectedVideoObj = videoData.videos.find(
+          (v) => v.position === selectedVideo
+        );
+        if (selectedVideoObj && selectedVideoObj.file) {
+          videoFile = selectedVideoObj.file;
+        } else {
+          alert('Error: Selected video not found or has no file. Please select a valid video.');
+          setIsTranscribing(false);
+          return;
+        }
+      }
+
+      try {
+        const uploadResponse = await axios.post(
+          'https://api.assemblyai.com/v2/upload',
+          videoFile,
+          {
+            headers: {
+              Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+              'Content-Type': 'application/octet-stream',
+            },
+          }
+        );
+
+        const uploadUrl = uploadResponse.data.upload_url;
+
+        const transcribeResponse = await axios.post(
+          'https://api.assemblyai.com/v2/transcript',
+          {
+            audio_url: uploadUrl,
+            language_code: 'en',
+            speaker_labels: true,
+            format_text: true,
+            punctuate: true,
+          },
+          {
+            headers: {
+              Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+
+        const transcriptId = transcribeResponse.data.id;
+
+        let transcript;
+        while (true) {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+
+          const pollResponse = await axios.get(
+            `https://api.assemblyai.com/v2/transcript/${transcriptId}`,
+            {
+              headers: {
+                Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+              },
+            }
+          );
+
+          transcript = pollResponse.data;
+
+          if (transcript.status === 'completed') {
+            console.log('Transcription completed successfully');
+            break;
+          } else if (transcript.status === 'error') {
+            throw new Error(`Transcription failed: ${transcript.error}`);
+          }
+          console.log('Transcription status:', transcript.status);
+        }
+        setOriginalTranscript(transcript); // Store the original transcript
+        setRawTranscript(transcript);
+        updateSubtitles();
+      } catch (error) {
+        console.error('Error transcribing video:', error);
+        alert(`Error transcribing video: ${error.message}`);
+
+        // Check for specific AssemblyAI error messages
+        if (error.response && error.response.data && error.response.data.error) {
+          const assemblyAIError = error.response.data.error;
+          if (assemblyAIError.includes('no speech found')) {
+            alert(
+              'Error: No speech detected in the video. Please ensure your video contains audio.'
+            );
+          } else if (assemblyAIError.includes('file is too short')) {
+            alert(
+              'Error: The audio in the video is too short. Please upload a longer video.'
+            );
+          }
+        }
+      } finally {
+        setIsTranscribing(false);
+      }
     } catch (error) {
       console.error('Error tracking transcription:', error);
       if (error.response) {
         console.error('Error Response Data:', error.response.data);
         console.error('Error Response Status:', error.response.status);
-        console.error('Error Response Headers:', error.response.headers);  // Added headers logging
+        console.error('Error Response Headers:', error.response.headers);
       }
-    }
-
-    if (!process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY) {
-      alert('Error: AssemblyAI API key is missing. Please add your API key to the environment variables.');
+      alert('Failed to process transcription. Please try again.');
       return;
-    }
-
-    if (!videoData) {
-      alert('Error: No video file found. Please upload a video first.');
-      return;
-    }
-
-    setIsTranscribing(true);
-    
-    let videoFile;
-
-    if (videoType === 'single') {
-      if (videoData.videos && videoData.videos.length > 0) {
-        videoFile = videoData.videos[0].file;
-      } else {
-        alert('Error: No video file found in videoData. Please upload a video first.');
-        setIsTranscribing(false);
-        return;
-      }
-    } else {
-      const selectedVideoObj = videoData.videos.find(
-        (v) => v.position === selectedVideo
-      );
-      if (selectedVideoObj && selectedVideoObj.file) {
-        videoFile = selectedVideoObj.file;
-      } else {
-        alert('Error: Selected video not found or has no file. Please select a valid video.');
-        setIsTranscribing(false);
-        return;
-      }
-    }
-
-    try {
-      const uploadResponse = await axios.post(
-        'https://api.assemblyai.com/v2/upload',
-        videoFile,
-        {
-          headers: {
-            Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
-            'Content-Type': 'application/octet-stream',
-          },
-        }
-      );
-
-      const uploadUrl = uploadResponse.data.upload_url;
-
-      const transcribeResponse = await axios.post(
-        'https://api.assemblyai.com/v2/transcript',
-        {
-          audio_url: uploadUrl,
-          language_code: 'en',
-          speaker_labels: true,
-          format_text: true,
-          punctuate: true,
-        },
-        {
-          headers: {
-            Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
-
-      const transcriptId = transcribeResponse.data.id;
-
-      let transcript;
-      while (true) {
-        await new Promise((resolve) => setTimeout(resolve, 3000));
-
-        const pollResponse = await axios.get(
-          `https://api.assemblyai.com/v2/transcript/${transcriptId}`,
-          {
-            headers: {
-              Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
-            },
-          }
-        );
-
-        transcript = pollResponse.data;
-
-        if (transcript.status === 'completed') {
-          console.log('Transcription completed successfully');
-          break;
-        } else if (transcript.status === 'error') {
-          throw new Error(`Transcription failed: ${transcript.error}`);
-        }
-        console.log('Transcription status:', transcript.status);
-      }
-      setOriginalTranscript(transcript); // Store the original transcript
-      setRawTranscript(transcript);
-      updateSubtitles();
-    } catch (error) {
-      console.error('Error transcribing video:', error);
-      alert(`Error transcribing video: ${error.message}`);
-
-      // Check for specific AssemblyAI error messages
-      if (error.response && error.response.data && error.response.data.error) {
-        const assemblyAIError = error.response.data.error;
-        if (assemblyAIError.includes('no speech found')) {
-          alert(
-            'Error: No speech detected in the video. Please ensure your video contains audio.'
-          );
-        } else if (assemblyAIError.includes('file is too short')) {
-          alert(
-            'Error: The audio in the video is too short. Please upload a longer video.'
-          );
-        }
-      }
-    } finally {
-      setIsTranscribing(false);
     }
   };
 
