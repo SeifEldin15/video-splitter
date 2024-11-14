@@ -135,11 +135,10 @@ const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
 
   useEffect(() => {
     const checkTokenExpiration = (decodedToken) => {
-      const currentTime = Math.floor(Date.now() / 1000); // Convert to seconds
-      console.log('Token is expired, decodedToken.exp:', decodedToken.exp, 'currentTime:', currentTime);
-
-      if (decodedToken.exp && decodedToken.exp < currentTime) {
-        // Token is expired
+      const currentTime = Math.floor(Date.now() / 1000);
+      
+      if (!decodedToken || !decodedToken.exp || decodedToken.exp < currentTime) {
+        // Token is missing, invalid, or expired
         localStorage.removeItem('sessionToken');
         window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
         return false;
@@ -147,33 +146,36 @@ const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
       return true;
     };
 
+    // First check sessiontoken from URL
     const sessionToken = searchParams.get('sessiontoken');
     if (sessionToken) {
       try {
-        localStorage.setItem('sessionToken', sessionToken);
         const decodedToken = jwtDecode(sessionToken);
-        
         if (checkTokenExpiration(decodedToken)) {
+          localStorage.setItem('sessionToken', sessionToken);
           setUserSession(decodedToken);
-          console.log('Decoded session:', decodedToken);
         }
       } catch (error) {
         console.error('Error decoding session token:', error);
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
       }
     } else {
+      // If no URL token, check localStorage
       const storedToken = localStorage.getItem('sessionToken');
-      if (storedToken) {
-        try {
-          const decodedToken = jwtDecode(storedToken);
-          
-          if (checkTokenExpiration(decodedToken)) {
-            setUserSession(decodedToken);
-            console.log('Decoded session from storage:', decodedToken);
-          }
-        } catch (error) {
-          console.error('Error decoding stored token:', error);
-          localStorage.removeItem('sessionToken');
+      if (!storedToken) {
+        // No token found at all
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
+        return;
+      }
+
+      try {
+        const decodedToken = jwtDecode(storedToken);
+        if (checkTokenExpiration(decodedToken)) {
+          setUserSession(decodedToken);
         }
+      } catch (error) {
+        console.error('Error decoding stored token:', error);
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
       }
     }
   }, [searchParams]);
