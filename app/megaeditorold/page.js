@@ -919,7 +919,7 @@ export default function MegaEditor() {
                             <div
                               className={`flex justify-end    ${
                                 currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px]' : ''
-                              } w-[95%] relative pb-4 mt-5 max-w-4xl mx-auto w-full lg:flex-row md:flex-row flex-col `}
+                              } w-[95%] relative pb-4 mt-5 mx-auto w-full lg:flex-row md:flex-row flex-col `}
                             >
                               {currentStep > 0 && (
                                 <button

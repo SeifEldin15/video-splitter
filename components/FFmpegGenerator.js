@@ -1239,7 +1239,7 @@ export default function FFmpegGenerator({
         </button>
       )}
       {isGenerating && (
-        <div className="w-full">
+        <div className="w-full px-1">
           <div className="w-full bg-gray-200 rounded-full h-2.5 dark:bg-gray-700">
             <div
               className="bg-blue-600 h-2.5 rounded-full"
@@ -1253,7 +1253,7 @@ export default function FFmpegGenerator({
           </div>
           <button
             onClick={cancelGeneration}
-            className="mt-2 px-4 py-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors duration-200"
+            className="mt-2 px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none transition-colors duration-200"
           >
             Cancel
           </button>
