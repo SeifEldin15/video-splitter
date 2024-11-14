@@ -214,6 +214,58 @@ const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
 };
 
 export default function MegaEditor() {
+  const searchParams = useSearchParams();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const checkTokenExpiration = (decodedToken) => {
+      const currentTime = Math.floor(Date.now() / 1000);
+      return decodedToken && decodedToken.exp && decodedToken.exp > currentTime;
+    };
+
+    const validateToken = () => {
+      // First check sessiontoken from URL
+      const sessionToken = searchParams.get('sessiontoken');
+      if (sessionToken) {
+        try {
+          const decodedToken = jwtDecode(sessionToken);
+          if (checkTokenExpiration(decodedToken)) {
+            localStorage.setItem('sessionToken', sessionToken);
+            setIsAuthenticated(true);
+            return;
+          }
+        } catch (error) {
+          console.error('Error decoding session token:', error);
+        }
+      }
+
+      // If no URL token, check localStorage
+      const storedToken = localStorage.getItem('sessionToken');
+      if (storedToken) {
+        try {
+          const decodedToken = jwtDecode(storedToken);
+          if (checkTokenExpiration(decodedToken)) {
+            setIsAuthenticated(true);
+            return;
+          }
+        } catch (error) {
+          console.error('Error decoding stored token:', error);
+        }
+      }
+
+      // If we get here, no valid token was found
+      localStorage.removeItem('sessionToken');
+      window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
+    };
+
+    validateToken();
+  }, [searchParams]);
+
+  // Return early if not authenticated
+  if (!isAuthenticated) {
+    return null; // Or return a loading spinner if preferred
+  }
+
   const [calculatedValues, setCalculatedValues] = useState({});
   const [isVisible, setIsVisible] = useState(false);
   const [durationInFrames, setDurationInFrames] = useState(1); 
