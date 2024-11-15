@@ -78,7 +78,17 @@ const generateASSFile = (subtitles, style, setError) => {
   }
 
   const alignment = mapTextAlignToASSAlignment(style.textAlign);
-  const marginV = Math.round((720 * (100 - style.verticalPosition)) / 100);
+  
+  // Add this logic to invert marginV for specific animations
+  let marginV;
+  const invertedAnimations = ['Girlboss', 'quickfox', 'HormoziViralSentence', 'HormoziViralSentence2', 'HormoziViralWord'];
+  if (invertedAnimations.includes(style.animation)) {
+    // For inverted animations, calculate from bottom of screen
+    marginV = Math.round((720 * style.verticalPosition) / 100);
+  } else {
+    // Original calculation from top of screen
+    marginV = Math.round((720 * (100 - style.verticalPosition)) / 100);
+  }
 
   // Calculate shadow values
   const shadowX = Math.round(style.shadowOffsetX || 0);
@@ -1248,7 +1258,7 @@ export default function FFmpegGenerator({
           </div>
           <div className="text-sm text-gray-600 mt-1">
             {totalProgress < 20 
-              ? `Loading animations${loadingDots}`
+              ? `Loading animations keep the window open might take a few minutes ${loadingDots}`
               : 'Generating video...'}
           </div>
           <button
@@ -1259,7 +1269,8 @@ export default function FFmpegGenerator({
           </button>
         </div>
       )}
-      {error && <div className="text-red-500">{error}</div>}
+      {/* Comment out error display */}
+      {/* {error && <div className="text-red-500">{error}</div>} */}
       {outputVideo && <div></div>}
     </div>
   );
