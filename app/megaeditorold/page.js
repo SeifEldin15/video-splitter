@@ -163,7 +163,7 @@ const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
           setUserSession(decodedToken);
         }
       } catch (error) {
-        console.error('Error decoding session token:', error);
+        // console.error('Error decoding session token:', error);
         window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
       }
     } else {
@@ -181,7 +181,7 @@ const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
           setUserSession(decodedToken);
         }
       } catch (error) {
-        console.error('Error decoding stored token:', error);
+        // console.error('Error decoding stored token:', error);
         window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
       }
     }
@@ -677,7 +677,7 @@ export default function MegaEditor() {
       link.click();
       document.body.removeChild(link);
     } else {
-      console.error('Generated video element not found');
+      // console.error('Generated video element not found');
     }
   };
 
@@ -751,12 +751,12 @@ export default function MegaEditor() {
         const decodedToken = jwtDecode(storedToken);
         if (decodedToken) {
           setUserSession(decodedToken);
-          console.log('Parent session from storage:', decodedToken);
+          // console.log('Parent session from storage:', decodedToken);
         } else {
           throw new Error('Failed to decode token');
         }
       } catch (error) {
-        console.error('Error decoding stored token:', error);
+        // console.error('Error decoding stored token:', error);
         localStorage.removeItem('sessionToken'); // Remove invalid token
         setUserSession(null);
       }
@@ -786,7 +786,7 @@ export default function MegaEditor() {
                     return;
                   }
                 } catch (error) {
-                  console.error('Error decoding session token:', error);
+                  // console.error('Error decoding session token:', error);
                 }
               }
 
@@ -799,7 +799,7 @@ export default function MegaEditor() {
                     return;
                   }
                 } catch (error) {
-                  console.error('Error decoding stored token:', error);
+                  // console.error('Error decoding stored token:', error);
                 }
               }
 
