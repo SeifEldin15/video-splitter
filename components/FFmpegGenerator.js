@@ -78,7 +78,17 @@ const generateASSFile = (subtitles, style, setError) => {
   }
 
   const alignment = mapTextAlignToASSAlignment(style.textAlign);
-  const marginV = Math.round((720 * (100 - style.verticalPosition)) / 100);
+  
+  // Add this logic to invert marginV for specific animations
+  let marginV;
+  const invertedAnimations = ['Girlboss', 'quickfox', 'HormoziViralSentence', 'HormoziViralSentence2', 'HormoziViralWord'];
+  if (invertedAnimations.includes(style.animation)) {
+    // For inverted animations, calculate from bottom of screen
+    marginV = Math.round((720 * style.verticalPosition) / 100);
+  } else {
+    // Original calculation from top of screen
+    marginV = Math.round((720 * (100 - style.verticalPosition)) / 100);
+  }
 
   // Calculate shadow values
   const shadowX = Math.round(style.shadowOffsetX || 0);
