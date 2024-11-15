@@ -463,29 +463,31 @@ export default function Transcribe({
   const handleSubtitleChange = (index, newText) => {
     const updatedSubtitles = [...parsedSubtitles];
     
-    // If we're in word or chunk mode and the text contains spaces
-    if ((transcriptionType === 'word' || transcriptionType === 'chunk') && newText.includes(' ')) {
-      // Split the new text into words
-      const words = newText.split(/\s+/).filter(word => word.length > 0);
+    if (transcriptionType === 'sentence' || transcriptionMethod === 'create') {
+      // Get the current text with zero-width spaces removed
+      const currentText = updatedSubtitles[index].text.replace(/\u200B/g, '');
+      const newCleanText = newText.replace(/\u200B/g, '');
       
-      // Calculate time distribution
-      const startTime = updatedSubtitles[index].start;
-      const endTime = updatedSubtitles[index].end;
-      const timePerWord = (endTime - startTime) / words.length;
-      
-      // Create new subtitle entries for each word
-      const newSubtitles = words.map((word, wordIndex) => ({
-        start: startTime + (wordIndex * timePerWord),
-        end: startTime + ((wordIndex + 1) * timePerWord),
-        text: word,
-        type: transcriptionType
-      }));
-      
-      // Replace the current subtitle with the new ones
-      updatedSubtitles.splice(index, 1, ...newSubtitles);
+      // Check if we're deleting characters (newText is shorter than current text)
+      if (newCleanText.length < currentText.length) {
+        updatedSubtitles[index].text = newCleanText;
+      } else {
+        // For additions, handle spaces specially
+        if (newCleanText.endsWith(' ')) {
+          updatedSubtitles[index].text = newCleanText + '\u200B';
+        } else {
+          updatedSubtitles[index].text = newCleanText;
+        }
+      }
+    } else if (transcriptionType === 'chunk') {
+      // For chunk mode, allow spaces but enforce word limit
+      const words = newText.trim().split(/\s+/);
+      if (words.length <= chunkLength) {
+        updatedSubtitles[index].text = newText;
+      }
     } else {
-      // For sentence mode or single-word edits, just update the text
-      updatedSubtitles[index].text = newText;
+      // For word mode, still prevent spaces
+      updatedSubtitles[index].text = newText.trim();
     }
     
     setParsedSubtitles(updatedSubtitles);
@@ -529,6 +531,14 @@ export default function Transcribe({
   const handleDeleteSubtitle = (index) => {
     setParsedSubtitles((prevSubtitles) => {
       const updatedSubtitles = prevSubtitles.filter((_, i) => i !== index);
+      
+      // Update the SRT content with the new subtitles
+      const newSrtContent = generateSRT(updatedSubtitles);
+      setSrtContent(newSrtContent);
+      
+      // Update the parent component's subtitles
+      setSubtitles(updatedSubtitles);
+      
       return updatedSubtitles;
     });
   };
@@ -770,7 +780,7 @@ export default function Transcribe({
         </h3>
         <div className="flex flex-col lg:flex-row gap-4">
           <button
-            onClick={() => setTranscriptionType('sentence')}
+            onClick={() => handleTranscriptionTypeChange('sentence')}
             className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
               transcriptionType === 'sentence'
                 ? 'bg-blue-500 text-white'
@@ -781,7 +791,7 @@ export default function Transcribe({
             <span className="text-base font-medium">Sentence-based</span>
           </button>
           <button
-            onClick={() => setTranscriptionType('word')}
+            onClick={() => handleTranscriptionTypeChange('word')}
             className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
               transcriptionType === 'word'
                 ? 'bg-blue-500 text-white'
@@ -792,7 +802,7 @@ export default function Transcribe({
             <span className="text-base font-medium">Word-by-word</span>
           </button>
           <button
-            onClick={() => setTranscriptionType('chunk')}
+            onClick={() => handleTranscriptionTypeChange('chunk')}
             className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
               transcriptionType === 'chunk'
                 ? 'bg-blue-500 text-white'
@@ -829,6 +839,21 @@ export default function Transcribe({
       setCreditsNeeded(0);
     }
   }, [transcriptionMethod, setCreditsNeeded]);
+
+  const handleTranscriptionTypeChange = (newType) => {
+    setTranscriptionType(newType);
+    
+    // Re-initialize the subtitles with the same content to refresh the handlers
+    const refreshedSubtitles = parsedSubtitles.map(subtitle => ({
+      ...subtitle,
+      text: subtitle.text,
+      type: newType
+    }));
+    
+    setParsedSubtitles(refreshedSubtitles);
+    setSubtitles(refreshedSubtitles);
+    setSrtContent(generateSRT(refreshedSubtitles));
+  };
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
@@ -995,7 +1020,7 @@ export default function Transcribe({
             </h3>
             <div className="flex flex-col lg:flex-row gap-4">
               <button
-                onClick={() => setTranscriptionType('sentence')}
+                onClick={() => handleTranscriptionTypeChange('sentence')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'sentence'
                     ? 'bg-blue-500 text-white'
@@ -1006,7 +1031,7 @@ export default function Transcribe({
                 <span className="text-base font-medium">Sentence-based</span>
               </button>
               <button
-                onClick={() => setTranscriptionType('word')}
+                onClick={() => handleTranscriptionTypeChange('word')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'word'
                     ? 'bg-blue-500 text-white'
@@ -1017,7 +1042,7 @@ export default function Transcribe({
                 <span className="text-base font-medium">Word-by-word</span>
               </button>
               <button
-                onClick={() => setTranscriptionType('chunk')}
+                onClick={() => handleTranscriptionTypeChange('chunk')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'chunk'
                     ? 'bg-blue-500 text-white'
@@ -1105,11 +1130,41 @@ export default function Transcribe({
                   )}
                   <textarea
                     rows={showTiming ? '2' : '1'}
-                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white text-lg"
-                    value={subtitle.text}
-                    onChange={(e) =>
-                      handleSubtitleChange(index, e.target.value)
-                    }
+                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white text-lg whitespace-pre-wrap"
+                    value={subtitle.text.replace(/\u200B/g, '')}
+                    onChange={(e) => handleSubtitleChange(index, e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === ' ') {
+                        if (transcriptionType === 'sentence' || transcriptionMethod === 'create') {
+                          e.preventDefault();
+                          const cursorPosition = e.target.selectionStart;
+                          const currentText = subtitle.text.replace(/\u200B/g, '');
+                          const newText = currentText.slice(0, cursorPosition) + ' ' + currentText.slice(cursorPosition);
+                          handleSubtitleChange(index, newText);
+                          // Restore cursor position after state update
+                          setTimeout(() => {
+                            e.target.setSelectionRange(cursorPosition + 1, cursorPosition + 1);
+                          }, 0);
+                        } else if (transcriptionType === 'chunk') {
+                          const currentWords = subtitle.text.trim().split(/\s+/);
+                          if (currentWords.length < chunkLength) {
+                            e.preventDefault();
+                            const cursorPosition = e.target.selectionStart;
+                            const currentText = subtitle.text.replace(/\u200B/g, '');
+                            const newText = currentText.slice(0, cursorPosition) + ' ' + currentText.slice(cursorPosition);
+                            handleSubtitleChange(index, newText);
+                            // Restore cursor position after state update
+                            setTimeout(() => {
+                              e.target.setSelectionRange(cursorPosition + 1, cursorPosition + 1);
+                            }, 0);
+                          } else {
+                            e.preventDefault(); // Prevent space if chunk is full
+                          }
+                        } else {
+                          e.preventDefault(); // Prevent space in word mode
+                        }
+                      }
+                    }}
                     placeholder="Enter subtitle text..."
                   ></textarea>
                   {showTiming && (
