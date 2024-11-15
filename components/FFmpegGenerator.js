@@ -1248,7 +1248,7 @@ export default function FFmpegGenerator({
           </div>
           <div className="text-sm text-gray-600 mt-1">
             {totalProgress < 20 
-              ? `Loading animations${loadingDots}`
+              ? `Loading animations keep the window open might take a few minutes ${loadingDots}`
               : 'Generating video...'}
           </div>
           <button
@@ -1259,7 +1259,8 @@ export default function FFmpegGenerator({
           </button>
         </div>
       )}
-      {error && <div className="text-red-500">{error}</div>}
+      {/* Comment out error display */}
+      {/* {error && <div className="text-red-500">{error}</div>} */}
       {outputVideo && <div></div>}
     </div>
   );
