@@ -929,6 +929,14 @@ export default function MegaEditor() {
                                   Back
                                 </button>
                               )}
+                              {currentStep === steps.length - 1 && isGeneratedVideoPresent && (
+                                <button
+                                  onClick={() => window.location.reload()}
+                                  className="ml-[-20px]  lg:absolute md:absolute left-1/2 transform -translate-x-1/2 px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button focus:outline-none transition-colors duration-200 highlight-button"
+                                >
+                                  Start New Project
+                                </button>
+                              )}
                               {(currentStep < steps.length - 1 || (currentStep === steps.length - 1 && isGeneratedVideoPresent)) && (
                                 <button
                                   ref={downloadButtonRef}
