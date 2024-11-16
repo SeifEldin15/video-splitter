@@ -400,12 +400,10 @@ const getQualitySettings = (quality) => {
 };
 
 // Modify convertLottieToFrames to handle multiple matches
-const convertLottieToFrames = async (style, subtitles, videoQuality) => {
+const convertLottieToFrames = async (style, subtitles, videoQuality, videoData) => {
   try {
     const animations = [];
     let wordPositionIndex = 0;
-    
-    // Track which time blocks we've already processed
     const processedTimeBlocks = new Set();
     
     const hiddenContainer = document.createElement('div');
@@ -418,11 +416,29 @@ const convertLottieToFrames = async (style, subtitles, videoQuality) => {
     const resolutionWidth = qualitySettings.width;
     
     const getEmojiSize = () => {
+      const isSplitVideo = videoData?.videoType === 'split' && videoData?.videos?.length === 2;
+      
       switch (resolutionWidth) {
-        case 3840: return style.fontSize * 4;
-        case 1920: return style.fontSize * 3;
-        case 1280: return style.fontSize * 2.5;
-        default: return style.fontSize * 2;
+        case 3840: // 4K
+          if (isSplitVideo) {
+            return style.fontSize * 6; // 2x scale of 1080p split (3 * 2)
+          }
+          return style.fontSize * 10; // 2x scale of 1080p regular (5 * 2)
+        case 1920: // 1080p (base reference)
+          if (isSplitVideo) {
+            return style.fontSize * 3; // Base size for split
+          }
+          return style.fontSize * 5; // Base size for regular
+        case 1280: // 720p
+          if (isSplitVideo) {
+            return style.fontSize * 2; // 2/3 scale of 1080p split (3 * 0.67)
+          }
+          return style.fontSize * 3.3; // 2/3 scale of 1080p regular (5 * 0.67)
+        default: // 480p or lower
+          if (isSplitVideo) {
+            return style.fontSize * 1.5; // 1/2 scale of 1080p split (3 * 0.5)
+          }
+          return style.fontSize * 2.5; // 1/2 scale of 1080p regular (5 * 0.5)
       }
     };
 
@@ -518,44 +534,62 @@ const convertLottieToFrames = async (style, subtitles, videoQuality) => {
   }
 };
 
-const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize, animation, videoQuality) => {
+const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize, animation, videoQuality, videoData) => {
   const isLargeOffset = animation === 'HormoziViralSentence4' || animation === 'GreenToRedPair' || animation === 'ThinToBold';
   
-  // Get quality settings to determine resolution
   const qualitySettings = getQualitySettings(videoQuality);
   const resolutionWidth = qualitySettings.width;
+  const isSplitVideo = videoData?.videoType === 'split' && videoData?.videos?.length === 2;
   
   // Scale multiplier based on resolution
   const getScaleMultiplier = () => {
     switch (resolutionWidth) {
       case 3840: // 4K
-        return isLargeOffset ? 6 : 2;
-      case 1920: // 1080p
-        return isLargeOffset ? 4 : 1.5;
+        if (isSplitVideo) {
+          return isLargeOffset ? 8 : 3; // 2x scale of 1080p split
+        }
+        return isLargeOffset ? 8 : 3; // 2x scale of 1080p regular
+      case 1920: // 1080p (base reference)
+        if (isSplitVideo) {
+          return isLargeOffset ? 4 : 1.5; // Base size for split
+        }
+        return isLargeOffset ? 4 : 1.5; // Base size for regular
       case 1280: // 720p
-        return isLargeOffset ? 6.5 : 1.25;
-      default: // 480p or other
-        return isLargeOffset ? 3 : 1;
+        if (isSplitVideo) {
+          return isLargeOffset ? 2.7 : 1; // 2/3 scale of 1080p split
+        }
+        return isLargeOffset ? 2.7 : 1; // 2/3 scale of 1080p regular
+      default: // 480p or lower
+        if (isSplitVideo) {
+          return isLargeOffset ? 2 : 0.75; // 1/2 scale of 1080p split
+        }
+        return isLargeOffset ? 2 : 0.75; // 1/2 scale of 1080p regular
     }
   };
 
-  const multiplier = getScaleMultiplier();
-  
   // Scale font size multiplier based on resolution
   const getFontMultiplier = () => {
     if (fontSize > 37) {
       switch (resolutionWidth) {
-        case 3840: return 14;
-        case 1920: return 10;
-        case 1280: return 8;
-        default: return 7;
+        case 3840: // 4K
+          return isSplitVideo ? 10 : 20; // 2x scale of 1080p
+        case 1920: // 1080p (base reference)
+          return isSplitVideo ? 5 : 10;
+        case 1280: // 720p
+          return isSplitVideo ? 3.3 : 6.7; // 2/3 scale of 1080p
+        default: // 480p or lower
+          return isSplitVideo ? 2.5 : 5; // 1/2 scale of 1080p
       }
     } else {
       switch (resolutionWidth) {
-        case 3840: return 8;
-        case 1920: return 8;
-        case 1280: return 4;
-        default: return 3;
+        case 3840: // 4K
+          return isSplitVideo ? 8 : 16; // 2x scale of 1080p
+        case 1920: // 1080p (base reference)
+          return isSplitVideo ? 4 : 8;
+        case 1280: // 720p
+          return isSplitVideo ? 2.7 : 5.3; // 2/3 scale of 1080p
+        default: // 480p or lower
+          return isSplitVideo ? 2 : 4; // 1/2 scale of 1080p
       }
     }
   };
@@ -564,16 +598,17 @@ const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSiz
   const getBottomOffsetMultiplier = () => {
     switch (resolutionWidth) {
       case 3840: // 4K
-        return 1.10;
-      case 1920: // 1080p
-        return 11.10;
+        return isSplitVideo ? 2.2 : 2.2; // 2x scale of 1080p
+      case 1920: // 1080p (base reference)
+        return 1.1;
       case 1280: // 720p
-        return 1.10;
-      default: // 480p or other
-        return 1.10;
+        return 0.73; // 2/3 scale of 1080p
+      default: // 480p or lower
+        return 1.1;
     }
   };
 
+  const multiplier = getScaleMultiplier();
   const newMultiplier = getFontMultiplier() + multiplier;
   const baseOffset = verticalOffset + (fontSize / 1.5);
   const totalOffset = (fontSize * newMultiplier);
@@ -1011,7 +1046,12 @@ export default function FFmpegGenerator({
 
       // Only process Lottie if hasLottie is true AND we have animations
       if (hasLottie) {
-        const lottieAnimations = await convertLottieToFrames(subtitleStyle, subtitles, videoQuality);
+        const lottieAnimations = await convertLottieToFrames(
+          subtitleStyle, 
+          subtitles, 
+          videoQuality,
+          videoData  // Add videoData here
+        );
         
         if (lottieAnimations.length > 0) {
           // Write all frame sequences to FFmpeg
@@ -1054,7 +1094,8 @@ export default function FFmpegGenerator({
               verticalOffset,
               subtitleStyle.fontSize,
               subtitleStyle.animation,
-              videoQuality
+              videoQuality,
+              videoData
             );
 
             filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB[lottie_timed_${index}];`;
