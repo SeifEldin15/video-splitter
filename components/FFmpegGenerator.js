@@ -26,6 +26,7 @@ import {
 import { formatTime } from '../utils/timeUtils';
 import { convertColorToASS } from '../utils/colorUtils';
 import emojiData from '../utils/ffmpegEmojiData.json';
+import { convertLottieToFrames, processLottieAnimations } from '../utils/lottieProcessor';
 
 let colorIndex = 0;
 
@@ -412,243 +413,6 @@ const getQualitySettings = (quality) => {
   }
 };
 
-// Modify convertLottieToFrames to handle multiple matches
-const convertLottieToFrames = async (style, subtitles, videoQuality, videoData) => {
-  try {
-    const animations = [];
-    let wordPositionIndex = 0;
-    const processedTimeBlocks = new Set();
-    
-    const hiddenContainer = document.createElement('div');
-    hiddenContainer.style.position = 'fixed';
-    hiddenContainer.style.left = '-9999px';
-    hiddenContainer.style.top = '-9999px';
-    document.body.appendChild(hiddenContainer);
-    
-    const qualitySettings = getQualitySettings(videoQuality);
-    const resolutionWidth = qualitySettings.width;
-    
-    const getEmojiSize = () => {
-      const isSplitVideo = videoData?.videoType === 'split' && videoData?.videos?.length === 2;
-      const isSideBySide = isSplitVideo && videoData?.joinType === 'vertical'; // 'vertical' means side by side in the filter
-      const is16by9 = videoData?.aspectRatio === '16:9';
-      const is1by1 = videoData?.aspectRatio === '1:1';
-      
-      // Base multipliers for different aspect ratios
-      let multiplier;
-      
-      if (is16by9) {
-        multiplier = 3.2; // Base multiplier for 16:9
-        if (isSplitVideo) {
-          if (isSideBySide) {
-            multiplier = 3.2; // Even smaller for side-by-side
-          } else {
-            multiplier = 1.6; // Regular split
-          }
-        }
-      } else if (is1by1) {
-        multiplier = 3.7; // Base multiplier for 1:1
-        if (isSplitVideo) {
-          if (isSideBySide) {
-            multiplier = 3.8; // Even smaller for side-by-side
-          } else {
-            multiplier = 1.85; // Regular split
-          }
-        }
-      } else {
-        // For 9:16 and other aspect ratios
-        multiplier = 5;
-        if (isSplitVideo) {
-          if (isSideBySide) {
-            multiplier = 4.8; // Even smaller for side-by-side
-          } else {
-            multiplier = 2; // Regular split
-          }
-        }
-      }
-      
-      // Scale based on resolution width
-      switch (resolutionWidth) {
-        case 3840: // 4K
-          return style.fontSize * (multiplier * 2);
-        case 1920: // 1080p
-          return style.fontSize * multiplier;
-        case 1280: // 720p
-          return style.fontSize * (multiplier * 0.67);
-        default: // 480p or lower
-          return style.fontSize * (multiplier * 0.5);
-      }
-    };
-
-    const emojiSize = getEmojiSize();
-    
-    // Sort subtitles by start time to ensure chronological processing
-    const sortedSubtitles = [...subtitles].sort((a, b) => a.start - b.start);
-    
-    for (const sub of sortedSubtitles) {
-      // Create a unique key for this time block
-      const timeBlockKey = `${sub.start}-${sub.end}`;
-      
-      // Skip if we've already processed this time block
-      if (processedTimeBlocks.has(timeBlockKey)) {
-        continue;
-      }
-      
-      const words = sub.text.toLowerCase().split(/\s+/);
-      
-      // Find the first matching emoji in this subtitle block
-      const matchingWord = words.find(word => 
-        emojiData.some(emoji => emoji.tags.some(tag => tag.toLowerCase() === word))
-      );
-      
-      if (matchingWord) {
-        // Mark this time block as processed
-        processedTimeBlocks.add(timeBlockKey);
-        
-        const matchingEmoji = emojiData.find(emoji => 
-          emoji.tags.some(tag => tag.toLowerCase() === matchingWord)
-        );
-        
-        const container = document.createElement('div');
-        container.style.width = `${emojiSize}px`;
-        container.style.height = `${emojiSize}px`;
-        hiddenContainer.appendChild(container);
-
-        const lottiePath = `/lottie/${matchingEmoji.file_name}`;
-        
-        let lottieData;
-        try {
-          const response = await fetch(lottiePath);
-          if (!response.ok) {
-            throw new Error(`Failed to load ${lottiePath}`);
-          }
-          lottieData = await response.json();
-        } catch (err) {
-          console.error(`Failed to load Lottie animation from ${lottiePath}, skipping`);
-          container.remove();
-          continue;
-        }
-
-        const animation = lottie.loadAnimation({
-          container,
-          renderer: 'canvas',
-          loop: false,
-          autoplay: false,
-          animationData: lottieData
-        });
-
-        const frames = [];
-        const totalFrames = animation.totalFrames;
-
-        for (let i = 0; i < totalFrames; i += 2) {
-          animation.goToAndStop(i, true);
-          await new Promise(resolve => setTimeout(resolve, 10));
-          const canvas = container.querySelector('canvas');
-          const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-          frames.push(blob);
-        }
-
-        const frameRate = (animation.frameRate || 30) / 2;
-
-        container.remove();
-
-        animations.push({
-          frames,
-          frameRate,
-          totalFrames,
-          startTime: sub.start,
-          endTime: sub.end,
-          tag: matchingWord,
-          positionIndex: wordPositionIndex++
-        });
-      }
-    }
-
-    hiddenContainer.remove();
-    return animations;
-  } catch (err) {
-    console.error('Error converting Lottie to frames:', err);
-    throw err;
-  }
-};
-
-const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize, animation, videoQuality, videoData) => {
-  const isLargeOffset = animation === 'HormoziViralSentence4' || animation === 'GreenToRedPair' || animation === 'ThinToBold';
-  const is16by9 = videoData?.aspectRatio === '16:9';
-  const is1by1 = videoData?.aspectRatio === '1:1';
-  const is9by16 = videoData?.aspectRatio === '9:16';
-  const isSplitVertical = videoData?.videoType === 'split' && videoData?.joinType === 'vertical';
-  const isSplit = videoData?.videoType === 'split' && videoData?.joinType !== 'vertical';
-
-  // Calculate base vertical position as percentage of video height
-  const baseVerticalPosition = (100 - verticalPosition) / 100;
-  
-  // Adjust offset multiplier based on aspect ratio and split type
-  let offsetMultiplier;
-  if (is16by9) {
-    offsetMultiplier = isLargeOffset ? 8 : 4;
-  } else if (is1by1) {
-    offsetMultiplier = isLargeOffset ? 6 : 3;
-  } else if (is9by16 && isSplitVertical) {
-    // Reduce offset for 9:16 vertical split
-    offsetMultiplier = isLargeOffset ? 2.5 : 1.5;
-  } else {
-    offsetMultiplier = isLargeOffset ? 4 : 2;
-  }
-  
-  const offsetPercentage = (fontSize * offsetMultiplier) / 720 * 100;
-  
-  // Adjust horizontal positions for 9:16 vertical split
-  let leftPosition, rightPosition;
-  if (is9by16 && isSplitVertical) {
-    leftPosition = '(W*0.22-overlay_w/2)';  // Moved slightly more inward
-    rightPosition = '(W*0.77-overlay_w/2)';  // Moved slightly more inward
-  } 
-  else if (is9by16 && isSplit) {
-    leftPosition = '(W*0.23-overlay_w/2)';  // Moved slightly more inward
-    rightPosition = '(W*0.77-overlay_w/2)';  // Moved slightly more inward
-  }
-  else {
-    leftPosition = '(W*0.24-overlay_w/2)';
-    rightPosition = '(W*0.75-overlay_w/2)';
-  }
-  
-  // Calculate vertical positions using percentages
-  const topPosition = `(H*${baseVerticalPosition}-overlay_h/2-H*${offsetPercentage/100})`;
-  const bottomPosition = `(H*${baseVerticalPosition}-overlay_h/2+H*${offsetPercentage/100})`;
-  
-  // Calculate position based on index
-  const position = index % 4;
-  
-  switch (position) {
-    case 0: // Top left
-      return { 
-        x: leftPosition, 
-        y: topPosition 
-      };
-    case 1: // Top right
-      return { 
-        x: rightPosition, 
-        y: topPosition 
-      };
-    case 2: // Bottom left
-      return { 
-        x: leftPosition, 
-        y: bottomPosition 
-      };
-    case 3: // Bottom right
-      return { 
-        x: rightPosition, 
-        y: bottomPosition 
-      };
-    default:
-      return { 
-        x: leftPosition, 
-        y: topPosition 
-      };
-  }
-};
-
 export default function FFmpegGenerator({
   videoData,
   subtitles = [], // Default to empty array
@@ -1021,72 +785,32 @@ export default function FFmpegGenerator({
         }
       }
 
-      // Only process Lottie if hasLottie is true AND we have animations
+      // Replace the Lottie processing section with:
       if (hasLottie) {
-        const lottieAnimations = await convertLottieToFrames(
-          subtitleStyle, 
-          subtitles, 
-          videoQuality,
-          videoData  // Add videoData here
-        );
+        const { filterComplex: updatedFilterComplex, lottieAnimations } = 
+          await processLottieAnimations(
+            ffmpegArgs, 
+            filterComplex, 
+            inputs, 
+            subtitles, 
+            subtitleStyle, 
+            videoQuality,
+            videoData
+          );
         
-        if (lottieAnimations.length > 0) {
-          // Write all frame sequences to FFmpeg
-          for (let animIndex = 0; animIndex < lottieAnimations.length; animIndex++) {
-            const animation = lottieAnimations[animIndex];
-            
-            // Create frame list for this animation
-            const frameList = animation.frames.map((_, index) => {
-              return `file 'lottie_${animIndex}_${index.toString().padStart(4, '0')}.png'`;
-            }).join('\n');
-            
-            ffmpeg.current.FS('writeFile', `frames_${animIndex}.txt`, frameList);
+        filterComplex = updatedFilterComplex;
 
-            // Write frames for this animation
-            for (let i = 0; i < animation.frames.length; i++) {
-              const frameData = new Uint8Array(await animation.frames[i].arrayBuffer());
-              ffmpeg.current.FS('writeFile', `lottie_${animIndex}_${i.toString().padStart(4, '0')}.png`, frameData);
-            }
-
-            // Add frame sequence input
-            ffmpegArgs.push(
-              '-f', 'concat',
-              '-safe', '0',
-              '-stream_loop', '-1',
-              '-r', animation.frameRate.toString(),
-              '-i', `frames_${animIndex}.txt`
+        // Write the frame data
+        for (const { frameList, frames, animIndex } of lottieAnimations) {
+          ffmpeg.current.FS('writeFile', `frames_${animIndex}.txt`, frameList);
+          
+          for (let i = 0; i < frames.length; i++) {
+            const frameData = new Uint8Array(await frames[i].arrayBuffer());
+            ffmpeg.current.FS('writeFile', 
+              `lottie_${animIndex}_${i.toString().padStart(4, '0')}.png`, 
+              frameData
             );
           }
-
-          // Update filter complex to handle multiple overlays
-          let currentInput = '[v_with_subs]';
-          
-          lottieAnimations.forEach((animation, index) => {
-            const nextInput = index === lottieAnimations.length - 1 ? '[v_with_lottie]' : `[v_with_lottie_${index}]`;
-            const verticalOffset = 120 + subtitleStyle.fontSize * 2;
-            
-            const position = getAlternatingPosition(
-              animation.positionIndex,
-              subtitleStyle.verticalPosition, 
-              verticalOffset,
-              subtitleStyle.fontSize,
-              subtitleStyle.animation,
-              videoQuality,
-              videoData
-            );
-
-            filterComplex += `; [${inputs + index}:v]setpts=PTS-STARTPTS+${animation.startTime}/TB[lottie_timed_${index}];`;
-            filterComplex += `${currentInput}[lottie_timed_${index}]overlay=${position.x}:${position.y}:` +
-              `enable='between(t,${animation.startTime},${animation.endTime})'${nextInput}`;
-            
-            currentInput = nextInput;
-          });
-
-          // Add final format conversion
-          filterComplex += '; [v_with_lottie]format=yuv420p[v_final]';
-        } else {
-          // No Lottie animations found, use regular output
-          filterComplex += '; [v_with_subs]format=yuv420p[v_final]';
         }
       } else {
         filterComplex += '; [v_with_subs]format=yuv420p[v_final]';
