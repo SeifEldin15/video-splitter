@@ -918,8 +918,9 @@ export default function MegaEditor() {
                             {renderStep()}
                             <div
                               className={`flex justify-end    ${
-                                currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px]' : ''
-                              } w-[95%] relative pb-4 mt-5 mx-auto w-full lg:flex-row md:flex-row flex-col `}
+                                currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px] flex-col' : ''
+                              } w-[95%] relative pb-4 mt-5 mx-auto w-full lg:flex-row md:flex-row                                    
+ `}
                             >
                               {currentStep > 0 && (
                                 <button
@@ -932,7 +933,7 @@ export default function MegaEditor() {
                               {currentStep === steps.length - 1 && isGeneratedVideoPresent && (
                                 <button
                                   onClick={() => window.location.reload()}
-                                  className="ml-[-25px]  lg:absolute md:absolute left-1/2 transform -translate-x-1/2 px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button focus:outline-none transition-colors duration-200 highlight-button"
+                                  className="ml-[-25px]  lg:absolute md:absolute left-1/2 transform lg:-translate-x-1/2 md:-translate-x-1/2 px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button focus:outline-none transition-colors duration-200 highlight-button"
                                 >
                                   Start New Project
                                 </button>
@@ -945,9 +946,12 @@ export default function MegaEditor() {
                                   className={`
                                     ${currentStep === 0 ? (isVisible ? 'block' : 'hidden') : 'block'}
                                     lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium 
-                                    rounded-md text-white custom-button focus:outline-none
+                                    rounded-md text-white custom-button focus:outline-none 
+                                                                        ${currentStep !== 0 ? 'w-1/2 ' : ''}
+                                    flex justify-center lg:max-w-[250px] md:max-w-[250px] max-w-[200px]
                                     ${currentStep === 0 && !isGenerated ? 'opacity-50 cursor-not-allowed bg-gray-400' : ''}
                                     transition-colors duration-200
+                                    lg:right-0 md:right-0
                                   `}
                                 >
                                   {currentStep === steps.length - 1 ? (

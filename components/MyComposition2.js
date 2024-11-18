@@ -111,6 +111,8 @@ export const MyComposition2 = ({
   };
 
   const renderVideo = (video, index) => {
+    const aspectRatio = videoData.aspectRatio;
+    console.log('Aspect ratio:', aspectRatio);
     if (!video || !video.crop) return null;
 
     const { crop, width: videoWidth, height: videoHeight, position } = video;
@@ -435,19 +437,51 @@ export const MyComposition2 = ({
   // Get position based on emoji's unique position index
   const getLottiePosition = (fileName) => {
     const verticalPos = subtitleStyle.verticalPosition || 10;
-    const lottieSize = subtitleStyle.fontSize * 2;
-    const horizontalOffset = 20; // percentage from left/right edges
+    // Increase lottie size for specific animations
+    const baseLottieSize = subtitleStyle.fontSize * 1.2;
+    const lottieSize = (subtitleStyle.animation === 'GreenToRedPair' || 
+                       subtitleStyle.animation === 'HormoziViralSentence4' || 
+                       subtitleStyle.animation === 'ThinToBold')
+      ? baseLottieSize * 1.3  // 50% larger for these animations
+      : baseLottieSize;
     
-    // Calculate font size multiplier (assuming base font size of 60)
+    // Adjust horizontal offset based on animation type
+    const horizontalOffset = (subtitleStyle.animation === 'GreenToRedPair' || 
+                            subtitleStyle.animation === 'HormoziViralSentence4' || 
+                            subtitleStyle.animation === 'ThinToBold')
+      ? 20  // Keep original offset for these animations
+      : 15; // Increased offset for other animations
+    
+    // Calculate font size multiplier
     const fontSizeMultiplier = (subtitleStyle.fontSize || 90) / 110;
     
-    // Only reduce offsets if not GreenToRedPair or HormoziViralSentence4
+    // Get aspect ratio from videoData
+    const aspectRatio = videoData.aspectRatio || '16:9';
+    console.log('Aspect rat22io:', aspectRatio);
+    // Scale factors based on aspect ratio
+    let scaleFactor;
+    switch (aspectRatio) {
+      case '9:16':
+        scaleFactor = 0.7; // Scale down for vertical videos
+        break;
+      case '1:1':
+        scaleFactor = 1.2; // Scale up for square videos
+        break;
+      case '16:9':
+        scaleFactor = 2.1; // Scale up for horizontal videos
+        break;
+      default:
+        scaleFactor = 1;
+    }
+    
+    // Apply scaling to offsets
     const topVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4' || subtitleStyle.animation === 'ThinToBold') 
-      ? 20 
-      : 12) * fontSizeMultiplier * 0.9;
+      ? 32 
+      : 16) * fontSizeMultiplier * 0.9 * scaleFactor;
+    
     const bottomVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4' || subtitleStyle.animation === 'ThinToBold')
       ? 12
-      : 12) * fontSizeMultiplier * 0.9;
+      : 12) * fontSizeMultiplier * 0.9 * scaleFactor;
     
     const positionIndex = emojiPositions.get(fileName);
     console.log(`Getting position for ${fileName}: ${positionIndex}`);
