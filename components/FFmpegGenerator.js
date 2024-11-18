@@ -54,13 +54,26 @@ const mapTextAlignToASSAlignment = (textAlign) => {
   }
 };
 
-const generateASSFile = (subtitles, style, setError) => {
+const generateASSFile = (subtitles, style, setError, videoData) => {
   if (subtitles.length === 0) return null; 
 
-  console.log("Current animation:", style.animation);  // Add this line
-
   let fontColorASS, bgColorASS, outlineColorASS, shadowColorASS;
-
+  
+  // Adjust font size for 16:9 aspect ratio
+  let adjustedFontSize = style.fontSize;
+  const is16by9 = videoData?.aspectRatio === '16:9';
+  if (is16by9) {
+    adjustedFontSize = Math.round(style.fontSize * 2.5); // Increase font size by 20% for 16:9
+  }
+  const is9by16 = videoData?.aspectRatio === '9:16';
+  if (is9by16) {
+    adjustedFontSize = Math.round(style.fontSize * 0.8); // Increase font size by 20% for 16:9
+  }
+  const is1by1 = videoData?.aspectRatio === '1:1';
+  if (is1by1) {
+    adjustedFontSize = Math.round(style.fontSize * 1.5); // Increase font size by 20% for 16:9
+  }
+console.log("adjustedFontSize", adjustedFontSize, is16by9);
   try {
     fontColorASS = convertColorToASS(style.color);
     bgColorASS = style.backgroundColor
@@ -102,7 +115,7 @@ const generateASSFile = (subtitles, style, setError) => {
 
     [V4+ Styles]
     Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-    Style: Default,${style.fontFamily},${style.fontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${shadowColorASS},0,0,0,0,100,100,0,0,1,${style.textOutlineWidth / 2.2},${shadowBlur},${alignment},10,10,${marginV},1
+    Style: Default,${style.fontFamily},${adjustedFontSize},${fontColorASS},&H000000FF&,${outlineColorASS},${shadowColorASS},0,0,0,0,100,100,0,0,1,${style.textOutlineWidth / 2.2},${shadowBlur},${alignment},10,10,${marginV},1
 
     [Events]
     Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -417,28 +430,53 @@ const convertLottieToFrames = async (style, subtitles, videoQuality, videoData) 
     
     const getEmojiSize = () => {
       const isSplitVideo = videoData?.videoType === 'split' && videoData?.videos?.length === 2;
+      const isSideBySide = isSplitVideo && videoData?.joinType === 'vertical'; // 'vertical' means side by side in the filter
+      const is16by9 = videoData?.aspectRatio === '16:9';
+      const is1by1 = videoData?.aspectRatio === '1:1';
       
+      // Base multipliers for different aspect ratios
+      let multiplier;
+      
+      if (is16by9) {
+        multiplier = 3.2; // Base multiplier for 16:9
+        if (isSplitVideo) {
+          if (isSideBySide) {
+            multiplier = 3.2; // Even smaller for side-by-side
+          } else {
+            multiplier = 1.6; // Regular split
+          }
+        }
+      } else if (is1by1) {
+        multiplier = 3.7; // Base multiplier for 1:1
+        if (isSplitVideo) {
+          if (isSideBySide) {
+            multiplier = 3.8; // Even smaller for side-by-side
+          } else {
+            multiplier = 1.85; // Regular split
+          }
+        }
+      } else {
+        // For 9:16 and other aspect ratios
+        multiplier = 5;
+        if (isSplitVideo) {
+          if (isSideBySide) {
+            multiplier = 4.8; // Even smaller for side-by-side
+          } else {
+            multiplier = 2; // Regular split
+          }
+        }
+      }
+      
+      // Scale based on resolution width
       switch (resolutionWidth) {
         case 3840: // 4K
-          if (isSplitVideo) {
-            return style.fontSize * 6; // 2x scale of 1080p split (3 * 2)
-          }
-          return style.fontSize * 10; // 2x scale of 1080p regular (5 * 2)
-        case 1920: // 1080p (base reference)
-          if (isSplitVideo) {
-            return style.fontSize * 3; // Base size for split
-          }
-          return style.fontSize * 5; // Base size for regular
+          return style.fontSize * (multiplier * 2);
+        case 1920: // 1080p
+          return style.fontSize * multiplier;
         case 1280: // 720p
-          if (isSplitVideo) {
-            return style.fontSize * 2; // 2/3 scale of 1080p split (3 * 0.67)
-          }
-          return style.fontSize * 3.3; // 2/3 scale of 1080p regular (5 * 0.67)
+          return style.fontSize * (multiplier * 0.67);
         default: // 480p or lower
-          if (isSplitVideo) {
-            return style.fontSize * 1.5; // 1/2 scale of 1080p split (3 * 0.5)
-          }
-          return style.fontSize * 2.5; // 1/2 scale of 1080p regular (5 * 0.5)
+          return style.fontSize * (multiplier * 0.5);
       }
     };
 
@@ -536,138 +574,77 @@ const convertLottieToFrames = async (style, subtitles, videoQuality, videoData) 
 
 const getAlternatingPosition = (index, verticalPosition, verticalOffset, fontSize, animation, videoQuality, videoData) => {
   const isLargeOffset = animation === 'HormoziViralSentence4' || animation === 'GreenToRedPair' || animation === 'ThinToBold';
+  const is16by9 = videoData?.aspectRatio === '16:9';
+  const is1by1 = videoData?.aspectRatio === '1:1';
+  const is9by16 = videoData?.aspectRatio === '9:16';
+  const isSplitVertical = videoData?.videoType === 'split' && videoData?.joinType === 'vertical';
+  const isSplit = videoData?.videoType === 'split' && videoData?.joinType !== 'vertical';
+
+  // Calculate base vertical position as percentage of video height
+  const baseVerticalPosition = (100 - verticalPosition) / 100;
   
-  const qualitySettings = getQualitySettings(videoQuality);
-  const resolutionWidth = qualitySettings.width;
-  const isSplitVideo = videoData?.videoType === 'split' && videoData?.videos?.length === 2;
+  // Adjust offset multiplier based on aspect ratio and split type
+  let offsetMultiplier;
+  if (is16by9) {
+    offsetMultiplier = isLargeOffset ? 8 : 4;
+  } else if (is1by1) {
+    offsetMultiplier = isLargeOffset ? 6 : 3;
+  } else if (is9by16 && isSplitVertical) {
+    // Reduce offset for 9:16 vertical split
+    offsetMultiplier = isLargeOffset ? 2.5 : 1.5;
+  } else {
+    offsetMultiplier = isLargeOffset ? 4 : 2;
+  }
   
-  // Scale multiplier based on resolution
-  const getScaleMultiplier = () => {
-    switch (resolutionWidth) {
-      case 3840: // 4K
-        if (isSplitVideo) {
-          return isLargeOffset ? 8 : 3; // 2x scale of 1080p split
-        }
-        return isLargeOffset ? 8 : 3; // 2x scale of 1080p regular
-      case 1920: // 1080p (base reference)
-        if (isSplitVideo) {
-          return isLargeOffset ? 4 : 1.5; // Base size for split
-        }
-        return isLargeOffset ? 4 : 1.5; // Base size for regular
-      case 1280: // 720p
-        if (isSplitVideo) {
-          return isLargeOffset ? 2.7 : 1; // 2/3 scale of 1080p split
-        }
-        return isLargeOffset ? 2.7 : 1; // 2/3 scale of 1080p regular
-      default: // 480p or lower
-        if (isSplitVideo) {
-          return isLargeOffset ? 2 : 0.75; // 1/2 scale of 1080p split
-        }
-        return isLargeOffset ? 2 : 0.75; // 1/2 scale of 1080p regular
-    }
-  };
-
-  // Scale font size multiplier based on resolution
-  const getFontMultiplier = () => {
-    if (fontSize > 37) {
-      switch (resolutionWidth) {
-        case 3840: // 4K
-          return isSplitVideo ? 10 : 20; // 2x scale of 1080p
-        case 1920: // 1080p (base reference)
-          return isSplitVideo ? 5 : 10;
-        case 1280: // 720p
-          return isSplitVideo ? 3.3 : 6.7; // 2/3 scale of 1080p
-        default: // 480p or lower
-          return isSplitVideo ? 2.5 : 5; // 1/2 scale of 1080p
-      }
-    } else {
-      switch (resolutionWidth) {
-        case 3840: // 4K
-          return isSplitVideo ? 8 : 16; // 2x scale of 1080p
-        case 1920: // 1080p (base reference)
-          return isSplitVideo ? 4 : 8;
-        case 1280: // 720p
-          return isSplitVideo ? 2.7 : 5.3; // 2/3 scale of 1080p
-        default: // 480p or lower
-          return isSplitVideo ? 2 : 4; // 1/2 scale of 1080p
-      }
-    }
-  };
-
-  // Get bottom offset multiplier based on resolution
-  const getBottomOffsetMultiplier = () => {
-    switch (resolutionWidth) {
-      case 3840: // 4K
-        return isSplitVideo ? 2.2 : 2.2; // 2x scale of 1080p
-      case 1920: // 1080p (base reference)
-        return 1.1;
-      case 1280: // 720p
-        return 0.73; // 2/3 scale of 1080p
-      default: // 480p or lower
-        return 1.1;
-    }
-  };
-
-  const multiplier = getScaleMultiplier();
-  const newMultiplier = getFontMultiplier() + multiplier;
-  const baseOffset = verticalOffset + (fontSize / 1.5);
-  const totalOffset = (fontSize * newMultiplier);
-  const bottomOffsetMultiplier = getBottomOffsetMultiplier();
-
-  // Scale horizontal spacing based on resolution
-  const getHorizontalPosition = (fraction, isRight = false) => {
-    // Adjust right-side positions to be more centered for higher resolutions
-    if (isRight && resolutionWidth >= 1280) {
-      switch (resolutionWidth) {
-        case 3840: // 4K
-          return `(${fraction * 0.85}*W/4-overlay_w/2)`;
-        case 1920: // 1080p
-          return `(${fraction * 0.85}*W/3.5-overlay_w/2)`;
-        case 1280: // 720p
-          return `(${fraction * 0.85}*W/3.25-overlay_w/2)`;
-      }
-    }
-    
-    // Default positioning for left side and lower resolutions
-    switch (resolutionWidth) {
-      case 3840: // 4K
-        return `(${fraction}*W/4-overlay_w/2)`;
-      case 1920: // 1080p
-        return `(${fraction}*W/3.5-overlay_w/2)`;
-      case 1280: // 720p
-        return `(${fraction}*W/3.25-overlay_w/2)`;
-      default: // 480p or other
-        return `(${fraction}*W/4-overlay_w/2)`;
-    }
-  };
-
+  const offsetPercentage = (fontSize * offsetMultiplier) / 720 * 100;
+  
+  // Adjust horizontal positions for 9:16 vertical split
+  let leftPosition, rightPosition;
+  if (is9by16 && isSplitVertical) {
+    leftPosition = '(W*0.22-overlay_w/2)';  // Moved slightly more inward
+    rightPosition = '(W*0.77-overlay_w/2)';  // Moved slightly more inward
+  } 
+  else if (is9by16 && isSplit) {
+    leftPosition = '(W*0.23-overlay_w/2)';  // Moved slightly more inward
+    rightPosition = '(W*0.77-overlay_w/2)';  // Moved slightly more inward
+  }
+  else {
+    leftPosition = '(W*0.24-overlay_w/2)';
+    rightPosition = '(W*0.75-overlay_w/2)';
+  }
+  
+  // Calculate vertical positions using percentages
+  const topPosition = `(H*${baseVerticalPosition}-overlay_h/2-H*${offsetPercentage/100})`;
+  const bottomPosition = `(H*${baseVerticalPosition}-overlay_h/2+H*${offsetPercentage/100})`;
+  
+  // Calculate position based on index
   const position = index % 4;
   
   switch (position) {
     case 0: // Top left
       return { 
-        x: getHorizontalPosition(1), 
-        y: `(H*${(100-verticalPosition)/105}-overlay_h/2-${totalOffset})` 
+        x: leftPosition, 
+        y: topPosition 
       };
     case 1: // Top right
       return { 
-        x: getHorizontalPosition(3, true), 
-        y: `(H*${(100-verticalPosition)/105}-overlay_h/2-${totalOffset})` 
+        x: rightPosition, 
+        y: topPosition 
       };
     case 2: // Bottom left
       return { 
-        x: getHorizontalPosition(1), 
-        y: `(H*${bottomOffsetMultiplier}*(${(93-verticalPosition)/100})-overlay_h/2+${totalOffset})` 
+        x: leftPosition, 
+        y: bottomPosition 
       };
     case 3: // Bottom right
       return { 
-        x: getHorizontalPosition(3, true), 
-        y: `(H*${bottomOffsetMultiplier}*(${(93-verticalPosition)/100})-overlay_h/2+${totalOffset})` 
+        x: rightPosition, 
+        y: bottomPosition 
       };
     default:
       return { 
-        x: getHorizontalPosition(1), 
-        y: `(H*${(100-verticalPosition)/100}-overlay_h/2-${totalOffset})` 
+        x: leftPosition, 
+        y: topPosition 
       };
   }
 };
@@ -895,7 +872,7 @@ export default function FFmpegGenerator({
         await loadImage(ffmpeg.current, `${timing.emoji}.png`, `/72/emoji_u${timing.emoji}.png`);
       }
 
-      const assFile = generateASSFile(subtitles, subtitleStyle, setError);
+      const assFile = generateASSFile(subtitles, subtitleStyle, setError, videoData);
       if (assFile) {
         ffmpeg.current.FS(
           'writeFile',
