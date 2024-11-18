@@ -28,6 +28,7 @@ import EmojiOverlay from '../utils/EmojiOverlay';
 import { Lottie } from '@remotion/lottie';
 import animationData from '../public/lottie/red_heart.json';
 import emojiData from '../utils/ffmpegEmojiData.json';
+import { getLottiePosition, findMatchingEmojis } from '../utils/lottieUtils';
 
 const COLORS = ['#30FF30', 'red', 'yellow'];
 const QuickfoxCOLORS = ['rgb(255, 143, 236)', 'white'];
@@ -71,10 +72,6 @@ const getScaledTextShadow = (textShadow, glowIntensity = 1, isFirstColor = true,
     }).join(' ');
   }).join(', ');
 };
-
-// Create position tracking outside component to persist across renders
-const emojiPositions = new Map();
-let globalPositionCounter = 0;
 
 export const MyComposition2 = ({
   videoData = { videos: [] },
@@ -405,141 +402,11 @@ export const MyComposition2 = ({
     }
   };
 
-  // Find matching emojis in current subtitle group
-  const findMatchingEmojis = useMemo(() => {
+  // Update the findMatchingEmojis usage
+  const matchingEmojis = useMemo(() => {
     const currentSubtitle = currentSubGroupObj.group[0]?.text || '';
-    const words = currentSubtitle.toLowerCase().split(' ');
-    
-    // Only find the first matching emoji
-    for (const word of words) {
-      const matchingEmoji = emojiData.find(emoji => 
-        emoji.tags.some(tag => {
-          if (word.includes(tag.toLowerCase())) {
-            // Only assign position if it's a new emoji
-            if (!emojiPositions.has(emoji.file_name)) {
-              emojiPositions.set(emoji.file_name, globalPositionCounter % 4);
-              globalPositionCounter++;
-            }
-            return true;
-          }
-          return false;
-        })
-      );
-
-      if (matchingEmoji) {
-        return [matchingEmoji]; // Return array with single emoji
-      }
-    }
-    
-    return []; // Return empty array if no match found
+    return findMatchingEmojis(currentSubtitle, emojiData);
   }, [currentSubGroupObj]);
-
-  // Get position based on emoji's unique position index
-  const getLottiePosition = (fileName) => {
-    const verticalPos = subtitleStyle.verticalPosition || 10;
-    // Increase lottie size for specific animations
-    const baseLottieSize = subtitleStyle.fontSize * 1.2;
-    const lottieSize = (subtitleStyle.animation === 'GreenToRedPair' || 
-                       subtitleStyle.animation === 'HormoziViralSentence4' || 
-                       subtitleStyle.animation === 'ThinToBold')
-      ? baseLottieSize * 1.3  // 50% larger for these animations
-      : baseLottieSize;
-    
-    // Adjust horizontal offset based on animation type
-    const horizontalOffset = (subtitleStyle.animation === 'GreenToRedPair' || 
-                            subtitleStyle.animation === 'HormoziViralSentence4' || 
-                            subtitleStyle.animation === 'ThinToBold')
-      ? 20  // Keep original offset for these animations
-      : 15; // Increased offset for other animations
-    
-    // Calculate font size multiplier
-    const fontSizeMultiplier = (subtitleStyle.fontSize || 90) / 110;
-    
-    // Get aspect ratio from videoData
-    const aspectRatio = videoData.aspectRatio || '16:9';
-    console.log('Aspect rat22io:', aspectRatio);
-    // Scale factors based on aspect ratio
-    let scaleFactor;
-    switch (aspectRatio) {
-      case '9:16':
-        scaleFactor = 0.7; // Scale down for vertical videos
-        break;
-      case '1:1':
-        scaleFactor = 1.2; // Scale up for square videos
-        break;
-      case '16:9':
-        scaleFactor = 2.1; // Scale up for horizontal videos
-        break;
-      default:
-        scaleFactor = 1;
-    }
-    
-    // Apply scaling to offsets
-    const topVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4' || subtitleStyle.animation === 'ThinToBold') 
-      ? 32 
-      : 16) * fontSizeMultiplier * 0.9 * scaleFactor;
-    
-    const bottomVerticalOffset = ((subtitleStyle.animation === 'GreenToRedPair' || subtitleStyle.animation === 'HormoziViralSentence4' || subtitleStyle.animation === 'ThinToBold')
-      ? 12
-      : 12) * fontSizeMultiplier * 0.9 * scaleFactor;
-    
-    const positionIndex = emojiPositions.get(fileName);
-    console.log(`Getting position for ${fileName}: ${positionIndex}`);
-    
-    // Calculate positions based on index
-    switch (positionIndex) {
-      case 0: // Top Left
-        return {
-          position: 'absolute',
-          width: `${lottieSize}px`,
-          height: `${lottieSize}px`,
-          zIndex: 1,
-          bottom: `${verticalPos + topVerticalOffset}%`,
-          left: `${horizontalOffset}%`,
-          transform: 'translate(-50%, 0)',
-        };
-      case 1: // Top Right
-        return {
-          position: 'absolute',
-          width: `${lottieSize}px`,
-          height: `${lottieSize}px`,
-          zIndex: 1,
-          bottom: `${verticalPos + topVerticalOffset}%`,
-          right: `${horizontalOffset}%`,
-          transform: 'translate(50%, 0)',
-        };
-      case 2: // Bottom Left
-        return {
-          position: 'absolute',
-          width: `${lottieSize}px`,
-          height: `${lottieSize}px`,
-          zIndex: 1,
-          bottom: `${verticalPos - bottomVerticalOffset}%`,
-          left: `${horizontalOffset}%`,
-          transform: 'translate(-50%, 0)',
-        };
-      case 3: // Bottom Right
-        return {
-          position: 'absolute',
-          width: `${lottieSize}px`,
-          height: `${lottieSize}px`,
-          zIndex: 1,
-          bottom: `${verticalPos - bottomVerticalOffset}%`,
-          right: `${horizontalOffset}%`,
-          transform: 'translate(50%, 0)',
-        };
-      default:
-        return {
-          position: 'absolute',
-          width: `${lottieSize}px`,
-          height: `${lottieSize}px`,
-          zIndex: 1,
-          bottom: `${verticalPos}%`,
-          left: '50%',
-          transform: 'translate(-50%, 0)',
-        };
-    }
-  };
 
   return (
     <AbsoluteFill>
@@ -557,9 +424,12 @@ export const MyComposition2 = ({
         </defs>
       </svg>
 
-      {isLottieEnabled && findMatchingEmojis.map((emoji) => {
+      {isLottieEnabled && matchingEmojis.map((emoji) => {
         return (
-          <div key={emoji.file_name} style={getLottiePosition(emoji.file_name)}>
+          <div 
+            key={emoji.file_name} 
+            style={getLottiePosition(emoji.file_name, subtitleStyle, videoData)}
+          >
             <Lottie
               animationData={require(`../public/lottie/${emoji.file_name}`)}
               loop={true}
