@@ -111,7 +111,6 @@ export default function GenerateVideo({
     setFfmpegError(null);
   };
 
-  console.log('GenerateVideo - hasLottie value:', hasLottie);
 
   return (
     <div className="space-y-8">
@@ -276,11 +275,16 @@ export default function GenerateVideo({
         <div className="p-6 rounded-lg custom-border">
           <h3 className="text-lg font-semibold mb-4">Generated Video</h3>
           <div className="max-w-xs mx-auto mb-4">
-            <div className="aspect-w-16 aspect-h-9">
+            <div className={`relative ${
+              videoData.resolution === '16:9' ? 'aspect-w-16 aspect-h-9' :
+              videoData.resolution === '9:16' ? 'aspect-w-9 aspect-h-16' :
+              videoData.resolution === '1:1' ? 'aspect-w-1 aspect-h-1' :
+              'aspect-w-16 aspect-h-9' // default fallback
+            }`}>
               <video
                 src={generatedVideoUrl}
                 controls
-                className="rounded-lg w-full h-full object-cover"
+                className="rounded-lg w-full h-full object-contain"
                 id="generatedvideo"
               />
             </div>

@@ -17,6 +17,9 @@ import {
   FiRotateCcw,
 } from 'react-icons/fi';
 import axios from 'axios';
+import encode from 'jwt-encode';
+import { jwtDecode } from "jwt-decode";
+import https from 'https';
 
 const SrtDropzone = ({ onDrop }) => {
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -64,6 +67,7 @@ export default function Transcribe({
   prevStep,
   state,
   setState,
+  setCreditsNeeded,
 }) {
   const [transcriptionType, setTranscriptionType] = useState('chunk');
   const [chunkLength, setChunkLength] = useState(4);
@@ -91,30 +95,43 @@ export default function Transcribe({
   const videoType = videoData?.videoType || 'single';
   const joinType = videoData?.joinType || null;
 
+  const [userSession, setUserSession] = useState(null);
+
+  useEffect(() => {
+    const storedToken = localStorage.getItem('sessionToken');
+    if (storedToken) {
+      try {
+        const decodedToken = jwtDecode(storedToken);
+        if (decodedToken) {
+          setUserSession(decodedToken);
+          console.log('ss session from storage:', decodedToken);
+        } else {
+          throw new Error('Failed to decode token');
+        }
+      } catch (error) {
+        console.error('Error decoding stored token:', error);
+        localStorage.removeItem('sessionToken'); // Remove invalid token
+        setUserSession(null);
+      }
+    }
+  }, []); // Empty dependency array means this runs once on component mount
+
   useEffect(() => {
     if (srtContent) {
       const parsed = parseSRT(srtContent);
       setParsedSubtitles(parsed);
       setSubtitles(parsed);
     } else if (transcriptionMethod === 'create') {
-      // Initialize with one empty subtitle if creating manually
+      // Initialize with one empty subtitle starting at 0 with 1 second duration
       if (parsedSubtitles.length === 0) {
-        setParsedSubtitles([
-          {
-            start: 0,
-            end: 5,
-            text: '',
-            type: 'sentence',
-          },
-        ]);
-        setSubtitles([
-          {
-            start: 0,
-            end: 5,
-            text: '',
-            type: 'sentence',
-          },
-        ]);
+        const initialSubtitle = {
+          start: 0,
+          end: 1, // Changed from 5 to 1 second
+          text: '',
+          type: 'sentence',
+        };
+        setParsedSubtitles([initialSubtitle]);
+        setSubtitles([initialSubtitle]);
       }
     }
   }, [srtContent, setSubtitles, transcriptionMethod]);
@@ -168,124 +185,184 @@ export default function Transcribe({
   }, []);
 
   const handleTranscribe = async () => {
-    if (!process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY) {
-      alert(
-        'Error: AssemblyAI API key is missing. Please add your API key to the environment variables.'
-      );
+    console.log('ss session from storage when transcribe clicked:', userSession);
+
+    if (!userSession?.user_id) {
+      alert('Error: No user session found. Please log in again.');
       return;
-    }
-
-    if (!videoData) {
-      alert('Error: No video file found. Please upload a video first.');
-      return;
-    }
-
-    setIsTranscribing(true);
-    let videoFile;
-
-    if (videoType === 'single') {
-      if (videoData.videos && videoData.videos.length > 0) {
-        videoFile = videoData.videos[0].file;
-      } else {
-        alert(
-          'Error: No video file found in videoData. Please upload a video first.'
-        );
-        setIsTranscribing(false);
-        return;
-      }
-    } else {
-      const selectedVideoObj = videoData.videos.find(
-        (v) => v.position === selectedVideo
-      );
-      if (selectedVideoObj && selectedVideoObj.file) {
-        videoFile = selectedVideoObj.file;
-      } else {
-        alert(
-          'Error: Selected video not found or has no file. Please select a valid video.'
-        );
-        setIsTranscribing(false);
-        return;
-      }
     }
 
     try {
-      const uploadResponse = await axios.post(
-        'https://api.assemblyai.com/v2/upload',
-        videoFile,
+      const tokentest = {
+        user_id: userSession.user_id,
+        charge: 1,
+        charge_type: "transcribe"
+      }
+      const newToken = encode(tokentest, process.env.NEXT_PUBLIC_JWT_SECRET_KEY);
+      
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_HOST}/credits`,
+        {},
         {
+          withCredentials: true,
           headers: {
-            Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
-            'Content-Type': 'application/octet-stream',
-          },
+            'Authorization': `Bearer ${newToken}`,
+            'Content-Type': 'application/json'
+          }
         }
       );
-
-      const uploadUrl = uploadResponse.data.upload_url;
-
-      const transcribeResponse = await axios.post(
-        'https://api.assemblyai.com/v2/transcript',
-        {
-          audio_url: uploadUrl,
-          language_code: 'en',
-          speaker_labels: true,
-          format_text: true,
-          punctuate: true,
-        },
-        {
-          headers: {
-            Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
-            'Content-Type': 'application/json',
-          },
+      
+      if (response.data.success) {
+        // Update local storage and state
+        const sessionToken = localStorage.getItem('sessionToken');
+        if (sessionToken) {
+          const decodedToken = jwtDecode(sessionToken);
+          const updatedCredits = response.data.remaining_credits;
+          
+          // Update the credits in the decoded token
+          decodedToken.credits = updatedCredits;
+          
+          // Re-encode and store the updated token
+          const updatedToken = encode(decodedToken, process.env.NEXT_PUBLIC_JWT_SECRET_KEY);
+          localStorage.setItem('sessionToken', updatedToken);
+          
+          // Update the user session state
+          setUserSession(decodedToken);
+          
+          // Dispatch event to update credits display
+          const event = new CustomEvent('creditsUpdated', {
+            detail: { credits: updatedCredits }
+          });
+          window.dispatchEvent(event);
         }
-      );
+      } else {
+        throw new Error('Failed to update credits');
+      }
+      
+      // Continue with transcription...
+      setIsTranscribing(true);
+      
+      if (!process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY) {
+        alert('Error: AssemblyAI API key is missing. Please add your API key to the environment variables.');
+        return;
+      }
 
-      const transcriptId = transcribeResponse.data.id;
+      if (!videoData) {
+        alert('Error: No video file found. Please upload a video first.');
+        return;
+      }
 
-      let transcript;
-      while (true) {
-        await new Promise((resolve) => setTimeout(resolve, 3000));
+      let videoFile;
 
-        const pollResponse = await axios.get(
-          `https://api.assemblyai.com/v2/transcript/${transcriptId}`,
+      if (videoType === 'single') {
+        if (videoData.videos && videoData.videos.length > 0) {
+          videoFile = videoData.videos[0].file;
+        } else {
+          alert('Error: No video file found in videoData. Please upload a video first.');
+          setIsTranscribing(false);
+          return;
+        }
+      } else {
+        const selectedVideoObj = videoData.videos.find(
+          (v) => v.position === selectedVideo
+        );
+        if (selectedVideoObj && selectedVideoObj.file) {
+          videoFile = selectedVideoObj.file;
+        } else {
+          alert('Error: Selected video not found or has no file. Please select a valid video.');
+          setIsTranscribing(false);
+          return;
+        }
+      }
+
+      try {
+        const uploadResponse = await axios.post(
+          'https://api.assemblyai.com/v2/upload',
+          videoFile,
           {
             headers: {
               Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+              'Content-Type': 'application/octet-stream',
             },
           }
         );
 
-        transcript = pollResponse.data;
+        const uploadUrl = uploadResponse.data.upload_url;
 
-        if (transcript.status === 'completed') {
-          console.log('Transcription completed successfully');
-          break;
-        } else if (transcript.status === 'error') {
-          throw new Error(`Transcription failed: ${transcript.error}`);
+        const transcribeResponse = await axios.post(
+          'https://api.assemblyai.com/v2/transcript',
+          {
+            audio_url: uploadUrl,
+            language_code: 'en',
+            speaker_labels: true,
+            format_text: true,
+            punctuate: true,
+          },
+          {
+            headers: {
+              Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+
+        const transcriptId = transcribeResponse.data.id;
+
+        let transcript;
+        while (true) {
+          await new Promise((resolve) => setTimeout(resolve, 3000));
+
+          const pollResponse = await axios.get(
+            `https://api.assemblyai.com/v2/transcript/${transcriptId}`,
+            {
+              headers: {
+                Authorization: process.env.NEXT_PUBLIC_ASSEMBLYAI_API_KEY,
+              },
+            }
+          );
+
+          transcript = pollResponse.data;
+
+          if (transcript.status === 'completed') {
+            console.log('Transcription completed successfully');
+            break;
+          } else if (transcript.status === 'error') {
+            throw new Error(`Transcription failed: ${transcript.error}`);
+          }
+          console.log('Transcription status:', transcript.status);
         }
-        console.log('Transcription status:', transcript.status);
+        setOriginalTranscript(transcript); // Store the original transcript
+        setRawTranscript(transcript);
+        updateSubtitles();
+      } catch (error) {
+        console.error('Error transcribing video:', error);
+        alert(`Error transcribing video: ${error.message}`);
+
+        // Check for specific AssemblyAI error messages
+        if (error.response && error.response.data && error.response.data.error) {
+          const assemblyAIError = error.response.data.error;
+          if (assemblyAIError.includes('no speech found')) {
+            alert(
+              'Error: No speech detected in the video. Please ensure your video contains audio.'
+            );
+          } else if (assemblyAIError.includes('file is too short')) {
+            alert(
+              'Error: The audio in the video is too short. Please upload a longer video.'
+            );
+          }
+        }
+      } finally {
+        setIsTranscribing(false);
       }
-      setOriginalTranscript(transcript); // Store the original transcript
-      setRawTranscript(transcript);
-      updateSubtitles();
     } catch (error) {
-      console.error('Error transcribing video:', error);
-      alert(`Error transcribing video: ${error.message}`);
-
-      // Check for specific AssemblyAI error messages
-      if (error.response && error.response.data && error.response.data.error) {
-        const assemblyAIError = error.response.data.error;
-        if (assemblyAIError.includes('no speech found')) {
-          alert(
-            'Error: No speech detected in the video. Please ensure your video contains audio.'
-          );
-        } else if (assemblyAIError.includes('file is too short')) {
-          alert(
-            'Error: The audio in the video is too short. Please upload a longer video.'
-          );
-        }
+      console.error('Error tracking transcription:', error);
+      if (error.response) {
+        console.error('Error Response Data:', error.response.data);
+        console.error('Error Response Status:', error.response.status);
+        console.error('Error Response Headers:', error.response.headers);
       }
-    } finally {
-      setIsTranscribing(false);
+      alert('Failed to process transcription. Please try again.');
+      return;
     }
   };
 
@@ -385,7 +462,34 @@ export default function Transcribe({
 
   const handleSubtitleChange = (index, newText) => {
     const updatedSubtitles = [...parsedSubtitles];
-    updatedSubtitles[index].text = newText;
+    
+    if (transcriptionType === 'sentence' || transcriptionMethod === 'create') {
+      // Get the current text with zero-width spaces removed
+      const currentText = updatedSubtitles[index].text.replace(/\u200B/g, '');
+      const newCleanText = newText.replace(/\u200B/g, '');
+      
+      // Check if we're deleting characters (newText is shorter than current text)
+      if (newCleanText.length < currentText.length) {
+        updatedSubtitles[index].text = newCleanText;
+      } else {
+        // For additions, handle spaces specially
+        if (newCleanText.endsWith(' ')) {
+          updatedSubtitles[index].text = newCleanText + '\u200B';
+        } else {
+          updatedSubtitles[index].text = newCleanText;
+        }
+      }
+    } else if (transcriptionType === 'chunk') {
+      // For chunk mode, allow spaces but enforce word limit
+      const words = newText.trim().split(/\s+/);
+      if (words.length <= chunkLength) {
+        updatedSubtitles[index].text = newText;
+      }
+    } else {
+      // For word mode, still prevent spaces
+      updatedSubtitles[index].text = newText.trim();
+    }
+    
     setParsedSubtitles(updatedSubtitles);
     setSubtitles(updatedSubtitles);
     setSrtContent(generateSRT(updatedSubtitles));
@@ -427,23 +531,41 @@ export default function Transcribe({
   const handleDeleteSubtitle = (index) => {
     setParsedSubtitles((prevSubtitles) => {
       const updatedSubtitles = prevSubtitles.filter((_, i) => i !== index);
+      
+      // Update the SRT content with the new subtitles
+      const newSrtContent = generateSRT(updatedSubtitles);
+      setSrtContent(newSrtContent);
+      
+      // Update the parent component's subtitles
+      setSubtitles(updatedSubtitles);
+      
       return updatedSubtitles;
     });
   };
 
   const handleAddSubtitle = (index) => {
     setParsedSubtitles((prevSubtitles) => {
+      const currentSubtitle = prevSubtitles[index];
       const newSubtitle = {
-        start: prevSubtitles[index].end,
-        end: prevSubtitles[index].end + 2,
+        start: currentSubtitle.end, // Start from the end of the current subtitle
+        end: currentSubtitle.end + 1, // Add 1 second duration
         text: '',
         type: prevSubtitles[index].type,
       };
+      
+      // Insert the new subtitle after the current one
       const updatedSubtitles = [
         ...prevSubtitles.slice(0, index + 1),
         newSubtitle,
         ...prevSubtitles.slice(index + 1),
       ];
+      
+      // Update the start times of all subsequent subtitles
+      for (let i = index + 2; i < updatedSubtitles.length; i++) {
+        updatedSubtitles[i].start = updatedSubtitles[i - 1].end;
+        updatedSubtitles[i].end = updatedSubtitles[i].start + 1;
+      }
+      
       return updatedSubtitles;
     });
   };
@@ -462,10 +584,10 @@ export default function Transcribe({
 
   const renderTimeInput = (timeType, index) => (
     <div className="flex items-center space-x-2">
-      <span className="text-sm text-gray-400  mb-2">
+      <span className="text-sm text-gray-400 mb-2">
         {timeType === 'start' ? 'From' : 'To'}
       </span>
-      <div className="flex items-center bg-gray-700 rounded  mb-2">
+      <div className="flex items-center bg-gray-700 rounded mb-2">
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'hours')}
@@ -477,9 +599,9 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="max-w-[21px] bg-transparent text-white focus:outline-none text-center pl-1 pr-0 mr-[2px]"
+          className="w-[2.5em] bg-transparent text-white focus:outline-none text-center"
         />
-        <span className="text-gray-400 ">:</span>
+        <span className="text-gray-400">:</span>
         <input
           type="text"
           value={formatTimecodeField(parsedSubtitles[index][timeType], 'minutes')}
@@ -491,7 +613,7 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="max-w-[21px] pl-1 pr-0 mr-[2px] bg-transparent text-white focus:outline-none text-center"
+          className="w-[2.5em] bg-transparent text-white focus:outline-none text-center"
         />
         <span className="text-gray-400">:</span>
         <input
@@ -505,7 +627,7 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="max-w-[21px] pl-1 pr-0 mr-[2px] bg-transparent text-white focus:outline-none text-center"
+          className="w-[2.5em] bg-transparent text-white focus:outline-none text-center"
         />
         <span className="text-gray-400">:</span>
         <input
@@ -519,7 +641,7 @@ export default function Transcribe({
               e.target.value
             )
           }
-          className="max-w-[21px] pl-1 pr-0 mr-[5px] bg-transparent text-white focus:outline-none text-center"
+          className="w-[3.5em] bg-transparent text-white focus:outline-none text-center"
         />
       </div>
     </div>
@@ -658,7 +780,7 @@ export default function Transcribe({
         </h3>
         <div className="flex flex-col lg:flex-row gap-4">
           <button
-            onClick={() => setTranscriptionType('sentence')}
+            onClick={() => handleTranscriptionTypeChange('sentence')}
             className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
               transcriptionType === 'sentence'
                 ? 'bg-blue-500 text-white'
@@ -669,7 +791,7 @@ export default function Transcribe({
             <span className="text-base font-medium">Sentence-based</span>
           </button>
           <button
-            onClick={() => setTranscriptionType('word')}
+            onClick={() => handleTranscriptionTypeChange('word')}
             className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
               transcriptionType === 'word'
                 ? 'bg-blue-500 text-white'
@@ -680,7 +802,7 @@ export default function Transcribe({
             <span className="text-base font-medium">Word-by-word</span>
           </button>
           <button
-            onClick={() => setTranscriptionType('chunk')}
+            onClick={() => handleTranscriptionTypeChange('chunk')}
             className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
               transcriptionType === 'chunk'
                 ? 'bg-blue-500 text-white'
@@ -709,6 +831,29 @@ export default function Transcribe({
       </div>
     </div>
   );
+
+  useEffect(() => {
+    if (transcriptionMethod === 'transcribe') {
+      setCreditsNeeded(1);
+    } else {
+      setCreditsNeeded(0);
+    }
+  }, [transcriptionMethod, setCreditsNeeded]);
+
+  const handleTranscriptionTypeChange = (newType) => {
+    setTranscriptionType(newType);
+    
+    // Re-initialize the subtitles with the same content to refresh the handlers
+    const refreshedSubtitles = parsedSubtitles.map(subtitle => ({
+      ...subtitle,
+      text: subtitle.text,
+      type: newType
+    }));
+    
+    setParsedSubtitles(refreshedSubtitles);
+    setSubtitles(refreshedSubtitles);
+    setSrtContent(generateSRT(refreshedSubtitles));
+  };
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
@@ -875,7 +1020,7 @@ export default function Transcribe({
             </h3>
             <div className="flex flex-col lg:flex-row gap-4">
               <button
-                onClick={() => setTranscriptionType('sentence')}
+                onClick={() => handleTranscriptionTypeChange('sentence')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'sentence'
                     ? 'bg-blue-500 text-white'
@@ -886,7 +1031,7 @@ export default function Transcribe({
                 <span className="text-base font-medium">Sentence-based</span>
               </button>
               <button
-                onClick={() => setTranscriptionType('word')}
+                onClick={() => handleTranscriptionTypeChange('word')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'word'
                     ? 'bg-blue-500 text-white'
@@ -897,7 +1042,7 @@ export default function Transcribe({
                 <span className="text-base font-medium">Word-by-word</span>
               </button>
               <button
-                onClick={() => setTranscriptionType('chunk')}
+                onClick={() => handleTranscriptionTypeChange('chunk')}
                 className={`flex items-center justify-center p-4 rounded-lg transition-all duration-200 ${
                   transcriptionType === 'chunk'
                     ? 'bg-blue-500 text-white'
@@ -985,11 +1130,41 @@ export default function Transcribe({
                   )}
                   <textarea
                     rows={showTiming ? '2' : '1'}
-                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white text-lg"
-                    value={subtitle.text}
-                    onChange={(e) =>
-                      handleSubtitleChange(index, e.target.value)
-                    }
+                    className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white text-lg whitespace-pre-wrap"
+                    value={subtitle.text.replace(/\u200B/g, '')}
+                    onChange={(e) => handleSubtitleChange(index, e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === ' ') {
+                        if (transcriptionType === 'sentence' || transcriptionMethod === 'create') {
+                          e.preventDefault();
+                          const cursorPosition = e.target.selectionStart;
+                          const currentText = subtitle.text.replace(/\u200B/g, '');
+                          const newText = currentText.slice(0, cursorPosition) + ' ' + currentText.slice(cursorPosition);
+                          handleSubtitleChange(index, newText);
+                          // Restore cursor position after state update
+                          setTimeout(() => {
+                            e.target.setSelectionRange(cursorPosition + 1, cursorPosition + 1);
+                          }, 0);
+                        } else if (transcriptionType === 'chunk') {
+                          const currentWords = subtitle.text.trim().split(/\s+/);
+                          if (currentWords.length < chunkLength) {
+                            e.preventDefault();
+                            const cursorPosition = e.target.selectionStart;
+                            const currentText = subtitle.text.replace(/\u200B/g, '');
+                            const newText = currentText.slice(0, cursorPosition) + ' ' + currentText.slice(cursorPosition);
+                            handleSubtitleChange(index, newText);
+                            // Restore cursor position after state update
+                            setTimeout(() => {
+                              e.target.setSelectionRange(cursorPosition + 1, cursorPosition + 1);
+                            }, 0);
+                          } else {
+                            e.preventDefault(); // Prevent space if chunk is full
+                          }
+                        } else {
+                          e.preventDefault(); // Prevent space in word mode
+                        }
+                      }
+                    }}
                     placeholder="Enter subtitle text..."
                   ></textarea>
                   {showTiming && (

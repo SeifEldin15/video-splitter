@@ -301,3 +301,49 @@ export function getAnimationClass(animation) {
       return '';
   }
 }
+
+export const calculateNextPosition = (currentX, currentY, duration) => {
+  // Define the movement pattern
+  const pattern = [
+    { deltaX: 10, deltaY: 0 },    // Move right 10px
+    { deltaX: 10, deltaY: 5 },    // Move right 10px and down 5px
+    { deltaX: -10, deltaY: 0 },   // Move left 10px
+    { deltaX: -10, deltaY: -5 }   // Move left 10px and up 5px
+  ];
+
+  let newX = currentX;
+  let newY = currentY;
+
+  // If at start position
+  if (currentX === 670 && currentY === 0) {
+    newX += pattern[0].deltaX;
+  }
+  // If after first move
+  else if (currentX === 680 && currentY === 0) {
+    newX += pattern[1].deltaX;
+    newY += pattern[1].deltaY;
+  }
+  // If after second move
+  else if (currentX === 690 && currentY === 5) {
+    newX += pattern[2].deltaX;
+    newY += pattern[2].deltaY;
+  }
+  // If after third move
+  else if (currentX === 680 && currentY === 5) {
+    newX += pattern[3].deltaX;
+    newY += pattern[3].deltaY;
+  }
+  // If at end position, stay there until next cycle
+  else if (currentX === 670 && currentY === 0) {
+    // Stay at current position
+    newX = currentX;
+    newY = currentY;
+  }
+  // If in between positions, move towards next checkpoint
+  else {
+    newX = 670;
+    newY = 0;
+  }
+
+  return { x: newX, y: newY };
+};

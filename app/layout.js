@@ -5,7 +5,7 @@ import '../utils/cryptoPolyfill';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata = {
-  title: 'Video Editor',
+  title: 'Mega Editor',
   description: 'Developed by Bizinify',
 };
 

@@ -791,8 +791,8 @@ console.log("outlineWiddsfgth", outlineWidth);
                       WebkitTextStroke: `${style.textOutlineWidth}px ${style.textOutlineColor}`,
                       display: 'inline-block',
                       margin: '0 4px',
-                      // opacity: isVisible ? 1 : 0,
                       transition: 'transform 0.3s',
+                      textShadow: 'none'
                     }}
                   >
                     {word}
@@ -1153,8 +1153,10 @@ console.log("outlineWiddsfgth", outlineWidth);
     const { fps } = useVideoConfig();
     
     // Get text color and shadow intensity from style
-    const textColor = style.textColor || style.color || '#ffffff';
+    const textColor =  style.color || '#ffffff';
     const shadowIntensity = style.glowIntensity || 1;
+    const outlineWidth = style.textOutlineWidth || '0px';  // Add outline width
+    const outlineColor = style.textOutlineColor || '#F8E71C'; // Add outline color
     
     // Create shadow using text color
     const shadow = `
@@ -1200,6 +1202,7 @@ console.log("outlineWiddsfgth", outlineWidth);
                             opacity: isVisible ? 1 : 0,
                             color: textColor,
                             textShadow: shadow,
+                            WebkitTextStroke: `${outlineWidth} ${outlineColor}`, // Add outline
                             transition: 'opacity 0.2s',
                           }}
                         >

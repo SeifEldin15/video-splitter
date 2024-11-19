@@ -204,6 +204,7 @@ export default function CustomTab({
         <h4 className="text-xl font-semibold mb-6">Text Appearance</h4>
 
         <div className="flex flex-col gap-10">
+          {/* Text Alignment Section - Temporarily Disabled
           <div className="space-y-2">
             <label className="block text-sm font-medium">Text Alignment</label>
             <div className="flex rounded-md shadow-sm">
@@ -236,6 +237,7 @@ export default function CustomTab({
               </button>
             </div>
           </div>
+          */}
 
           <div className="space-y-2">
             <label

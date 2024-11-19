@@ -1,6 +1,11 @@
 'use client';
+import { Suspense } from 'react';
 import Image from 'next/image';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
+const SearchParamsHandler = ({ children }) => {
+  const searchParams = useSearchParams();
+  return children(searchParams);
+};
 import { Player } from '@remotion/player';
 import { MyComposition2 } from '../../components/MyComposition2';
 import UploadAndCrop from '../../components/UploadAndCrop';
@@ -18,6 +23,8 @@ import {
   FiDownload, // Add this import
   FiMaximize,
 } from 'react-icons/fi';
+import { useSearchParams } from 'next/navigation';
+import { jwtDecode } from 'jwt-decode';
 
 const PlaceHolderImage = () => {
   return (
@@ -126,7 +133,99 @@ const steps = [
   { name: 'Generate', icon: FiVideo },
 ];
 
+// Create a new component for the credit info section
+const CreditInfoSection = ({ creditsNeeded = 0, onCreditsUpdate }) => {
+  const [userSession, setUserSession] = useState(null);
+
+  return (
+    <Suspense fallback={<div className="credit-info custom-border">Loading credits...</div>}>
+      <SearchParamsHandler>
+        {(searchParams) => {
+          useEffect(() => {
+            const checkTokenExpiration = (decodedToken) => {      const currentTime = Math.floor(Date.now() / 1000);
+      
+      if (!decodedToken || !decodedToken.exp || decodedToken.exp < currentTime) {
+        // Token is missing, invalid, or expired
+        localStorage.removeItem('sessionToken');
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
+        return false;
+      }
+      return true;
+    };
+
+    // First check sessiontoken from URL
+    const sessionToken = searchParams.get('sessiontoken');
+    if (sessionToken) {
+      try {
+        const decodedToken = jwtDecode(sessionToken);
+        if (checkTokenExpiration(decodedToken)) {
+          localStorage.setItem('sessionToken', sessionToken);
+          setUserSession(decodedToken);
+        }
+      } catch (error) {
+        // console.error('Error decoding session token:', error);
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
+      }
+    } else {
+      // If no URL token, check localStorage
+      const storedToken = localStorage.getItem('sessionToken');
+      if (!storedToken) {
+        // No token found at all
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
+        return;
+      }
+
+      try {
+        const decodedToken = jwtDecode(storedToken);
+        if (checkTokenExpiration(decodedToken)) {
+          setUserSession(decodedToken);
+        }
+      } catch (error) {
+        // console.error('Error decoding stored token:', error);
+        window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
+      }
+    }
+  }, [searchParams]);
+
+  // Update the credit update handler
+  useEffect(() => {
+    const handleCreditUpdate = (event) => {
+      if (event.detail && event.detail.credits !== undefined) {
+        setUserSession(prevSession => ({
+          ...prevSession,
+          credits: event.detail.credits
+        }));
+        
+        // Dispatch a global event for other components
+        const globalEvent = new CustomEvent('globalCreditsUpdated', {
+          detail: { credits: event.detail.credits }
+        });
+        window.dispatchEvent(globalEvent);
+      }
+    };
+
+    window.addEventListener('creditsUpdated', handleCreditUpdate);
+    return () => window.removeEventListener('creditsUpdated', handleCreditUpdate);
+  }, []);
+
+  if (!userSession) return null;
+  const remainingCredits = userSession.credits - creditsNeeded;
+
+  return (
+    <div className="credit-info custom-border">
+      <span>Your Credits: {userSession.credits}</span>
+      <span className="credits-needed">Credits Needed: {creditsNeeded}</span>
+      <span>Remaining Credits: {remainingCredits}</span>
+    </div>
+  );
+}}
+</SearchParamsHandler>
+</Suspense>
+);
+};
+
 export default function MegaEditor() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [calculatedValues, setCalculatedValues] = useState({});
   const [isVisible, setIsVisible] = useState(false);
   const [durationInFrames, setDurationInFrames] = useState(1); 
@@ -359,12 +458,14 @@ export default function MegaEditor() {
         return (
           <Transcribe
             videoData={videoData}
-            subtitles={subtitles}
             setSubtitles={setSubtitles}
             prevStep={prevStep}
             state={transcribeState}
             setState={setTranscribeState}
+            userSession={userSession}
+            setUserSession={setUserSession}
             onComplete={() => handleStepCompletion(1)}
+            setCreditsNeeded={setCreditsNeeded}
           />
         );
       case 2:
@@ -396,7 +497,6 @@ export default function MegaEditor() {
         return null;
     }
   };
-  console.log('UploadAnsafsafdCrop audio sta222222tus:', audioStatus);
 
   const setPlayerRefCallback = useCallback((ref) => {
     setPlayerRef(ref);
@@ -577,7 +677,7 @@ export default function MegaEditor() {
       link.click();
       document.body.removeChild(link);
     } else {
-      console.error('Generated video element not found');
+      // console.error('Generated video element not found');
     }
   };
 
@@ -642,174 +742,260 @@ export default function MegaEditor() {
     };
   }, []);
 
-  return (
-    <div className="main-content-container">
-      <div className="min-h-screen">
-        <div className="rounded-xl overflow-hidden">
-          <nav className="nav-bar">
-            {sections.map((section, index) => (
-              <React.Fragment key={index}>
-                <button
-                  onClick={() => handleSectionClick(index)}
-                  className={`px-4 py-2 rounded ${
-                    visitedSteps[index] || index === currentStep
-                      ? 'nav-button-active'
-                      : 'nav-button cursor-not-allowed opacity-50'
-                  }`}
-                  disabled={
-                    !visitedSteps[index] &&
-                    index !== currentStep &&
-                    !(index === 0 || (index > 0 && completedSteps[index - 1]))
-                  }
-                >
-                  {completedSteps[index] ? (
-                    <span>{section}</span>
-                  ) : (
-                    <span className="text-gray-100">{section}</span>
-                  )}
-                </button>
-                {index < sections.length - 1 && (
-                  <div
-                    className={index < activeSection ? 'line' : 'line2'}
-                  ></div>
-                )}
-              </React.Fragment>
-            ))}
-          </nav>
-          {showModal && (
-            <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
-              <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
-                {videoData ? (
-                  <div className="flex-grow relative w-full">
-                    <div className="player-container relative w-full h-full">
-                      <Player
-                        ref={setPlayerRefCallback}
-                        component={MyComposition2}
-                        durationInFrames={durationInFrames}
-                        fps={30}
-                        compositionWidth={getCompositionDimensions().width}
-                        compositionHeight={getCompositionDimensions().height}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                        }}
-                        inputProps={{
-                          videoData,
-                          subtitles,
-                          subtitleStyle: {
-                            ...subtitleStyle,
-                            fontSize: scaleFontSize(subtitleStyle.fontSize),
-                          },
-                          audioSettings,
-                          hasLottie: subtitleStyle.hasEmoji,
-                        }}
-                        controls
-                        loop
-                        muted={true}
-                      />
-                      <button 
-                        onClick={toggleFullscreen}
-                        className="absolute bottom-4 right-4 z-10 p-2 bg-black bg-opacity-50 rounded-full text-white"
-                      >
-                        <FiMaximize size={20} />
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <p className="text-gray-500">No video data available</p>
-                )}
-                <button
-                  onClick={() => {
-                    setShowModal(false);
-                    setShowVideoInPreview(true);
-                  }}
-                  className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
-                >
-                  Close
-                </button>
-              </div>
-            </div>
-          )}
+  const [userSession, setUserSession] = useState(null);
 
-          <div className="">
-            <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
-              <div className="rounded-lg mt-6 w-full">
-                <div
-                  className={`lg:pl-4 md:pl-4 ${
-                    currentStep === 0 ? '' : 'pb-9'
-                  }  relative w-full custom-color box-custom-shadow rounded-lg lg:h-[670px]  overflow-scroll overflow-x-hidden custom-scroll`}
-                >
-                  <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">
-                    Create Your Video
-                  </h2>
-                  <div className="p-6 rounded-lg mt-2">
-                    {renderStep()}
-                    <div
-                      className={`flex justify-end    ${
-                        currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px]' : ''
-                      } w-[95%] relative pb-4 mt-5 max-w-4xl mx-auto w-full lg:flex-row md:flex-row flex-col `}
-                    >
-                      {currentStep > 0 && (
+  useEffect(() => {
+    const storedToken = localStorage.getItem('sessionToken');
+    if (storedToken) {
+      try {
+        const decodedToken = jwtDecode(storedToken);
+        if (decodedToken) {
+          setUserSession(decodedToken);
+          // console.log('Parent session from storage:', decodedToken);
+        } else {
+          throw new Error('Failed to decode token');
+        }
+      } catch (error) {
+        // console.error('Error decoding stored token:', error);
+        localStorage.removeItem('sessionToken'); // Remove invalid token
+        setUserSession(null);
+      }
+    }
+  }, []); // Empty dependency array means this runs once on component mount
+
+  const [creditsNeeded, setCreditsNeeded] = useState(0);
+
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SearchParamsHandler>
+        {(searchParams) => {
+          useEffect(() => {
+            const checkTokenExpiration = (decodedToken) => {
+              const currentTime = Math.floor(Date.now() / 1000);
+              return decodedToken && decodedToken.exp && decodedToken.exp > currentTime;
+            };
+
+            const validateToken = () => {
+              const sessionToken = searchParams.get('sessiontoken');
+              if (sessionToken) {
+                try {
+                  const decodedToken = jwtDecode(sessionToken);
+                  if (checkTokenExpiration(decodedToken)) {
+                    localStorage.setItem('sessionToken', sessionToken);
+                    setIsAuthenticated(true);
+                    return;
+                  }
+                } catch (error) {
+                  // console.error('Error decoding session token:', error);
+                }
+              }
+
+              const storedToken = localStorage.getItem('sessionToken');
+              if (storedToken) {
+                try {
+                  const decodedToken = jwtDecode(storedToken);
+                  if (checkTokenExpiration(decodedToken)) {
+                    setIsAuthenticated(true);
+                    return;
+                  }
+                } catch (error) {
+                  // console.error('Error decoding stored token:', error);
+                }
+              }
+
+              localStorage.removeItem('sessionToken');
+              window.location.href = `${process.env.NEXT_PUBLIC_API_HOST}`;
+            };
+
+            validateToken();
+          }, [searchParams]);
+
+          if (!isAuthenticated) {
+            return null;
+          }
+
+          return (
+            <div className="main-content-container">
+              <div className="min-h-screen">
+                <div className="rounded-xl overflow-hidden">
+                  <nav className="nav-bar">
+                    {sections.map((section, index) => (
+                      <React.Fragment key={index}>
                         <button
-                          onClick={prevStep}
-                          className="absolute left-0 px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white focus:outline-none transition-colors duration-200"
+                          onClick={() => handleSectionClick(index)}
+                          className={`px-4 py-2 rounded ${
+                            visitedSteps[index] || index === currentStep
+                              ? 'nav-button-active'
+                              : 'nav-button cursor-not-allowed opacity-50'
+                          }`}
+                          disabled={
+                            !visitedSteps[index] &&
+                            index !== currentStep &&
+                            !(index === 0 || (index > 0 && completedSteps[index - 1]))
+                          }
                         >
-                          Back
-                        </button>
-                      )}
-                      {(currentStep < steps.length - 1 || (currentStep === steps.length - 1 && isGeneratedVideoPresent)) && (
-                        <button
-                          ref={downloadButtonRef}
-                          onClick={currentStep === steps.length - 1 ? handleDownload : nextStep}
-                          disabled={currentStep === 0 && !isGenerated}
-                          className={`
-                            ${currentStep === 0 ? (isVisible ? 'block' : 'hidden') : 'block'}
-                            lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium 
-                            rounded-md text-white custom-button focus:outline-none
-                            ${currentStep === 0 && !isGenerated ? 'opacity-50 cursor-not-allowed bg-gray-400' : ''}
-                            transition-colors duration-200
-                          `}
-                        >
-                          {currentStep === steps.length - 1 ? (
-                            <span className="flex items-center">
-                              <FiDownload className="mr-2" />
-                              Download
-                            </span>
+                          {completedSteps[index] ? (
+                            <span>{section}</span>
                           ) : (
-                            <span className="flex items-center">
-                              {steps[currentStep + 1].icon({ className: 'mr-2' })}
-                              Next: {steps[currentStep + 1].name}
-                            </span>
+                            <span className="text-gray-100">{section}</span>
                           )}
                         </button>
-                      )}
+                        {index < sections.length - 1 && (
+                          <div
+                            className={index < activeSection ? 'line' : 'line2'}
+                          ></div>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </nav>
+                  {showModal && (
+                    <div className="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-[9999]">
+                      <div className="relative bg-white rounded-lg w-11/12 max-w-4xl h-[90vh] flex flex-col p-4">
+                        {videoData ? (
+                          <div className="flex-grow relative w-full">
+                            <div className="player-container relative w-full h-full">
+                              <Player
+                                ref={setPlayerRefCallback}
+                                component={MyComposition2}
+                                durationInFrames={durationInFrames}
+                                fps={30}
+                                compositionWidth={getCompositionDimensions().width}
+                                compositionHeight={getCompositionDimensions().height}
+                                style={{
+                                  width: '100%',
+                                  height: '100%',
+                                }}
+                                inputProps={{
+                                  videoData,
+                                  subtitles,
+                                  subtitleStyle: {
+                                    ...subtitleStyle,
+                                    fontSize: scaleFontSize(subtitleStyle.fontSize),
+                                  },
+                                  audioSettings,
+                                  hasLottie: subtitleStyle.hasEmoji,
+                                }}
+                                controls
+                                loop
+                                muted={true}
+                              />
+                              <button 
+                                onClick={toggleFullscreen}
+                                className="absolute bottom-4 right-4 z-10 p-2 bg-black bg-opacity-50 rounded-full text-white"
+                              >
+                                <FiMaximize size={20} />
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="text-gray-500">No video data available</p>
+                        )}
+                        <button
+                          onClick={() => {
+                            setShowModal(false);
+                            setShowVideoInPreview(true);
+                          }}
+                          className="mt-4 px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 self-end"
+                        >
+                          Close
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="">
+                    <div className="flex flex-col lg:flex-row lg:space-x-8 p-2">
+                      <div className="rounded-lg mt-6 w-full">
+                        <div
+                          className={`lg:pl-4 md:pl-4 ${
+                            currentStep === 0 ? '' : 'pb-9'
+                          }  relative w-full custom-color box-custom-shadow rounded-lg lg:h-[670px]  overflow-scroll overflow-x-hidden custom-scroll`}
+                        >
+                          <h2 className="text-3xl font-bold mb-2 pt-8 ml-[22px]">
+                            Create Your Video
+                          </h2>
+                          <div className="p-6 rounded-lg mt-2">
+                            {renderStep()}
+                            <div
+                              className={`flex justify-end    ${
+                                currentStep === 0 ? 'lg:top-[-68px] md:top-[-68px] flex-col' : ''
+                              } w-[95%] relative pb-4 mt-5 mx-auto w-full lg:flex-row md:flex-row                                    
+ `}
+                            >
+                              {currentStep > 0 && (
+                                <button
+                                  onClick={prevStep}
+                                  className="absolute left-0 px-6 py-3 border border-transparent text-base font-medium rounded-md text-black bg-white focus:outline-none transition-colors duration-200"
+                                >
+                                  Back
+                                </button>
+                              )}
+                              {currentStep === steps.length - 1 && isGeneratedVideoPresent && (
+                                <button
+                                  onClick={() => window.location.reload()}
+                                  className="ml-[-25px]  lg:absolute md:absolute left-1/2 transform lg:-translate-x-1/2 md:-translate-x-1/2 px-6 py-3 border border-transparent text-base font-medium rounded-md text-white custom-button focus:outline-none transition-colors duration-200 highlight-button"
+                                >
+                                  Start New Project
+                                </button>
+                              )}
+                              {(currentStep < steps.length - 1 || (currentStep === steps.length - 1 && isGeneratedVideoPresent)) && (
+                                <button
+                                  ref={downloadButtonRef}
+                                  onClick={currentStep === steps.length - 1 ? handleDownload : nextStep}
+                                  disabled={currentStep === 0 && !isGenerated}
+                                  className={`
+                                    ${currentStep === 0 ? (isVisible ? 'block' : 'hidden') : 'block'}
+                                    lg:absolute md:absolute px-6 py-3 border border-transparent text-base font-medium 
+                                    rounded-md text-white custom-button focus:outline-none 
+                                                                        ${currentStep !== 0 ? 'w-1/2 ' : ''}
+                                    flex justify-center lg:max-w-[250px] md:max-w-[250px] max-w-[200px]
+                                    ${currentStep === 0 && !isGenerated ? 'opacity-50 cursor-not-allowed bg-gray-400' : ''}
+                                    transition-colors duration-200
+                                    lg:right-0 md:right-0
+                                  `}
+                                >
+                                  {currentStep === steps.length - 1 ? (
+                                    <span className="flex items-center">
+                                      <FiDownload className="mr-2" />
+                                      Download
+                                    </span>
+                                  ) : (
+                                    <span className="flex items-center">
+                                      {steps[currentStep + 1].icon({ className: 'mr-2' })}
+                                      Next: {steps[currentStep + 1].name}
+                                    </span>
+                                  )}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6 pt-4">
+                        <section className="preview-side h-[650px]">
+                          <h2 className="text-xl font-semibold mb-4 text-center">
+                            Preview
+                          </h2>
+                          <div className="phone-frame">
+                            <div className="screen">
+                              <div className="content custom-color2">
+                                {renderPreviewContent()}
+                              </div>
+                            </div>
+                          </div>
+                          <Suspense fallback={<div className="credit-info custom-border">Loading credits...</div>}>
+                            <CreditInfoSection creditsNeeded={creditsNeeded} />
+                          </Suspense>
+                        </section>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-              <div className="w-full lg:w-1/2 custom-color box-custom-shadow rounded-lg mt-6 pt-4">
-                <section className="preview-side h-[650px]">
-                  <h2 className="text-xl font-semibold mb-4 text-center">
-                    Preview
-                  </h2>
-                  <div className="phone-frame">
-                    <div className="screen">
-                      <div className="content custom-color2">
-                        {renderPreviewContent()}
-                      </div>
-                    </div>
-                  </div>
-                  <div className="credit-info custom-border">
-                    <span>Your Credits: 3910</span>
-                    <span className="credits-needed">Credits Needed: 1</span>
-                    <span>Remaining Credits: 3909</span>
-                  </div>
-                </section>
-              </div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
+          );
+        }}
+      </SearchParamsHandler>
+    </Suspense>
   );
 }
